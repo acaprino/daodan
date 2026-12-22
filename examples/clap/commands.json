@@ -1533,6 +1533,26 @@
       "what": "Compiles the proc-macro crate; it has no tests of its own.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release create",
+        "job": "create-release",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/post-release.yml:38",
+      "has": "gh release create",
+      "what": "Create the GitHub release as a draft.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

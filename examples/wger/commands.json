@@ -1542,6 +1542,63 @@
       "what": "Runs the script that compiles the style sheet.",
       "note": "npm module of package.json",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "path-context",
+        "step": 6
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-base.yml:46",
+      "has": "docker/build-push-action@v7",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "demo",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-demo.yml:43",
+      "has": "docker/build-push-action@v7",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "build-prod",
+        "step": 10
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker.yml:104",
+      "has": "docker/build-push-action@v7",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

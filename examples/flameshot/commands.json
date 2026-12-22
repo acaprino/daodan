@@ -1134,6 +1134,23 @@
       "has": "git push destination gh-pages",
       "what": "Publish developer documentation from the website checkout.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": "appveyor.yml:34",
+      "has": "provider: Webhook",
+      "what": "Delegate delivery through the AppVeyor Webhook provider under the configured release conditions.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "appveyor",
+        "type": "Webhook"
+      }
     }
   ],
   "environment": [

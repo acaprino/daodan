@@ -276,7 +276,8 @@
       ],
       "technologies": [
         ".NET",
-        "msbuild"
+        "msbuild",
+        "mstest"
       ],
       "runnable": false,
       "description": "MSTest interaction tests that drive the packaged Files app through Appium and WinAppDriver.",
@@ -403,6 +404,28 @@
       "used_by": [
         ".github/workflows/ci.yml:10"
       ]
+    },
+    {
+      "name": "Files release notes",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/Files.App.Server/Catalogs/UpdateCatalog.cs:89"
+      ],
+      "used_by": [
+        "src/Files.App.Server/Catalogs/UpdateCatalog.cs:89"
+      ]
+    },
+    {
+      "name": "GitHub OAuth device authorization",
+      "registry": "github.oauth",
+      "type": "autenticazione",
+      "declared_in": [
+        "src/Files.App/Utils/Git/GitHelpers.cs:410"
+      ],
+      "used_by": [
+        "src/Files.App/Utils/Git/GitHelpers.cs:410",
+        "src/Files.App/Utils/Git/GitHelpers.cs:449"
+      ]
     }
   ],
   "entry_points": {
@@ -460,7 +483,26 @@
       "transport": "out-of-process WinRT/COM"
     }
   ],
-  "external_calls": [],
+  "external_calls": [
+    {
+      "caller": "src/Files.App.Server/Catalogs/UpdateCatalog.cs:89",
+      "to": "Files release notes",
+      "kind": "http",
+      "what": "Read release notes in UpdateCatalog.CheckReleaseNotesAsync"
+    },
+    {
+      "caller": "src/Files.App/Utils/Git/GitHelpers.cs:410",
+      "to": "GitHub OAuth device authorization",
+      "kind": "http",
+      "what": "Request a device code for Git authentication"
+    },
+    {
+      "caller": "src/Files.App/Utils/Git/GitHelpers.cs:449",
+      "to": "GitHub OAuth device authorization",
+      "kind": "http",
+      "what": "Exchange the authorized device code for an access token"
+    }
+  ],
   "stores": {
     "settings": {
       "kind": "package-local filesystem",

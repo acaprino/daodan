@@ -3434,6 +3434,66 @@
       "from_docs": true,
       "what": "Deploy the production instance via Capistrano.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7.4.0",
+        "job": "build-docker-images",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:224",
+      "has": "docker/build-push-action@v7.4.0",
+      "what": "Build and push the container image when the workflow enables publishing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker buildx build",
+        "job": "push-dockerhub-images",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:372",
+      "has": "docker buildx build",
+      "what": "Build and push the container image with Buildx.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7.4.0",
+        "job": "build-test-image",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:412",
+      "has": "docker/build-push-action@v7.4.0",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

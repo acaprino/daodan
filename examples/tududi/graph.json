@@ -139,7 +139,8 @@
         "webpack",
         "webpack-dev-server",
         "xml2js",
-        "zustand"
+        "zustand",
+        "react-dom"
       ],
       "start": {
         "command": "npm start",

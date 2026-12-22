@@ -62,7 +62,8 @@
         "sqlite",
         "docker",
         "github.actions",
-        "github-pages"
+        "github-pages",
+        "tanstackquery"
       ],
       "start": {
         "command": "bun run src/server/index.ts",

@@ -1828,6 +1828,93 @@
       "has": "npm stage publish --provenance --access public",
       "what": "Stage Hono on npm with provenance.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "pnpm exec pkg-pr-new publish",
+        "job": "publish",
+        "step": 7,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cr.yml:50",
+      "has": "pnpm exec pkg-pr-new publish",
+      "what": "Publish the package preview.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@hono/hono",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "deno run -A jsr:@david/publish-on-tag",
+        "job": "jsr",
+        "step": 4,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:60",
+      "has": "deno run -A jsr:@david/publish-on-tag",
+      "what": "Publish the tagged package to JSR.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm stage publish",
+        "job": "adapter",
+        "step": 10,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:99",
+      "has": "npm stage publish",
+      "what": "Stage the package for npm publication.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "deno publish",
+        "job": "adapter",
+        "step": 12,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:113",
+      "has": "deno publish",
+      "what": "Publish the tagged adapter to JSR only when the selected package has a deno.json file.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@hono/deno@adapters/deno@deno",
+        "@hono/netlify@adapters/netlify@deno"
+      ]
     }
   ],
   "environment": [
@@ -1931,26 +2018,26 @@
     {
       "class": "other_kind",
       "unit": "hono",
-      "what": "package.json:22-28 check, check:fix, lint, lint:fix, format, format:fix, editorconfig-checker (CI: ci.yml:58-59, ci-adapters.yml:44-45, autofix.yml:33); package.json:33-35 prerelease, release (np --no-publish), remove-dist; package.json:38 release:adapter; ci.yml:87 pnpm dlx jsr publish --dry-run; ci.yml:100-101 deno cache and deno coverage; release.yml:41, 60, 97-99, 111-113 publishing; cr.yml:50 pkg-pr-new publish; perf.yml:58-66 and .github/actions/perf-measures/action.yml:27-48 performance measures; benchmarks/http-server/benchmark.ts and benchmarks/jsx-dom/benchmark.ts",
-      "why": "lint, format, release, publish, coverage and benchmark commands are none of the five kinds"
+      "what": "package.json:22-28 check, check:fix, lint, lint:fix, format, format:fix, editorconfig-checker (CI: ci.yml:58-59, ci-adapters.yml:44-45, autofix.yml:33); package.json:33-35 prerelease, release (np --no-publish), remove-dist; package.json:38 release:adapter; ci.yml:87 pnpm dlx jsr publish --dry-run; ci.yml:100-101 deno cache and deno coverage; perf.yml:58-66 and .github/actions/perf-measures/action.yml:27-48 performance measures; benchmarks/http-server/benchmark.ts and benchmarks/jsx-dom/benchmark.ts",
+      "why": "Formatting, dry runs, coverage and benchmarking are separate operations."
     },
     {
       "class": "other_kind",
       "unit": "@hono/hono",
-      "what": ".github/workflows/ci.yml:87 pnpm dlx jsr publish --dry-run checks jsr.json; .github/workflows/release.yml:60 deno run -A jsr:@david/publish-on-tag@0.1.4 publishes it",
-      "why": "a publish check and a publish are none of the five kinds; the sources of src/ it publishes are built and tested by the commands of hono"
+      "what": ".github/workflows/ci.yml:87 pnpm dlx jsr publish --dry-run checks jsr.json",
+      "why": "The JSR check is a dry run. The npm unit builds and tests the source in src/."
     },
     {
-      "class": "other_kind",
+      "class": "not_established",
       "unit": "@hono/deno@adapters/deno@deno",
-      "what": ".github/workflows/release.yml:113 deno publish --allow-dirty publishes adapters/deno/deno.json to JSR",
-      "why": "a publish is none of the five kinds; the sources of adapters/deno/src it publishes are built and tested by the commands of the npm unit, test:deno among them"
+      "what": "A separate local build or test for the Deno manifest in adapters/deno.",
+      "why": "The npm unit covers the adapter sources. The conditional JSR publish step at .github/workflows/release.yml:113 only publishes the package."
     },
     {
-      "class": "other_kind",
+      "class": "not_established",
       "unit": "@hono/netlify@adapters/netlify@deno",
-      "what": ".github/workflows/release.yml:113 deno publish --allow-dirty publishes adapters/netlify/deno.json to JSR",
-      "why": "a publish is none of the five kinds; the sources of adapters/netlify/src it publishes are built and tested by the commands of the npm unit"
+      "what": "A separate local build or test for the Deno manifest in adapters/netlify.",
+      "why": "The npm unit covers the adapter sources. The conditional JSR publish step at .github/workflows/release.yml:113 only publishes the package."
     },
     {
       "class": "other_kind",

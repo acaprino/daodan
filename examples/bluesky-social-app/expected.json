@@ -237,7 +237,8 @@
   {"name": "Firebase Cloud Messaging", "kind": "push notifications", "evidence": "google-services.json.example"},
   {"name": "Expo Application Services", "kind": "build and release", "evidence": "eas.json"},
   {"name": "Crowdin", "kind": "translations", "evidence": "crowdin.yml"},
-  {"name": "Cloudflare", "kind": "cdn", "evidence": "bskyogcard/src/util.ts#L33"}
+  {"name": "Cloudflare", "kind": "cdn", "evidence": "bskyogcard/src/util.ts#L33"},
+  {"name": "PLC Directory", "kind": "http", "evidence": "src/state/queries/pds-detection.ts#L88"}
  ],
  "needs": {"container": true, "reason": "installing the root package runs postinstall, which generates src/lexicons with `lex build` and the compiled translations with `lingui compile`; the code imports both (`#/lexicons`, messages.ts), which no tracked file holds"},
  "unknown": [

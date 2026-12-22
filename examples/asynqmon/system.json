@@ -210,7 +210,7 @@
       "what": "Reads the root path, Prometheus address and read-only flag that the Go server writes into index.html through /[[ ]] template actions, with fallbacks when the page was not rendered by the server.",
       "proof": [
         {"at": "ui/public/index.html:54", "has": "window.FLAG_PROMETHEUS_SERVER_ADDRESS = \"/[[.PrometheusAddr]]\""},
-        {"at": "ui/src/parseFlags.ts:6", "has": "export default function parseFlagsUnderWindow()"}
+        {"at": "ui/src/parseFlags.ts:5", "has": "export default function parseFlagsUnderWindow()"}
       ]
     },
     {

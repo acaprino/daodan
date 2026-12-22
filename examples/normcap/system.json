@@ -269,7 +269,7 @@
       "name": "Build a native bundle",
       "area": "esercizio",
       "types": [
-        "funzionale"
+        "devops"
       ],
       "nodes": [
         "Developer",

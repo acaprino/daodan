@@ -38,7 +38,7 @@
   {"name": "WebRTC server", "type": "servizio o API", "inside": "MediaMTX", "members": ["internal/servers/webrtc"], "what": "Serves WHIP and WHEP on :8889 with read and publish pages, and carries media over ICE on UDP :8189.", "proof": [{"at": "internal/core/core.go:934", "has": "&webrtc.Server{"}, {"at": "mediamtx.yml:374", "has": "webrtcAddress: :8889"}]},
   {"name": "SRT server", "type": "servizio o API", "inside": "MediaMTX", "members": ["internal/servers/srt"], "what": "Accepts SRT publishers and readers on UDP :8890; the stream id names the path and the action.", "proof": [{"at": "internal/core/core.go:972", "has": "&srt.Server{"}, {"at": "mediamtx.yml:434", "has": "srtAddress: :8890"}]},
   {"name": "MoQ server", "type": "servizio o API", "inside": "MediaMTX", "members": ["internal/servers/moq"], "what": "Serves Media over QUIC through WebTransport on :8892 and native QUIC on :8893, with read and publish pages.", "proof": [{"at": "internal/core/core.go:999", "has": "&moq.Server{"}, {"at": "mediamtx.yml:451", "has": "moqQUICAddress: :8893"}]},
-  {"name": "Control API", "type": "servizio o API", "inside": "MediaMTX", "members": ["internal/api", "api/openapi.yaml"], "what": "The HTTP API under /v3 on :9997, off by default: configuration, paths, connections and sessions of every protocol, recordings.", "proof": [{"at": "internal/core/core.go:1025", "has": "&api.API{"}, {"at": "mediamtx.yml:153", "has": "apiAddress: :9997"}]},
+  {"name": "Control API", "type": "servizio o API", "inside": "MediaMTX", "members": ["internal/api", "api/openapi.yaml"], "what": "The HTTP API under /v3 on :9997, off by default: configuration, paths, connections and sessions of every protocol, recordings.", "proof": [{"at": "internal/core/core.go:1025", "has": "&api.API{"}, {"at": "mediamtx.yml:153", "has": "apiAddress: :9997"}, {"at": "internal/api/api.go:113", "has": "router.Use(a.middlewareAuth)"}]},
   {"name": "Configuration endpoints", "type": "funzionalità", "inside": "Control API", "members": ["internal/api/api_config_global.go", "internal/api/api_config_path_defaults.go", "internal/api/api_config_paths.go", "internal/api/api_config_internal_users.go"], "what": "Read and change the global settings, the path defaults, the paths and the internal users; changes are applied at once and not saved to the file.", "proof": [{"at": "internal/api/api.go:141", "has": "/config/paths/patch/*name"}]},
   {"name": "Path endpoints", "type": "funzionalità", "inside": "Control API", "members": ["internal/api/api_paths.go", "internal/api/api_path_readers.go", "internal/api/api_forward_dests.go", "internal/api/api_static_sources.go"], "what": "List the active paths, their readers, forward destinations and static sources.", "proof": [{"at": "internal/api/api.go:145", "has": "/paths/list"}]},
   {"name": "Connection and session endpoints", "type": "funzionalità", "inside": "Control API", "members": ["internal/api/api_rtsp.go", "internal/api/api_rtmp.go", "internal/api/api_hls.go", "internal/api/api_webrtc.go", "internal/api/api_srt.go", "internal/api/api_moq.go"], "what": "List, show and kick the connections and sessions of each protocol server.", "proof": [{"at": "internal/api/api.go:178", "has": "/rtsp/sessions/kick/:id"}]},
@@ -179,7 +179,7 @@
     {"from": "Path manager", "to": "Stream path", "data": "the publisher", "kind": "chiama", "cite": "internal/core/path.go:602", "has": "doAddPublisher"}
    ]},
   {"name": "Pull a stream from a static source", "area": "integrazioni esterne", "types": ["funzionale", "tecnico"],
-   "nodes": ["Configuration file", "Configuration loader", "Stream path", "Static sources", "Remote media source"],
+   "nodes": ["Configuration file", "Configuration loader", "Stream path", "Static sources", "Remote media source", "Path manager"],
    "entries": [{"node": "Stream path", "kind": "avvio di un processo", "what": "a path whose source is a URL is created, or first read when sourceOnDemand is set"}],
    "effects": [{"node": "Stream path", "what": "the remote stream is a ready stream of the path"}],
    "arrows": [
@@ -187,7 +187,9 @@
     {"from": "Stream path", "to": "Static sources", "data": "the path settings", "kind": "attiva", "cite": "internal/core/path.go:256", "has": "&staticsources.Handler{"},
     {"from": "Static sources", "to": "Remote media source", "data": "RTSP, RTMP, HLS, SRT, MoQ or WHEP client request", "kind": "chiama", "cite": "internal/staticsources/rtsp/source.go:279", "has": "c.Start()"},
     {"from": "Remote media source", "to": "Static sources", "data": "media tracks and packets", "kind": "trasferisce", "cite": "internal/staticsources/rtsp/source.go:182", "has": "&gortsplib.Client{"},
-    {"from": "Static sources", "to": "Stream path", "data": "the source is ready, with its tracks", "kind": "chiama", "cite": "internal/staticsources/handler.go:305", "has": "StaticSourceHandlerSetReady"}
+    {"from": "Static sources", "to": "Stream path", "data": "the source is ready, with its tracks", "kind": "chiama", "cite": "internal/staticsources/handler.go:305", "has": "StaticSourceHandlerSetReady"},
+    {"from": "Configuration loader", "to": "Path manager", "kind": "trasferisce", "data": "Pass configured paths into the path manager", "cite": "internal/core/core.go:740", "has": "p.conf.Paths"},
+    {"from": "Path manager", "to": "Stream path", "kind": "attiva", "data": "Create a named path for a static source", "cite": "internal/core/path_manager.go:152", "has": "pm.createPath(pathConf, pathConf.Name, nil)"}
    ]},
   {"name": "Start a publisher on demand", "area": "funzioni principali", "types": ["funzionale", "tecnico"],
    "nodes": ["Media player", "RTSP server", "Path manager", "Stream path", "Hooks", "External command"],
@@ -235,31 +237,36 @@
    "entries": [{"node": "Configuration endpoints", "kind": "rotta", "what": "PATCH /v3/config/paths/patch/<name>"}],
    "effects": [{"node": "Path manager", "what": "the path runs with the new settings; the file is not changed"}],
    "arrows": [
-    {"from": "Administrator", "to": "Configuration endpoints", "data": "new path settings as JSON", "kind": "chiama", "cite": "internal/api/api.go:141", "has": "/config/paths/patch/*name"},
+    {"from": "Administrator", "to": "Control API", "data": "new path settings as JSON", "kind": "chiama", "cite": "internal/api/api.go:141", "has": "/config/paths/patch/*name"},
     {"from": "Control API", "to": "Authentication manager", "data": "the API request with its credentials", "kind": "chiama", "cite": "internal/api/api.go:373", "has": "a.AuthManager.Authenticate"},
     {"from": "Configuration endpoints", "to": "Media server", "data": "the patched path", "kind": "chiama", "cite": "internal/api/api_config_paths.go:94", "has": "APIConfigPathsPatch"},
-    {"from": "Media server", "to": "Path manager", "data": "the new path settings", "kind": "chiama", "cite": "internal/core/core.go:1184", "has": "p.pathManager.ReloadPathConfs"}
+    {"from": "Media server", "to": "Path manager", "data": "the new path settings", "kind": "chiama", "cite": "internal/core/core.go:1184", "has": "p.pathManager.ReloadPathConfs"},
+    {"from": "Control API", "to": "Configuration endpoints", "kind": "chiama", "data": "Dispatch the authenticated request to its registered handler", "cite": "internal/api/api.go:141", "has": "/config/paths/patch/*name"}
    ]},
   {"name": "Inspect and kick clients through the control API", "area": "amministrazione", "types": ["funzionale"],
    "nodes": ["Administrator", "Control API", "Authentication manager", "Path endpoints", "Connection and session endpoints", "Path manager", "RTSP server"],
    "entries": [{"node": "Connection and session endpoints", "kind": "rotta", "what": "POST /v3/rtsp/sessions/kick/<id>"}, {"node": "Path endpoints", "kind": "rotta", "what": "GET /v3/paths/list"}],
    "effects": [{"node": "RTSP server", "what": "the session is closed"}],
    "arrows": [
-    {"from": "Administrator", "to": "Path endpoints", "data": "list request", "kind": "chiama", "cite": "internal/api/api.go:145", "has": "/paths/list"},
+    {"from": "Administrator", "to": "Control API", "data": "list request", "kind": "chiama", "cite": "internal/api/api.go:145", "has": "/paths/list"},
     {"from": "Control API", "to": "Authentication manager", "data": "the API request with its credentials", "kind": "chiama", "cite": "internal/api/api.go:373", "has": "a.AuthManager.Authenticate"},
     {"from": "Path manager", "to": "Path endpoints", "data": "active paths with their source, tracks and readers", "kind": "legge", "cite": "internal/api/api_paths.go:16", "has": "a.PathManager.APIPathsList"},
-    {"from": "Administrator", "to": "Connection and session endpoints", "data": "session id to kick", "kind": "chiama", "cite": "internal/api/api.go:178", "has": "/rtsp/sessions/kick/:id"},
-    {"from": "Connection and session endpoints", "to": "RTSP server", "data": "session id", "kind": "chiama", "cite": "internal/api/api_rtsp.go:116", "has": "a.RTSPServer.APISessionsKick"}
+    {"from": "Administrator", "to": "Control API", "data": "session id to kick", "kind": "chiama", "cite": "internal/api/api.go:178", "has": "/rtsp/sessions/kick/:id"},
+    {"from": "Connection and session endpoints", "to": "RTSP server", "data": "session id", "kind": "chiama", "cite": "internal/api/api_rtsp.go:116", "has": "a.RTSPServer.APISessionsKick"},
+    {"from": "Control API", "to": "Path endpoints", "kind": "chiama", "data": "Dispatch the authenticated request to its registered handler", "cite": "internal/api/api.go:145", "has": "/paths/list"},
+    {"from": "Control API", "to": "Connection and session endpoints", "kind": "chiama", "data": "Dispatch the authenticated request to its registered handler", "cite": "internal/api/api.go:178", "has": "/rtsp/sessions/kick/:id"}
    ]},
   {"name": "Manage recordings through the control API", "area": "dati dell'utente", "types": ["funzionale", "dati"],
    "nodes": ["Administrator", "Control API", "Authentication manager", "Recording endpoints", "Recordings folder"],
    "entries": [{"node": "Recording endpoints", "kind": "rotta", "what": "GET /v3/recordings/list and DELETE /v3/recordings/segments/delete"}],
    "effects": [{"node": "Recordings folder", "what": "the chosen segment is deleted"}],
    "arrows": [
-    {"from": "Administrator", "to": "Recording endpoints", "data": "path and segment start time", "kind": "chiama", "cite": "internal/api/api.go:261", "has": "/recordings/segments/delete"},
+    {"from": "Administrator", "to": "Control API", "data": "path and segment start time", "kind": "chiama", "cite": "internal/api/api.go:261", "has": "/recordings/segments/delete"},
     {"from": "Control API", "to": "Authentication manager", "data": "the API request with its credentials", "kind": "chiama", "cite": "internal/api/api.go:373", "has": "a.AuthManager.Authenticate"},
     {"from": "Recordings folder", "to": "Recording endpoints", "data": "the recorded paths and their segments", "kind": "legge", "cite": "internal/api/api_recordings.go:48", "has": "recordstore.FindSegments"},
-    {"from": "Recording endpoints", "to": "Recordings folder", "data": "removal of the segment file", "kind": "scrive", "cite": "internal/api/api_recordings.go:151", "has": "os.Remove"}
+    {"from": "Recording endpoints", "to": "Recordings folder", "data": "removal of the segment file", "kind": "scrive", "cite": "internal/api/api_recordings.go:151", "has": "os.Remove"},
+    {"from": "Control API", "to": "Recording endpoints", "kind": "chiama", "data": "Dispatch the authenticated request to its registered handler", "cite": "internal/api/api.go:261", "has": "/recordings/segments/delete"},
+    {"from": "Control API", "to": "Recording endpoints", "kind": "chiama", "data": "Handle the recording list request", "cite": "internal/api/api.go:259", "has": "group.GET(\"/recordings/list\""}
    ]},
   {"name": "Scrape the metrics", "area": "esercizio", "types": ["operativo"],
    "nodes": ["Prometheus", "Metrics endpoint", "Authentication manager", "Path manager"],

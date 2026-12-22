@@ -101,7 +101,8 @@
     "tiptap",
     "codemirror",
     "chart.js",
-    "eslint"
+    "eslint",
+    "postcss"
    ],
    "start": {
     "command": "bundle exec ./bin/shakapacker-dev-server",

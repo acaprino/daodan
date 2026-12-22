@@ -436,6 +436,26 @@
       "why": "No debug command or launch file is declared; launching the debuggable genericDebug APK with adb am start -D pauses startup for a JDWP/Android Studio debugger attachment.",
       "what": "Launches Seal genericDebug waiting for a JDWP debugger attachment on an Android device or emulator.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "JamesIves/github-pages-deploy-action@v4",
+        "job": "deploy",
+        "step": 3,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sponsor.yml:23",
+      "has": "JamesIves/github-pages-deploy-action@v4",
+      "what": "Publish the site on GitHub Pages.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

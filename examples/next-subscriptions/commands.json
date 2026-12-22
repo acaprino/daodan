@@ -817,6 +817,23 @@
       ],
       "why": "Nothing declares a debug command; the development server runs on Node, whose inspector is opened with --inspect, passed here through NODE_OPTIONS to the same start.",
       "what": "Starts the development server with the Node inspector open for server code."
+    },
+    {
+      "kind": "deploys",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "npx",
+        "supabase",
+        "db",
+        "push"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:21",
+      "has": "npx supabase db push",
+      "what": "Apply local database migrations to the linked Supabase project. This only publishes the schema.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1303,8 +1320,8 @@
     {
       "class": "other_kind",
       "unit": ".",
-      "what": "Declared commands of no kind: next lint (package.json:7), prettier --write . (package.json:8), npx supabase stop (package.json:13), npx supabase status (package.json:14), npx supabase db diff | npx supabase migration new (package.json:19), npx supabase db push (package.json:21), npx supabase db pull (package.json:22).",
-      "why": "They lint, format, stop, report, or move the schema between the local database, the migrations and the hosted project. next lint has no ESLint configuration in the repository."
+      "what": "Declared commands of no kind: next lint (package.json:7), prettier --write . (package.json:8), npx supabase stop (package.json:13), npx supabase status (package.json:14), npx supabase db diff | npx supabase migration new (package.json:19), npx supabase db pull (package.json:22).",
+      "why": "Code quality checks, local database maintenance and schema import."
     },
     {
       "class": "port_not_declared",

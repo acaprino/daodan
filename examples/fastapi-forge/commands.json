@@ -928,6 +928,25 @@
       "what": "Starts FastAPI Forge under debugpy listening on port 5678.",
       "note": "debugpy is not declared in pyproject.toml and must be installed into the environment.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "fastapi-forge",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "python -m twine upload",
+        "job": "deploy",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yaml:34",
+      "has": "python -m twine upload",
+      "what": "Upload the Python distributions.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1162,6 +1181,44 @@
         }
       ],
       "what": "PyPI token or password secret used by twine when publishing releases."
+    },
+    {
+      "name": "PYPI_USERNAME",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/release.yaml:32",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yaml:32",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "PYPI_PASSWORD",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/release.yaml:33",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yaml:33",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [],
@@ -1199,8 +1256,8 @@
     {
       "class": "other_kind",
       "unit": "fastapi-forge",
-      "what": "Makefile declares help (Makefile:4), version (Makefile:16, invoking python -m fastapi_forge version), and lint (Makefile:20: uv run ruff format, uv run ruff check . --fix --unsafe-fixes, uv run mypy fastapi_forge); check.yaml:19,21 run uv run ruff check . and uv run mypy fastapi_forge; release.yaml:34 runs python -m twine upload dist/*",
-      "why": "help, version check, formatting, linting, static type checking, and release upload are outside the five command kinds"
+      "what": "Makefile declares help (Makefile:4), version (Makefile:16, invoking python -m fastapi_forge version), and lint (Makefile:20: uv run ruff format, uv run ruff check . --fix --unsafe-fixes, uv run mypy fastapi_forge); check.yaml:19,21 run uv run ruff check . and uv run mypy fastapi_forge.",
+      "why": "Help, version reporting, formatting and static checks."
     },
     {
       "class": "not_established",

@@ -1716,6 +1716,23 @@
       },
       "what": "Starts the whole Transmission daemon and Web UI locally after building from source.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": "appveyor.yml:114",
+      "has": "provider: Webhook",
+      "what": "Delegate delivery through the AppVeyor Webhook provider under the configured release conditions.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "appveyor",
+        "type": "Webhook"
+      }
     }
   ],
   "environment": [

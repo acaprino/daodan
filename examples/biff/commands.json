@@ -900,6 +900,56 @@
       "configured_in": "libs/xtdb/tests.edn:1",
       "what": "Runs the 8 Kaocha unit tests of com.biffweb/xtdb.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "clojure",
+        "-M:run",
+        "publish"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/tasks.clj:20",
+      "has": "\"publish\"",
+      "what": "Publish all libraries to Clojars with the root task. The local-only build uses a different option.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "com.biffweb/tasks",
+      "root": "libs/tasks",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "libs/tasks/src/com/biffweb/tasks.clj:132",
+      "has": "(defn deploy",
+      "what": "Deploy an application to a server prepared by prod-setup.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "clojure",
+        "type": "task",
+        "command": "(defn deploy"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "com.biffweb/tasks",
+      "root": "libs/tasks",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "libs/tasks/src/com/biffweb/tasks.clj:328",
+      "has": "(defn publish",
+      "what": "Publish the library to Clojars unless local installation is selected.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "clojure",
+        "type": "task",
+        "command": "(defn publish"
+      }
     }
   ],
   "environment": [
@@ -1248,8 +1298,8 @@
     {
       "class": "other_kind",
       "unit": ".",
-      "what": "Monorepo maintenance, formatting, linting, profiling, and release tasks: docs, profile-ns, profile-requires, publish, format, lint, add, update, bin/update-version",
-      "why": "Formatting, linting, documentation, profiling, and Clojars publishing are outside the five command kinds."
+      "what": "Monorepo maintenance, formatting, linting, profiling tasks: docs, profile-ns, profile-requires, format, lint, add, update, bin/update-version",
+      "why": "Documentation, dependency and code maintenance."
     },
     {
       "class": "other_kind",
@@ -1260,8 +1310,8 @@
     {
       "class": "other_kind",
       "unit": "com.biffweb/tasks",
-      "what": "App/lib operational and release tasks: add, format, lint, update, docs, publish, deploy, prod-setup, prod-logs, prod-nrepl, prod-restart",
-      "why": "Dependency management, formatting, linting, docs, publishing, and remote server administration are outside the five local command kinds."
+      "what": "App/lib operational tasks: add, format, lint, update, docs, prod-setup, prod-logs, prod-nrepl, prod-restart",
+      "why": "Project maintenance and remote administration."
     },
     {
       "class": "not_established",

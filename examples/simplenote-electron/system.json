@@ -408,7 +408,7 @@
       "what": "User note record (content, tags, systemTags, publishURL, deleted flag, timestamps) and its cached version history stored in IndexedDB simplenote_v2.",
       "proof": [
         {"at": "lib/types.ts:18", "has": "export type Note ="},
-        {"at": "lib/state/persistence.ts:25", "has": "db.createObjectStore('revisions')"}
+        {"at": "lib/state/persistence.ts:26", "has": "db.createObjectStore('revisions')"}
       ]
     },
     {

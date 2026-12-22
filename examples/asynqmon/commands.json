@@ -1219,6 +1219,25 @@
       "has": "actions/upload-release-asset@v1",
       "what": "Publish the release assets on GitHub.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v2",
+        "job": "push_to_registry",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-image-publish.yml:37",
+      "has": "docker/build-push-action@v2",
+      "what": "Build and push the container image when the workflow enables publishing.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

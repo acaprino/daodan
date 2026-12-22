@@ -19,7 +19,8 @@
         "react-reconciler",
         "yoga-layout",
         "tsx",
-        "node-pty"
+        "node-pty",
+        "prettier"
       ],
       "runnable": false,
       "description": "React renderer for building command-line interfaces, laid out with Yoga and drawn to the terminal.",

@@ -155,7 +155,7 @@
           "has": "drizzle(postgres(dbUrl)"
         },
         {
-          "at": "apps/dokploy/server/db/drizzle.config.ts:5",
+          "at": "apps/dokploy/server/db/drizzle.config.ts:6",
           "has": "dialect: \"postgresql\""
         }
       ]
@@ -607,7 +607,7 @@
           "has": "setupDirectories();"
         },
         {
-          "at": "apps/dokploy/esbuild.config.ts:24",
+          "at": "apps/dokploy/esbuild.config.ts:26",
           "has": "server: \"server/server.ts\""
         }
       ]

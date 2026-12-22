@@ -305,6 +305,169 @@
           }
         ]
       }
+    },
+    {
+      "kind": "tests",
+      "unit": "tqdm",
+      "root": ".",
+      "argv": [
+        "make",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:50",
+      "has": "test:",
+      "what": "Runs the available tox environments in parallel and the performance environment separately.",
+      "in_daodan": "not measured",
+      "runner": "tox",
+      "also_in": [
+        "Makefile:51",
+        "Makefile:52"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "tqdm",
+      "root": ".",
+      "argv": [
+        "make",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:180",
+      "has": "run:",
+      "what": "Opens the command-line help using the optimized Python interpreter.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "Makefile:181"
+      ]
+    },
+    {
+      "kind": "deploys",
+      "unit": "tqdm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "casperdcl/deploy-pypi@v3",
+        "job": "deploy",
+        "step": 4
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:85",
+      "has": "casperdcl/deploy-pypi@v3",
+      "what": "Publish the Python distributions to PyPI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "tqdm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release create",
+        "job": "deploy",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:107",
+      "has": "gh release create",
+      "what": "Create the GitHub release as a draft.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "tqdm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "snapcore/action-publish@v1",
+        "job": "deploy",
+        "step": 8,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:113",
+      "has": "snapcore/action-publish@v1",
+      "what": "Publish the Snap package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "tqdm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "elgohr/Publish-Docker-Github-Action@v5",
+        "job": "deploy",
+        "step": 9
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:120",
+      "has": "elgohr/Publish-Docker-Github-Action@v5",
+      "what": "Publish the Docker image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "tqdm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "elgohr/Publish-Docker-Github-Action@v5",
+        "job": "deploy",
+        "step": 10
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:128",
+      "has": "elgohr/Publish-Docker-Github-Action@v5",
+      "what": "Publish the Docker image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "tqdm",
+      "root": ".",
+      "argv": [
+        "make",
+        "buildupload"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:164",
+      "has": "buildupload:",
+      "what": "Chain the build and PyPI upload targets.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "tqdm",
+      "root": ".",
+      "argv": [
+        "docker",
+        "push",
+        "tqdm/tqdm:latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:267",
+      "has": "docker push tqdm/tqdm:latest",
+      "what": "Publish the latest container tag.",
+      "in_daodan": "not measured",
+      "from_docs": true
     }
   ],
   "environment": [
@@ -324,6 +487,122 @@
       ],
       "default_in": "tqdm/std.py:961",
       "what": "Override the minimum time between progress refreshes in seconds."
+    },
+    {
+      "name": "TOX_SKIP_ENV",
+      "secret": false,
+      "units": [
+        "tqdm"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "Makefile:51",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Makefile:51",
+          "how": "literal"
+        }
+      ],
+      "what": "Excludes perf from the initial parallel tox invocation."
+    },
+    {
+      "name": "GPG_KEY",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/test.yml:87",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test.yml:87",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "GH_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/test.yml:109",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test.yml:109",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "SNAP_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/test.yml:118",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test.yml:118",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "DOCKER_PWD",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/test.yml:124",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test.yml:124",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "DOCKER_USR",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/test.yml:125",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test.yml:125",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [],

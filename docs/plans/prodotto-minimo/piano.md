@@ -4,7 +4,7 @@ Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al comm
 
 **Da dove partire.** Consulta il [registro di avanzamento](ciclo/registro.json), i [difetti e le verifiche di W2](#difetti-e-verifiche-di-w2) e il [confronto delle 20 chiamate](#confronto-delle-20-chiamate). La [verifica D03.2b](../../../benchmarks/stack-coverage/ownership.md) distingue i moduli osservati in Kiri dalle attribuzioni della scansione rapida. La sezione 3 riporta la sequenza delle attività principali.
 
-**Avanzamento al 22 dicembre 2026.** Il [registro](ciclo/registro.json) conta 52 attività principali completate su 60. W1, W2 e W4 hanno superato le verifiche di uscita. W4 ha verificato in anticipo i [due flussi guidati](../../../benchmarks/minimum-product/web-flows.md) e il [confronto delle 20 chiamate](../../../benchmarks/minimum-product/w4-calls.md). Restano quattro attività di pubblicazione in W0, il pilota degli avvii D07.4 in W3 e tre attività in W5.
+**Avanzamento al 22 dicembre 2026.** Il [registro](ciclo/registro.json) conta 53 attività principali completate su 60. W1, W2 e W4 hanno superato le verifiche di uscita. W4 ha verificato in anticipo i [due flussi guidati](../../../benchmarks/minimum-product/web-flows.md) e il [confronto delle 20 chiamate](../../../benchmarks/minimum-product/w4-calls.md). Restano quattro attività di pubblicazione in W0, il pilota degli avvii D07.4 in W3 e due attività in W5.
 
 **Riepilogo storico del 21 dicembre 2026.** W0 attende la pre-release. [W1](https://github.com/acaprino/daodan/pull/140) è chiusa con 12 attività su 12 dopo [Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942). La [scheda](../../../benchmarks/minimum-product/README.md#decision-rule) fissa le soglie per le prossime fasi. W2 ha completato 8 attività principali su 12. La [PR #155](https://github.com/acaprino/daodan/pull/155) documenta i [risultati sui moduli](../../../benchmarks/module-discovery/w2/README.md) e le [prove sui passi 4–6](../../../benchmarks/minimum-product/w2.md). La [PR #158](https://github.com/acaprino/daodan/pull/158) completa D04.6. La [PR #159](https://github.com/acaprino/daodan/pull/159) completa D05.2. Restano quattro verifiche sui moduli. Le correzioni di D04.7 sono nella [PR #142](https://github.com/acaprino/daodan/pull/142). D04.8 applica la definizione di modulo del proprietario. In W6 resta da verificare la prova indipendente dei due casi di D17.1. D17.2 deve poi produrre e verificare i rapporti prima che partano D17.3 e D17.4.
 
@@ -217,7 +217,7 @@ I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine de
 | 48 | D20.2 Recuperare una risposta non valida | W4 | correzione | D20.1 |  | Fatta · PR #160 |
 | 49 | D09.2 Inventario allineato al confronto delle versioni | W5 | correzione | D04.3, D09.1, DR-D17 |  | Fatta · PR #167 |
 | 50 | D16.2 Formati scoperti nei canali protetti | W5 | correzione | D16.1 |  | Fatta · PR #162 |
-| 51 | D16.3 Confronto ripetuto sui progetti etichettati | W5 | verifica | D16.2 | Su richiesta |  |
+| 51 | D16.3 Confronto ripetuto sui progetti etichettati | W5 | verifica | D16.2 | Su richiesta | Fatta · 39/40, 0/159 falsi positivi |
 | 52 | D14.1 Continuità delle identità su revisioni reali | W5 | verifica | Nessuna |  | Fatta · PR #162 |
 | 53 | D14.2 Conflitti, note e fonti dopo una nuova analisi | W5 | correzione | D14.1 |  | Fatta |
 | 54 | D15.1 Compiti comparabili con e senza mappa | W5 | misura | Nessuna |  | Fatta · PR #162 |
@@ -476,7 +476,7 @@ Stato dell'area nel foglio: Parziale. Attività: 3, di cui 3 nel prodotto minimo
 | --- | --- | --- | --- | --- | --- |
 | 16 | D16.1 Cinque omissioni note dei segreti | W1 | misura | Nessuna | Fatta |
 | 50 | D16.2 Formati scoperti nei canali protetti | W5 | correzione | D16.1 | Fatta · PR #162 |
-| 51 | D16.3 Confronto ripetuto sui progetti etichettati | W5 | verifica | D16.2 | Da fare |
+| 51 | D16.3 Confronto ripetuto sui progetti etichettati | W5 | verifica | D16.2 | Fatta · 39/40, 0/159 falsi positivi |
 
 ### 17 Senior Review · `daodan-senior-review`
 
@@ -3048,7 +3048,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Sblocca | Cancello W3 |
 | Corsa a pagamento | Sì: l'attività è una corsa su Modal, parte solo su tua richiesta |
 | Stato al 20 dicembre | Da fare. |
-| Esito | In corso al 22 dicembre 2026. La [ripetizione a 7c1df4cbe](../../../benchmarks/minimum-product/pilot.md#d074--control-without-a-model) conserva le due suite su 15 e l’avvio di Healthchecks su 6. La [ripetizione a d65cf24f](../../../benchmarks/minimum-product/pilot.md#repetition-on-wsl-2-at-d65cf24f-on-22-december-2026), dopo la [PR #170](https://github.com/acaprino/daodan/pull/170), aggiunge l’interfaccia di Paperless, che risponde con HTTP 200, e non perde nulla. Il suo modulo resta non verificato perché la suite e2e chiede `uv` e il backend Python. Resta da decidere se questo avvio basta a chiudere l’attività. Di Alacritty è provata l’apertura della finestra, manca l’interazione. Il confronto separato conserva tracce per 9 chiamate su 20. |
+| Esito | In corso al 22 dicembre 2026. Il [confronto delle quattro prove](../../../benchmarks/minimum-product/pilot.md#d074--independent-comparison-of-the-saved-starts) conferma il recupero della risposta HTTP di Paperless nella [PR #170](https://github.com/acaprino/daodan/pull/170). Due suite su 15 e due risposte su 6, senza perdite. Solo Healthchecks ha anche lo stato `ready`. La suite browser di Paperless richiede `uv` e il backend Python. La [prova desktop separata](../../../benchmarks/minimum-product/pilot.md#supplementary-desktop-check) mostra una pressione registrata per NormCap e nessuna per Alacritty. Rimane da provare un avvio verificato in più nel profilo originale. Tracce per 9 chiamate su 20, zero false certezze. |
 | Nel foglio Jira | Sì: livello 4, priorità High |
 
 **Obiettivo.** Dimostrare sul pilota che le correzioni di W3 recuperano avvii e non ne perdono.
@@ -3640,6 +3640,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Sblocca | D28.5 |
 | Corsa a pagamento | Possibile: i test con Kiri vero girano su Modal, solo su tua richiesta |
 | Stato al 20 dicembre | Da fare. |
+| Esito | Fatta il 22 dicembre 2026. [Confronto sugli 80 progetti](../../../benchmarks/secret-detection/README.md#d163--detection-after-the-key-store-change-22-december-2026). Da 36 a 39 gruppi su 40 grazie a tre archivi PKCS#12. Il gruppo residuo duplica un valore già trovato. Nessun falso positivo sui 159 valori innocui. Tempo mediano di 0,325 s per progetto. |
 | Nel foglio Jira | Sì: livello 3, priorità High |
 
 **Obiettivo.** Sapere se D16.2 ha migliorato il rilevamento senza aggiungere falsi positivi.
@@ -3670,8 +3671,8 @@ Chiudi con: numeri, comando usato o da lanciare, ciò che non hai verificato, st
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Il README riporta prima e dopo sui 40 gruppi e sui 159 innocui, il costo e le cause residue
-- [ ] Ogni nuovo falso positivo ha una riga con la causa
+- [x] Il README riporta prima e dopo sui 40 gruppi e sui 159 innocui, il costo e le cause residue
+- [x] Ogni nuovo falso positivo ha una riga con la causa
 
 **Scheda originale del foglio Jira.** Titolo: Ripetere il confronto sui progetti etichettati. Bloccata da: D16.2. Sblocca: Nessuna.
 

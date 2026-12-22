@@ -2480,6 +2480,229 @@
       "why": "No debug configuration is committed; Delve (dlv debug) is the standard debugger for Go programs.",
       "what": "Starts the Go monitoring agent under Delve.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "build-and-push-cloud-image",
+        "step": 4
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy.yml:39",
+      "has": "docker/build-push-action@v7",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "build-and-push-schedule-image",
+        "step": 4
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy.yml:77",
+      "has": "docker/build-push-action@v7",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "build-and-push-server-image",
+        "step": 4
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy.yml:111",
+      "has": "docker/build-push-action@v7",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "docker-amd",
+        "step": 6
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/dokploy.yml:51",
+      "has": "docker/build-push-action@v7",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "docker-arm",
+        "step": 6
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/dokploy.yml:94",
+      "has": "docker/build-push-action@v7",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3",
+        "job": "generate-release",
+        "step": 4,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/dokploy.yml:180",
+      "has": "softprops/action-gh-release@v3",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "docker-amd",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/monitoring.yml:44",
+      "has": "docker/build-push-action@v7",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "docker-arm",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/monitoring.yml:81",
+      "has": "docker/build-push-action@v7",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "file": "apps/dokploy/docker/push.sh",
+        "command": "docker buildx build"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/dokploy/docker/push.sh:11",
+      "has": "docker buildx build",
+      "what": "Build and push the container image with Buildx from the script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "file": "apps/dokploy/docker/push.sh",
+        "command": "docker buildx build"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/dokploy/docker/push.sh:15",
+      "has": "docker buildx build",
+      "what": "Build and push the container image with Buildx from the script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "apps/dokploy",
+      "root": "apps/dokploy",
+      "argv": [
+        "pnpm",
+        "run",
+        "docker:push"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/dokploy/package.json:36",
+      "has": "\"docker:push\"",
+      "what": "Run the image push script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "apps/dokploy",
+      "root": "apps/dokploy",
+      "argv": [
+        "pnpm",
+        "run",
+        "docker:push:canary"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/dokploy/package.json:38",
+      "has": "\"docker:push:canary\"",
+      "what": "Run the image push script with the canary selector.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3973,6 +4196,25 @@
       "default_in": "packages/server/src/constants/index.ts:44",
       "set_in": [],
       "what": "Maximum multipart upload size in bytes accepted by /api/[...trpc] (default 1 GB)."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/dokploy.yml:190",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/dokploy.yml:190",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [

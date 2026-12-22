@@ -546,6 +546,26 @@
       "why": "ZLS is a single local executable; building and launching ./zig-out/bin/zls starts the whole language server.",
       "what": "Builds and starts the whole ZLS language server process over stdio.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "zls",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "s3cmd",
+        "job": "deploy",
+        "step": 7,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/artifacts.yml:76",
+      "has": "s3cmd",
+      "what": "Upload the distribution archive to object storage.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -753,6 +773,44 @@
         }
       ],
       "what": "API token used with HTTP Basic auth when posting release metadata to https://releases.zigtools.org/v1/zls/publish."
+    },
+    {
+      "name": "R2_ACCESS_KEY_ID",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/artifacts.yml:78",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/artifacts.yml:78",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "R2_SECRET_ACCESS_KEY",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/artifacts.yml:79",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/artifacts.yml:79",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [],

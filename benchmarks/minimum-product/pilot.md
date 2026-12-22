@@ -429,3 +429,64 @@ The five VMs took 2,892.2 seconds, 2,772.6 of them in Kiri, against 2,959.8 and 
 ```sh
 uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/pilot.py --out <folder> --groups base-1
 ```
+
+## D07.4 · Independent comparison of the saved starts
+
+The [replay](test_pilot_comparison.py) checks both repeats against the original baseline
+and the last pre-fix control. It compares all five pins, ready modules, successful test
+commands and observer receipts by identity. This catches a loss even when a new success
+keeps the count unchanged. Two commands that pass the same Angular suite still earn
+one objective.
+
+| Observation | Original | Pre-fix control | WSL 2 | Modal |
+| --- | ---: | ---: | ---: | ---: |
+| Required suites passed | 1/15 | 2/15 | 2/15 | 2/15 |
+| Starts with the required response or interaction | 1/6 | 1/6 | 2/6 | 2/6 |
+| Of those, also verified by Daodan | 1/6 | 1/6 | 1/6 | 1/6 |
+
+The [two comparisons passed](https://modal.com/apps/alfio-caprino/main/ap-JDoeFLkl5E8YCCFWMbDwRT).
+Paperless gained an HTTP 200 on the same UI command on both platforms. Its e2e check
+still fails. Healthchecks answers HTTP 400, which proves a response without establishing
+health. The [verification rule](../../docs/adr/2026-12-18-try-a-modules-start-whatever-its-tests-say.md)
+keeps the Paperless launch unverified. Alacritty has the opposite gap. Its module is
+ready, but the window lacks an interaction in these runs. The [W3 pilot target](README.md#decision-rule)
+requires each of the five projects to meet its applicable objectives. All five still have
+at least one outstanding objective.
+
+```sh
+modal run tests/modal_pytest.py --args 'benchmarks/minimum-product/test_pilot_comparison.py -q'
+```
+
+### Supplementary desktop check
+
+The original `base-1` runs use `explore=false`. A passive window reading cannot establish
+a successful interaction. Keep the same pins, suite checks and model settings for the two
+observed windows. Enable exploration only in this separate check. Require an action and
+a response in the same visit. Seeing a control or losing a window cannot prove success.
+No receipt from this check changes the original counts.
+
+```sh
+KIRI_EXPLORE=1 uv run --no-project --with 'modal[api-proxy-support]' python -B benchmarks/module-runtime/pilot.py --out <folder> --groups base-1 --only normcap,alacritty
+```
+
+[Run at `948be8406`](https://modal.com/apps/alfio-caprino/main/ap-0Ojns12csiZRJOJcT1jE08) · [Two receipts](results/pilot-2026-12-22-desktop.json)
+
+| Window | Evidence from the same visit | Verification |
+| --- | --- | --- |
+| NormCap | Open after 3 s. Five elements, two actionable controls. One “Show Menu” press succeeded and the recorder linked calls in its interval. | The module check exited 1. The launch stays `not_verified`. No visual assertion about the menu. |
+| Alacritty | Open after 11 s. No accessible control, no press. | 267 workspace tests passed. Daodan reports `ready`. D07.1 still lacks interaction evidence. |
+
+The [desktop driver](../../daodan/core/dynamic/app.py) only presses controls under the Python
+window recorder. Turning on exploration cannot supply Rust interaction evidence by itself.
+The two VMs took 744.7 seconds in total, including 667.6 seconds in Kiri. No model was called.
+
+**Decision.** Leave D07.4 open. The extra response is a recovered start. The comparable
+runs still lack an additional launch that has both its surface evidence and a verified
+module. The supplementary run shows why a window alone would overstate coverage.
+
+### Reference refresh in PR #180
+
+The [replay after the refresh](https://modal.com/apps/alfio-caprino/main/ap-L1k5CofneQr2x7QW4w5nnN)
+kept all 101 numbered target rows, including the proposal. Each number still refers to the same
+case, commit, module, root, kind, program, source and grade. The same run checked the saved W4
+flows against the reference routes and the D16.3 sample against its original totals.

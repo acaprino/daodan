@@ -152,7 +152,9 @@
         "lodash",
         "eslint",
         "prettier",
-        "husky"
+        "husky",
+        "react-dom",
+        "lint-staged"
       ],
       "start": {
         "command": "vite",

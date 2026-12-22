@@ -309,6 +309,37 @@
         ".github/workflows/build-ui.yml:1",
         ".github/workflows/build-seconv.yml:1"
       ]
+    },
+    {
+      "name": "Mistral AI OCR",
+      "registry": "mistralai",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/ui/Features/Ocr/Engines/MistralOcr.cs:55"
+      ],
+      "used_by": [
+        "src/ui/Features/Ocr/Engines/MistralOcr.cs:55"
+      ]
+    },
+    {
+      "name": "Crisp Embed OCR",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/ui/Features/Ocr/Engines/CrispEmbedOcr.cs:201"
+      ],
+      "used_by": [
+        "src/ui/Features/Ocr/Engines/CrispEmbedOcr.cs:201"
+      ]
+    },
+    {
+      "name": "llama.cpp server",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/libuilogic/LlamaCpp/LlamaCppServerManager.cs:1283"
+      ],
+      "used_by": [
+        "src/libuilogic/LlamaCpp/LlamaCppServerManager.cs:1283"
+      ]
     }
   ],
   "entry_points": {
@@ -342,7 +373,26 @@
     ]
   },
   "routes": [],
-  "external_calls": [],
+  "external_calls": [
+    {
+      "caller": "src/ui/Features/Ocr/Engines/MistralOcr.cs:55",
+      "to": "Mistral AI OCR",
+      "kind": "http",
+      "what": "Submit subtitle images for optical character recognition"
+    },
+    {
+      "caller": "src/ui/Features/Ocr/Engines/CrispEmbedOcr.cs:201",
+      "to": "Crisp Embed OCR",
+      "kind": "http",
+      "what": "Send an OCR request to the loopback server"
+    },
+    {
+      "caller": "src/libuilogic/LlamaCpp/LlamaCppServerManager.cs:1283",
+      "to": "llama.cpp server",
+      "kind": "http",
+      "what": "Probe the health of the local llama.cpp server"
+    }
+  ],
   "stores": {
     "Subtitle documents": {
       "kind": "local text and subtitle formats",

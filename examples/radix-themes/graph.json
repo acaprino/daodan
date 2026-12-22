@@ -13,7 +13,9 @@
       ],
       "technologies": [
         "pnpm",
-        "Turborepo"
+        "Turborepo",
+        "prettier",
+        "typescript"
       ],
       "runnable": false,
       "description": "pnpm and Turborepo workspace root that builds, lints and tests the package and the playground.",
@@ -32,7 +34,11 @@
       ],
       "technologies": [
         "Next.js",
-        "Playwright"
+        "Playwright",
+        "react",
+        "react-dom",
+        "eslint",
+        "typescript"
       ],
       "runnable": false,
       "description": "Next.js playground that renders the Radix Themes components and their variants for development and the Playwright visual regression suite.",
@@ -52,7 +58,11 @@
       "technologies": [
         "React",
         "esbuild",
-        "PostCSS"
+        "PostCSS",
+        "react-dom",
+        "eslint",
+        "stylelint",
+        "typescript"
       ],
       "runnable": false,
       "description": "React component library with its CSS themes, tokens and layout utilities, built with esbuild and PostCSS.",
@@ -68,6 +78,18 @@
       "kind": "dependency",
       "at": "apps/playground/package.json:17",
       "via": "workspace-dependency"
+    },
+    {
+      "from": "monorepo",
+      "to": "playground",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:2"
+    },
+    {
+      "from": "monorepo",
+      "to": "@radix-ui/themes",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:3"
     }
   ],
   "externals": [],

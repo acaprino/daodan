@@ -25,13 +25,22 @@
    "members": [
     "src/Files.App/Program.cs",
     "src/Files.App/App.xaml.cs",
-    "src/Files.App/Package.appxmanifest"
+    "src/Files.App/Package.appxmanifest",
+    "src/Files.App/Utils/Git/GitHelpers.cs"
    ],
    "what": "WinUI application entry and Windows activation.",
    "proof": [
     {
      "at": "src/Files.App/Program.cs:153",
      "has": "Application.Start"
+    },
+    {
+     "at": "src/Files.App/Utils/Git/GitHelpers.cs:142",
+     "has": "RequireGitAuthenticationAsync"
+    },
+    {
+     "at": "src/Files.App/Utils/Git/GitHelpers.cs:486",
+     "has": "CredentialsHelpers.SavePassword"
     }
    ],
    "inside": "Files"
@@ -59,7 +68,8 @@
    "members": [
     "src/Files.App.Server/Program.cs",
     "src/Files.App.Server/Services",
-    "src/Files.App.Server/Settings"
+    "src/Files.App.Server/Settings",
+    "src/Files.App.Server/Catalogs/UpdateCatalog.cs"
    ],
    "what": "Out-of-process WinRT service activates managed components and persists per-package settings.",
    "proof": [
@@ -166,6 +176,37 @@
     {
      "at": "src/Files.App/ViewModels/ShellViewModel.cs:2470",
      "has": "FindFirstFileExFromAppSafe"
+    }
+   ]
+  },
+  {
+   "name": "GitHub OAuth device authorization",
+   "type": "autenticazione",
+   "position": "external",
+   "family": "provider",
+   "role": "Git credentials",
+   "mode": "OAuth device authorization",
+   "what": "GitHub issues a user code and returns an access token after approval.",
+   "proof": [
+    {
+     "at": "src/Files.App/Utils/Git/GitHelpers.cs:410",
+     "has": "github.com/login/device/code"
+    }
+   ],
+   "registry": "github.oauth"
+  },
+  {
+   "name": "Files release notes",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "release notes availability",
+   "mode": "HTTP GET",
+   "what": "The Files website hosts version-specific release notes.",
+   "proof": [
+    {
+     "at": "src/Files.App.Server/Catalogs/UpdateCatalog.cs:89",
+     "has": "files.community"
     }
    ]
   }
@@ -375,12 +416,121 @@
      "what": "Records interaction test results and diagnostics"
     }
    ]
+  },
+  {
+   "name": "Authorize Git access with a GitHub device code",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Files desktop app",
+    "GitHub OAuth device authorization",
+    "Windows user"
+   ],
+   "entries": [
+    {
+     "node": "Files desktop app",
+     "kind": "messaggio",
+     "what": "A Git operation reports an authorization error."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Files desktop app",
+     "what": "The credential helper saves the approved token for later Git operations."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Files desktop app",
+     "to": "GitHub OAuth device authorization",
+     "kind": "chiama",
+     "data": "Request a device code for Git authentication",
+     "cite": "src/Files.App/Utils/Git/GitHelpers.cs:410",
+     "has": "github.com/login/device/code"
+    },
+    {
+     "from": "GitHub OAuth device authorization",
+     "to": "Files desktop app",
+     "kind": "trasferisce",
+     "data": "User code to show in the login dialog",
+     "cite": "src/Files.App/Utils/Git/GitHelpers.cs:433",
+     "has": "userCode ="
+    },
+    {
+     "from": "Files desktop app",
+     "to": "Windows user",
+     "kind": "trasferisce",
+     "data": "Display the code and authorization instructions",
+     "cite": "src/Files.App/Utils/Git/GitHelpers.cs:439",
+     "has": "GitHubLoginDialogViewModel(userCode"
+    },
+    {
+     "from": "Files desktop app",
+     "to": "GitHub OAuth device authorization",
+     "kind": "chiama",
+     "data": "Poll for approval until cancellation or expiration",
+     "cite": "src/Files.App/Utils/Git/GitHelpers.cs:449",
+     "has": "github.com/login/oauth/access_token"
+    },
+    {
+     "from": "GitHub OAuth device authorization",
+     "to": "Files desktop app",
+     "kind": "trasferisce",
+     "data": "Access token on successful authorization",
+     "cite": "src/Files.App/Utils/Git/GitHelpers.cs:480",
+     "has": "token = loginJsonContent"
+    }
+   ]
+  },
+  {
+   "name": "Check for release notes for the installed version",
+   "area": "integrazioni esterne",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Files COM server",
+    "Files release notes"
+   ],
+   "entries": [
+    {
+     "node": "Files COM server",
+     "kind": "comando",
+     "what": "The update catalog refreshes the cached release notes status."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Files COM server",
+     "what": "Records whether the release notes page is available."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Files COM server",
+     "to": "Files release notes",
+     "kind": "chiama",
+     "data": "Request the page for the installed package version",
+     "cite": "src/Files.App.Server/Catalogs/UpdateCatalog.cs:89",
+     "has": "files.community"
+    },
+    {
+     "from": "Files release notes",
+     "to": "Files COM server",
+     "kind": "trasferisce",
+     "data": "HTTP success status indicating whether a page is available",
+     "cite": "src/Files.App.Server/Catalogs/UpdateCatalog.cs:90",
+     "has": "response.IsSuccessStatusCode"
+    }
+   ]
   }
  ],
  "areas": [
   {
    "name": "accesso e identità",
-   "present": false
+   "present": true
   },
   {
    "name": "funzioni principali",
@@ -396,7 +546,7 @@
   },
   {
    "name": "integrazioni esterne",
-   "present": false
+   "present": true
   },
   {
    "name": "comunicazioni",
@@ -485,8 +635,8 @@
  ],
  "gaps": [
   {
-   "what": "External services and Windows integrations",
-   "why": "The reference covers the local file manager, preference storage, Windows packaging and tests. Optional provider integrations are outside these flows."
+   "what": "Other Windows and cloud integrations",
+   "why": "The service flows cover GitHub device authorization and release notes. Other optional providers are outside this map."
   },
   {
    "what": "Test UI controls gallery",

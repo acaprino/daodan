@@ -351,7 +351,7 @@
    "name": "Run CLI tests",
    "area": "esercizio",
    "types": [
-    "funzionale"
+    "devops"
    ],
    "nodes": [
     "Developer",

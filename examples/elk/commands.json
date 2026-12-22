@@ -1234,6 +1234,25 @@
       "what": "Builds the image from this source and starts the whole of Elk (app, /api routes, service worker) in one container, with ./elk-storage as the data folder.",
       "note": "The README writes the command; the compose file has no command of its own. The documentation site is not started: it is a separate site. Elk loads properly only behind HTTPS, which the container does not give (README.md:39).",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+        "job": "build",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker.yml:48",
+      "has": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+      "what": "Build and push the container image when the workflow enables publishing.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

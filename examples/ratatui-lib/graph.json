@@ -27,7 +27,8 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app showing an advanced implementation of Ratatui widgets.",
@@ -45,7 +46,9 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm",
+        "tokio"
       ],
       "runnable": false,
       "description": "Example terminal app that loads GitHub pull requests asynchronously and renders them with Ratatui.",
@@ -63,7 +66,8 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app demonstrating the Ratatui canvas widget.",
@@ -81,7 +85,8 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app demonstrating the Ratatui chart widget.",
@@ -99,7 +104,8 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app that demonstrates how to handle colors in Ratatui.",
@@ -117,7 +123,8 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app showing the full range of RGB colors the terminal can display.",
@@ -135,7 +142,8 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app for exploring Ratatui layout constraints interactively.",
@@ -153,7 +161,8 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app demonstrating Ratatui layout constraints.",
@@ -171,7 +180,8 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app showing how to write a custom Ratatui widget.",
@@ -189,7 +199,9 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "clap",
+        "crossterm"
       ],
       "runnable": false,
       "description": "The original Ratatui demo terminal app showing many widgets.",
@@ -207,7 +219,8 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Second Ratatui demo terminal app showcasing widgets and styling.",
@@ -225,7 +238,8 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app demonstrating Ratatui flex layouts.",
@@ -243,7 +257,8 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app demonstrating the Ratatui gauge widget.",
@@ -261,7 +276,8 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Minimal hello world terminal app built with Ratatui.",
@@ -279,7 +295,8 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app showing hyperlinks in Ratatui.",
@@ -297,7 +314,8 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app demonstrating the inline viewport.",
@@ -315,7 +333,8 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app demonstrating the resizable inline viewport.",
@@ -333,7 +352,10 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm",
+        "serde",
+        "serde-json"
       ],
       "runnable": false,
       "description": "Example terminal app that demonstrates input form focus handling.",
@@ -351,7 +373,8 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm"
       ],
       "runnable": false,
       "description": "A minimal example of a Ratatui application.",
@@ -369,7 +392,8 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app demonstrating text style modifiers.",
@@ -387,7 +411,8 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app that draws with mouse events.",
@@ -405,7 +430,8 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app showing how to restore the terminal on panic.",
@@ -423,7 +449,8 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app that demonstrates how to handle popups.",
@@ -459,7 +486,8 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app demonstrating the Ratatui scrollbar widget.",
@@ -477,7 +505,8 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app demonstrating the Ratatui table widget.",
@@ -495,7 +524,8 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app showing the Elm architecture with a table and a detail view.",
@@ -513,7 +543,8 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app implementing a todo list with Ratatui.",
@@ -531,7 +562,8 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app showing how to use tracing with Ratatui.",
@@ -549,7 +581,8 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app demonstrating text user input.",
@@ -567,7 +600,8 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app demonstrating 3D perspective projection in the terminal.",
@@ -585,7 +619,8 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example terminal app rendering weather data with the BarChart widget.",
@@ -603,7 +638,8 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Example showing how to store heterogeneous widgets in a container with WidgetRef.",
@@ -621,7 +657,8 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm"
       ],
       "runnable": false,
       "description": "Examples of state management patterns in Ratatui applications.",
@@ -639,7 +676,11 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "serde",
+        "crossterm",
+        "rstest",
+        "serde-json"
       ],
       "toolchains": [
         {
@@ -664,7 +705,9 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm",
+        "rstest"
       ],
       "runnable": false,
       "description": "A calendar widget for Ratatui terminal user interfaces.",
@@ -682,7 +725,10 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "serde",
+        "rstest",
+        "serde-json"
       ],
       "runnable": false,
       "description": "Core types and traits of Ratatui shared by widget and backend crates.",
@@ -700,7 +746,9 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "crossterm",
+        "rstest"
       ],
       "runnable": false,
       "description": "Crossterm backend for the Ratatui terminal UI library.",
@@ -790,7 +838,10 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "serde",
+        "crossterm",
+        "rstest"
       ],
       "runnable": false,
       "description": "The built-in widgets of Ratatui.",
@@ -808,7 +859,8 @@
         "rust"
       ],
       "technologies": [
-        "Rust"
+        "Rust",
+        "clap"
       ],
       "runnable": false,
       "description": "Development task runner of the repository for CI, linting, testing and docs.",
@@ -1367,6 +1419,270 @@
         "test"
       ],
       "via": "depends_on"
+    },
+    {
+      "from": ".",
+      "to": "advanced-widget-impl",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "async-github",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "canvas",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "chart",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "color-explorer",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "colors-rgb",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "constraint-explorer",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "constraints",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "custom-widget",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "demo",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "demo2",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "flex",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "gauge",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "hello-world",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "hyperlink",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "inline",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "inline-resizable",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "input-form",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "minimal",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "modifiers",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "mouse-drawing",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "panic",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "popup",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "release-header",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "scrollbar",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "table",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "table-detail-tea",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "todo-list",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "tracing",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "user-input",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "volatility-surface",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "weather",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "widget-ref-container",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "ratatui-state-examples",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "ratatui",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "ratatui-calendar",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "ratatui-core",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "ratatui-crossterm",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "ratatui-macros",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "ratatui-termina",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "ratatui-termion",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "ratatui-termwiz",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "ratatui-widgets",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "xtask",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
     }
   ],
   "externals": [

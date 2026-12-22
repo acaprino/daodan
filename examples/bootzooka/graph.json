@@ -214,7 +214,8 @@
         "prettier",
         "chokidar",
         "concurrently",
-        "yarn"
+        "yarn",
+        "react-dom"
       ],
       "start": {
         "command": "yarn start",

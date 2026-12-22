@@ -830,6 +830,25 @@
       },
       "what": "Builds the signed Release archive of the scheme Jellyfin, as an action of the lane beta.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "jellyfin-ios",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "bundle exec fastlane beta",
+        "job": "publish",
+        "step": 7
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-beta.yml:89",
+      "has": "bundle exec fastlane beta",
+      "what": "Build the beta and upload it only when requested by the workflow input.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1129,6 +1148,63 @@
         }
       ],
       "what": "The password of the signing certificate."
+    },
+    {
+      "name": "APP_STORE_KEY_ID_EXPO",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/publish-beta.yml:84",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-beta.yml:84",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "APP_STORE_ISSUER_ID",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/publish-beta.yml:85",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-beta.yml:85",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "APP_STORE_KEY_CONTENTS_EXPO",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/publish-beta.yml:86",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-beta.yml:86",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [

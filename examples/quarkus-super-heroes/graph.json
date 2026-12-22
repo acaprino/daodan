@@ -549,7 +549,8 @@
         "babel",
         "eslint",
         "jest",
-        "testing-library"
+        "testing-library",
+        "react-dom"
       ],
       "runnable": true,
       "description": "React single-page frontend where users start fights between a random hero and villain and see recent fights.",

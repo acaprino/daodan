@@ -477,7 +477,9 @@
    ],
    "used_by": [
     "app/models/agents/tumblr_likes_agent.rb::TumblrLikesAgent",
-    "app/models/agents/tumblr_publish_agent.rb::TumblrPublishAgent"
+    "app/models/agents/tumblr_publish_agent.rb::TumblrPublishAgent",
+    "lib/omniauth/strategies/tumblr.rb:53",
+    "lib/omniauth/strategies/tumblr.rb:65"
    ]
   },
   {
@@ -503,7 +505,8 @@
    ],
    "used_by": [
     "app/models/agents/raindrop_bookmarks_agent.rb::RaindropBookmarksAgent",
-    "app/models/agents/raindrop_publish_agent.rb::RaindropPublishAgent"
+    "app/models/agents/raindrop_publish_agent.rb::RaindropPublishAgent",
+    "lib/omniauth/strategies/raindrop.rb:35"
    ]
   },
   {
@@ -3047,6 +3050,24 @@
    "to": "docker-hub",
    "method": "GET",
    "what": "fetches Docker Hub pull_count JSON"
+  },
+  {
+   "caller": "lib/omniauth/strategies/raindrop.rb:35",
+   "to": "Raindrop.io",
+   "kind": "http",
+   "what": "Read the authenticated profile for the OmniAuth strategy"
+  },
+  {
+   "caller": "lib/omniauth/strategies/tumblr.rb:53",
+   "to": "Tumblr",
+   "kind": "http",
+   "what": "Read the authenticated Tumblr profile"
+  },
+  {
+   "caller": "lib/omniauth/strategies/tumblr.rb:65",
+   "to": "Tumblr",
+   "kind": "http",
+   "what": "Resolve the avatar URL for the OmniAuth profile"
   }
  ],
  "stores": {

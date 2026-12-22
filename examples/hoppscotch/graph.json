@@ -38,7 +38,8 @@
     "commitlint",
     "docker",
     "caddy",
-    "http-server"
+    "http-server",
+    "lint-staged"
    ],
    "note": "the virtual root of the pnpm workspace: it holds only the scripts that forward to the members (pnpm -r do-*), the container files and aio_run.mjs",
    "runnable": true,
@@ -62,7 +63,8 @@
     "lezer",
     "codemirror",
     "rollup",
-    "typescript"
+    "typescript",
+    "mochajs"
    ],
    "runnable": false,
    "description": "GraphQL language support for CodeMirror, from a Lezer grammar.",
@@ -99,7 +101,10 @@
     "vite",
     "tailwind",
     "tauri",
-    "axios"
+    "axios",
+    "eslint",
+    "postcss",
+    "typescript"
    ],
    "note": "the page of the Agent's window; the crate of the same name is the module with root packages/hoppscotch-agent/src-tauri",
    "runnable": true,
@@ -155,7 +160,13 @@
     "@nestjs/terminus",
     "@nestjs/throttler",
     "graphql-subscriptions",
-    "caddy"
+    "caddy",
+    "class-transformer",
+    "class-validator",
+    "dotenv",
+    "eslint",
+    "prettier",
+    "typescript"
    ],
    "runnable": true,
    "description": "NestJS back end of a self-hosted Hoppscotch: the GraphQL and REST API on PostgreSQL through Prisma.",
@@ -186,7 +197,9 @@
     "tsup",
     "vitest",
     "isolated-vm",
-    "zod"
+    "zod",
+    "prettier",
+    "typescript"
    ],
    "runnable": true,
    "description": "Command line (hopp) that runs Hoppscotch collections and test scripts in CI environments.",
@@ -228,7 +241,17 @@
     "fp-ts",
     "axios",
     "vite-plugin-pages",
-    "vite-plugin-pwa"
+    "vite-plugin-pwa",
+    "dompurify",
+    "rollup",
+    "zod",
+    "dotenv",
+    "eslint",
+    "jsdom",
+    "postcss",
+    "prettier",
+    "sass",
+    "typescript"
    ],
    "runnable": false,
    "description": "Shared Vue code of the Hoppscotch app: components, pages, services and helpers that the web and desktop apps mount.",
@@ -249,7 +272,9 @@
    "technologies": [
     "zod",
     "verzod",
-    "vite"
+    "vite",
+    "typescript",
+    "lodash"
    ],
    "runnable": false,
    "description": "Data types, validations and migrations of Hoppscotch's public data structures.",
@@ -287,7 +312,13 @@
     "vite",
     "tailwind",
     "vitest",
-    "tauri"
+    "tauri",
+    "zod",
+    "eslint",
+    "jsdom",
+    "postcss",
+    "sass",
+    "typescript"
    ],
    "note": "the launcher page of the desktop app; the crate of the same name is the module with root packages/hoppscotch-desktop/src-tauri",
    "runnable": true,
@@ -402,7 +433,11 @@
     "chai",
     "acorn",
     "vite",
-    "vitest"
+    "vitest",
+    "lodash",
+    "eslint",
+    "prettier",
+    "typescript"
    ],
    "runnable": false,
    "description": "JavaScript sandboxes that run the external scripts of Hoppscotch clients.",
@@ -424,7 +459,9 @@
     "axios",
     "tauri",
     "vite",
-    "zod"
+    "zod",
+    "eslint",
+    "typescript"
    ],
    "runnable": false,
    "description": "Cross-platform runtime kernel for Hoppscotch's platform operations.",
@@ -462,7 +499,12 @@
     "axios",
     "vite-plugin-pages",
     "vite-plugin-pwa",
-    "caddy"
+    "caddy",
+    "zod",
+    "dotenv",
+    "eslint",
+    "postcss",
+    "typescript"
    ],
    "runnable": true,
    "description": "Self-hosted Hoppscotch web app, a Vue single-page app built with Vite.",
@@ -503,7 +545,11 @@
     "import-meta-env",
     "axios",
     "vite-plugin-pages",
-    "caddy"
+    "caddy",
+    "postcss",
+    "dotenv",
+    "sass",
+    "typescript"
    ],
    "runnable": true,
    "description": "Admin dashboard of a self-hosted Hoppscotch instance, a Vue single-page app.",
@@ -526,7 +572,8 @@
    "technologies": [
     "curl",
     "openssl",
-    "serde"
+    "serde",
+    "serde-json"
    ],
    "note": "a crate in the pnpm packages folder with no package.json; no other module depends on it",
    "runnable": false,
@@ -564,7 +611,11 @@
     "tauri-plugin-relay",
     "tauri-plugin-updater",
     "tauri-plugin-store",
-    "tauri-plugin-deep-link"
+    "tauri-plugin-deep-link",
+    "serde",
+    "serde-json",
+    "tracing",
+    "tempfile-rust"
    ],
    "note": "the Rust shell of the desktop app; same name as the npm module with root packages/hoppscotch-desktop",
    "runnable": true,
@@ -599,7 +650,11 @@
     "tauri-plugin-store",
     "tauri-plugin-updater",
     "tauri-plugin-autostart",
-    "tauri-plugin-single-instance"
+    "tauri-plugin-single-instance",
+    "serde",
+    "serde-json",
+    "tracing",
+    "tempfile-rust"
    ],
    "note": "the Rust core of the Agent; same name as the npm module with root packages/hoppscotch-agent",
    "runnable": true,
@@ -625,7 +680,8 @@
     "zip",
     "zstd",
     "blake3",
-    "serde"
+    "serde",
+    "serde-json"
    ],
    "runnable": false,
    "description": "Internal build helper: a command line that packs the built web app into a zip bundle with its manifest for the desktop app.",
@@ -652,7 +708,9 @@
    "technologies": [
     "curl",
     "openssl",
-    "serde"
+    "serde",
+    "serde-json",
+    "tracing"
    ],
    "note": "an in-repository copy: the Agent and the relay plugin take relay from GitHub by revision",
    "runnable": false,
@@ -683,7 +741,10 @@
     "reqwest",
     "zip",
     "blake3",
-    "ed25519-dalek"
+    "ed25519-dalek",
+    "serde",
+    "serde-json",
+    "tracing"
    ],
    "note": "an in-repository copy: the desktop crate takes the plugin from GitHub by revision; shares its root with the npm module @CuriousCorrelation/plugin-appload",
    "runnable": false,
@@ -710,7 +771,9 @@
    ],
    "technologies": [
     "tauri",
-    "relay"
+    "relay",
+    "serde",
+    "tracing"
    ],
    "note": "an in-repository copy; shares its root with the npm module @CuriousCorrelation/plugin-relay",
    "runnable": false,
@@ -1163,6 +1226,90 @@
     "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/package.json:14"
    ],
    "via": "file dependency"
+  },
+  {
+   "from": "hoppscotch-app",
+   "to": "@hoppscotch/codemirror-lang-graphql",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:2"
+  },
+  {
+   "from": "hoppscotch-app",
+   "to": "hoppscotch-agent@packages/hoppscotch-agent",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:2"
+  },
+  {
+   "from": "hoppscotch-app",
+   "to": "hoppscotch-backend",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:2"
+  },
+  {
+   "from": "hoppscotch-app",
+   "to": "@hoppscotch/cli",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:2"
+  },
+  {
+   "from": "hoppscotch-app",
+   "to": "@hoppscotch/common",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:2"
+  },
+  {
+   "from": "hoppscotch-app",
+   "to": "@hoppscotch/data",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:2"
+  },
+  {
+   "from": "hoppscotch-app",
+   "to": "hoppscotch-desktop@packages/hoppscotch-desktop",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:2"
+  },
+  {
+   "from": "hoppscotch-app",
+   "to": "@CuriousCorrelation/plugin-appload",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:2"
+  },
+  {
+   "from": "hoppscotch-app",
+   "to": "tauri-app@packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:2"
+  },
+  {
+   "from": "hoppscotch-app",
+   "to": "@CuriousCorrelation/plugin-relay",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:2"
+  },
+  {
+   "from": "hoppscotch-app",
+   "to": "@hoppscotch/js-sandbox",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:2"
+  },
+  {
+   "from": "hoppscotch-app",
+   "to": "@hoppscotch/kernel",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:2"
+  },
+  {
+   "from": "hoppscotch-app",
+   "to": "@hoppscotch/selfhost-web",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:2"
+  },
+  {
+   "from": "hoppscotch-app",
+   "to": "hoppscotch-sh-admin",
+   "kind": "workspace-member",
+   "at": "pnpm-workspace.yaml:2"
   }
  ],
  "externals": [

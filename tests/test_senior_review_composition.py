@@ -52,7 +52,7 @@ class CatalogTest(unittest.TestCase):
     def test_catalog_matches_catalog_toml_and_feeds_review_roster(self):
         catalog = composition.load_catalog(PLUGIN_ROOT)
         entries = {row["id"]: row for row in catalog["entries"]}
-        self.assertEqual(len(entries), 84)
+        self.assertEqual(len(entries), 85)
         self.assertEqual(entries["senior-review:accessibility-auditor"]["members"],
                          ["senior-review:accessible-navigation-auditor", "senior-review:accessible-perception-auditor"])
         self.assertEqual(entries["senior-review:authorization-auditor"]["file"], "roles/authorization-auditor.md")
@@ -299,7 +299,7 @@ class CliTest(unittest.TestCase):
             cat = subprocess.run([sys.executable, "-m", "daodan.core.composition", "catalog", "--out", str(root / "catalog.json")],
                                  cwd=SCRIPTS.parents[1], capture_output=True, text=True)
             self.assertEqual(cat.returncode, 0, cat.stderr)
-            self.assertEqual(json.loads(cat.stdout)["entries"], 84)
+            self.assertEqual(json.loads(cat.stdout)["entries"], 85)
 
 
 CODE = "senior-review:code-auditor"

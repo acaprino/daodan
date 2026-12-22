@@ -2614,6 +2614,79 @@
       },
       "what": "Runs the docs data compiler under the VS Code Node debugger.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "deploy:site"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:18",
+      "has": "\"deploy:site\"",
+      "what": "Publish the site directory with gh-pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "./scripts/publish-npm-semver-tagged"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/config.yml:269",
+      "has": "./scripts/publish-npm-semver-tagged",
+      "what": "Publish packages selected by their version tags from the CircleCI job.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "circleci",
+        "type": "run",
+        "command": "./scripts/publish-npm-semver-tagged"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/circle-publish-npm:26",
+      "has": "pnpm publish",
+      "what": "Publish each selected package to npm using the next tag in the current package directory.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "command": "pnpm publish"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/circle-publish-npm:28",
+      "has": "pnpm publish",
+      "what": "Publish each selected package to npm using the default tag in the current package directory.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "command": "pnpm publish"
+      }
     }
   ],
   "environment": [
@@ -2972,8 +3045,8 @@
     {
       "class": "other_kind",
       "unit": "@blueprintjs/root",
-      "what": "lint, lint-fix, format, format-check, clean, verify (compile, dist, test, lint, format-check), copy:ci-config, copy:docs-app, copy:landing-app, copy:storybook, site:clean, deploy:site; CI: pnpm dedupe --check, pnpm store prune, pnpm format-check, pnpm lint, the test:typeCheck shard, the policy file validation, scripts/pack-npm, scripts/publish-npm-semver-tagged; lint-staged from .husky/pre-commit; scripts/revert-lerna-publish",
-      "why": "lint, format, type check, aggregate verification, packaging and release commands, none of the five kinds"
+      "what": "lint, lint-fix, format, format-check, clean, verify (compile, dist, test, lint, format-check), copy:ci-config, copy:docs-app, copy:landing-app, copy:storybook, site:clean; CI: pnpm dedupe --check, pnpm store prune, pnpm format-check, pnpm lint, the test:typeCheck shard, the policy file validation, scripts/pack-npm; lint-staged from .husky/pre-commit; scripts/revert-lerna-publish",
+      "why": "Local tooling, maintenance and checks."
     },
     {
       "class": "other_kind",

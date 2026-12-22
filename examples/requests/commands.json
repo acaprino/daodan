@@ -111,6 +111,59 @@
       "what": "Builds the source distribution and wheel in dist.",
       "in_daodan": "not measured",
       "note": "CI sets SOURCE_DATE_EPOCH from the Git commit timestamp."
+    },
+    {
+      "kind": "deploys",
+      "unit": "requests",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "pypa/gh-action-pypi-publish@cef221092ed1bacb1cc03d23a2d87d1d172e277b",
+        "job": "publish",
+        "step": 2,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:70",
+      "has": "pypa/gh-action-pypi-publish@cef221092ed1bacb1cc03d23a2d87d1d172e277b",
+      "what": "Publish the Python distributions to a package index.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "requests",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "pypa/gh-action-pypi-publish@cef221092ed1bacb1cc03d23a2d87d1d172e277b",
+        "job": "publish-test-pypi",
+        "step": 2,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:92",
+      "has": "pypa/gh-action-pypi-publish@cef221092ed1bacb1cc03d23a2d87d1d172e277b",
+      "what": "Publish the Python distributions to a package index.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "requests",
+      "root": ".",
+      "argv": [
+        "make",
+        "publish"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:20",
+      "has": "publish:",
+      "what": "Build and upload distributions using Twine.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [],

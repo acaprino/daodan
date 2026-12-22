@@ -16,7 +16,14 @@
         "React",
         "Vite",
         "Tauri webview",
-        "Tesseract.js"
+        "Tesseract.js",
+        "i18next",
+        "react-dom",
+        "reactrouterdom",
+        "postcss",
+        "prettier",
+        "tailwind",
+        "typescript"
       ],
       "runnable": true,
       "description": "React and Vite front end of Pot, shown in the Tauri window.",
@@ -38,7 +45,10 @@
       "technologies": [
         "Tauri",
         "tiny_http",
-        "screenshots"
+        "screenshots",
+        "serde",
+        "serde-json",
+        "reqwest"
       ],
       "runnable": true,
       "description": "Tauri shell of Pot: the native window, its local HTTP server and screenshots.",
@@ -71,6 +81,119 @@
       "type": "servizio o API",
       "used_by": [
         "src-tauri/src/system_ocr.rs:46"
+      ]
+    },
+    {
+      "name": "Eudic",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/services/collection/eudic/index.jsx:13"
+      ],
+      "used_by": [
+        "src/services/collection/eudic/index.jsx:13",
+        "src/services/collection/eudic/index.jsx:32",
+        "src/services/collection/eudic/index.jsx:55"
+      ]
+    },
+    {
+      "name": "Bing Dictionary",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/services/translate/bing_dict/index.jsx:21"
+      ],
+      "used_by": [
+        "src/services/translate/bing_dict/index.jsx:21"
+      ]
+    },
+    {
+      "name": "ChatGLM",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/services/translate/chatglm/index.jsx:52"
+      ],
+      "used_by": [
+        "src/services/translate/chatglm/index.jsx:52"
+      ]
+    },
+    {
+      "name": "Pot API",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/services/translate/ecdict/index.jsx:4"
+      ],
+      "used_by": [
+        "src/services/translate/ecdict/index.jsx:4",
+        "src/window/Config/pages/Backup/utils/aliyun.jsx:164"
+      ]
+    },
+    {
+      "name": "Baidu Translate",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/utils/lang_detect.js:32"
+      ],
+      "used_by": [
+        "src/utils/lang_detect.js:32"
+      ]
+    },
+    {
+      "name": "Tencent Translate",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/utils/lang_detect.js:72"
+      ],
+      "used_by": [
+        "src/utils/lang_detect.js:72"
+      ]
+    },
+    {
+      "name": "Google Translate",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/utils/lang_detect.js:117"
+      ],
+      "used_by": [
+        "src/utils/lang_detect.js:117"
+      ]
+    },
+    {
+      "name": "NiuTrans",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/utils/lang_detect.js:173"
+      ],
+      "used_by": [
+        "src/utils/lang_detect.js:173"
+      ]
+    },
+    {
+      "name": "Yandex Translate",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/utils/lang_detect.js:215"
+      ],
+      "used_by": [
+        "src/utils/lang_detect.js:215"
+      ]
+    },
+    {
+      "name": "Aliyun Drive",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/window/Config/pages/Backup/utils/aliyun.jsx:16"
+      ],
+      "used_by": [
+        "src/window/Config/pages/Backup/utils/aliyun.jsx:16",
+        "src/window/Config/pages/Backup/utils/aliyun.jsx:32",
+        "src/window/Config/pages/Backup/utils/aliyun.jsx:73",
+        "src/window/Config/pages/Backup/utils/aliyun.jsx:96",
+        "src/window/Config/pages/Backup/utils/aliyun.jsx:121",
+        "src/window/Config/pages/Backup/utils/aliyun.jsx:141",
+        "src/window/Config/pages/Backup/utils/aliyun.jsx:189",
+        "src/window/Config/pages/Backup/utils/aliyun.jsx:213",
+        "src/window/Config/pages/Backup/utils/aliyun.jsx:244",
+        "src/window/Config/pages/Backup/utils/aliyun.jsx:278",
+        "src/window/Config/pages/Backup/utils/aliyun.jsx:306"
       ]
     }
   ],
@@ -184,6 +307,144 @@
       "kind": "Windows OCR API",
       "what": "Recognize a cropped bitmap with the selected language.",
       "at": "src-tauri/src/system_ocr.rs:46"
+    },
+    {
+      "caller": "src/services/collection/eudic/index.jsx:13",
+      "to": "Eudic",
+      "kind": "http",
+      "what": "Check word collection categories"
+    },
+    {
+      "caller": "src/services/collection/eudic/index.jsx:32",
+      "to": "Eudic",
+      "kind": "http",
+      "what": "Create a missing collection category"
+    },
+    {
+      "caller": "src/services/collection/eudic/index.jsx:55",
+      "to": "Eudic",
+      "kind": "http",
+      "what": "Add the selected word to the collection"
+    },
+    {
+      "caller": "src/services/translate/bing_dict/index.jsx:21",
+      "to": "Bing Dictionary",
+      "kind": "http",
+      "what": "Look up a term in the Bing dictionary"
+    },
+    {
+      "caller": "src/services/translate/chatglm/index.jsx:52",
+      "to": "ChatGLM",
+      "kind": "http",
+      "what": "Translate text using the configured ChatGLM model"
+    },
+    {
+      "caller": "src/services/translate/ecdict/index.jsx:4",
+      "to": "Pot API",
+      "kind": "http",
+      "what": "Query the ECDICT dictionary"
+    },
+    {
+      "caller": "src/window/Config/pages/Backup/utils/aliyun.jsx:164",
+      "to": "Pot API",
+      "kind": "http",
+      "what": "Exchange Aliyun Drive authorization through the Pot service"
+    },
+    {
+      "caller": "src/utils/lang_detect.js:32",
+      "to": "Baidu Translate",
+      "kind": "http",
+      "what": "Detect the source language before translation"
+    },
+    {
+      "caller": "src/utils/lang_detect.js:72",
+      "to": "Tencent Translate",
+      "kind": "http",
+      "what": "Detect the source language before translation"
+    },
+    {
+      "caller": "src/utils/lang_detect.js:117",
+      "to": "Google Translate",
+      "kind": "http",
+      "what": "Detect the source language before translation"
+    },
+    {
+      "caller": "src/utils/lang_detect.js:173",
+      "to": "NiuTrans",
+      "kind": "http",
+      "what": "Detect the source language before translation"
+    },
+    {
+      "caller": "src/utils/lang_detect.js:215",
+      "to": "Yandex Translate",
+      "kind": "http",
+      "what": "Detect the source language before translation"
+    },
+    {
+      "caller": "src/window/Config/pages/Backup/utils/aliyun.jsx:16",
+      "to": "Aliyun Drive",
+      "kind": "http",
+      "what": "Finalize the backup upload"
+    },
+    {
+      "caller": "src/window/Config/pages/Backup/utils/aliyun.jsx:32",
+      "to": "Aliyun Drive",
+      "kind": "http",
+      "what": "List backups"
+    },
+    {
+      "caller": "src/window/Config/pages/Backup/utils/aliyun.jsx:73",
+      "to": "Aliyun Drive",
+      "kind": "http",
+      "what": "Delete a backup"
+    },
+    {
+      "caller": "src/window/Config/pages/Backup/utils/aliyun.jsx:96",
+      "to": "Aliyun Drive",
+      "kind": "http",
+      "what": "Request a sign-in QR code"
+    },
+    {
+      "caller": "src/window/Config/pages/Backup/utils/aliyun.jsx:121",
+      "to": "Aliyun Drive",
+      "kind": "http",
+      "what": "Check QR sign-in status"
+    },
+    {
+      "caller": "src/window/Config/pages/Backup/utils/aliyun.jsx:141",
+      "to": "Aliyun Drive",
+      "kind": "http",
+      "what": "Read account information"
+    },
+    {
+      "caller": "src/window/Config/pages/Backup/utils/aliyun.jsx:189",
+      "to": "Aliyun Drive",
+      "kind": "http",
+      "what": "Resolve the drive identifier"
+    },
+    {
+      "caller": "src/window/Config/pages/Backup/utils/aliyun.jsx:213",
+      "to": "Aliyun Drive",
+      "kind": "http",
+      "what": "Create a backup directory"
+    },
+    {
+      "caller": "src/window/Config/pages/Backup/utils/aliyun.jsx:244",
+      "to": "Aliyun Drive",
+      "kind": "http",
+      "what": "Create a file for upload"
+    },
+    {
+      "caller": "src/window/Config/pages/Backup/utils/aliyun.jsx:278",
+      "to": "Aliyun Drive",
+      "kind": "http",
+      "what": "Look up a file by path"
+    },
+    {
+      "caller": "src/window/Config/pages/Backup/utils/aliyun.jsx:306",
+      "to": "Aliyun Drive",
+      "kind": "http",
+      "what": "Get the download URL for a backup"
     }
   ],
   "stores": {

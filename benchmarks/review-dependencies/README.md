@@ -102,3 +102,42 @@ one job. The [regression cases](../../tests/test_review_dependencies.py)
 also compare one and 1,000 context paths with unknown sizes. The number
 of jobs stays fixed while the estimate grows and the context splits into
 read batches. Actual model consumption depends on what each worker reads.
+
+## Interface layers
+
+Question: does a change to layers, placement or reserved room reach
+[`ui-layering-auditor`](../../daodan/review/roles/ui-layering-auditor.md), and how often does the reviewer join
+without cause?
+
+Decision rule before measurement. The `ui_layering` signal stays only if all four hold:
+
+1. The change that motivated it, room for a notice written as a class in a plain `.ts` module, selects no interface
+   reviewer before and selects this one after.
+2. In every project at most half of the commits that change an interface file activate it.
+3. In every project at most 5 % of the other production commits activate it.
+4. In a random sample of 20 activations per project, or all of them when there are fewer, at least 80 % of the matched
+   lines set a layer, a position or room that depends on another element.
+
+[layering.py](layering.py) replays every commit with one parent. It leaves out tests, documents and built pages.
+From the repository root, with checkouts of the other projects:
+
+`PYTHONPATH=. python -B benchmarks/review-dependencies/layering.py .=origin/develop ../sigrid=origin/develop ../mukade=origin/develop --sample 20`
+
+Measured on 2026-12-22 in a cloud session: Daodan at `d82ba3c8` with the history of a shallow clone, Sigrid at
+`d6ac3dbe` and Mukade at `8ae792e` with their whole history.
+
+| Project | Interface commits selected | Other commits selected | Matched lines on purpose |
+|---|---:|---:|---:|
+| Sigrid | 164/516 (32 %) | 2/99 (2 %) | 17/20 |
+| Daodan | 1/40 (3 %) | 0/611 | 1/1 |
+| Mukade | 0/2 | 0/7 | no activation |
+
+Rule 1 holds in the [roster test](../../tests/test_senior_review_roster.py): before the signal the same change got the
+generalist and the TypeScript reviewer alone. All four rules hold. The first run also matched a script option written
+`isolation: 'worktree'`. The pattern now accepts only the value the CSS property takes, and the test keeps that case.
+The three Sigrid lines that miss set a transform back to empty or size a control or a sheet from a design token.
+
+Sigrid supplies nearly all the evidence. It is a design system, where layers change more often than in an application,
+and the other two projects are built on it. A project without Sigrid has not been measured. The replay measures
+selection. It says nothing about whether the reviewer recognises the defect, which needs annotated cases under the
+[recall protocol](../review-recall/README.md).

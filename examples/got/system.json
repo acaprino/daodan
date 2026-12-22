@@ -215,7 +215,7 @@
    "what": "Seven node:diagnostics_channel channels (got:request:create, got:request:start, got:response:start, got:response:end, got:request:retry, got:request:error, got:response:redirect), published only when someone subscribes.",
    "proof": [
     {"at": "source/core/diagnostics-channel.ts:7", "has": "diagnosticsChannel.channel('got:request:create')"},
-    {"at": "source/core/diagnostics-channel.ts:113", "has": "channel.publish("}
+    {"at": "source/core/diagnostics-channel.ts:112", "has": "channel.publish("}
    ]
   },
 
@@ -784,7 +784,7 @@
    "arrows": [
     {"from": "Request stream core", "to": "Diagnostics channels", "data": "request id, URL, method and headers at creation", "kind": "chiama", "cite": "source/core/index.ts:463", "has": "publishRequestCreate(() => ({"},
     {"from": "Request stream core", "to": "Diagnostics channels", "data": "response start, end, retry, redirect and error events with timings", "kind": "chiama", "cite": "source/core/index.ts:1350", "has": "publishResponseStart(() => ({"},
-    {"from": "Diagnostics channels", "to": "Calling program", "data": "message on the got:* channel it subscribed to", "kind": "chiama", "cite": "source/core/diagnostics-channel.ts:113", "has": "channel.publish("}
+    {"from": "Diagnostics channels", "to": "Calling program", "data": "message on the got:* channel it subscribed to", "kind": "chiama", "cite": "source/core/diagnostics-channel.ts:112", "has": "channel.publish("}
    ],
    "entries": [
     {"node": "Request stream core", "kind": "comando", "what": "any request while a subscriber listens on a got:* channel"}
@@ -872,7 +872,7 @@
     {"from": "Got instance API", "to": "Request stream core", "data": "URL and options", "kind": "chiama", "cite": "source/create.ts:106", "has": "new Request(requestInput, requestOptions, defaultOptions)"},
     {"from": "h2c example", "to": "Request stream core", "data": "h2session set by the beforeRequest hook", "kind": "scrive", "cite": "documentation/examples/h2c.js:36", "has": "options.h2session = getSession(options.url);"},
     {"from": "Request stream core", "to": "HTTP/2 client", "data": "request on the given session", "kind": "chiama", "cite": "source/core/index.ts:3169", "has": "function_!(url, this._requestOptions)"},
-    {"from": "HTTP/2 client", "to": "h2c example", "data": "HTTP/2 stream to the example's server", "kind": "chiama", "cite": "source/core/utils/http2-client.ts:1698", "has": "return request(options, callback);"},
+    {"from": "HTTP/2 client", "to": "h2c example", "data": "HTTP/2 stream to the example's server", "kind": "chiama", "cite": "source/core/utils/http2-client.ts:1699", "has": "return request(options, callback);"},
     {"from": "h2c example", "to": "Terminal", "data": "response headers and body", "kind": "scrive", "cite": "documentation/examples/h2c.js:49", "has": "console.log(headers, body);"}
    ],
    "entries": [

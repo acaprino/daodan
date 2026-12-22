@@ -180,7 +180,8 @@
         "msw",
         "eslint",
         "prettier",
-        "yarn"
+        "yarn",
+        "muiicons"
       ],
       "start": {
         "command": "yarn dev",

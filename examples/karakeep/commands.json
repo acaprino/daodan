@@ -2762,6 +2762,85 @@
       "has": "docusaurus deploy",
       "what": "Publish documentation with Docusaurus.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@karakeep/mobile",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "android"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:21",
+      "has": "\"android\":",
+      "what": "Delegates the native Android development launch to the mobile workspace.",
+      "in_daodan": "not measured",
+      "surface": "android",
+      "interface": "Mobile app",
+      "configured_in": "apps/mobile/package.json:9",
+      "port": null
+    },
+    {
+      "kind": "starts",
+      "unit": "@karakeep/mobile",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "ios"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:22",
+      "has": "\"ios\":",
+      "what": "Delegates the native iOS development launch to the mobile workspace.",
+      "in_daodan": "not measured",
+      "surface": "ios",
+      "interface": "Mobile app",
+      "configured_in": "apps/mobile/package.json:12",
+      "port": null
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v5.4.0",
+        "job": "publish-architectures",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/chrome.yml:124",
+      "has": "docker/build-push-action@v5.4.0",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/bake-action@v6.9.0",
+        "job": "build",
+        "step": 4
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker.yml:44",
+      "has": "docker/bake-action@v6.9.0",
+      "what": "Build and push the image using Bake.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

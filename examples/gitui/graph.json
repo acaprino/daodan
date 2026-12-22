@@ -15,7 +15,10 @@
         "rust",
         "cargo",
         "ratatui",
-        "crossterm"
+        "crossterm",
+        "clap",
+        "serde",
+        "tempfile-rust"
       ],
       "runnable": true,
       "description": "Terminal interface for Git, built on Ratatui and Crossterm.",
@@ -38,7 +41,9 @@
         "rust",
         "cargo",
         "git2",
-        "gix"
+        "gix",
+        "serde",
+        "tempfile-rust"
       ],
       "runnable": false,
       "description": "Runs git2 operations asynchronously for the interface.",
@@ -76,7 +81,8 @@
       ],
       "technologies": [
         "rust",
-        "cargo"
+        "cargo",
+        "tempfile-rust"
       ],
       "runnable": false,
       "description": "Runs Git hooks on top of git2.",
@@ -95,7 +101,8 @@
       ],
       "technologies": [
         "rust",
-        "cargo"
+        "cargo",
+        "tempfile-rust"
       ],
       "runnable": false,
       "description": "Helpers to write unit tests on top of git2.",
@@ -206,6 +213,36 @@
       "from": "git2-hooks",
       "to": "git2-testing",
       "via": "cargo-path-dependency"
+    },
+    {
+      "from": "gitui",
+      "to": "asyncgit",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:19"
+    },
+    {
+      "from": "gitui",
+      "to": "filetreelist",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:20"
+    },
+    {
+      "from": "gitui",
+      "to": "git2-hooks",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:21"
+    },
+    {
+      "from": "gitui",
+      "to": "git2-testing",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:22"
+    },
+    {
+      "from": "gitui",
+      "to": "scopetime",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:23"
     }
   ],
   "externals": [

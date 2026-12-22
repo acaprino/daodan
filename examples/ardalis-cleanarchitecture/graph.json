@@ -595,7 +595,8 @@
     "Microsoft SQL Server",
     "OpenTelemetry",
     "Microsoft.Extensions.Http.Resilience",
-    "Microsoft.Extensions.ServiceDiscovery"
+    "Microsoft.Extensions.ServiceDiscovery",
+    "dotnet-aspire"
    ],
    "runnable": true,
    "description": "Aspire AppHost that starts the minimal template's API with its supporting containers.",
@@ -898,7 +899,8 @@
     }
    ],
    "technologies": [
-    "Aspire"
+    "Aspire",
+    "dotnet-aspire"
    ],
    "runnable": false,
    "description": "Aspire AppHost of the ToDo sample application.",

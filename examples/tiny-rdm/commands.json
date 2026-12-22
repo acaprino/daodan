@@ -971,6 +971,44 @@
       "has": "docker/build-push-action@v6",
       "what": "Push amd64 and arm64 images.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v1",
+        "job": "release",
+        "step": 15
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-linux-webkit2-41.yaml:131",
+      "has": "softprops/action-gh-release@v1",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v1",
+        "job": "release",
+        "step": 12
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-windows.yaml:95",
+      "has": "softprops/action-gh-release@v1",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1401,6 +1439,31 @@
         {
           "where": "ci",
           "at": ".github/workflows/docker-publish.yml:34",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-linux-webkit2-41.yaml:136",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-linux.yaml:178",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-macos.yaml:133",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-windows.yaml:126",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-windows.yaml:99",
           "how": "secret"
         }
       ],

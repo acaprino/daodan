@@ -1999,6 +1999,10 @@
         {
           "at": "packages/loot-core/src/server/preferences/app.ts:41",
           "has": "save-global-prefs"
+        },
+        {
+          "at": "packages/loot-core/src/server/preferences/app.ts:227",
+          "has": "prefsToSet.budgetName && cloudFileId"
         }
       ]
     },
@@ -5625,7 +5629,7 @@
           "to": "Budget metadata",
           "data": "day of the last run",
           "kind": "scrive",
-          "cite": "packages/loot-core/src/server/schedules/app.ts:886",
+          "cite": "packages/loot-core/src/server/schedules/app.ts:887",
           "has": "lastScheduleRun"
         }
       ]
@@ -7457,7 +7461,7 @@
           "to": "Browser storage",
           "data": "preference, in a browser",
           "kind": "scrive",
-          "cite": "packages/loot-core/src/platform/server/asyncStorage/index.ts:33",
+          "cite": "packages/loot-core/src/platform/server/asyncStorage/index.ts:32",
           "has": "objectStore.put"
         },
         {
@@ -8162,7 +8166,7 @@
           "to": "Application window",
           "data": "old and new folder",
           "kind": "chiama",
-          "cite": "packages/desktop-electron/preload.ts:97",
+          "cite": "packages/desktop-electron/preload.ts:98",
           "has": "move-budget-directory"
         },
         {
@@ -8552,25 +8556,45 @@
       "effects": [
         {
           "node": "Budget file record",
-          "what": "the same name on the server"
+          "what": "The server record receives the same name when the budget is linked and the update succeeds."
+        },
+        {
+          "node": "Budget metadata",
+          "what": "The name is also saved for a local-only budget."
         }
       ],
       "arrows": [
         {
           "from": "Budget metadata",
           "to": "Budget file record",
-          "data": "name of the budget",
+          "data": "Budget name sent for the linked cloud file",
           "kind": "stessa informazione",
-          "cite": "packages/loot-core/src/server/preferences/app.ts:226",
-          "has": "Need to sync the budget name"
+          "cite": "packages/loot-core/src/server/preferences/app.ts:238",
+          "has": "name: prefsToSet.budgetName"
         },
         {
           "from": "Preference requests",
           "to": "Sync routes",
-          "data": "new name",
+          "data": "Request a server rename when the budget has a cloud file ID",
           "kind": "chiama",
           "cite": "packages/loot-core/src/server/preferences/app.ts:235",
           "has": "/update-user-filename"
+        },
+        {
+          "from": "Sync routes",
+          "to": "Budget file record",
+          "kind": "scrive",
+          "data": "Update the file name after checking access",
+          "cite": "packages/sync-server/src/app-sync.ts:507",
+          "has": "filesService.update(file.id, new FileUpdate({ name }))"
+        },
+        {
+          "from": "Preference requests",
+          "to": "Budget metadata",
+          "kind": "scrive",
+          "data": "Save the local budget preferences",
+          "cite": "packages/loot-core/src/server/preferences/app.ts:242",
+          "has": "_saveMetadataPrefs(prefsToSet)"
         }
       ]
     },

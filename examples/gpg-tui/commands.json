@@ -505,6 +505,79 @@
       "what": "Builds and runs the gpg-tui terminal interface from source (the crate's default binary).",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "gpg-tui",
+      "root": ".",
+      "argv": [
+        "./gpg-tui"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:31",
+      "has": "ENTRYPOINT",
+      "what": "Starts the GPG terminal interface in the container.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "port": null,
+      "interface": "GPG TUI app"
+    },
+    {
+      "kind": "deploys",
+      "unit": "gpg-tui",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3",
+        "job": "publish-github",
+        "step": 10
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:61",
+      "has": "softprops/action-gh-release@v3",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "gpg-tui",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "cargo publish",
+        "job": "publish-crates-io",
+        "step": 4
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:90",
+      "has": "cargo publish",
+      "what": "Publish the Rust crate.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "gpg-tui",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "docker",
+        "step": 7
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker.yml:67",
+      "has": "docker/build-push-action@v7",
+      "what": "Build and push the container image when the workflow enables publishing.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -573,6 +646,44 @@
         "tests"
       ],
       "what": "Overrides the GnuPG home directory. Integration fixture preparation uses a separate directory."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/cd.yml:69",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd.yml:69",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "CARGO_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/cd.yml:90",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd.yml:90",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [],
@@ -586,8 +697,8 @@
     {
       "class": "other_kind",
       "unit": "gpg-tui",
-      "what": "Release signing and external distribution are separate from local lifecycle commands.",
-      "why": "CI publishes coverage and bundles artifacts after their build and test steps."
+      "what": "Release signing.",
+      "why": "Signing an artifact is separate from uploading it."
     },
     {
       "class": "no_login",

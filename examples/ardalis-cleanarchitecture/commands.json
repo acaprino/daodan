@@ -1882,6 +1882,324 @@
       "has": "actions/deploy-pages@v4",
       "what": "Publish the documentation redirect on GitHub Pages.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "MinimalClean.Architecture.AspireHost",
+      "root": "MinimalClean/src/MinimalClean.Architecture.AspireHost",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:4",
+      "has": "\"https\"",
+      "what": "Launches the minimal template Aspire host and its dashboard with the https profile.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "https",
+        "launchBrowser": true
+      },
+      "interface": "Aspire Dashboard",
+      "surface": "web",
+      "port": 17143,
+      "port_in": "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:8",
+      "ports": [
+        {
+          "service": "Aspire dashboard (https)",
+          "port": 17143,
+          "port_in": "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:8"
+        },
+        {
+          "service": "Aspire dashboard (http)",
+          "port": 15258,
+          "port_in": "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:8"
+        }
+      ]
+    },
+    {
+      "kind": "debug",
+      "unit": "MinimalClean.Architecture.AspireHost",
+      "root": "MinimalClean/src/MinimalClean.Architecture.AspireHost",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:16",
+      "has": "\"http\"",
+      "what": "Launches the minimal template Aspire host and its dashboard with the http profile.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "http",
+        "launchBrowser": true
+      },
+      "interface": "Aspire Dashboard",
+      "surface": "web",
+      "port": 15258,
+      "port_in": "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:20"
+    },
+    {
+      "kind": "debug",
+      "unit": "MinimalClean.Architecture.Web",
+      "root": "MinimalClean/src/MinimalClean.Architecture.Web",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "MinimalClean/src/MinimalClean.Architecture.Web/Properties/launchSettings.json:3",
+      "has": "\"https\"",
+      "what": "Launches the minimal template Web API with the https profile.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "https",
+        "launchUrl": "scalar"
+      },
+      "interface": "Minimal template API reference",
+      "surface": "web",
+      "port": 57379,
+      "port_in": "MinimalClean/src/MinimalClean.Architecture.Web/Properties/launchSettings.json:10"
+    },
+    {
+      "kind": "debug",
+      "unit": "NimblePros.SampleToDo.AspireHost",
+      "root": "sample/src/NimblePros.SampleToDo.AspireHost",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:4",
+      "has": "\"https\"",
+      "what": "Launches the todo sample Aspire host and its dashboard with the https profile.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "https",
+        "launchBrowser": true
+      },
+      "interface": "Aspire Dashboard",
+      "surface": "web",
+      "port": 17143,
+      "port_in": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:8",
+      "ports": [
+        {
+          "service": "Aspire dashboard (https)",
+          "port": 17143,
+          "port_in": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:8"
+        },
+        {
+          "service": "Aspire dashboard (http)",
+          "port": 15258,
+          "port_in": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:8"
+        }
+      ]
+    },
+    {
+      "kind": "debug",
+      "unit": "NimblePros.SampleToDo.AspireHost",
+      "root": "sample/src/NimblePros.SampleToDo.AspireHost",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:16",
+      "has": "\"http\"",
+      "what": "Launches the todo sample Aspire host and its dashboard with the http profile.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "http",
+        "launchBrowser": true
+      },
+      "interface": "Aspire Dashboard",
+      "surface": "web",
+      "port": 15258,
+      "port_in": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:20"
+    },
+    {
+      "kind": "debug",
+      "unit": "NimblePros.SampleToDo.Web",
+      "root": "sample/src/NimblePros.SampleToDo.Web",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "sample/src/NimblePros.SampleToDo.Web/Properties/launchSettings.json:11",
+      "has": "\"https\"",
+      "what": "Launches the todo sample Web API with the https profile.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "https",
+        "launchUrl": "swagger"
+      },
+      "interface": "ToDo sample API reference",
+      "surface": "web",
+      "port": 57678,
+      "port_in": "sample/src/NimblePros.SampleToDo.Web/Properties/launchSettings.json:18"
+    },
+    {
+      "kind": "debug",
+      "unit": "NimblePros.SampleToDo.Web",
+      "root": "sample/src/NimblePros.SampleToDo.Web",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "sample/src/NimblePros.SampleToDo.Web/Properties/launchSettings.json:20",
+      "has": "\"IIS Express\"",
+      "what": "Launches the todo sample Web API with the IIS Express profile.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "IISExpress",
+        "request": "IIS Express"
+      },
+      "interface": "ToDo sample API",
+      "surface": "web",
+      "port": 57677,
+      "port_in": "sample/src/NimblePros.SampleToDo.Web/Properties/launchSettings.json:6"
+    },
+    {
+      "kind": "debug",
+      "unit": "Clean.Architecture.AspireHost",
+      "root": "src/Clean.Architecture.AspireHost",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:4",
+      "has": "\"https\"",
+      "what": "Launches the full template Aspire host and its dashboard with the https profile.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "https",
+        "launchBrowser": true
+      },
+      "interface": "Aspire Dashboard",
+      "surface": "web",
+      "port": 17143,
+      "port_in": "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:8",
+      "ports": [
+        {
+          "service": "Aspire dashboard (https)",
+          "port": 17143,
+          "port_in": "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:8"
+        },
+        {
+          "service": "Aspire dashboard (http)",
+          "port": 15258,
+          "port_in": "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:8"
+        }
+      ]
+    },
+    {
+      "kind": "debug",
+      "unit": "Clean.Architecture.AspireHost",
+      "root": "src/Clean.Architecture.AspireHost",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:16",
+      "has": "\"http\"",
+      "what": "Launches the full template Aspire host and its dashboard with the http profile.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "http",
+        "launchBrowser": true
+      },
+      "interface": "Aspire Dashboard",
+      "surface": "web",
+      "port": 15258,
+      "port_in": "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:20"
+    },
+    {
+      "kind": "debug",
+      "unit": "Clean.Architecture.Web",
+      "root": "src/Clean.Architecture.Web",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Clean.Architecture.Web/Properties/launchSettings.json:11",
+      "has": "\"https\"",
+      "what": "Launches the full template Web API with the https profile.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "https",
+        "launchUrl": "scalar"
+      },
+      "interface": "Full template API reference",
+      "surface": "web",
+      "port": 57679,
+      "port_in": "src/Clean.Architecture.Web/Properties/launchSettings.json:18"
+    },
+    {
+      "kind": "debug",
+      "unit": "Clean.Architecture.Web",
+      "root": "src/Clean.Architecture.Web",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/Clean.Architecture.Web/Properties/launchSettings.json:20",
+      "has": "\"IIS Express\"",
+      "what": "Launches the full template Web API with the IIS Express profile.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "IISExpress",
+        "request": "IIS Express"
+      },
+      "interface": "Full template API",
+      "surface": "web",
+      "port": 57678,
+      "port_in": "src/Clean.Architecture.Web/Properties/launchSettings.json:6"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "dotnet nuget push",
+        "job": "publish",
+        "step": 4,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-templates.yml:142",
+      "has": "dotnet nuget push",
+      "what": "Publish the NuGet package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "dotnet nuget push",
+        "job": "build",
+        "step": 10,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:78",
+      "has": "dotnet nuget push",
+      "what": "Publish the NuGet package.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1895,7 +2213,10 @@
         "NimblePros.SampleToDo.Infrastructure",
         "Clean.Architecture.ServiceDefaults",
         "MinimalClean.Architecture.ServiceDefaults",
-        "NimblePros.SampleToDo.ServiceDefaults"
+        "NimblePros.SampleToDo.ServiceDefaults",
+        "MinimalClean.Architecture.AspireHost",
+        "NimblePros.SampleToDo.AspireHost",
+        "Clean.Architecture.AspireHost"
       ],
       "used_for": [
         "starts",
@@ -2269,7 +2590,8 @@
         "NimblePros.SampleToDo.AspireHost"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "debug"
       ],
       "read_in": [
         "src/Clean.Architecture.AspireHost/AppHost.cs:31",
@@ -2321,7 +2643,8 @@
         "NimblePros.SampleToDo.AspireHost"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "debug"
       ],
       "read_in": [
         "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:12",
@@ -2373,7 +2696,8 @@
         "NimblePros.SampleToDo.AspireHost"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "debug"
       ],
       "read_in": [
         "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:13",
@@ -3007,14 +3331,14 @@
     {
       "class": "other_kind",
       "unit": "Clean.Architecture",
-      "what": "Release: nuget pack CleanArchitecture.nuspec and dotnet nuget push (publish-templates.yml:95 and 142, publish.yml:62 and 78); CodeQL analysis (codeql-analysis.yml:57); use of the product: dotnet new install and dotnet new clean-arch (README.md:33 and 41).",
-      "why": "None of the five kinds."
+      "what": "Release: nuget pack CleanArchitecture.nuspec (publish-templates.yml:95, publish.yml:62); CodeQL analysis (codeql-analysis.yml:57); use of the product: dotnet new install and dotnet new clean-arch (README.md:33 and 41).",
+      "why": "Packaging and use of the installed templates are separate operations."
     },
     {
       "class": "other_kind",
       "unit": "MinimalClean.Architecture",
-      "what": "Release: nuget pack MinimalClean.nuspec and dotnet nuget push (publish-templates.yml:99 and 142); use of the product: dotnet new min-clean (README.md:44).",
-      "why": "None of the five kinds."
+      "what": "Release: nuget pack MinimalClean.nuspec (publish-templates.yml:99); use of the product: dotnet new min-clean (README.md:44).",
+      "why": "Packaging and use of the installed templates are separate operations."
     },
     {
       "class": "port_not_declared",
@@ -3063,24 +3387,6 @@
       "unit": "MinimalClean.Architecture.ServiceDefaults",
       "what": "The minimal template has no tests.",
       "why": "The solution has no test project."
-    },
-    {
-      "class": "no_debug",
-      "unit": "Clean.Architecture.AspireHost",
-      "what": "No debug configuration for the AppHost.",
-      "why": ".vscode/launch.json starts only the Web project; .NET has no command-line attach option to propose."
-    },
-    {
-      "class": "no_debug",
-      "unit": "MinimalClean.Architecture.Web",
-      "what": "No debug configuration.",
-      "why": "The MinimalClean folder has no .vscode; .NET has no command-line attach option to propose."
-    },
-    {
-      "class": "no_debug",
-      "unit": "MinimalClean.Architecture.AspireHost",
-      "what": "No debug configuration.",
-      "why": "As above."
     }
   ]
 }

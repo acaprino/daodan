@@ -1912,6 +1912,34 @@
       "declared_in": "src/Web/Properties/launchSettings.json:14",
       "has": "\"https\"",
       "what": "IDE launch profile https for Web."
+    },
+    {
+      "kind": "deploys",
+      "unit": "Clean.Architecture.Solution.Template",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "nuget",
+        "push",
+        "*.nupkg",
+        "--source",
+        "https://api.nuget.org/v3/index.json",
+        "--api-key",
+        "${{ steps.login.outputs.NUGET_API_KEY }}",
+        "--skip-duplicate"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "publish",
+        "step": 11
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:76",
+      "has": "dotnet nuget push",
+      "what": "Publish the template packages to NuGet using the short-lived login output and skip duplicates.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2595,8 +2623,8 @@
     {
       "class": "other_kind",
       "unit": "Clean.Architecture.Solution.Template",
-      "what": "dotnet nuget push (release.yml:76), the rewriting of template.json and of the nuspec (release.yml:37 and :45), dotnet new uninstall (repack.ps1:9), dotnet new ca-usecase (README-template.md:40 and :46) and the dotnet new install of the published package (README.md:26, README-template.md:52)",
-      "why": "release, removal, scaffolding and use of the product"
+      "what": "the rewriting of template.json and of the nuspec (release.yml:37 and :45), dotnet new uninstall (repack.ps1:9), dotnet new ca-usecase (README-template.md:40 and :46) and the dotnet new install of the published package (README.md:26, README-template.md:52)",
+      "why": "Template maintenance, uninstallation and scaffolding are separate from publication."
     },
     {
       "class": "other_kind",

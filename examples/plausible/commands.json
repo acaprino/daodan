@@ -2677,6 +2677,87 @@
       "why": "The server is started with node, whose documented way to attach a debugger is --inspect.",
       "what": "Starts the server of the fixture pages with the inspector.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "useblacksmith/build-push-action@7e8ecf9d494396e5c866bcda6c2ad7399c32d3f1",
+        "job": "build",
+        "step": 4,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-private-images-ghcr.yml:51",
+      "has": "useblacksmith/build-push-action@7e8ecf9d494396e5c866bcda6c2ad7399c32d3f1",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+        "job": "build",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-public-images-ghcr.yml:55",
+      "has": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453",
+        "job": "build",
+        "step": 7
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-docs.yml:56",
+      "has": "peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453",
+      "what": "Publish the site on GitHub Pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@plausible-analytics/tracker",
+      "root": "tracker/npm_package",
+      "argv": [
+        "npm",
+        "publish"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm publish",
+        "job": "tracker-release-npm",
+        "step": 8,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tracker-script-npm-release.yml:55",
+      "has": "npm publish",
+      "what": "Publish the npm package.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -6153,12 +6234,6 @@
       "unit": "tracker",
       "what": "lint, typecheck, check-format, the npm:prepare_release scripts with npm:bump_version and npm:update_code_and_changelog, compiler/analyze-sizes.js, the merge of the shard reports.",
       "why": "Lint, format, type check, release and report."
-    },
-    {
-      "class": "other_kind",
-      "unit": "@plausible-analytics/tracker",
-      "what": "npm publish.",
-      "why": "Release."
     },
     {
       "class": "other_kind",

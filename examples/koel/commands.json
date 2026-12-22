@@ -1239,6 +1239,25 @@
       "configured_in": "app/Console/Commands/ImportSearchableEntitiesCommand.php:22",
       "what": "Rebuilds the search index.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65",
+        "job": "build",
+        "step": 9
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:55",
+      "has": "softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65",
+      "what": "Create or update a GitHub release as a draft.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -6484,8 +6503,8 @@
     {
       "class": "other_kind",
       "unit": "koel/koel",
-      "what": "the archive and draft-release steps of release.yml, and the license deactivation of the proxy test",
-      "why": "release and cleanup"
+      "what": "the archive steps of release.yml, and the license deactivation of the proxy test",
+      "why": "Archive preparation and test cleanup."
     },
     {
       "class": "secret_in_source",

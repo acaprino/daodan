@@ -254,6 +254,100 @@
       ],
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "normcap",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release create",
+        "job": "runs",
+        "step": 1
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/draft-release/action.yaml:54",
+      "has": "gh release create",
+      "what": "Create the GitHub release as a draft.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "normcap",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release upload",
+        "job": "runs",
+        "step": 1
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/draft-release/action.yaml:66",
+      "has": "gh release upload",
+      "what": "Upload assets to the GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "normcap",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287",
+        "job": "deploy-briefcase",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cicd.yaml:331",
+      "has": "SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287",
+      "what": "Transfer deployment files via FTP.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "normcap",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33",
+        "job": "deploy-pypi",
+        "step": 4
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cicd.yaml:366",
+      "has": "pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33",
+      "what": "Publish the Python distributions to a package index.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "normcap",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453",
+        "job": "release-documentation",
+        "step": 4,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cicd.yaml:393",
+      "has": "peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453",
+      "what": "Publish the site on GitHub Pages.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -285,6 +379,82 @@
           "at": ".github/workflows/cicd.yaml:101"
         }
       ]
+    },
+    {
+      "name": "WEBGO_FTP_HOST",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/cicd.yaml:333",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cicd.yaml:333",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "WEBGO_FTP_USER",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/cicd.yaml:334",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cicd.yaml:334",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "WEBGO_FTP_PASS",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/cicd.yaml:335",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cicd.yaml:335",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/cicd.yaml:395",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cicd.yaml:395",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [],

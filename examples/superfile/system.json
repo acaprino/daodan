@@ -126,6 +126,10 @@
     {
      "at": ".github/workflows/superfile-build-test.yml:55",
      "has": "go test -v ./..."
+    },
+    {
+      "at": ".github/workflows/superfile-build-test.yml:3",
+      "has": "on:"
     }
    ],
    "members": [
@@ -232,7 +236,7 @@
    "name": "Run Go tests in CI",
    "area": "esercizio",
    "types": [
-    "operativo"
+    "devops"
    ],
    "nodes": [
     "Github Actions",
@@ -241,8 +245,8 @@
    "entries": [
     {
      "node": "Github Actions",
-     "kind": "comando",
-     "what": "A repository event starts the Go CI workflow."
+     "kind": "evento del repository",
+     "what": "A push to main or a pull request targeting main or develop starts the workflow."
     }
    ],
    "arrows": [

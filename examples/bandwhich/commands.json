@@ -758,6 +758,24 @@
       "has": "katyo/publish-crates@v2",
       "what": "Publish the tagged Rust crate.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "bandwhich",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/create-release@v1",
+        "job": "create-release",
+        "step": 1
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yaml:33",
+      "has": "actions/create-release@v1",
+      "what": "Create a GitHub release as a draft.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

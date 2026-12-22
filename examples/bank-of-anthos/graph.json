@@ -136,7 +136,9 @@
         "docker",
         "kubernetes",
         "kustomize",
-        "skaffold"
+        "skaffold",
+        "click",
+        "jinja"
       ],
       "runnable": true,
       "description": "Flask REST service that creates user accounts and signs the JWT at login, backed by accounts-db.",
@@ -189,7 +191,9 @@
         "docker",
         "kubernetes",
         "kustomize",
-        "skaffold"
+        "skaffold",
+        "click",
+        "jinja"
       ],
       "runnable": true,
       "description": "Flask REST service that stores and lists each user's payment contacts in accounts-db.",
@@ -268,7 +272,8 @@
         "jacoco",
         "kubernetes",
         "kustomize",
-        "skaffold"
+        "skaffold",
+        "spring-mvc"
       ],
       "runnable": true,
       "description": "Spring Boot service that serves account balances from a cache of the ledger.",
@@ -316,7 +321,8 @@
         "jacoco",
         "kubernetes",
         "kustomize",
-        "skaffold"
+        "skaffold",
+        "spring-mvc"
       ],
       "runnable": true,
       "description": "Spring Boot service that validates and writes deposits and payments to the ledger.",
@@ -364,7 +370,8 @@
         "jacoco",
         "kubernetes",
         "kustomize",
-        "skaffold"
+        "skaffold",
+        "spring-mvc"
       ],
       "runnable": true,
       "description": "Spring Boot service that serves each account's transaction history from a cache of the ledger.",
@@ -444,7 +451,8 @@
         "gcloud",
         "gcs",
         "systemd",
-        "gce"
+        "gce",
+        "spring-mvc"
       ],
       "runnable": true,
       "description": "Spring Boot monolith that joins balance reader, ledger writer and transaction history in one process for a VM deployment.",

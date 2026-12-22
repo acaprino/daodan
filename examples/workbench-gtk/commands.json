@@ -740,6 +740,25 @@
       "why": "CONTRIBUTING describes debug logs by editing the command line of the src/workbench launcher to set G_MESSAGES_DEBUG to the app id; passing it with flatpak run gives the same without editing the file.",
       "what": "Starts the Devel app with GLib debug messages of its log domain shown.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "flatpak/flatpak-github-actions/flat-manager@v6",
+        "job": "flatpak",
+        "step": 3
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy.yaml:27",
+      "has": "flatpak/flatpak-github-actions/flat-manager@v6",
+      "what": "Submit the Flatpak build to the configured repository.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

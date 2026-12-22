@@ -4893,7 +4893,7 @@
     {
      "from": "Translations",
      "to": "Crowdin",
-     "data": "source messages uploaded on push to main",
+     "data": "Upload source messages when the configured path filter matches or the workflow is dispatched manually",
      "kind": "trasferisce",
      "cite": ".github/workflows/crowdin-upload.yml:30",
      "has": "crowdin/github-action@"
@@ -4920,6 +4920,16 @@
      "node": "Github Actions",
      "kind": "orario",
      "what": "Mondays at 03:00 UTC"
+    },
+    {
+      "node": "Github Actions",
+      "kind": "evento del repository",
+      "what": "A push to main changes either English message file or crowdin.yml."
+    },
+    {
+      "node": "Github Actions",
+      "kind": "comando",
+      "what": "Upload or download translations by manual dispatch, or call the download workflow from another workflow."
     }
    ],
    "effects": [

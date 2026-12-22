@@ -100,6 +100,10 @@
     {
      "at": "docs_src/tutorial/insert/tutorial002.py:11",
      "has": "\"database.db\""
+    },
+    {
+      "at": "docs_src/tutorial/fastapi/simple_hero_api/tutorial001.py:12",
+      "has": "\"database.db\""
     }
    ],
    "position": "external"
@@ -128,6 +132,14 @@
     {
      "at": "docs_src/tutorial/fastapi/simple_hero_api/tutorial001.py:23",
      "has": "app = FastAPI()"
+    },
+    {
+      "at": "docs_src/tutorial/fastapi/simple_hero_api/tutorial001.py:31",
+      "has": "@app.post(\"/heroes/\")"
+    },
+    {
+      "at": "docs_src/tutorial/fastapi/simple_hero_api/tutorial001.py:40",
+      "has": "@app.get(\"/heroes/\")"
     }
    ],
    "members": [
@@ -159,6 +171,10 @@
     {
      "at": "scripts/test.sh:6",
      "has": "coverage run -m pytest tests"
+    },
+    {
+      "at": ".github/workflows/test.yml:3",
+      "has": "on:"
     }
    ],
    "members": [
@@ -298,7 +314,7 @@
    "name": "Test against the declared database fixtures",
    "area": "esercizio",
    "types": [
-    "operativo"
+    "devops"
    ],
    "nodes": [
     "Github Actions",
@@ -310,8 +326,18 @@
    "entries": [
     {
      "node": "Github Actions",
-     "kind": "comando",
-     "what": "Starts the workflow test job."
+     "kind": "evento del repository",
+     "what": "A push to main or a pull request triggers the test matrix."
+    },
+    {
+      "node": "Github Actions",
+      "kind": "comando",
+      "what": "A maintainer dispatches the workflow manually."
+    },
+    {
+      "node": "Github Actions",
+      "kind": "orario",
+      "what": "The workflow also runs every Monday at 00:00 UTC."
     }
    ],
    "arrows": [
@@ -354,6 +380,118 @@
      "what": "Exercises the library with SQLite by default and optional database-backed matrix jobs."
     }
    ]
+  },
+  {
+    "name": "Create a hero through the tutorial API",
+    "area": "funzioni principali",
+    "types": [
+      "funzionale",
+      "dati"
+    ],
+    "nodes": [
+      "FastAPI tutorial application",
+      "SQLModel session",
+      "Tutorial SQLite file"
+    ],
+    "entries": [
+      {
+        "node": "FastAPI tutorial application",
+        "kind": "rotta",
+        "what": "POST /heroes/"
+      }
+    ],
+    "effects": [
+      {
+        "node": "Tutorial SQLite file",
+        "what": "The tutorial commits the new hero before returning it."
+      }
+    ],
+    "arrows": [
+      {
+        "from": "FastAPI tutorial application",
+        "to": "SQLModel session",
+        "kind": "chiama",
+        "data": "Add the submitted Hero to the session",
+        "cite": "docs_src/tutorial/fastapi/simple_hero_api/tutorial001.py:34",
+        "has": "session.add(hero)"
+      },
+      {
+        "from": "SQLModel session",
+        "to": "Tutorial SQLite file",
+        "kind": "scrive",
+        "data": "Commit the new row",
+        "cite": "docs_src/tutorial/fastapi/simple_hero_api/tutorial001.py:35",
+        "has": "session.commit()"
+      },
+      {
+        "from": "Tutorial SQLite file",
+        "to": "SQLModel session",
+        "kind": "legge",
+        "data": "Reload the persisted hero",
+        "cite": "docs_src/tutorial/fastapi/simple_hero_api/tutorial001.py:36",
+        "has": "session.refresh(hero)"
+      },
+      {
+        "from": "SQLModel session",
+        "to": "FastAPI tutorial application",
+        "kind": "trasferisce",
+        "data": "Return the refreshed model",
+        "cite": "docs_src/tutorial/fastapi/simple_hero_api/tutorial001.py:37",
+        "has": "return hero"
+      }
+    ]
+  },
+  {
+    "name": "List heroes through the tutorial API",
+    "area": "funzioni principali",
+    "types": [
+      "funzionale",
+      "dati"
+    ],
+    "nodes": [
+      "FastAPI tutorial application",
+      "SQLModel session",
+      "Tutorial SQLite file"
+    ],
+    "entries": [
+      {
+        "node": "FastAPI tutorial application",
+        "kind": "rotta",
+        "what": "GET /heroes/"
+      }
+    ],
+    "effects": [
+      {
+        "node": "FastAPI tutorial application",
+        "what": "Returns the list of stored heroes."
+      }
+    ],
+    "arrows": [
+      {
+        "from": "FastAPI tutorial application",
+        "to": "SQLModel session",
+        "kind": "chiama",
+        "data": "Select all Hero rows",
+        "cite": "docs_src/tutorial/fastapi/simple_hero_api/tutorial001.py:43",
+        "has": "session.exec(select(Hero))"
+      },
+      {
+        "from": "Tutorial SQLite file",
+        "to": "SQLModel session",
+        "kind": "legge",
+        "data": "Collect the matching models",
+        "cite": "docs_src/tutorial/fastapi/simple_hero_api/tutorial001.py:43",
+        "has": "select(Hero)).all()"
+      },
+      {
+        "from": "SQLModel session",
+        "to": "FastAPI tutorial application",
+        "kind": "trasferisce",
+        "data": "Return the list of heroes",
+        "cite": "docs_src/tutorial/fastapi/simple_hero_api/tutorial001.py:44",
+        "has": "return heroes"
+      }
+    ]
   }
  ],
  "areas": [

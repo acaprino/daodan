@@ -79,7 +79,8 @@
         "jsr",
         "np",
         "pkg-pr-new",
-        "editorconfig-checker"
+        "editorconfig-checker",
+        "esbuild"
       ],
       "runnable": false,
       "description": "Web framework on Web Standards providing the router, middleware, helpers, JSX and RPC client imported by applications.",
@@ -549,7 +550,8 @@
         "preact",
         "preact-render-to-string",
         "nano-jsx",
-        "hono"
+        "hono",
+        "typescript"
       ],
       "runnable": false,
       "description": "Benchmark comparing Hono JSX rendering with React, Preact and nano-jsx.",

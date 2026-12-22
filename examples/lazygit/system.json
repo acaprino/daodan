@@ -65,7 +65,7 @@
   {
    "name": "Working tree staging",
    "type": "funzionalità",
-   "what": "Builds and runs Git staging commands.",
+   "what": "Builds and runs Git staging and unstaging commands.",
    "proof": [
     {
      "at": "pkg/commands/git_commands/working_tree.go:46",
@@ -144,6 +144,10 @@
     {
      "at": ".github/workflows/ci.yml:38",
      "has": "go test ./... -short"
+    },
+    {
+      "at": ".github/workflows/ci.yml:6",
+      "has": "on:"
     }
    ],
    "members": [
@@ -195,17 +199,17 @@
      "from": "Terminal Git interface",
      "to": "Working tree staging",
      "kind": "chiama",
-     "data": "Selected file path",
-     "cite": "pkg/gui/controllers/files_controller.go:976",
-     "has": "WorkingTree.StageFile(path)"
+     "data": "Selected unstaged paths",
+     "cite": "pkg/gui/controllers/files_controller.go:659",
+     "has": "WorkingTree.StageFiles(toPaths(unstagedNodes)"
     },
     {
      "from": "Working tree staging",
      "to": "Git CLI",
      "kind": "attiva",
      "data": "git add arguments",
-     "cite": "pkg/commands/git_commands/working_tree.go:46",
-     "has": "NewGitCmd(\"add\")"
+     "cite": "pkg/commands/git_commands/working_tree.go:52",
+     "has": "self.cmd.New(cmdArgs).Run()"
     },
     {
      "from": "Git CLI",
@@ -227,7 +231,7 @@
    "name": "Run repository checks",
    "area": "esercizio",
    "types": [
-    "operativo"
+    "devops"
    ],
    "nodes": [
     "Github Actions",
@@ -236,8 +240,8 @@
    "entries": [
     {
      "node": "Github Actions",
-     "kind": "comando",
-     "what": "A repository event starts the workflow."
+     "kind": "evento del repository",
+     "what": "A push to master or a pull request starts the workflow."
     }
    ],
    "arrows": [
@@ -256,6 +260,59 @@
      "what": "Runs the short Go test suite."
     }
    ]
+  },
+  {
+    "name": "Unstage a tracked file",
+    "area": "funzioni principali",
+    "types": [
+      "funzionale",
+      "dati"
+    ],
+    "nodes": [
+      "Terminal Git interface",
+      "Working tree staging",
+      "Git CLI",
+      "Local Git index"
+    ],
+    "entries": [
+      {
+        "node": "Terminal Git interface",
+        "kind": "controllo dell'interfaccia",
+        "what": "Toggle staging for a tracked file with only staged changes."
+      }
+    ],
+    "effects": [
+      {
+        "node": "Local Git index",
+        "what": "The index matches HEAD for those paths. The working tree retains the edits."
+      }
+    ],
+    "arrows": [
+      {
+        "from": "Terminal Git interface",
+        "to": "Working tree staging",
+        "kind": "chiama",
+        "data": "Selected paths for tracked files",
+        "cite": "pkg/gui/controllers/files_controller.go:682",
+        "has": "WorkingTree.UnstageTrackedFiles"
+      },
+      {
+        "from": "Working tree staging",
+        "to": "Git CLI",
+        "kind": "attiva",
+        "data": "Reset the index for the selected paths to HEAD",
+        "cite": "pkg/commands/git_commands/working_tree.go:80",
+        "has": "NewGitCmd(\"reset\").Arg(\"HEAD\", \"--\")"
+      },
+      {
+        "from": "Git CLI",
+        "to": "Local Git index",
+        "kind": "scrive",
+        "data": "Restore the index entries for those paths",
+        "cite": "pkg/commands/git_commands/working_tree.go:80",
+        "has": "Arg(paths...)"
+      }
+    ]
   }
  ],
  "areas": [
@@ -301,8 +358,8 @@
  ],
  "gaps": [
   {
-   "what": "Representative local Git staging flow",
-   "why": "Other actions, integrations and platform packaging are outside this map."
+   "what": "Other Git actions and packaging",
+   "why": "The functional flows cover staging and unstaging tracked files. Other operations and packaging are outside this map."
   }
  ]
 }

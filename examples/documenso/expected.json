@@ -571,5 +571,28 @@
    ],
    "depends_on": []
   }
- ]
+ ],
+ "workspace": {
+  "tool": "npm",
+  "root": ".",
+  "manifest": "package.json",
+  "members": [
+   "apps/docs",
+   "apps/openpage-api",
+   "apps/remix",
+   "packages/api",
+   "packages/app-tests",
+   "packages/assets",
+   "packages/auth",
+   "packages/ee",
+   "packages/email",
+   "packages/lib",
+   "packages/prisma",
+   "packages/signing",
+   "packages/tailwind-config",
+   "packages/trpc",
+   "packages/tsconfig",
+   "packages/ui"
+  ]
+ }
 }

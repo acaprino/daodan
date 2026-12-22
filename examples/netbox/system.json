@@ -4982,7 +4982,7 @@
      "to": "IPAM API",
      "data": "the request for addresses of a prefix",
      "kind": "chiama",
-     "cite": "netbox/ipam/api/urls.py:47",
+     "cite": "netbox/ipam/api/urls.py:48",
      "has": "available-ips/"
     },
     {
@@ -5097,7 +5097,7 @@
      "to": "Front-end bundle",
      "data": "the new status",
      "kind": "attiva",
-     "cite": "netbox/project-static/src/buttons/connectionToggle.ts:31",
+     "cite": "netbox/project-static/src/buttons/connectionToggle.ts:30",
      "has": "button.mark-planned"
     },
     {

@@ -54,7 +54,12 @@
         "lucideicons",
         "pnpm",
         "docker",
-        "docker-compose"
+        "docker-compose",
+        "tanstackquery",
+        "dotenv",
+        "zustand",
+        "jsdom",
+        "postcss"
       ],
       "start": {
         "command": "next start",
@@ -190,6 +195,18 @@
       "declared_in": [
         "packages/api-client/src/client.ts:57"
       ]
+    },
+    {
+      "from": "umami",
+      "to": "@umami/api-client",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:2"
+    },
+    {
+      "from": "umami",
+      "to": "@umami/mcp",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:2"
     }
   ],
   "externals": [

@@ -85,6 +85,9 @@
       "targets": [
         "pot-native",
         "pot-webview"
+      ],
+      "also_in": [
+        ".vscode/tasks.json:7"
       ]
     },
     {
@@ -118,6 +121,9 @@
       "targets": [
         "pot-native",
         "pot-webview"
+      ],
+      "also_in": [
+        ".vscode/tasks.json:13"
       ]
     },
     {
@@ -147,7 +153,10 @@
           "declared_in": "README_EN.md:438"
         }
       ],
-      "note": "The native Tauri host supplies screenshot, OCR and operating-system IPC."
+      "note": "The native Tauri host supplies screenshot, OCR and operating-system IPC.",
+      "also_in": [
+        ".vscode/tasks.json:20"
+      ]
     },
     {
       "unit": "pot-webview",
@@ -172,6 +181,9 @@
           ],
           "declared_in": "README_EN.md:438"
         }
+      ],
+      "also_in": [
+        ".vscode/tasks.json:26"
       ]
     },
     {
@@ -253,6 +265,301 @@
         "src/App.jsx:49",
         "src-tauri/src/cmd.rs:219"
       ]
+    },
+    {
+      "kind": "debug",
+      "unit": "pot-native",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/launch.json:7",
+      "has": "Tauri Development Debug",
+      "what": "Builds the Tauri host without default features and launches it under LLDB alongside the UI dev server.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "vscode",
+        "type": "lldb",
+        "request": "launch",
+        "name": "Tauri Development Debug",
+        "cargo": {
+          "args": [
+            "build",
+            "--manifest-path=./src-tauri/Cargo.toml",
+            "--no-default-features"
+          ]
+        },
+        "preLaunchTask": "ui:dev"
+      },
+      "surface": "webview",
+      "interface": "Pot desktop",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "dev"
+          ],
+          "declared_in": ".vscode/tasks.json:17"
+        }
+      ]
+    },
+    {
+      "kind": "debug",
+      "unit": "pot-native",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/launch.json:16",
+      "has": "Tauri Production Debug",
+      "what": "Builds the UI, compiles the Tauri host in release mode and launches it under LLDB.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "vscode",
+        "type": "lldb",
+        "request": "launch",
+        "name": "Tauri Production Debug",
+        "cargo": {
+          "args": [
+            "build",
+            "--release",
+            "--manifest-path=./src-tauri/Cargo.toml"
+          ]
+        },
+        "preLaunchTask": "ui:build"
+      },
+      "surface": "webview",
+      "interface": "Pot desktop",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".vscode/tasks.json:24"
+        }
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "pot-webview",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "preview"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:9",
+      "has": "\"preview\":",
+      "what": "Serves the built webview assets with Vite preview.",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "note": "Native IPC features require the Tauri host.",
+      "port": null
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v1",
+        "job": "build-extension",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:75",
+      "has": "softprops/action-gh-release@v1",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v1",
+        "job": "build-extension",
+        "step": 7,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:82",
+      "has": "softprops/action-gh-release@v1",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v1",
+        "job": "build-for-macos",
+        "step": 13,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:157",
+      "has": "softprops/action-gh-release@v1",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v1",
+        "job": "build-for-macos",
+        "step": 14,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:164",
+      "has": "softprops/action-gh-release@v1",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v1",
+        "job": "build-for-windows",
+        "step": 10,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:223",
+      "has": "softprops/action-gh-release@v1",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v1",
+        "job": "build-for-windows-fix-runtime",
+        "step": 11,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:294",
+      "has": "softprops/action-gh-release@v1",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v1",
+        "job": "build-for-linux",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:360",
+      "has": "softprops/action-gh-release@v1",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v1",
+        "job": "build-for-linux",
+        "step": 7,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:367",
+      "has": "softprops/action-gh-release@v1",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v1",
+        "job": "build-for-linux",
+        "step": 8,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:374",
+      "has": "softprops/action-gh-release@v1",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v1",
+        "job": "release-update",
+        "step": 7,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/package.yml:422",
+      "has": "softprops/action-gh-release@v1",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -303,6 +610,70 @@
           "at": ".github/workflows/package.yml:213"
         }
       ]
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/package.yml:160",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/package.yml:160",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/package.yml:167",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/package.yml:226",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/package.yml:297",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/package.yml:363",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/package.yml:370",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/package.yml:377",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/package.yml:426",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/package.yml:78",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/package.yml:85",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [],

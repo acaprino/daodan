@@ -36,7 +36,13 @@
       "technologies": [
         "python",
         "uv",
-        "setuptools"
+        "setuptools",
+        "click",
+        "fastapi",
+        "gradio",
+        "matplotlib",
+        "pandas",
+        "pydantic"
       ],
       "runnable": true,
       "description": "Core RAG library of LLM, embedding, retrieval, indexing and agent components, with a kotaemon console script for prompt-engineering utilities.",
@@ -60,7 +66,9 @@
         "uv",
         "setuptools",
         "gradio",
-        "sqlalchemy"
+        "sqlalchemy",
+        "click",
+        "sqlmodel"
       ],
       "runnable": false,
       "description": "Gradio application package (pages, indices, reasoning pipelines, SQL storage) that the root app instantiates and launches.",

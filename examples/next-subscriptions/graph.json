@@ -59,7 +59,8 @@
         "vercel",
         "eslint",
         "prettier",
-        "pnpm"
+        "pnpm",
+        "react-dom"
       ],
       "start": {
         "command": "next dev --turbo",

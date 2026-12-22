@@ -93,19 +93,22 @@ def saved():
 
 
 def test_frozen_runs():
-    passed, failed, seen = [], [], set()
+    passed, failed, seen = {}, [], set()
     for report in saved():
         assert report["run"] and len(report["daodan"]) == 40
+        successes = passed.setdefault(report["daodan"], [])
         for trial, (control, result, expected) in zip(report["trials"], check(report), strict=True):
             visit = trial["requests"][0]["run_id"]
             assert visit not in seen
             seen.add(visit)
             if result == expected:
-                passed.append((report["case"], control))
+                successes.append((report["case"], control))
             else:
-                failed.append((report["case"], control, result))
-    assert failed == [("robot-shop", True, "incomplete")]
-    assert sorted(passed) == [(case, control) for case in CASES for control in (False, True)]
+                failed.append((report["run"], report["case"], control, result))
+    assert failed == [("ap-NogoRHGWU8uyWiI5xfNHRm", "robot-shop", True, "incomplete")]
+    assert len(passed) >= 2
+    for successes in passed.values():
+        assert sorted(successes) == [(case, control) for case in CASES for control in (False, True)]
 
 
 def test_separate_runs_and_incomplete_evidence_cannot_be_combined():

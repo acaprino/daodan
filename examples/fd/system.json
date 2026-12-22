@@ -145,7 +145,7 @@
       "position": "external",
       "proof": [
         {
-          "at": "src/exec/command.rs:72",
+          "at": "src/exec/command.rs:71",
           "has": "let output = if enable_output_buffering"
         }
       ],

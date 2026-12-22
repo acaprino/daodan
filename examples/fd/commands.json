@@ -257,6 +257,25 @@
       "what": "Runs the fd binary from source.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3",
+        "job": "build",
+        "step": 19,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CICD.yml:280",
+      "has": "softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -298,6 +317,25 @@
         "fd-find"
       ],
       "what": "Contributes to automatic ANSI color support detection on Windows."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/CICD.yml:287",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/CICD.yml:287",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [],
@@ -311,8 +349,8 @@
     {
       "class": "other_kind",
       "unit": "fd-find",
-      "what": "The project also generates shell completions, lints, and publishes artifacts.",
-      "why": "The Makefile completions target and CI release packaging operate after compiling the binary."
+      "what": "Shell completion generation and linting.",
+      "why": "These are maintenance tasks."
     }
   ]
 }

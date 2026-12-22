@@ -18,7 +18,16 @@
         "vite",
         "vitest",
         "playwright",
-        "capacitor"
+        "capacitor",
+        "ionicons",
+        "react-dom",
+        "reactrouterdom",
+        "sass",
+        "testinglibrary",
+        "eslint",
+        "jsdom",
+        "prettier",
+        "typescript"
       ],
       "runnable": true,
       "description": "Ionic React conference app built with Vite: schedule, speakers, map and session details from static data, with local preferences.",

@@ -50,7 +50,7 @@
    "what": "Next.js App Router web application serving the dashboard, reader, settings, admin panel, and authentication screens alongside the mounted API host.",
    "proof": [
     {
-     "at": "apps/web/package.json:2",
+     "at": "apps/web/package.json:3",
      "has": "\"name\": \"@karakeep/web\""
     },
     {
@@ -92,7 +92,7 @@
    "what": "Long-running Node.js worker process executing 12 job queues, cron schedules for RSS feeds and backups, an import poller, health/metrics HTTP routes, and an optional stateless remote sandbox server.",
    "proof": [
     {
-     "at": "apps/workers/package.json:2",
+     "at": "apps/workers/package.json:3",
      "has": "\"name\": \"@karakeep/workers\""
     },
     {
@@ -159,7 +159,7 @@
    "what": "Commander command-line tool interacting with Karakeep over tRPC for bookmarks, lists, tags, highlights, assets, data dumps, and admin tasks.",
    "proof": [
     {
-     "at": "apps/cli/package.json:2",
+     "at": "apps/cli/package.json:3",
      "has": "\"name\": \"@karakeep/cli\""
     },
     {
@@ -181,7 +181,7 @@
    "what": "Model Context Protocol stdio server exposing Karakeep bookmark, list, tag, highlight, and asset tools backed by @karakeep/sdk.",
    "proof": [
     {
-     "at": "apps/mcp/package.json:2",
+     "at": "apps/mcp/package.json:3",
      "has": "\"name\": \"@karakeep/mcp\""
     },
     {
@@ -246,7 +246,7 @@
    "what": "Public Astro marketing website serving the homepage, apps directory, pricing page, release blog, RSS feed, and legal policies.",
    "proof": [
     {
-     "at": "apps/landing/package.json:2",
+     "at": "apps/landing/package.json:3",
      "has": "\"name\": \"@karakeep/landing\""
     },
     {

@@ -25,7 +25,10 @@
       ],
       "technologies": [
         "pnpm",
-        "Vitest"
+        "Vitest",
+        "eslint",
+        "prettier",
+        "typescript"
       ],
       "runnable": false,
       "description": "pnpm workspace root that aggregates the packages' Vitest suites, lint and type checks.",
@@ -44,7 +47,9 @@
       ],
       "technologies": [
         "Node.js",
-        "Github Actions"
+        "Github Actions",
+        "esbuild",
+        "rollup"
       ],
       "runnable": false,
       "description": "Local GitHub Action that measures the bundle size of the packages and reports it on pull requests.",
@@ -62,7 +67,11 @@
         "typescript"
       ],
       "technologies": [
-        "TypeScript"
+        "TypeScript",
+        "tailwind",
+        "postcss",
+        "eslint",
+        "vitest"
       ],
       "runnable": false,
       "description": "Library that generates a project-specific tailwind-merge setup from a Tailwind CSS v4 entrypoint.",
@@ -82,7 +91,13 @@
       "technologies": [
         "TypeScript",
         "Next.js",
-        "tsdown"
+        "tsdown",
+        "tailwind",
+        "postcss",
+        "eslint",
+        "react",
+        "react-dom",
+        "vitest"
       ],
       "runnable": false,
       "description": "Next.js plugin that generates a project-optimized twMerge from the project's Tailwind CSS.",
@@ -100,7 +115,10 @@
         "typescript"
       ],
       "technologies": [
-        "TypeScript"
+        "TypeScript",
+        "eslint",
+        "tailwind",
+        "vitest"
       ],
       "runnable": false,
       "description": "Shared core of the bundler plugins: Tailwind CSS root discovery, runtime-module generation and the watching generation session.",
@@ -119,7 +137,10 @@
       ],
       "technologies": [
         "TypeScript",
-        "Rollup"
+        "Rollup",
+        "babel",
+        "eslint",
+        "vitest"
       ],
       "runnable": false,
       "description": "Library that merges Tailwind CSS classes without style conflicts.",
@@ -139,7 +160,11 @@
       "technologies": [
         "TypeScript",
         "Vite",
-        "tsdown"
+        "tsdown",
+        "tailwind",
+        "postcss",
+        "eslint",
+        "vitest"
       ],
       "runnable": false,
       "description": "Vite plugin that generates a project-optimized twMerge from the project's Tailwind CSS.",
@@ -220,6 +245,42 @@
       "at": "packages/vite/package.json",
       "scope": "dev",
       "via": "depends_on"
+    },
+    {
+      "from": "tailwind-merge-monorepo",
+      "to": "metrics-report-action",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:2"
+    },
+    {
+      "from": "tailwind-merge-monorepo",
+      "to": "@tailwind-merge/configurator",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:3"
+    },
+    {
+      "from": "tailwind-merge-monorepo",
+      "to": "@tailwind-merge/next",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:3"
+    },
+    {
+      "from": "tailwind-merge-monorepo",
+      "to": "@tailwind-merge/plugin-core",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:3"
+    },
+    {
+      "from": "tailwind-merge-monorepo",
+      "to": "tailwind-merge",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:3"
+    },
+    {
+      "from": "tailwind-merge-monorepo",
+      "to": "@tailwind-merge/vite",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:3"
     }
   ],
   "externals": [

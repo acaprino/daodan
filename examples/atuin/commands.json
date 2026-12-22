@@ -2617,6 +2617,103 @@
       "has": "depot/build-push-action@v1",
       "what": "Publish the amd64 and arm64 server image.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "atuin-cli-docs",
+      "root": "docs",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "uv run mike deploy",
+        "job": "runs",
+        "step": 1
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/docs-deploy-main/action.yml:10",
+      "has": "uv run mike deploy",
+      "what": "Publish the versioned documentation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "atuin-cli-docs",
+      "root": "docs",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "uv run mike deploy",
+        "job": "runs",
+        "step": 1
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/docs-deploy-prerelease/action.yml:25",
+      "has": "uv run mike deploy",
+      "what": "Publish the versioned documentation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "atuin-cli-docs",
+      "root": "docs",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "uv run mike deploy",
+        "job": "runs",
+        "step": 1
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/docs-deploy-stable/action.yml:26",
+      "has": "uv run mike deploy",
+      "what": "Publish the versioned documentation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release create",
+        "job": "host",
+        "step": 9,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:310",
+      "has": "gh release create",
+      "what": "Create the GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "file": "scripts/release.sh",
+        "command": "cargo publish"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/release.sh:488",
+      "has": "cargo publish",
+      "what": "Publish the Rust crate from the script.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -6068,8 +6165,8 @@
     {
       "class": "other_kind",
       "unit": "atuin-cli-docs",
-      "what": "uv run mike deploy, set-default, list and delete (.github/actions), and the scripts of docs/scripts.",
-      "why": "They build and publish in one command, to the gh-pages branch: release."
+      "what": "uv run mike set-default, list and delete (.github/actions), and the scripts of docs/scripts.",
+      "why": "Documentation version selection and maintenance."
     },
     {
       "class": "not_established",

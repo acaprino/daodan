@@ -275,9 +275,112 @@
       "what": "Builds the documentation and Pagefind search index.",
       "in_daodan": "not measured",
       "note": "CI requires release tags for the versioned documentation sync."
+    },
+    {
+      "kind": "starts",
+      "unit": "superfile-website",
+      "root": "website",
+      "argv": [
+        "pnpm",
+        "run",
+        "preview"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "website/package.json:8",
+      "has": "\"preview\":",
+      "what": "Serves the built website locally with Astro preview.",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "port": null
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "make",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:7",
+      "has": "dev:",
+      "what": "Runs the development checks, Go tests and build.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "Makefile:8",
+        "dev.sh:298"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "make",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:11",
+      "has": "build:",
+      "what": "Builds through dev.sh with the test stage disabled.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "Makefile:12",
+        "dev.sh:298"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/yorukot/superfile",
+      "root": ".",
+      "argv": [
+        "make",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:15",
+      "has": "test:",
+      "what": "Runs the Go test suite across the module.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "scope": "unit",
+      "also_in": [
+        "Makefile:16"
+      ]
     }
   ],
-  "environment": [],
+  "environment": [
+    {
+      "name": "FORCE_COLOR",
+      "secret": false,
+      "units": [
+        "github.com/yorukot/superfile"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "Makefile:8",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Makefile:8",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "Makefile:12",
+          "how": "literal"
+        }
+      ],
+      "what": "Requests colored output from the development build script."
+    }
+  ],
   "logins": [],
   "gaps": [
     {

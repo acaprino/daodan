@@ -50,7 +50,10 @@
         "docker",
         "docker-compose",
         "zensical",
-        "mkdocstrings"
+        "mkdocstrings",
+        "testinglibrary",
+        "esbuild",
+        "oxlint"
       ],
       "note": "Virtual root of the npm workspace (apps/*, packages/*, workers/*); also holds shared unit/E2E test suites, packaging scripts, root Dockerfile, docker-compose.yml, and Zensical docs config (requirements-docs.txt, zensical.toml). The Python package under python/ shares the manifest name geolibre.",
       "runnable": false,
@@ -113,7 +116,13 @@
         "gdal3.js",
         "three",
         "zod",
-        "@modelcontextprotocol/sdk"
+        "@modelcontextprotocol/sdk",
+        "tauri",
+        "dompurify",
+        "react-dom",
+        "esbuild",
+        "postcss",
+        "typescript"
       ],
       "note": "Primary React + Vite GIS web application, also loaded inside the Tauri WebView and static Docker/GitHub Pages/Cloudflare Pages builds. The Rust Tauri shell under apps/geolibre-desktop/src-tauri shares the manifest name geolibre-desktop.",
       "runnable": true,
@@ -143,7 +152,11 @@
         "@modelcontextprotocol/ext-apps",
         "maplibre-gl",
         "pmtiles",
-        "geotiff"
+        "geotiff",
+        "i18next",
+        "zod",
+        "esbuild",
+        "typescript"
       ],
       "note": "Single-file HTML MCP App map preview UI (show-map.html) embedded into python/src/geolibre/static/ by scripts/build-mcp-app.mjs.",
       "runnable": false,
@@ -267,7 +280,8 @@
         "geotiff",
         "cog-tiler-wasm",
         "@protomaps/basemaps",
-        "@turf/turf"
+        "@turf/turf",
+        "react-dom"
       ],
       "runnable": false,
       "description": "Headless MapLibre layer synchronization and style engine of GeoLibre.",
@@ -302,7 +316,8 @@
         "zarrita",
         "hyparquet",
         "shpjs",
-        "mapillary-js"
+        "mapillary-js",
+        "tauri"
       ],
       "runnable": false,
       "description": "The built-in GeoLibre plugins (data formats, analysis and map tools) imported by the app.",
@@ -348,7 +363,9 @@
         "radix-ui",
         "tailwind",
         "lucide-react",
-        "class-variance-authority"
+        "class-variance-authority",
+        "react-dom",
+        "typescript"
       ],
       "runnable": false,
       "description": "React UI components of GeoLibre built on Radix UI and Tailwind CSS.",
@@ -369,7 +386,8 @@
       "technologies": [
         "cloudflare-workers",
         "wrangler",
-        "typescript"
+        "typescript",
+        "mcp"
       ],
       "runnable": true,
       "description": "Cloudflare Worker that proxies AI model and web search requests for GeoLibre.",
@@ -512,7 +530,8 @@
         "rustls",
         "ring",
         "zip",
-        "serde"
+        "serde",
+        "serde-json"
       ],
       "note": "Tauri v2 native desktop (Windows/macOS/MAS/Linux), Android, and iOS shell. Shares the manifest name geolibre-desktop with the npm frontend under apps/geolibre-desktop.",
       "runnable": true,
@@ -535,7 +554,8 @@
       "toolchains": [],
       "technologies": [
         "tauri-plugin",
-        "rust"
+        "rust",
+        "tauri"
       ],
       "note": "Path dependency of apps/geolibre-desktop/src-tauri; Rust bridge to the Android Kotlin Bluetooth SPP GNSS & NTRIP plugin.",
       "runnable": false,
@@ -599,7 +619,8 @@
       "toolchains": [],
       "technologies": [
         "tauri-plugin",
-        "rollup"
+        "rollup",
+        "tauri"
       ],
       "note": "Vendored JS bindings manifest sharing root with the Cargo crate tauri-plugin-geolocation; excluded from root npm workspaces.",
       "runnable": false,
@@ -642,7 +663,8 @@
       "toolchains": [],
       "technologies": [
         "cargo-test",
-        "rust"
+        "rust",
+        "serde-json"
       ],
       "note": "Standalone Linux Rust test crate exercising apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-dialog/src/ios_data_copy.rs without UIKit.",
       "runnable": false,
@@ -1388,6 +1410,96 @@
         "docker-compose.yml:91"
       ],
       "via": "docker-compose dependency"
+    },
+    {
+      "from": "geolibre@.",
+      "to": "geolibre-desktop@apps/geolibre-desktop",
+      "kind": "workspace-member",
+      "at": "package.json:7"
+    },
+    {
+      "from": "geolibre@.",
+      "to": "geolibre-mcp-app",
+      "kind": "workspace-member",
+      "at": "package.json:7"
+    },
+    {
+      "from": "geolibre@.",
+      "to": "@geolibre/collab-core",
+      "kind": "workspace-member",
+      "at": "package.json:8"
+    },
+    {
+      "from": "geolibre@.",
+      "to": "@geolibre/core",
+      "kind": "workspace-member",
+      "at": "package.json:8"
+    },
+    {
+      "from": "geolibre@.",
+      "to": "@geolibre/embed",
+      "kind": "workspace-member",
+      "at": "package.json:8"
+    },
+    {
+      "from": "geolibre@.",
+      "to": "@geolibre/layer-limiter",
+      "kind": "workspace-member",
+      "at": "package.json:8"
+    },
+    {
+      "from": "geolibre@.",
+      "to": "@geolibre/map",
+      "kind": "workspace-member",
+      "at": "package.json:8"
+    },
+    {
+      "from": "geolibre@.",
+      "to": "@geolibre/plugins",
+      "kind": "workspace-member",
+      "at": "package.json:8"
+    },
+    {
+      "from": "geolibre@.",
+      "to": "@geolibre/processing",
+      "kind": "workspace-member",
+      "at": "package.json:8"
+    },
+    {
+      "from": "geolibre@.",
+      "to": "@geolibre/ui",
+      "kind": "workspace-member",
+      "at": "package.json:8"
+    },
+    {
+      "from": "geolibre@.",
+      "to": "geolibre-ai-proxy-worker",
+      "kind": "workspace-member",
+      "at": "package.json:9"
+    },
+    {
+      "from": "geolibre@.",
+      "to": "geolibre-collab-worker",
+      "kind": "workspace-member",
+      "at": "package.json:9"
+    },
+    {
+      "from": "geolibre@.",
+      "to": "geolibre-collab-node",
+      "kind": "workspace-member",
+      "at": "package.json:9"
+    },
+    {
+      "from": "geolibre@.",
+      "to": "geolibre-tiles-worker",
+      "kind": "workspace-member",
+      "at": "package.json:9"
+    },
+    {
+      "from": "geolibre@.",
+      "to": "geolibre-viewer-worker",
+      "kind": "workspace-member",
+      "at": "package.json:9"
     }
   ],
   "externals": [
@@ -1442,7 +1554,8 @@
       ],
       "used_by": [
         "backend/geolibre_server_api/geolibre_server_api/main.py::S3Storage",
-        "apps/geolibre-desktop/src-tauri/src/aws_credentials.rs::aws_list_profiles"
+        "apps/geolibre-desktop/src-tauri/src/aws_credentials.rs::aws_list_profiles",
+        "packages/map/src/cesium-terrarium.ts:134"
       ]
     },
     {
@@ -1650,7 +1763,8 @@
         "apps/geolibre-desktop/src-tauri/src/lib.rs:589"
       ],
       "used_by": [
-        "apps/geolibre-desktop/src/lib/assistant/provider.ts:132"
+        "apps/geolibre-desktop/src/lib/assistant/provider.ts:132",
+        "apps/geolibre-desktop/src/lib/assistant/model-discovery.ts:167"
       ]
     },
     {
@@ -1662,7 +1776,8 @@
       ],
       "used_by": [
         "apps/geolibre-desktop/src/lib/assistant/provider.ts:10",
-        "apps/geolibre-desktop/src-tauri/src/chatgpt_auth.rs:4"
+        "apps/geolibre-desktop/src-tauri/src/chatgpt_auth.rs:4",
+        "apps/geolibre-desktop/src/lib/assistant/model-discovery.ts:156"
       ]
     },
     {
@@ -1673,7 +1788,8 @@
         "apps/geolibre-desktop/src-tauri/src/lib.rs:586"
       ],
       "used_by": [
-        "apps/geolibre-desktop/src/lib/assistant/provider.ts:128"
+        "apps/geolibre-desktop/src/lib/assistant/provider.ts:128",
+        "apps/geolibre-desktop/src/lib/assistant/model-discovery.ts:182"
       ]
     },
     {
@@ -6566,6 +6682,30 @@
       "caller": "apps/geolibre-desktop/src-tauri/src/desktop_updater.rs:1",
       "to": "github",
       "what": "Checks GitHub Releases update manifests and downloads signed desktop installers"
+    },
+    {
+      "caller": "apps/geolibre-desktop/src/lib/assistant/model-discovery.ts:156",
+      "to": "openai",
+      "kind": "http",
+      "what": "Load available models for the desktop assistant"
+    },
+    {
+      "caller": "apps/geolibre-desktop/src/lib/assistant/model-discovery.ts:167",
+      "to": "anthropic",
+      "kind": "http",
+      "what": "Load available models for the desktop assistant"
+    },
+    {
+      "caller": "apps/geolibre-desktop/src/lib/assistant/model-discovery.ts:182",
+      "to": "geminiai",
+      "kind": "http",
+      "what": "Load available models for the desktop assistant"
+    },
+    {
+      "caller": "packages/map/src/cesium-terrarium.ts:134",
+      "to": "aws.s3",
+      "kind": "http",
+      "what": "Fetch a terrain tile for the Cesium viewer"
     }
   ],
   "stores": {

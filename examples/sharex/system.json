@@ -115,6 +115,10 @@
         {
           "at": "ShareX/UploadManager.cs:368",
           "has": "WorkerTask.CreateImageUploaderTask("
+        },
+        {
+          "at": "ShareX/WorkerTask.cs:939",
+          "has": "uploader.UploadAsync("
         }
       ],
       "members": [
@@ -252,6 +256,54 @@
       "family": "provider",
       "role": "Windows build and packaging checks",
       "mode": "GitHub Actions workflow"
+    },
+    {
+      "name": "Google Drive",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "file upload",
+      "mode": "HTTP file upload",
+      "what": "Optional destination for file uploads.",
+      "proof": [
+        {
+          "at": "ShareX.UploadersLib/FileUploaders/GoogleDrive.cs:253",
+          "has": "www.googleapis.com"
+        }
+      ],
+      "registry": "google.drive"
+    },
+    {
+      "name": "Box",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "file upload",
+      "mode": "HTTP file upload",
+      "what": "Optional destination for file uploads.",
+      "proof": [
+        {
+          "at": "ShareX.UploadersLib/FileUploaders/Box.cs:226",
+          "has": "upload.box.com"
+        }
+      ],
+      "registry": "box"
+    },
+    {
+      "name": "YouTube",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "file upload",
+      "mode": "HTTP file upload",
+      "what": "Optional destination for video uploads.",
+      "proof": [
+        {
+          "at": "ShareX.UploadersLib/FileUploaders/YouTube.cs:127",
+          "has": "www.googleapis.com"
+        }
+      ],
+      "registry": "youtube"
     }
   ],
   "flows": [
@@ -645,6 +697,100 @@
           "what": "Reports resource-tooling assertions and validation results."
         }
       ]
+    },
+    {
+      "name": "Upload a selected file through a configured destination",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Avalonia capture app",
+        "Capture task processing",
+        "Application settings",
+        "Google Drive",
+        "Box",
+        "YouTube"
+      ],
+      "entries": [
+        {
+          "node": "Avalonia capture app",
+          "kind": "controllo dell'interfaccia",
+          "what": "Select a file for upload and use the destination configured for its type."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Capture task processing",
+          "what": "A successful upload provides a link for the configured follow-up actions."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Avalonia capture app",
+          "to": "Capture task processing",
+          "kind": "attiva",
+          "data": "Create an upload task for the chosen file",
+          "cite": "ShareX/UploadManager.cs:56",
+          "has": "WorkerTask.CreateFileUploaderTask(filePath"
+        },
+        {
+          "from": "Application settings",
+          "to": "Capture task processing",
+          "kind": "legge",
+          "data": "Choose a single file destination for the data type",
+          "cite": "ShareX/WorkerTask.cs:987",
+          "has": "GetFileDestinationByDataType"
+        },
+        {
+          "from": "Capture task processing",
+          "to": "Google Drive",
+          "kind": "chiama",
+          "data": "Send the file when Google Drive is selected",
+          "cite": "ShareX.UploadersLib/FileUploaders/GoogleDrive.cs:253",
+          "has": "www.googleapis.com"
+        },
+        {
+          "from": "Google Drive",
+          "to": "Capture task processing",
+          "kind": "trasferisce",
+          "data": "Web view link for the uploaded file",
+          "cite": "ShareX.UploadersLib/FileUploaders/GoogleDrive.cs:284",
+          "has": "upload.webViewLink"
+        },
+        {
+          "from": "Capture task processing",
+          "to": "Box",
+          "kind": "chiama",
+          "data": "Send the file when Box is selected",
+          "cite": "ShareX.UploadersLib/FileUploaders/Box.cs:226",
+          "has": "upload.box.com"
+        },
+        {
+          "from": "Box",
+          "to": "Capture task processing",
+          "kind": "trasferisce",
+          "data": "File ID used to create a shared link when sharing is enabled",
+          "cite": "ShareX.UploadersLib/FileUploaders/Box.cs:240",
+          "has": "CreateSharedLinkAsync("
+        },
+        {
+          "from": "Capture task processing",
+          "to": "YouTube",
+          "kind": "chiama",
+          "data": "Send the file when YouTube is selected",
+          "cite": "ShareX.UploadersLib/FileUploaders/YouTube.cs:127",
+          "has": "www.googleapis.com"
+        },
+        {
+          "from": "YouTube",
+          "to": "Capture task processing",
+          "kind": "trasferisce",
+          "data": "Video ID used to construct the result URL",
+          "cite": "ShareX.UploadersLib/FileUploaders/YouTube.cs:138",
+          "has": "responseVideo.id"
+        }
+      ]
     }
   ],
   "areas": [
@@ -777,6 +923,10 @@
     {
       "what": "Desktop end-to-end verification",
       "why": "The source describes capture and packaging, and includes resource-tooling checks. The pinned Windows CI steps establish compilation."
+    },
+    {
+      "what": "Other configurable upload destinations",
+      "why": "The flows show Imgur for images and three alternative file destinations. The installed configuration and selected file type determine which adapter runs."
     }
   ]
 }

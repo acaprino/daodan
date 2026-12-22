@@ -1335,6 +1335,582 @@
       "declared_in": "packages/bruno-app/package.json:13",
       "has": "\"build-storybook\":",
       "what": "Build the static component catalogue."
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "test:e2e:ssl"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:94",
+      "has": "\"test:e2e:ssl\":",
+      "what": "Runs the SSL project in Playwright.",
+      "in_daodan": "not measured",
+      "interface": "Desktop Shell",
+      "surface": "webview",
+      "configured_in": "playwright.config.ts",
+      "runner": "playwright",
+      "scope": "ui",
+      "whole_system": true
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "test:e2e:auth"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:95",
+      "has": "\"test:e2e:auth\":",
+      "what": "Runs the authentication project in Playwright.",
+      "in_daodan": "not measured",
+      "interface": "Desktop Shell",
+      "surface": "webview",
+      "configured_in": "playwright.config.ts",
+      "runner": "playwright",
+      "scope": "ui",
+      "whole_system": true
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "test:e2e:mock-server"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:96",
+      "has": "\"test:e2e:mock-server\":",
+      "what": "Runs the mock server project in Playwright.",
+      "in_daodan": "not measured",
+      "interface": "Desktop Shell",
+      "surface": "webview",
+      "configured_in": "playwright.config.ts",
+      "runner": "playwright",
+      "scope": "ui",
+      "whole_system": true
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "test:e2e:auth:oauth2"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:97",
+      "has": "\"test:e2e:auth:oauth2\":",
+      "what": "Runs the OAuth 2 project in Playwright.",
+      "in_daodan": "not measured",
+      "interface": "Desktop Shell",
+      "surface": "webview",
+      "configured_in": "playwright.config.ts",
+      "runner": "playwright",
+      "scope": "ui",
+      "whole_system": true
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "test:e2e:sanity"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:98",
+      "has": "\"test:e2e:sanity\":",
+      "what": "Runs the sanity checks for the default and system PAC projects in Playwright.",
+      "in_daodan": "not measured",
+      "interface": "Desktop Shell",
+      "surface": "webview",
+      "configured_in": "playwright.config.ts",
+      "runner": "playwright",
+      "scope": "ui",
+      "whole_system": true
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "test:benchmark"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:99",
+      "has": "\"test:benchmark\":",
+      "what": "Runs the separate benchmarking configuration in Playwright.",
+      "in_daodan": "not measured",
+      "interface": "Desktop Shell",
+      "surface": "webview",
+      "configured_in": "playwright.benchmark.config.ts",
+      "runner": "playwright",
+      "scope": "ui",
+      "whole_system": true
+    },
+    {
+      "kind": "builds",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "build:electron:benchmark"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:83",
+      "has": "\"build:electron:benchmark\":",
+      "what": "Builds the renderer and Electron app with benchmarking enabled.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@usebruno/app",
+        "bruno"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@usebruno/app",
+      "root": "packages/bruno-app",
+      "argv": [
+        "npm",
+        "run",
+        "build:benchmark"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-app/package.json:9",
+      "has": "\"build:benchmark\":",
+      "what": "Builds the production renderer with benchmarking enabled.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "build:electron:mac"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:84",
+      "has": "\"build:electron:mac\":",
+      "what": "Runs the top-level Electron build script for macOS.",
+      "in_daodan": "not measured",
+      "targets": [
+        "bruno"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "bruno",
+      "root": "packages/bruno-electron",
+      "argv": [
+        "npm",
+        "run",
+        "dist:mac"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-electron/package.json:17",
+      "has": "\"dist:mac\":",
+      "what": "Packages the application for macOS with electron-builder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "build:electron:win"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:85",
+      "has": "\"build:electron:win\":",
+      "what": "Runs the top-level Electron build script for Windows.",
+      "in_daodan": "not measured",
+      "targets": [
+        "bruno"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "bruno",
+      "root": "packages/bruno-electron",
+      "argv": [
+        "npm",
+        "run",
+        "dist:win"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-electron/package.json:18",
+      "has": "\"dist:win\":",
+      "what": "Packages the application for Windows with electron-builder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "build:electron:linux"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:86",
+      "has": "\"build:electron:linux\":",
+      "what": "Runs the top-level Electron build script for Linux AppImage.",
+      "in_daodan": "not measured",
+      "targets": [
+        "bruno"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "bruno",
+      "root": "packages/bruno-electron",
+      "argv": [
+        "npm",
+        "run",
+        "dist:linux"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-electron/package.json:19",
+      "has": "\"dist:linux\":",
+      "what": "Packages the application for Linux AppImage with electron-builder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "build:electron:deb"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:87",
+      "has": "\"build:electron:deb\":",
+      "what": "Runs the top-level Electron build script for Debian.",
+      "in_daodan": "not measured",
+      "targets": [
+        "bruno"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "bruno",
+      "root": "packages/bruno-electron",
+      "argv": [
+        "npm",
+        "run",
+        "dist:deb"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-electron/package.json:20",
+      "has": "\"dist:deb\":",
+      "what": "Packages the application for Debian with electron-builder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "build:electron:rpm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:88",
+      "has": "\"build:electron:rpm\":",
+      "what": "Runs the top-level Electron build script for RPM.",
+      "in_daodan": "not measured",
+      "targets": [
+        "bruno"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "bruno",
+      "root": "packages/bruno-electron",
+      "argv": [
+        "npm",
+        "run",
+        "dist:rpm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-electron/package.json:21",
+      "has": "\"dist:rpm\":",
+      "what": "Packages the application for RPM with electron-builder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "usebruno",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "build:electron:snap"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:89",
+      "has": "\"build:electron:snap\":",
+      "what": "Runs the top-level Electron build script for Snap.",
+      "in_daodan": "not measured",
+      "targets": [
+        "bruno"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "bruno",
+      "root": "packages/bruno-electron",
+      "argv": [
+        "npm",
+        "run",
+        "dist:snap"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-electron/package.json:22",
+      "has": "\"dist:snap\":",
+      "what": "Packages the application for Snap with electron-builder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/cli",
+      "root": "packages/bruno-cli",
+      "argv": [
+        "npm",
+        "run",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-cli/package.json:39",
+      "has": "\"test\":",
+      "what": "Runs the Jest suite for @usebruno/cli locally.",
+      "in_daodan": "not measured",
+      "runner": "jest",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/converters",
+      "root": "packages/bruno-converters",
+      "argv": [
+        "npm",
+        "run",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-converters/package.json:14",
+      "has": "\"test\":",
+      "what": "Runs the Jest suite for @usebruno/converters locally.",
+      "in_daodan": "not measured",
+      "runner": "jest",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "bruno",
+      "root": "packages/bruno-electron",
+      "argv": [
+        "npm",
+        "run",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-electron/package.json:24",
+      "has": "\"test\":",
+      "what": "Runs the Jest suite for bruno locally.",
+      "in_daodan": "not measured",
+      "runner": "jest",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/js",
+      "root": "packages/bruno-js",
+      "argv": [
+        "npm",
+        "run",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-js/package.json:12",
+      "has": "\"test\":",
+      "what": "Runs the Jest suite for @usebruno/js locally.",
+      "in_daodan": "not measured",
+      "runner": "jest",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/mock-server",
+      "root": "packages/bruno-mock-server",
+      "argv": [
+        "npm",
+        "run",
+        "test:ci"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-mock-server/package.json:12",
+      "has": "\"test:ci\":",
+      "what": "Runs the Jest suite for @usebruno/mock-server in CI mode.",
+      "in_daodan": "not measured",
+      "runner": "jest",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/common",
+      "root": "packages/bruno-common",
+      "argv": [
+        "npm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-common/package.json:33",
+      "has": "\"test:watch\":",
+      "what": "Watches and reruns the common tests with Jest.",
+      "in_daodan": "not measured",
+      "runner": "jest",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/filestore",
+      "root": "packages/bruno-filestore",
+      "argv": [
+        "npm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-filestore/package.json:19",
+      "has": "\"test:watch\":",
+      "what": "Watches and reruns the filestore tests with Jest.",
+      "in_daodan": "not measured",
+      "runner": "jest",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/io",
+      "root": "packages/bruno-io",
+      "argv": [
+        "npm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-io/package.json:19",
+      "has": "\"test:watch\":",
+      "what": "Watches and reruns the io tests with Jest.",
+      "in_daodan": "not measured",
+      "runner": "jest",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/requests",
+      "root": "packages/bruno-requests",
+      "argv": [
+        "npm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-requests/package.json:19",
+      "has": "\"test:watch\":",
+      "what": "Watches and reruns the requests tests with Jest.",
+      "in_daodan": "not measured",
+      "runner": "jest",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "@usebruno/sqlite",
+      "root": "packages/bruno-sqlite",
+      "argv": [
+        "npm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-sqlite/package.json:35",
+      "has": "\"test:watch\":",
+      "what": "Watches and reruns the sqlite tests with Jest.",
+      "in_daodan": "not measured",
+      "runner": "jest",
+      "scope": "unit"
+    },
+    {
+      "kind": "starts",
+      "unit": "@usebruno/cli",
+      "root": "packages/bruno-cli/docker/images/alpine",
+      "argv": [
+        "bru"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/bruno-cli/docker/images/alpine/Dockerfile:33",
+      "has": "ENTRYPOINT",
+      "what": "Runs the Bruno CLI inside the Alpine or Debian image. Both images leave the subcommand to the caller.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/bruno-cli/docker/images/debian/Dockerfile:33"
+      ],
+      "port": null
     }
   ],
   "environment": [
@@ -1825,6 +2401,32 @@
         }
       ],
       "what": "Test collection process-env fixture variable declared in tracked test collection .env files."
+    },
+    {
+      "name": "NODE_OPTIONS",
+      "secret": false,
+      "units": [
+        "@usebruno/sqlite"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "packages/bruno-sqlite/package.json:34",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/bruno-sqlite/package.json:34",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/bruno-sqlite/package.json:35",
+          "how": "literal"
+        }
+      ],
+      "what": "Supplies Node options for the SQLite package Jest suite."
     }
   ],
   "logins": [
@@ -1919,7 +2521,7 @@
       "class": "other_kind",
       "unit": "usebruno",
       "what": "Non-lifecycle scripts in root and workspace package.json manifests",
-      "why": "Scripts such as lint, lint:fix, prepare (husky), watch:*, clean, test:codegen, test:benchmark, version:bump, version:since:last, migration:new, schema, and migration:verify are linting, watching, formatting, or release helpers."
+      "why": "Scripts such as lint, lint:fix, prepare (husky), watch:*, clean, test:codegen, version:bump, version:since:last, migration:new, schema, and migration:verify are linting, watching, formatting, or release helpers."
     }
   ]
 }

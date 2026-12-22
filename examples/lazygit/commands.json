@@ -253,6 +253,284 @@
       "what": "Cross-compiles the LazyGit TUI for darwin.",
       "in_daodan": "not measured",
       "note": "The CI shell sets GOOS=darwin for this invocation."
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/launch.json:5",
+      "has": "Debug Lazygit",
+      "what": "Launches main.go under the Go debugger with debug logging and the VS Code configuration file.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "vscode",
+        "type": "go",
+        "name": "Debug Lazygit",
+        "request": "launch",
+        "mode": "auto",
+        "program": "main.go",
+        "args": [
+          "--debug",
+          "--use-config-file=${workspaceFolder}/.vscode/debugger_config.yml"
+        ]
+      }
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/launch.json:18",
+      "has": "Tail Lazygit logs",
+      "what": "Streams Lazygit logs under the Go debugger using the VS Code configuration file.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "vscode",
+        "type": "go",
+        "name": "Tail Lazygit logs",
+        "request": "launch",
+        "mode": "auto",
+        "program": "main.go",
+        "args": [
+          "--logs",
+          "--use-config-file=${workspaceFolder}/.vscode/debugger_config.yml"
+        ]
+      }
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/launch.json:30",
+      "has": "JSON Schema generator",
+      "what": "Debugs the configuration schema generator from pkg/jsonschema.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "vscode",
+        "type": "go",
+        "name": "JSON Schema generator",
+        "request": "launch",
+        "mode": "auto",
+        "program": "${workspaceFolder}/pkg/jsonschema/generator.go",
+        "cwd": "${workspaceFolder}/pkg/jsonschema"
+      }
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/launch.json:39",
+      "has": "Attach to a running Lazygit",
+      "what": "Attaches the Go debugger to a local lazygit process.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "vscode",
+        "type": "go",
+        "name": "Attach to a running Lazygit",
+        "request": "attach",
+        "mode": "local",
+        "processId": "lazygit"
+      }
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/launch.json:51",
+      "has": "Attach to integration test runner",
+      "what": "Attaches the Go debugger to the test_lazygit process.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "vscode",
+        "type": "go",
+        "name": "Attach to integration test runner",
+        "request": "attach",
+        "mode": "local",
+        "processId": "test_lazygit"
+      }
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/launch.json:62",
+      "has": "Run with logs",
+      "what": "Starts the app and its log viewer together using both Go launch profiles.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "vscode",
+        "type": "compound",
+        "name": "Run with logs",
+        "configurations": [
+          "Tail Lazygit logs",
+          "Debug Lazygit"
+        ],
+        "stopAll": true
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "just",
+        "e2e",
+        "${relativeFile}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/tasks.json:27",
+      "has": "just e2e ${relativeFile}",
+      "what": "Runs the selected integration test through the just e2e recipe.",
+      "in_daodan": "not measured",
+      "runner": "Lazygit integration test runner",
+      "scope": "integration",
+      "launcher": {
+        "tool": "vscode",
+        "type": "task",
+        "name": "Run current file integration test"
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "run",
+        "cmd/integration_test/main.go",
+        "cli",
+        "--slow",
+        "${relativeFile}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/tasks.json:41",
+      "has": "go run cmd/integration_test/main.go cli --slow ${relativeFile}",
+      "what": "Runs the selected integration test in slow mode.",
+      "in_daodan": "not measured",
+      "runner": "Lazygit integration test runner",
+      "scope": "integration",
+      "launcher": {
+        "tool": "vscode",
+        "type": "task",
+        "name": "Run current file integration test (slow)"
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "go",
+        "run",
+        "cmd/integration_test/main.go",
+        "cli",
+        "--sandbox",
+        "${relativeFile}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/tasks.json:54",
+      "has": "go run cmd/integration_test/main.go cli --sandbox ${relativeFile}",
+      "what": "Runs the selected integration test in the sandbox.",
+      "in_daodan": "not measured",
+      "runner": "Lazygit integration test runner",
+      "scope": "integration",
+      "launcher": {
+        "tool": "vscode",
+        "type": "task",
+        "name": "Run current file integration test (sandbox)"
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "make",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:13",
+      "has": "run:",
+      "what": "Builds and starts the local lazygit binary in the terminal.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "also_in": [
+        "Makefile:14"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "make",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:30",
+      "has": "test:",
+      "what": "Runs the unit and integration test targets.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "scope": "integration"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "lazygit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:19",
+      "has": "ENTRYPOINT",
+      "what": "Starts the terminal Git client in the container.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "port": null
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "goreleaser/goreleaser-action@f06c13b6b1a9625abc9e6e439d9c05a8f2190e94",
+        "job": "check-and-release",
+        "step": 13
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:198",
+      "has": "goreleaser/goreleaser-action@f06c13b6b1a9625abc9e6e439d9c05a8f2190e94",
+      "what": "Publish the GoReleaser distribution.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -268,6 +546,25 @@
       ],
       "what": "Overrides the user configuration directory.",
       "default_in": null
+    },
+    {
+      "name": "LAZYGIT_RELEASE_PAT",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/release.yml:204",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:204",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [],
@@ -277,12 +574,6 @@
       "unit": "github.com/jesseduffield/lazygit",
       "what": "Opening a local repository has no application login.",
       "why": "A terminal session operates on a local Git checkout."
-    },
-    {
-      "class": "other_kind",
-      "unit": "github.com/jesseduffield/lazygit",
-      "what": "The repository also declares Go debugger launch and attach profiles for VS Code.",
-      "why": "VS Code invokes the Go extension from .vscode/launch.json. The launch profiles are editor configurations."
     },
     {
       "class": "other_kind",

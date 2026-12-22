@@ -465,9 +465,66 @@
       },
       "in_daodan": "not measured",
       "note": "The build workflow supplies the Linux context and does not install a debugger."
+    },
+    {
+      "kind": "deploys",
+      "unit": "git-tui",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v1",
+        "job": "release",
+        "step": 1,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yaml:70",
+      "has": "softprops/action-gh-release@v1",
+      "what": "Create or update a GitHub release as a draft.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "git-tui",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "shogo82148/actions-upload-release-asset@v1",
+        "job": "package",
+        "step": 4
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yaml:106",
+      "has": "shogo82148/actions-upload-release-asset@v1",
+      "what": "Upload GitHub release assets.",
+      "in_daodan": "not measured"
     }
   ],
-  "environment": [],
+  "environment": [
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/build.yaml:75",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yaml:75",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    }
+  ],
   "logins": [],
   "gaps": [
     {
@@ -491,8 +548,8 @@
     {
       "class": "other_kind",
       "unit": "git-tui",
-      "what": "Help/version, release upload and formatting are distinct from the lifecycle commands.",
-      "why": "src/help.cpp and src/version.cpp print text. The CI workflow handles release upload, and tools/format.sh and tools/iwyu.sh are maintenance scripts."
+      "what": "Help, version and formatting commands.",
+      "why": "These inspect or format the workspace."
     }
   ]
 }

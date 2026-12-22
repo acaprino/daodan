@@ -1355,6 +1355,213 @@
       "what": "Unit tests of the Test Kitchen client package.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "Wikipedia",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Local Page Content Service & Announcements.xcscheme:73",
+      "has": "Xcode.DebuggerFoundation.Debugger.LLDB",
+      "what": "Launches Wikipedia for iOS under LLDB with the Local Page Content Service & Announcements scheme and LocalDebug configuration.",
+      "in_daodan": "not measured",
+      "interface": "Wikipedia iOS reader",
+      "surface": "ios",
+      "launcher": {
+        "tool": "Xcode",
+        "type": "LaunchAction",
+        "request": "launch",
+        "project": "Wikipedia.xcodeproj",
+        "scheme": "Local Page Content Service & Announcements",
+        "configuration": "LocalDebug",
+        "debugger": "Xcode.DebuggerFoundation.Debugger.LLDB"
+      }
+    },
+    {
+      "kind": "debug",
+      "unit": "Wikipedia",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Performance Testing.xcscheme:72",
+      "has": "Xcode.DebuggerFoundation.Debugger.LLDB",
+      "what": "Launches Wikipedia for iOS under LLDB with the Performance Testing scheme and Release configuration.",
+      "in_daodan": "not measured",
+      "interface": "Wikipedia iOS reader",
+      "surface": "ios",
+      "launcher": {
+        "tool": "Xcode",
+        "type": "LaunchAction",
+        "request": "launch",
+        "project": "Wikipedia.xcodeproj",
+        "scheme": "Performance Testing",
+        "configuration": "Release",
+        "debugger": "Xcode.DebuggerFoundation.Debugger.LLDB"
+      }
+    },
+    {
+      "kind": "debug",
+      "unit": "Wikipedia",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/RTL.xcscheme:320",
+      "has": "Xcode.DebuggerFoundation.Debugger.LLDB",
+      "what": "Launches Wikipedia for iOS under LLDB with the RTL scheme and Debug configuration.",
+      "in_daodan": "not measured",
+      "interface": "Wikipedia iOS reader",
+      "surface": "ios",
+      "launcher": {
+        "tool": "Xcode",
+        "type": "LaunchAction",
+        "request": "launch",
+        "project": "Wikipedia.xcodeproj",
+        "scheme": "RTL",
+        "configuration": "Debug",
+        "debugger": "Xcode.DebuggerFoundation.Debugger.LLDB"
+      }
+    },
+    {
+      "kind": "debug",
+      "unit": "Wikipedia",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WikipediaUITests.xcscheme:62",
+      "has": "Xcode.DebuggerFoundation.Debugger.LLDB",
+      "what": "Launches Wikipedia for iOS under LLDB with the WikipediaUITests scheme and Debug configuration.",
+      "in_daodan": "not measured",
+      "interface": "Wikipedia iOS reader",
+      "surface": "ios",
+      "launcher": {
+        "tool": "Xcode",
+        "type": "LaunchAction",
+        "request": "launch",
+        "project": "Wikipedia.xcodeproj",
+        "scheme": "WikipediaUITests",
+        "configuration": "Debug",
+        "debugger": "Xcode.DebuggerFoundation.Debugger.LLDB"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "Wikipedia",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "bundle exec fastlane alpha",
+        "job": "build-github",
+        "step": 9,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/v2_deploy_alpha.yml:258",
+      "has": "bundle exec fastlane alpha",
+      "what": "Run the iOS alpha distribution lane.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "Wikipedia",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "bundle exec fastlane beta",
+        "job": "build-and-upload",
+        "step": 14
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/v2_deploy_beta.yml:569",
+      "has": "bundle exec fastlane beta",
+      "what": "Run the iOS beta distribution lane.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "Wikipedia",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "bundle exec fastlane design_review",
+        "job": "build-and-upload",
+        "step": 8
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/v2_deploy_design_review.yml:137",
+      "has": "bundle exec fastlane design_review",
+      "what": "Run the design review distribution lane.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "Wikipedia",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "bundle exec fastlane internal_beta",
+        "job": "build-and-upload",
+        "step": 10
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/v2_deploy_hotfix.yml:170",
+      "has": "bundle exec fastlane internal_beta",
+      "what": "Run the internal beta distribution lane for a hotfix.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "Wikipedia",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release create",
+        "job": "wrap-up",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/v2_release_wrapup.yml:128",
+      "has": "gh release create",
+      "what": "Create the GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "Wikipedia",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "bundle exec fastlane submit_appstore",
+        "job": "submit",
+        "step": 7
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/v2_submit_appstore.yml:179",
+      "has": "bundle exec fastlane submit_appstore",
+      "what": "Submit the selected build to the App Store.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1538,6 +1745,184 @@
       ],
       "default_in": ".github/workflows/strict_concurrency_check.yml:36",
       "what": "The strict-concurrency build selects WMFComponents."
+    },
+    {
+      "name": "DYLD_PRINT_STATISTICS",
+      "secret": false,
+      "units": [
+        "Wikipedia"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "read_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Performance Testing.xcscheme:93",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Performance Testing.xcscheme:93",
+          "how": "literal"
+        }
+      ],
+      "what": "The Performance Testing scheme requests dynamic loader statistics."
+    },
+    {
+      "name": "OS_ACTIVITY_MODE",
+      "secret": false,
+      "units": [
+        "Wikipedia"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "read_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Wikipedia.xcscheme:120",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Wikipedia.xcscheme:120",
+          "how": "literal"
+        }
+      ],
+      "what": "Controls unified activity logging in the Wikipedia scheme."
+    },
+    {
+      "name": "APP_STORE_ISSUER_ID",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/v2_deploy_alpha.yml:253",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_alpha.yml:253",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:565",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_design_review.yml:132",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_hotfix.yml:165",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_submit_appstore.yml:172",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "APP_STORE_KEY_ID",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/v2_deploy_alpha.yml:254",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_alpha.yml:254",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:566",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_design_review.yml:133",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_hotfix.yml:166",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_submit_appstore.yml:173",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "APP_STORE_API_KEY",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/v2_deploy_alpha.yml:255",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_alpha.yml:255",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_beta.yml:567",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_design_review.yml:134",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_deploy_hotfix.yml:167",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_submit_appstore.yml:174",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/v2_release_wrapup.yml:119",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/v2_release_wrapup.yml:119",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [],

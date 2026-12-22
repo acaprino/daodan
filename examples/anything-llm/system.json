@@ -12,7 +12,7 @@
       "what": "Self-hosted document RAG and AI-agent platform combining a React web app, an Express/Prisma API server, a Node.js document collector, embedded SQLite and LanceDB storage, and cloud deployment manifests.",
       "proof": [
         {"at": "package.json:2", "has": "\"name\": \"anything-llm\""},
-        {"at": "README.md:1", "has": "AnythingLLM"}
+        {"at": "README.md:4", "has": "AnythingLLM"}
       ]
     },
     {
@@ -656,7 +656,8 @@
       "evidence": ["server/utils/AiProviders/anthropic/index.js:1"],
       "what": "Anthropic Claude API supporting chat completions, prompt caching, and native tool calling.",
       "proof": [
-        {"at": "server/package.json:23", "has": "\"@anthropic-ai/sdk\""}
+        {"at": "server/package.json:23", "has": "\"@anthropic-ai/sdk\""},
+        {"at": "server/utils/AiProviders/anthropic/index.js:282", "has": "this.anthropic.messages.stream"}
       ]
     },
     {
@@ -670,7 +671,8 @@
       "evidence": ["server/utils/AiProviders/ollama/index.js:1"],
       "what": "Local or networked Ollama inference daemon for private LLM chat, embeddings, and image generation.",
       "proof": [
-        {"at": "server/package.json:81", "has": "\"ollama\""}
+        {"at": "server/package.json:81", "has": "\"ollama\""},
+        {"at": "server/utils/AiProviders/ollama/index.js:372", "has": "this.client.chat"}
       ]
     },
     {
@@ -953,16 +955,18 @@
       "name": "Workspace RAG streaming chat",
       "area": "funzioni principali",
       "types": ["funzionale"],
-      "nodes": ["End user", "Workspace chat", "Chat and streaming routes", "Workspace", "Document vector", "LLM and audio provider layer", "Openai", "Workspace chat and thread"],
+      "nodes": ["End user", "Workspace chat", "Chat and streaming routes", "Workspace", "Document vector", "LLM and audio provider layer", "Openai", "Workspace chat and thread", "Anthropic", "Ollama"],
       "arrows": [
         {"from": "End user", "to": "Workspace chat", "data": "chat prompt submission", "kind": "attiva", "cite": "frontend/src/components/WorkspaceChat/ChatContainer/index.jsx:100", "has": "const handleSubmit"},
         {"from": "Workspace chat", "to": "Chat and streaming routes", "data": "SSE POST /api/workspace/:slug/stream-chat with prompt and attachments", "kind": "chiama", "cite": "frontend/src/models/workspace.js:184", "has": "fetchEventSource(`${API_BASE}/workspace/${slug}/stream-chat`"},
         {"from": "Workspace", "to": "Chat and streaming routes", "data": "workspace settings, prompt, and chat provider selection", "kind": "legge", "cite": "server/endpoints/chat.js:25", "has": "validWorkspaceSlug"},
         {"from": "Document vector", "to": "Chat and streaming routes", "data": "top-N similar document chunks for RAG context", "kind": "legge", "cite": "server/utils/chats/stream.js:196", "has": "VectorDb.performSimilaritySearch("},
         {"from": "Chat and streaming routes", "to": "LLM and audio provider layer", "data": "assembled messages with retrieved context and chat history", "kind": "chiama", "cite": "server/utils/chats/stream.js:342", "has": "LLMConnector.streamGetChatCompletion"},
-        {"from": "LLM and audio provider layer", "to": "Openai", "data": "streaming Responses API request", "kind": "chiama", "cite": "server/utils/AiProviders/openAi/index.js:222", "has": "this.openai.responses.create(body)"},
+        {"from": "LLM and audio provider layer", "to": "Openai", "data": "Stream a completion when OpenAI is selected", "kind": "chiama", "cite": "server/utils/AiProviders/openAi/index.js:222", "has": "this.openai.responses.create(body)"},
         {"from": "Chat and streaming routes", "to": "Workspace chat and thread", "data": "prompt, streamed answer, and source citations saved", "kind": "scrive", "cite": "server/utils/chats/stream.js:375", "has": "WorkspaceChats.new(completedChat)"},
-        {"from": "Chat and streaming routes", "to": "Workspace chat", "data": "Server-Sent Events token chunks and citations", "kind": "trasferisce", "cite": "server/utils/chats/stream.js:377", "has": "writeResponseChunk(response, {"}
+        {"from": "Chat and streaming routes", "to": "Workspace chat", "data": "Server-Sent Events token chunks and citations", "kind": "trasferisce", "cite": "server/utils/chats/stream.js:377", "has": "writeResponseChunk(response, {"},
+        {"from": "LLM and audio provider layer", "to": "Anthropic", "kind": "chiama", "data": "Stream a completion when Anthropic is selected", "cite": "server/utils/AiProviders/anthropic/index.js:282", "has": "this.anthropic.messages.stream"},
+        {"from": "LLM and audio provider layer", "to": "Ollama", "kind": "chiama", "data": "Stream a completion when Ollama is selected", "cite": "server/utils/AiProviders/ollama/index.js:372", "has": "this.client.chat"}
       ],
       "entries": [{"node": "Workspace chat", "kind": "controllo dell'interfaccia", "what": "Chat prompt input submit"}],
       "effects": [
@@ -1001,7 +1005,7 @@
       "arrows": [
         {"from": "End user", "to": "Embed chat widget", "data": "visitor question entered in embedded widget", "kind": "attiva", "cite": "frontend/public/embed/anythingllm-chat-widget.min.js:37", "has": "stream-chat"},
         {"from": "Embed chat widget", "to": "Embed, extension and mobile APIs", "data": "POST /api/embed/:embedId/stream-chat with sessionId and message", "kind": "chiama", "cite": "server/endpoints/embed/index.js:21", "has": "\"/embed/:embedId/stream-chat\""},
-        {"from": "Embed config and chat", "to": "Embed, extension and mobile APIs", "data": "embed allowlist, rate limits, and workspace config", "kind": "legge", "cite": "server/endpoints/embed/index.js:21", "has": "validEmbedConfig"},
+        {"from": "Embed config and chat", "to": "Embed, extension and mobile APIs", "data": "embed allowlist, rate limits, and workspace config", "kind": "legge", "cite": "server/endpoints/embed/index.js:22", "has": "validEmbedConfig"},
         {"from": "Document vector", "to": "Embed, extension and mobile APIs", "data": "workspace RAG chunks", "kind": "legge", "cite": "server/utils/chats/embed.js:118", "has": "VectorDb.performSimilaritySearch("},
         {"from": "Embed, extension and mobile APIs", "to": "LLM and audio provider layer", "data": "embed prompt and retrieved context", "kind": "chiama", "cite": "server/utils/chats/embed.js:219", "has": "LLMConnector.streamGetChatCompletion"},
         {"from": "Embed, extension and mobile APIs", "to": "Embed config and chat", "data": "embed chat transcript stored", "kind": "scrive", "cite": "server/utils/chats/embed.js:232", "has": "EmbedChats.new("},

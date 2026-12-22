@@ -777,7 +777,10 @@
         "Flow.Launcher.Core/Updater.cs:134",
         "Flow.Launcher.Core/ExternalPlugins/PluginsManifest.cs:15"
       ],
-      "registry": "github"
+      "registry": "github",
+      "used_by": [
+        "Flow.Launcher/ReleaseNotesWindow.xaml.cs:139"
+      ]
     },
     {
       "name": "jsDelivr catalog mirrors",
@@ -982,6 +985,12 @@
       "at": "Flow.Launcher.Core/Plugin/PluginInstaller.cs:62",
       "kind": "download",
       "operation": "retrieve archive using plugin UrlDownload"
+    },
+    {
+      "caller": "Flow.Launcher/ReleaseNotesWindow.xaml.cs:139",
+      "to": "GitHub release and catalog hosting",
+      "kind": "http",
+      "what": "Load the release notes in the desktop release window"
     }
   ],
   "stores": {
