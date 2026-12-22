@@ -1,5 +1,6 @@
 // The repository: its address, whether it can be read, the branch to analyse and whether its analysis runs the project's commands; the project in use; and what the analysis may do.
 import type { ReactNode } from 'react';
+import { useFocusKept } from '@acaprino/sigrid/shell';
 import { Badge, Button, Card, Cluster, Column, Grid, Icon, Input, Progress, Section, Select, Switch, Text } from '@acaprino/sigrid/primitives';
 import { DescriptionList, FormField, Note, SettingRow } from '@acaprino/sigrid/components';
 import { Listed } from '../src/listed.tsx';
@@ -65,6 +66,7 @@ export function RepositoryScreen({ path }: { path: ReactNode }) {
   const feedback = accessFeedback(s.checked), work = preparation(s.server?.job);
   // The field is there from the start: what follows it stays where it is when the branches come. Until then it shows the branch in use.
   const branches = repo?.branches ?? (same && c ? [{ name: c.branch, commit: c.commit }] : []);
+  useFocusKept(repo !== null);  // «Cambia branch» goes once they are read
   return <Step stage="repository" line={c ? "Quale repository GitHub vuoi analizzare?" : "Scegli una repository pubblica o apri un progetto salvato."} path={path}>
     <Column gap="xl">
       <Grid min="lg" gap="lg">

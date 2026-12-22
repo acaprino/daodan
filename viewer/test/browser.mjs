@@ -436,8 +436,10 @@ try {
     assert.equal(await address.inputValue(), 'https://github.com/demo/shop');
     // Its run is in view: the address is not checked again to go on, and its branches are read to choose another.
     await forward('Continua').waitFor();
+    assert.deepEqual([await branch.isDisabled(), await branch.innerText()], [true, `main · ${'1'.repeat(12)}`]);
     await main.getByRole('button', { name: 'Cambia branch', exact: true }).click();
-    await branch.filter({ hasText: /^main/ }).waitFor();
+    await branch.and(page.locator(':enabled')).waitFor();
+    await onContent();  // the button has gone
     await forward('Continua').waitFor();
     // A narrow window: the screens are at the foot, and the path is a disclosure above the step.
     await page.setViewportSize({ width: 700, height: 820 });
