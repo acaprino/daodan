@@ -294,9 +294,19 @@ interaction. The recovered launch criterion stays open and D07.4 with it.
 | --- | --- | --- |
 | NormCap | Suite 10 or 5, launch 2 or 4 | The desktop portal has no screenshot interface. The window opens, with no successful interaction |
 | Healthchecks | Suite 1 or 2 | The Django suite is not in the plan |
-| Paperless | Suites 3 or 4 and 17 or 29, backend 40, frontend 21 | 142 backend tests and one error. The second pnpm install fails with EPERM. The backend, consumer 41 and workers are not observed |
+| Paperless | Suites 3 or 4 and 17 or 29, backend 40, frontend 21 | 142 backend tests and one error. The second pnpm install fails with EPERM, [explained and corrected below](#why-pnpm-installed-again). The backend, consumer 41 and workers are not observed |
 | Alacritty | Suites 4, 5 and 6, launch 7 or 33 | The three suites are not in the plan. The launch has no recorded interaction, and the probe reads no control |
 | LLDAP | Suites 3 with 4–11 and 12–16, launch 17 or 18 | Five failed tests, a start without its subcommand and an image that stops at Dockerfile line 48 |
+
+### Why pnpm installed again
+
+Daodan restored the packages without `CI` and ran the project's commands with `CI=true`. From 11.5.3 to 11.28.0
+pnpm reads that difference as a changed setting and installs again before `pnpm run`
+([issue 12337](https://github.com/pnpm/pnpm/issues/12337), fixed in 11.28.1). Paperless pins 11.15.1. In Kiri the second
+install cannot change the owner of a file, so the UI start, the e2e script and the pnpm test script stopped there.
+The restore now runs with `CI=true`. `test_pnpm_runs_a_script_on_what_the_restore_installed_without_installing_again`
+fails without the change at 11.15.1 and 11.28.0 and passes with it, with a real pnpm outside Kiri. The start of
+Paperless in Kiri has not been repeated, so launch 21 stays open.
 
 ## Paired pilot at 7c1df4cbe on 22 December 2026
 
