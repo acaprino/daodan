@@ -13,7 +13,7 @@ from packaging.requirements import Requirement
 
 from daodan.core import engine_tools, premap, snapshot
 from daodan.core.indexers import python_prep
-from daodan.core.premap import command_nodes, poetry
+from daodan.core.premap import command_nodes, poetry, python_build
 
 PYPROJECT = ('[tool.poetry]\nname = "svc"\nversion = "1.2.0"\n\n[tool.poetry.dependencies]\npython = "^3.11"\n'
              'requests = "^2.31"\n\n[tool.poetry.group.dev.dependencies]\npytest = "^8"\n\n'
@@ -72,8 +72,7 @@ def test_the_lock_names_the_packages_pypi_does_not_give_and_pypi_for_the_others(
                    'url = "https://user:token@pypi.corp.example/simple"\nreference = "corp"\n'
                    '\n[[package]]\nname = "near"\nversion = "1.0"\n[package.source]\ntype = "directory"\nurl = "../near"\n')
     manifest = project(tmp_path, {"pyproject.toml": PYPROJECT, "poetry.lock": lock})
-    record = premap.write(manifest, sources=(poetry,), runner=lambda commands, **_: [
-        {"returncode": 0, "stdout": json.dumps(SHOWN[c["argv"][-1]]), "stderr": "", "root": "/work"} for c in commands])
+    record = premap.write(manifest, sources=(python_build,))
     [unit], [said] = record["units"], record["package_origins"]
     assert unit["registries"] == ["https://example.org", "https://pypi.corp.example", "https://pypi.org"]
     assert (said["path"], said["origins"]) == (unit["root"], {
@@ -85,12 +84,12 @@ def test_a_linked_lock_keeps_the_graphs_and_says_that_its_sources_are_not_known(
     (root / "b").mkdir(parents=True)
     (root / "b/poetry.lock").symlink_to("../a/poetry.lock")
     manifest = project(tmp_path, {"a/pyproject.toml": PYPROJECT, "a/poetry.lock": LOCK, "b/pyproject.toml": PYPROJECT})
-    record = premap.write(manifest, sources=(poetry,), runner=lambda commands, **_: [
+    record = premap.write(manifest, sources=(poetry, python_build), runner=lambda commands, **_: [
         {"returncode": 0, "stdout": json.dumps(SHOWN[c["argv"][-1]]), "stderr": "", "root": "/work"} for c in commands])
     assert [graph["path"] for graph in record["package_graphs"]] == ["a/poetry.lock", "b/poetry.lock"]
-    assert [unit["root"] for unit in record["units"]] == ["a"]
+    assert [said["path"] for said in record["package_origins"]] == ["a"]
     [gap] = [gap for gap in record["gaps"] if gap["path"] == "b/poetry.lock"]
-    assert gap["kind"] == "model_partial" and str(tmp_path) not in json.dumps(gap)
+    assert gap["kind"] == "manifest_unreadable" and gap["cause"] == "poetry.lock is a link" and str(tmp_path) not in json.dumps(gap)
 
 
 def test_a_show_that_fails_is_a_model_failed_gap_naming_poetry_s_words(tmp_path):

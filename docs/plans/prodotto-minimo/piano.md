@@ -213,7 +213,7 @@ I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine de
 | 46 | D08.3 Dal gesto al risultato | W4 | verifica | D08.1, D08.2, D11.3 | Sì |  |
 | 47 | D20.1 Riprodurre le risposte rifiutate dalla mappa | W4 | misura | Nessuna |  | Fatta · PR #160 |
 | 48 | D20.2 Recuperare una risposta non valida | W4 | correzione | D20.1 |  | Fatta · PR #160 |
-| 49 | D09.2 Inventario allineato al confronto delle versioni | W5 | correzione | D04.3, D09.1, DR-D17 |  |  |
+| 49 | D09.2 Inventario allineato al confronto delle versioni | W5 | correzione | D04.3, D09.1, DR-D17 |  | Fatta · PR #167 |
 | 50 | D16.2 Formati scoperti nei canali protetti | W5 | correzione | D16.1 |  | Fatta · PR #162 |
 | 51 | D16.3 Confronto ripetuto sui progetti etichettati | W5 | verifica | D16.2 | Su richiesta |  |
 | 52 | D14.1 Continuità delle identità su revisioni reali | W5 | verifica | Nessuna |  | Fatta · PR #162 |
@@ -221,7 +221,7 @@ I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine de
 | 54 | D15.1 Compiti comparabili con e senza mappa | W5 | misura | Nessuna |  | Fatta · PR #162 |
 | 55 | D15.2 CLI, MCP e Codebase Map a confronto | W5 | verifica | D15.1 |  | Fatta |
 | 56 | D13.1 Limite di disposizione dei grafi densi | W5 | misura | Nessuna | Sì | Fatta · PR #162 |
-| 57 | D13.2 Recupero quando il grafo supera il limite | W5 | correzione | D13.1 |  | In corso · PR #163 |
+| 57 | D13.2 Recupero quando il grafo supera il limite | W5 | correzione | D13.1 |  | Fatta · PR #163 e #167 |
 | 58 | D28.3 Semplificazione | W5 | correzione | Cancelli W2 e W3, DR-D17, DR-D22 |  |  |
 | 59 | D28.4 Governo e orchestrazione | W5 | correzione | D10.3, DR-D12, DR-D22 |  | Fatta |
 | 60 | D28.5 Release del prodotto minimo | W5 | rilascio | Tutte le attività W0–W5 |  |  |
@@ -400,7 +400,7 @@ Stato dell'area nel foglio: Parziale. Attività: 5, di cui 2 nel prodotto minimo
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
 | 14 | D09.1 Confronto dei tre ecosistemi attivi | W1 | misura | Nessuna | Fatta |
-| 49 | D09.2 Inventario allineato al confronto delle versioni | W5 | correzione | D04.3, D09.1, DR-D17 | Da fare |
+| 49 | D09.2 Inventario allineato al confronto delle versioni | W5 | correzione | D04.3, D09.1, DR-D17 | Fatta · PR #167 |
 | 75 | D09.4 Cancelli del motore prima di un nuovo feed (nuova) | W8 | correzione | D09.2 | Da fare |
 | 76 | D09.3 Avvisi per Go, Maven e NuGet | W8 | estensione | D09.2, D09.4 | Da fare |
 | 77 | D09.5 Avvisi per RubyGems, Composer e pacchetti Debian e Ubuntu (nuova) | W8 | estensione | D09.3 | Da fare |
@@ -445,7 +445,7 @@ Stato dell'area nel foglio: Operativo. Attività: 3, di cui 3 nel prodotto minim
 | --- | --- | --- | --- | --- | --- |
 | 2 | D13.3 Riapertura del progetto nella finestra Windows | W0 | verifica | D18.1 | Da fare |
 | 56 | D13.1 Limite di disposizione dei grafi densi | W5 | misura | Nessuna | Fatta · PR #162 |
-| 57 | D13.2 Recupero quando il grafo supera il limite | W5 | correzione | D13.1 | In corso · PR #163 |
+| 57 | D13.2 Recupero quando il grafo supera il limite | W5 | correzione | D13.1 | Fatta · PR #163 e #167 |
 
 ### 14 File .daodan e cronologia · `daodan-storico-progetto`
 
@@ -3514,6 +3514,7 @@ Le schede seguono l'ordine della sequenza unica.
 | Sblocca | D28.5, D09.3 (dopo), D09.4 (dopo il prodotto minimo) |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. Aspetta le tue decisioni DR-D17. |
+| Esito | Fatta il 22 dicembre 2026 · [PR #167](https://github.com/acaprino/daodan/pull/167). La fonte di un pacchetto è quella del file che lo sceglie o del suo lockfile. Chi non viene dal registro pubblico resta nell’inventario con la sua origine, senza avvisi pubblici. [Regola e limiti](../../architecture/services/security.md#packages-from-another-source). |
 | Nel foglio Jira | Sì: livello 3, priorità Medium |
 
 **Obiettivo.** Il passo 9 confronta solo identità e versioni con provenienza sufficiente, e App, CLI e MCP danno lo stesso esito.
@@ -3978,7 +3979,7 @@ Chiudi con: numeri o comando pronto, ciò che non hai verificato, stato (complet
 | Sblocca | D28.5, D29.3 (dopo il prodotto minimo) |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. |
-| Esito | In corso · [PR #163](https://github.com/acaprino/daodan/pull/163). Oltre il limite la mappa e l’App offrono «Mostra una parte del grafo». [Misura sui cinque grafi critici](../../../benchmarks/codebase-explorer/README.md). Manca la prova nel browser, che aspetta le pagine ricostruite su `develop`. |
+| Esito | Fatta il 22 dicembre 2026 · [PR #163](https://github.com/acaprino/daodan/pull/163) e [#167](https://github.com/acaprino/daodan/pull/167). Oltre il limite la mappa e l’App offrono «Mostra una parte del grafo». [Misura sui cinque grafi critici](../../../benchmarks/codebase-explorer/README.md), nel browser 55 parti su 55 senza ricaricare. |
 | Nel foglio Jira | Sì: livello 2, priorità Medium |
 
 **Obiettivo.** Quando un grafo supera il limite la persona può proseguire senza ricaricare il progetto.

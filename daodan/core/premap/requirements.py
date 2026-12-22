@@ -13,15 +13,16 @@ is `local_dependency_refused` (`preparation.refusal`); the origins of `--index-u
 registries. The `package_origins` are each requirements file's: pip reads a file with those it includes and constrains
 in one run and takes any package from any index of the run, so an index holds for every file of the run it installs, and
 a named URL is its package's. The folder of the unit has the named URLs alone, and a URL without a name says no package.
-A file pip-compile wrote (its header names the `.in` it compiled) goes with that `.in`, and gives the indexes it was
-compiled with. Every requirements file of a unit is in its `config.requirements`. Its named requirements are package signs.
+A file that pip-compile or `uv pip compile` wrote names in its header the `.in` files it compiled, from the folder where
+the command ran: its own or one above. It has the indexes of those files, and belongs to a unit even when it is a
+constraint. A `.in` that only a header names gives its indexes and nothing else. Every requirements file of a unit is in
+its `config.requirements`. Its named requirements are package signs.
 """
 from __future__ import annotations
 
 import configparser
 import posixpath
 from pathlib import Path, PurePosixPath
-import re
 import tempfile
 import tomllib
 
@@ -30,12 +31,11 @@ from daodan.core.analysis_services import FactContext, FactResult
 from daodan.core.build_units import normalize_pypi_name
 from daodan.core import graph_algorithms, preparation, python_manifests
 from daodan.core.python_manifests import is_requirements, requirements_home
+from daodan.core.premap import shell
 from daodan.core.premap.origins import EVERY, LOCAL, disk_text, origin, registries, source, stated
 from daodan.core.paths import inside
 
-NAME, VERSION, RANK = "requirements", "daodan/premap/v11", "reader"
-# pip-compile's header names the `.in` it compiled: a comment, text without grammar.
-COMPILED = re.compile(r"^#\s+pip-compile\b.*?\s(\S+\.in)\s*$")
+NAME, VERSION, RANK = "requirements", "daodan/premap/v12", "reader"
 PREFERRED = ("requirements.in", "requirements.txt")
 INDEXES = ("index_url", "extra_index_urls", "find_links")  # pip's option names (`dest`) for where packages come from
 
@@ -171,15 +171,41 @@ def _join(folder: str, name: str) -> str:
     return "." if value in ("", ".") else value
 
 
+def _compiled(comment: str) -> list[str]:
+    """The `.in` files of the command in the header of a compiled file: a comment, text without grammar."""
+    words = comment.lstrip("#").split()
+    if words[:1] == ["pip-compile"]:
+        try:
+            words = shell.argv(comment.lstrip("#"))  # pip-tools quotes for the shell, uv writes each word as typed
+        except ValueError:
+            return []
+    elif words[:3] != ["uv", "pip", "compile"]:
+        return []
+    names = [word.partition("=")[2] if word.startswith("-") else word for word in words]
+    return [name.replace("\\", "/") for name in names if name.endswith(".in")]
+
+
+def _absolute(name: str) -> bool:
+    return preparation.escapes("", name) == "an absolute path"
+
+
+def _places(rel: str, name: str) -> list[str]:
+    """Where a `.in` file that the header of `rel` names can be, the likeliest first. The command ran in the folder of
+    `rel` or in one above. An absolute path is of the machine that ran it: the project can have the end of it."""
+    if _absolute(name):
+        parts = PurePosixPath(name).parts
+        return ["/".join(parts[i:]) for i in range(1, len(parts))]
+    return [_join(str(folder), name) for folder in PurePosixPath(rel).parents]
+
+
 def _parse(text: str) -> dict:
     found = read(text)
     out = {"includes": [], "constraints": [], "origins": [], "paths": [], "requirements": found.requirements,
            "invalid": [item.line_number for item in found.invalid_lines]}
     first = min((item.line_number for item in [*found.options, *found.requirements, *found.invalid_lines]),
                 default=None)
-    out["compiled"] = next((match[1] for comment in found.comments
-                            if (first is None or comment.line_number < first)
-                            and (match := COMPILED.fullmatch(comment.line))), None)
+    out["compiled"] = [name for comment in found.comments if first is None or comment.line_number < first
+                       for name in _compiled(comment.line)]
     for line in found.options:
         out["includes"] += line.options.get("requirements") or []
         out["constraints"] += line.options.get("constraints") or []
@@ -236,6 +262,14 @@ def _unread(rel: str, name: str) -> dict:
             "remedy": "Keep the included file in the project, readable and not a link, or correct the path."}
 
 
+def _uncompiled(rel: str) -> dict:
+    """The gap of a `.in` that the header of a compiled file names and that was not read. The name stays in the header:
+    it can be a URL with a token, or a path of the machine that compiled the file."""
+    return {"kind": "manifest_partial", "path": rel, "cause": "source not read",
+            "detail": f"{rel} was compiled from a file that was not read: an index that only that file sets is not known.",
+            "remedy": "Compile it with --emit-index-url, or keep the .in file beside the compiled one."}
+
+
 def run(context: FactContext) -> FactResult | None:
     inventory = context.inventory
     gaps = []
@@ -253,6 +287,14 @@ def run(context: FactContext) -> FactResult | None:
     roots = {m["members"][0]["path"]: ref[m["id"]] for m in context.graph["modules"] if m["provenance"] == "build"}
     parsed, tried = {}, set()
 
+    def held(target: str) -> bool:
+        """Can `target` be read? A `.in` whose name the listing of `.in` files does not take (`base.in`) is read here."""
+        if target.endswith(".in") and not is_requirements(target) and target not in tried:
+            tried.add(target)
+            if (said := _read_in(context, target, gaps)) is not None:
+                disk[target] = said
+        return target in inventory.headers or target in disk
+
     def includes(rel: str, *options) -> list[str]:
         """The files `rel` includes (`-r`) that the snapshot holds, or a `.in` beside them, each read once: pip reads
         their includes too, to the last. pip's parser can follow them (`include_nested`), but it opens each from disk,
@@ -261,48 +303,54 @@ def run(context: FactContext) -> FactResult | None:
         from pip_requirements_parser import is_url
         if rel not in parsed:
             parsed[rel] = _parse(text(rel))
-        targets = [_join(_parent(rel), name) for option in ("includes", *options) for name in parsed[rel][option]
-                   if not is_url(name)]
-        for target in targets:  # a `.in` whose name the listing of `.in` files does not take (`-r base.in`)
-            if target.endswith(".in") and not is_requirements(target) and target not in tried:
-                tried.add(target)
-                if (said := _read_in(context, target, gaps)) is not None:
-                    disk[target] = said
-        return [target for target in targets if target in inventory.headers or target in disk]
+        return [target for option in ("includes", *options) for name in parsed[rel][option]
+                if not is_url(name) and held(target := _join(_parent(rel), name))]
+
+    def sources(rel: str) -> dict[str, str | None]:
+        """By the name in its header, the `.in` files that `rel` was compiled from. None for one that is not read.
+        The same command in a `.in` file is a note on how to compile it."""
+        return {} if rel.endswith(".in") else {
+            name: next(filter(held, _places(rel, name)), None) for name in parsed[rel]["compiled"]}
     files = sorted(graph_algorithms.reachable(files, includes))
-    gaps += [_unread(rel, name) for rel in files for name in parsed[rel]["includes"]
+    known = sorted(graph_algorithms.reachable(files, lambda rel: [  # with the `.in` files that only a header names
+        *includes(rel), *filter(None, sources(rel).values())]))
+    gaps += [_unread(rel, name) for rel in known for name in parsed[rel]["includes"]
              if _join(_parent(rel), name) not in parsed]
-    compiled = {rel: _join(_parent(rel), parsed[rel]["compiled"]) for rel in files if parsed[rel]["compiled"]}
+    compiled, locks = {}, {}  # by compiled file, its `.in` files; by `.in` file, those compiled from it
+    for rel in known:
+        if found := list(sources(rel).values()):
+            compiled[rel] = [source for source in found if source]
+            for source in compiled[rel]:
+                locks.setdefault(source, []).append(rel)
+            if None in found:
+                gaps.append(_uncompiled(rel))
     included = {_join(_parent(rel), name) for rel in files for name in parsed[rel]["includes"]}
     constraints = {_join(_parent(rel), name) for rel in files for name in parsed[rel]["constraints"]}
     # Each file's unit folder: a file no other includes speaks for its own folder; an included one goes with
-    # the first file that includes it.
+    # the first file that includes it. A compiled file is a lock, even when another file takes it as a constraint.
     home = {}
     for rel, (_, includer) in graph_algorithms.breadth_first_search(
-            [rel for rel in files if rel not in included and rel not in constraints], lambda rel: [
+            [rel for rel in files if rel not in included and (rel in compiled or rel not in constraints)], lambda rel: [
                 target for name in parsed[rel]["includes"] if (target := _join(_parent(rel), name)) in parsed]).items():
         home[rel] = requirements_home(rel) if includer is None else home[includer]  # a parent comes before its children
     for rel in files:
         if rel not in home and rel not in constraints:
             home[rel] = requirements_home(rel)
-    for rel, source in compiled.items():  # a lock goes with the `.in` it compiles, even when used as a constraint
-        if source in home:
-            home[rel] = home[source]
 
     def run_of(rel: str) -> list[str]:
-        """What a pip run on `rel` reads beside it: its includes, its constraints, and the pair of a compiled file."""
-        return [*includes(rel, "constraints"), *([compiled[rel]] if compiled.get(rel) in parsed else ()),
-                *(lock for lock, source in compiled.items() if source == rel)]
+        """What a pip run on `rel` reads beside it: its includes, its constraints, and what it was compiled from."""
+        return [*includes(rel, "constraints"), *compiled.get(rel, ())]
 
     given = {rel: [] for rel in files}  # each file: the origins of every run that installs what it lists
     for rel in files:
-        said = [pair for read in sorted(graph_algorithms.reachable([rel], run_of)) for pair in parsed[read]["origins"]]
+        runs = graph_algorithms.reachable([rel, *locks.get(rel, ())], run_of)
+        said = [pair for read in sorted(runs) for pair in parsed[read]["origins"]]
         for target in graph_algorithms.reachable([rel], includes):
             given[target] += said
     units, by_folder, origins = [], {}, []
     gaps += [{"kind": "manifest_unreadable", "path": rel, "cause": "invalid pip input",
               "detail": f"pip rejected line {number}.", "remedy": "Correct the requirement or its pip options."}
-             for rel in files for number in parsed[rel]["invalid"]]
+             for rel in known for number in parsed[rel]["invalid"]]
     for rel, folder in sorted(home.items()):
         by_folder.setdefault(folder, []).append(rel)
     for folder, members in sorted(by_folder.items()):
@@ -311,24 +359,24 @@ def run(context: FactContext) -> FactResult | None:
         unit = {"root": owner or folder, "kind": "python-project",
                 "config": {"requirements": sorted(members), "wheel_requirements": wheels}}
         if owner is None:
-            names = [m for m in members if m not in compiled]
-            unit["manifest"] = next((_join(folder, p) for p in PREFERRED if _join(folder, p) in names), sorted(names)[0]
-                                    if names else sorted(members)[0])
+            unit["manifest"] = next((_join(folder, p) for p in PREFERRED if _join(folder, p) in members), members[0])
             unit["name"] = None
         own = [pair for rel in sorted(graph_algorithms.reachable(members, run_of)) for pair in parsed[rel]["origins"]]
         depends = set()
         for rel in members:
-            facts = parsed[rel]
-            if rel in compiled:
-                continue
-            for path in facts["paths"]:  # pip reads a local path from where it runs: the unit's folder
-                target = _join(folder, path)
-                if target in roots:
+            paths, ran = parsed[rel]["paths"], [folder]  # pip reads a local path from where it runs: the unit's folder
+            if rel in compiled:  # pip-compile writes the path of the machine where it ran, the `.in` the project's
+                paths = [path for path in paths if not _absolute(path)]
+                ran += map(str, PurePosixPath(folder).parents)
+            named = [path for source in compiled.get(rel, ()) for path in parsed[source]["paths"]]
+            for path in dict.fromkeys([*paths, *named]):
+                target = next((target for place in ran if (target := _join(place, path)) in roots), None)
+                if target:
                     depends.add(roots[target])
-                else:  # one outside the copy or absolute is the preparation's refusal (`preparation.refusal`)
+                elif path in paths:  # one outside the copy or absolute is the preparation's refusal (`preparation.refusal`)
                     gaps.append(preparation.refusal(rel, path, folder, path) or {
                         "kind": "dependency_unresolved", "path": rel, "cause": "missing local project",
-                        "detail": f"{path}: no build unit at {target}",
+                        "detail": f"{path}: no build unit at {_join(folder, path)}",
                         "remedy": "Check the local requirement's path and its package manifest."})
         unit.update(registries(own))
         origins += stated("pypi", folder if owner is None else owner, [pair for pair in own if pair[0] != EVERY])

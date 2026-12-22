@@ -82,7 +82,11 @@ D07.4 resta aperta. La [ripetizione senza IA](../../../benchmarks/minimum-produc
 conferma due suite su 15 e un avvio su 6. La finestra di Alacritty si apre, ma manca la prova di interazione.
 Il [fix JavaScript](../../../benchmarks/module-runtime/README.md#standalone-javascript-suites) ha fatto partire i test
 di altri tre progetti con il loro gestore. Restano fuori dai cinque del pilota.
-Delle prime 60 attività ne sono chiuse 47.
+
+**W5 · 22 dicembre · [PR #167](https://github.com/acaprino/daodan/pull/167).** D09.2 e D13.2 completate.
+D09.2 prende la [fonte di ogni pacchetto](../../architecture/services/security.md#packages-from-another-source) dal file che lo sceglie o dal suo lockfile.
+D13.2 disegna [una parte dei grafi oltre il limite](../../../benchmarks/codebase-explorer/README.md#part-of-a-graph-past-the-limit), anche nel browser.
+Delle prime 60 attività ne sono chiuse 49.
 
 **W7 · D19.2 anticipata il 22 dicembre.** Nella [prova con Janura](../../../benchmarks/minimum-product/pilot.md#d192--what-janura-added)
 nessun obiettivo guadagnato o perso. Tre piani incompleti su cinque hanno lasciato in uso i comandi della base.

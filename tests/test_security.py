@@ -243,11 +243,30 @@ def test_several_files_select_an_installed_or_an_imported_python_package(local):
     assert origins(["requirements.txt"], ())["installed"] is None  # not from the index of `docs/requirements.txt`
 
 
+def test_a_python_environment_changes_no_other_origin_and_one_of_several_is_always_the_same(local):
+    """`src/lib.rs` belongs to the crate of `native`, beside a Python project. Its requirements files have an index each."""
+    files = [f"requirements-{letter}.txt" for letter in "hgfedcba"]
+    facts = {"units": [{"kind": "python-project", "root": "."}],
+             "packages": [{"ecosystem": "crates", "name": "widget", "version": "1.9.9", "declared_in": "native/Cargo.toml"},
+                          *({"ecosystem": "pypi", "name": "our-lib", "version": "==1.9", "declared_in": f} for f in files)],
+             "package_origins": [*_origins("crates", {"native": {"widget": PRIVATE}}),
+                                 *_origins("pypi", {f: {"*": f"https://{f[13]}.example"} for f in files})]}
+    reference = {"manager": "cargo", "package": "widget", "version": "1.9.9", "path": "src/lib.rs", "source": "rust-analyzer",
+                 "language": "rust"}
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr("daodan.core.technologies.python_environments", lambda _: dict.fromkeys(files, "."))
+        report = scan.report(local, {"modules": []}, facts, {"source": "index", "packages": {".": {"our-lib": "1.9"}}},
+                             references=[reference])
+    seen = {site["kind"]: row.get("origin") for row in report["components"] for site in row["evidence"]
+            if site["kind"] != "declared"}
+    assert seen == {"referenced": PRIVATE, "installed": "https://a.example"}
+
+
 def test_a_request_or_a_tag_for_another_registry_gets_no_public_candidate(local):
     request = {"ecosystem": "npm", "name": "pretty", "package_name": "@scope/example"}
     tree = {"root": "web", "observed_at": 1, "installed": [
         {"name": "@scope/example", "alias": "pretty", "version": "2.1.0", "tag": "latest", "direct": True,
-         "location": "node_modules/pretty"}]}
+         "location": "web/node_modules/pretty"}]}
     facts = {"packages": [{**request, "version": "^2", "declared_in": "api/package.json"}],
              "package_origins": _origins("npm", {root: {"pretty": PRIVATE} for root in ("api", "web")}),
              "node_installations": [tree]}

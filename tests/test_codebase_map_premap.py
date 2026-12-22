@@ -221,14 +221,15 @@ def test_the_origins_two_sources_state_for_one_folder_add_up():
     def said(**names):
         return [{"ecosystem": "pypi", "path": ".", "origins": names}]
     reader = part("a@1", "reader", units=[unit(".", "python-project", None, registries=[git])],
-                  package_origins=said(tool=git, lib=git, six=pypi, other=index))
+                  package_origins=said(tool=git, lib=git, six=pypi, other=index, near=index, far="?"))
     model = part("b@1", "model", units=[unit(".", "python-project", None, registries=[git, index])],
-                 package_origins=said(lib=index, six=index, other=pypi, **{"==": pypi}))
+                 package_origins=said(lib=index, six=index, other=pypi, near="?", far=pypi, **{"==": pypi}))
     joined = premap.join([reader, model])
     [only], [row] = joined["units"], joined["package_origins"]
     assert only["registries"] == [git, index] and "conflicts" not in only and "conflicts" not in row
     # Of two, the model's word on one package, unless it alone says that the package is a public one.
-    assert row["origins"] == {"tool": git, "lib": index, "six": index, "other": index, "==": pypi}
+    assert row["origins"] == {"tool": git, "lib": index, "six": index, "other": index, "==": pypi, "near": index,
+                              "far": pypi}  # any says more than `?`, a lock that does not say
     with pytest.raises(TypeError, match="package_origins: invalid origins"):
         premap._check_rows({"package_origins": said(lib=None)})
 
@@ -584,7 +585,7 @@ def test_the_origins_of_git_and_url_dependencies_are_registries_from_the_lockfil
                                          "d": "bitbucket:acme/d", "e": "git+https://git.example.org/e.git",
                                          "f": "https://cdn.example.com/f.tgz", "g": "^1.0.0", "h": "file:../h",
                                          "i": "npm:other@1", "j": "workspace:*"})})
-    declarations = {row["root"]: row["registries"] for row in record["node_declarations"]}
+    declarations = {row["root"]: row["registries"] for row in record["node_declarations"] if "registries" in row}
     assert "c" not in declarations
     assert {root: declarations[root] for root in "abdef"} == {
         "a": ["https://npm.example.org", "ssh://github.com"],
@@ -593,7 +594,7 @@ def test_the_origins_of_git_and_url_dependencies_are_registries_from_the_lockfil
         "e": ["https://cdn.example.com", "https://git.example.org"],
         "f": ["https://bun.example"]}
     assert origins(record, "npm") == {
-        ".": {"==": "https://registry.npmjs.org"},
+        ".": {"==": "https://registry.npmjs.org", "@scope/tool": "?"},  # the lock holds it without an address
         "a": {"tool": "ssh://github.com", "x": "https://npm.example.org"},
         "b": {"lib": "https://gitlab.com", "tool": "https://codeload.github.com"},
         "d": {"*": "https://registry.corp.example", "@acme/": "https://acme.example"},
@@ -636,7 +637,7 @@ url = "https://corp.example/simple"
 [tool.poetry.dependencies]
 pkg = { git = "https://git.corp.example/pkg.git" }
 """
-    setup = "[metadata]\nname = old\n\n[options]\ninstall_requires =\n    old @ git+https://hg.example.org/old\n"
+    setup = "[metadata]\nname = old\n\n[options]\ninstall_requires =\n    old @ git+https://user:secret@hg.example.org/old\n    git+https://user:secret@hg.example.org/x\n"
     backend = '[build-system]\nrequires = ["setuptools>=77"]\nbuild-backend = "setuptools.build_meta"\n'
     extras = f"{setup}\n[options.extras_require]\ngui = PySide6\n"
     dynamic = '[project]\nname = "{}"\ndynamic = ["dependencies"]\n[project.optional-dependencies]\ndev = ["pytest"]\n'
@@ -661,11 +662,11 @@ pkg = { git = "https://git.corp.example/pkg.git" }
     # step 5's environment gets the setup.cfg and setup.py setuptools reads: alone, or beside a pyproject.toml with no [project]
     runs = {run["root"]: run for run in premap.python_runs(record)}
     assert "old/setup.cfg" in runs["old"]["manifests"] and runs["tap"]["manifests"] == ["tap/pyproject.toml", "tap/setup.cfg"]
-    old = "old @ git+https://hg.example.org/old"
-    assert runs["old"]["wheel_requirements"]["old/setup.cfg"] == sorted([old, "PySide6"])
+    # a URL gives no wheel of an index, and can hold a credential
+    assert runs["old"]["wheel_requirements"]["old/setup.cfg"] == ["PySide6"] and "secret" not in json.dumps(record)
     assert runs["pysetup"]["wheel_requirements"] == {"pysetup/setup.py": ["PyQt6", "PySide6", "tomli"]}
     # [project.optional-dependencies] replaces setup.cfg/setup.py extras; `dynamic` lets them give dependencies alone
-    assert runs["dyn"]["wheel_requirements"] == {"dyn/setup.cfg": [old]}
+    assert runs["dyn"]["wheel_requirements"] == {"dyn/setup.cfg": []}
     assert "pydyn/setup.py" in runs["pydyn"]["manifests"] and runs["pydyn"]["wheel_requirements"] == {"pydyn/setup.py": ["dearpygui"]}
     for root in ("new", "filed", "hatch", "bare"):  # [project]'s own, a file of tool.setuptools.dynamic, another backend
         assert f"{root}/setup.cfg" not in runs[root]["manifests"]

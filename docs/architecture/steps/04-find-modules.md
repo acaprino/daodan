@@ -230,8 +230,9 @@ Zig has no package ecosystem, so its URL dependencies are no package.
 Where a unit's packages come from is its `registries`. The facet `package_origins` says which package each source gives:
 a row for a folder, or for a requirements file, with the origin of each package that a lockfile, the manager's own model
 or a declared URL names (`file:` for a path). `@scope/` stands for an npm scope, `*` for every package when a
-configuration sets the registry and `==` for every other package of a lockfile that takes them from the public registry
-([origins.py](../../../daodan/core/premap/origins.py)). Of two origins of one name, the one that is not public stays.
+configuration sets the registry and `==` for every other package of a lockfile that takes them from the public registry.
+A package that an npm lockfile holds without an address has `?` ([origins.py](../../../daodan/core/premap/origins.py)).
+Of two origins of one name, the one that is not public stays.
 Source locations come from the format parser or an unambiguous syntax node.
 A missing or ambiguous location leaves the file as evidence without a line.
 The graph digest includes workspace, package and gap facts so a completed model replaces the pending view.
