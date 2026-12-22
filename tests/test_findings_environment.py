@@ -8,6 +8,8 @@ No project code runs: every decision under test is a function of Daodan's, given
 from __future__ import annotations
 
 import json
+import os
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -41,9 +43,6 @@ def project(root: Path, files: dict) -> Path:
 
 # ------------------------------------------------------------------------------------- the suite's Python
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A requires-python range above the image's Python 3.12 (`>=3.13`) gives `python_unavailable` and no run, instead "
-    "of a Python of that range installed as a toolchain (C09.7, R1-H.5)"))
 def test_a_suite_whose_range_excludes_the_image_python_runs_on_an_installed_one():
     """A pytest suite in a project without uv, `requires-python >=3.13`. Correct: a run, and no `python_unavailable`."""
     suite = {"root": ".", "runner": "pytest", "declared_in": "pyproject.toml#tool.pytest.ini_options", "args": []}
@@ -53,16 +52,16 @@ def test_a_suite_whose_range_excludes_the_image_python_runs_on_an_installed_one(
     assert found["runs"] and not [gap for gap in found["gaps"] if gap["kind"] == "python_unavailable"], found
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A range that excludes the image's Python 3.12 gives `python_unavailable` even beside a `.python-version` of the "
-    "same folder that names a version inside it to install (C09.7, R4-V6.N1)"))
 @pytest.mark.parametrize("order", ["exact-first", "range-first"])
 def test_a_named_version_inside_a_range_is_the_one_installed(order):
     """`.python-version` says 3.13 and pyproject says `>=3.13`. Correct: no gap, and 3.13 installed."""
     exact = {"tool": "python", "version": "3.13", "declared_in": ".python-version"}
     ranged = {"tool": "python", "version": ">=3.13", "declared_in": "pyproject.toml"}
     stated = [exact, ranged] if order == "exact-first" else [ranged, exact]
-    assert observer._python(stated) == (None, exact)
+    gap, asked = observer._python(stated)
+    installed = preparation.toolchains(asked)
+    assert (gap, installed["gaps"], asked) == (None, [], [exact, ranged])
+    assert any("==3.13.*" in line for line in installed["lines"])  # the newest 3.13 of the range
 
 
 def test_a_ci_step_bound_to_an_environment_runs_its_tools():
@@ -102,14 +101,45 @@ def test_requirements_txt_gives_an_environment():
     assert preparation.python_environments(["setup.py", "setup.cfg", "pkg/__init__.py"]) == {".": "pip"}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The preparation recomputes Python environments from three file names only (pyproject.toml, requirements.txt, "
-    "setup.py), so a project with `requirements-dev.txt` or `requirements/base.txt` gets no environment (C09.8, R3-A.2)"))
 @pytest.mark.parametrize("files", [["requirements-dev.txt", "app.py"], ["requirements/base.txt", "app.py"]],
                          ids=["requirements-dev", "requirements-folder"])
 def test_a_python_project_declared_another_way_gets_an_environment(files):
     """Correct: an environment for `.`."""
     assert "." in preparation.python_environments(files), preparation.python_environments(files)
+
+
+def test_requirements_files_that_do_not_install_together_leave_one_installed_and_are_named(tmp_path):
+    """Two requirements files, one with a space in its name, that uv refuses together. The first alone is installed,
+    the restore's gap names both and uv's reason, and the suites of the folder are not stopped (`scoped`'s mark)."""
+    folder = project(tmp_path / "work", {"my requirements.txt": "flask\n", "requirements/docs.txt": "flask==1\n"})
+    uv = project(tmp_path / "bin", {"uv": '#!/bin/sh\nfor a; do printf "[%s]" "$a"; done >> "$CALLS"; echo >> "$CALLS"\n'
+                                          'case "$*" in *docs.txt*) echo "error: No solution found" >&2; exit 1;; esac\n'})
+    (uv / "uv").chmod(0o755)
+    line = preparation.restore("pip", ["."], scoped=True, project_python=True)
+    line = line.replace(preparation.LOG, str(tmp_path / "restore.log")).replace(preparation.STATE, str(tmp_path / "state"))
+    done = subprocess.run(["sh", "-c", line], cwd=folder, capture_output=True, text=True, timeout=60, env={
+        "PATH": f"{uv}:{os.environ['PATH']}", "CALLS": str(tmp_path / "calls"),
+        "DAODAN_RESTORE_FAILURE": str(tmp_path / "failed")})
+    [_venv, both, alone] = (tmp_path / "calls").read_text(encoding="utf-8").splitlines()
+    assert both.endswith("[-r][my requirements.txt][-r][requirements/docs.txt]") and alone.endswith("[-r][my requirements.txt]")
+    [gap] = preparation.restore_gaps(done.stderr)
+    assert (gap["kind"], gap["path"]) == ("restore_failed", ".") and "No solution found" in gap["detail"]
+    assert "my requirements.txt is installed alone" in gap["detail"] and "requirements/docs.txt" in gap["detail"]
+    assert not (tmp_path / "failed").exists()
+
+
+@pytest.mark.parametrize("files, run, stops", [
+    (["requirements-dev.txt", "requirements-apt.txt"], "pip install -r requirements-dev.txt", False),
+    (["requirements-dev.txt"], None, True), (["requirements.txt"], "pip install -r requirements-dev.txt", True)])
+def test_a_suite_whose_own_step_installs_its_requirements_is_not_stopped_by_the_restore(tmp_path, files, run, stops):
+    """Requirements files of other names alone say not which one a suite needs: a project's step that installs them does,
+    and a failed restore of all of them together does not keep the suite from running."""
+    root = project(tmp_path, {**{rel: "flask\n" for rel in files}, "app.py": ""})
+    planned = {"apps": [{"root": ".", "family": "python", "verify": [{"runner": "pytest", "argv": ["pytest"]}]}],
+               "beside": {"steps": [{"cwd": ".", "run": run}] if run else []}}
+    prepared = preparation.python.plan(root, planned)
+    marker = preparation.python.failure_marker("pip", ".")
+    assert any(marker in line for line in prepared["lines"]) is stops, prepared
 
 
 def test_documents_that_a_pipfile_gives_no_environment():
@@ -176,9 +206,6 @@ def test_a_step_that_writes_github_env_is_told_or_carried():
         "facts": facts, "script": script}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A variable a GitLab job's `before_script` exports (`export KEEP=yes`) is replayed in a step apart from the tests' "
-    "command, so the tests never get it, and nothing says so (C09.2, R3-C.2)"))
 def test_a_variable_exported_by_a_gitlab_before_script_reaches_the_tests_or_is_told():
     """`default.before_script`: `apt-get update`, `apt install -y ffmpeg`, `export KEEP=yes`; job `unit` runs
     `pytest`. Correct: the tests get `KEEP`, or a gap names it."""
@@ -190,9 +217,6 @@ def test_a_variable_exported_by_a_gitlab_before_script_reaches_the_tests_or_is_t
     assert "KEEP" in plan["env"] or "KEEP" in json.dumps(gaps + plan["gaps"]), {"plan": plan, "gaps": gaps}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "An install under a shell guard on `$RUNNER_OS` is not read, and the replayed step, which gets no `RUNNER_OS`, "
-    "skips it and exits 0: the packages are missing with no gap (C08.1, C08.3, R4-H1.2)"))
 def test_an_install_guarded_on_the_runner_os_is_read_or_runs():
     """`if [ "$RUNNER_OS" == "Linux" ]; then … apt-get install -y libegl1 xvfb; fi` (bash), then `pytest`. Correct:
     the packages are read, or the replayed step gets `RUNNER_OS`."""

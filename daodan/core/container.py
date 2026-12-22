@@ -1822,7 +1822,9 @@ class Asked:
         self.engine, self.box, self.project = engine, box, project
         self.rows: dict[str, dict] = {}  # host -> its request, as the proxy asked it
         self.said: dict[str, str] = {}  # host -> "allow" or "deny", copied into the proxy
-        self.deadline: float | None = None  # shared by the live proxy and its final cleanup
+        self.deadlines: dict[str, float] = {}  # host -> when its own wait ends (`egress.ANSWER_TIMEOUT`)
+        self.asks: set[str] = set()  # the hosts the user had yet to decide at the last turn
+        self.heard = float("-inf")  # when the user last decided one of them
         self.gone: set[str] = set()  # the hosts a client stopped waiting for
         self.lock, self.stop = threading.Lock(), threading.Event()
         # the context of the run: the tool its requests are asked under (`egress.asking`)
@@ -1847,19 +1849,26 @@ class Asked:
         for row in pending:
             if row not in fresh:
                 self.answer(row["host"], "deny")
+        now, state, answers = time.monotonic(), egress.load(self.project), egress.session(self.project)
+        asks = {host for host in self.rows if egress.decide(host, self.project, state, answers) == "ask"}
+        if self.asks - asks:
+            self.heard = now
+        self.asks = asks | {row["host"] for row in fresh}
+        # Each host has its own time. When one ran out of it and no answer came for as long, nobody is at the App: a host
+        # asked then does not wait, or a project that asks for one new host after another would hold its run for ever.
+        away = now - self.heard >= egress.ANSWER_TIMEOUT and any(now >= self.deadlines[host] for host in asks)
         with self.lock:
-            if fresh and self.deadline is None:
-                self.deadline = time.monotonic() + egress.ANSWER_TIMEOUT
+            self.deadlines.update((row["host"], now if away else now + egress.ANSWER_TIMEOUT) for row in fresh)
             self.rows.update((row["host"], row) for row in fresh)
             self.gone |= {row["host"] for row in egress.refused(log, egress.GONE)}
         if fresh:  # the requests, at once: the app shows them while the connection waits
             egress.collect(self.project, fresh, waits=True)
         state, answers = egress.load(self.project), egress.session(self.project)
         for host in [host for host in list(self.rows) if host not in self.said]:
-            now = egress.decide(host, self.project, state, answers)
-            if now != "ask":
-                self.answer(host, now)
-            elif self.deadline is not None and time.monotonic() >= self.deadline:
+            said = egress.decide(host, self.project, state, answers)
+            if said != "ask":
+                self.answer(host, said)
+            elif now >= self.deadlines[host]:
                 self.answer(host, "deny")  # this proxy only. Never write a decision for the person.
 
     def answer(self, host: str, now: str) -> None:
@@ -1878,9 +1887,9 @@ class Asked:
 
     def waiting(self) -> bool:
         with self.lock:
-            if self.deadline is not None and time.monotonic() >= self.deadline:
-                return False
-            return any(host not in self.said and host not in self.gone for host in self.rows)
+            now = time.monotonic()
+            return any(host not in self.said and host not in self.gone and now < self.deadlines[host]
+                       for host in self.rows)
 
     def start(self) -> None:
         self.thread.start()
@@ -1895,11 +1904,12 @@ class Asked:
             pass
 
     def settle(self) -> tuple[list[dict], bool]:
-        """Once the run ended: use the rest of the answer budget (`egress.wait`), then report the hosts
+        """Once the run ended: wait what is left of each host's time (`egress.wait`), then report the hosts
         whose client did not get its answer (it gave up, or its run ended first) that the user refused, which the proxy
         never said it refused, and whether one of them was allowed."""
         left = [host for host in self.rows if host not in self.said]
-        egress.wait(self.project, left, deadline=self.deadline)
+        for host in left:
+            egress.wait(self.project, [host], deadline=self.deadlines[host])
         state, answers = egress.load(self.project), egress.session(self.project)
         unanswered = [host for host in self.rows if host in self.gone or host in left]
         final = {host: self.said.get(host) or egress.decide(host, self.project, state, answers) for host in unanswered}
@@ -1952,8 +1962,9 @@ def steps_script(steps: list[dict], limit: float, token: str, workers: dict | No
     `GITHUB_OUTPUT`) are empty files of the step's own, made before it runs (GitHub's toolkit, `@actions/core`,
     refuses one that does not exist), so writing one does not fail it; one it leaves written is a
     line `stepped` reads too. What it sets is not carried to the next steps or the tests: GitHub's runner
-    (actions/runner), which reads those files, does not run in Kiri, and Daodan does not imitate it. A GitLab
-    line gets none of them."""
+    (actions/runner), which reads those files, does not run in Kiri, and Daodan does not imitate it. A GitHub step
+    has `RUNNER_OS` too, as the Ubuntu runner whose conditions the pre-map evaluated (`workflow_linux.mjs`), whatever
+    its `env` says: GitHub lets no workflow set it. A GitLab line gets none of them."""
     from daodan.core import preparation
     from daodan.core.premap import renovate
     mark = f"@@daodan-step-{token}"
@@ -1976,7 +1987,8 @@ def steps_script(steps: list[dict], limit: float, token: str, workers: dict | No
         # a GitHub step's command files; a GitLab line has none, as GitLab's runner gives it none
         github = step["declared_in"].startswith(renovate.WORKFLOWS + "/")
         written = " ".join(f"{files}/{number}.{name}" for name in GITHUB_FILES) if github else ""
-        exports += "".join(f"export GITHUB_{name}={files}/{number}.{name}; " for name in GITHUB_FILES) if github else ""
+        exports += "export RUNNER_OS=Linux; " + "".join(
+            f"export GITHUB_{name}={files}/{number}.{name}; " for name in GITHUB_FILES) if github else ""
         lines += [f"s=$(date +%s); l=$((D - s)); "
                   + (f"for f in {written}; do true > \"$f\"; done 2>/dev/null; " if github else "")
                   + f"echo {mark} begin {number}",

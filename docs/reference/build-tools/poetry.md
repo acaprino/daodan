@@ -80,8 +80,9 @@ interpreter, as in the [family](families/python.md#restore-restores).
   `group.*.dependencies`), with no version.
 - A `directory` or `file` source of `poetry.lock` whose path is absolute or leaves the copy:
   `local_dependency_refused`.
-- For the tests under the recorder the interpreter is not uv's choice: a stated range that excludes the image's
-  Python and names no version is `python_unavailable`.
+- For the tests under the recorder the interpreter is not uv's choice: where a stated Python excludes the
+  image's, mise installs the newest release that is the version a file names and lies in every stated range. Statements
+  no release satisfies together are `python_unavailable`.
 
 ## Tests
 

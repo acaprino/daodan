@@ -321,7 +321,7 @@ def test_on_modal_renovate_s_yaml_library_with_the_reader_s_visitor_marks_each_g
     assert run.returncode == 0 and stdout.splitlines()[0] == renovate.GITLAB, stderr
     doc = json.loads(stdout.splitlines()[1])
     assert doc["test"] == {"services": mark(".setup", "services"), "script": [mark(".setup", "script"), "npm test"]}
-    found, gaps = renovate._gitlab(renovate.GITLAB, renovate._referenced(doc))
+    found, gaps = renovate._gitlab(renovate.GITLAB, renovate._referenced(doc, doc))
     assert [service["image"] for service in found] == ["postgres:16"]
 
 

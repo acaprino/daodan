@@ -474,7 +474,7 @@ def toolchains(stated: list[dict], *, bundled: dict[str, str] | None = None, bin
 
 def restores(files) -> dict[str, list[str]]:
     """Per manager, the folders among `files` where its dependency restore runs."""
-    return restores_for(RESTORES, files)
+    return restores_for(RESTORES, python.requirements_only(files))
 
 
 def restore(
@@ -529,7 +529,7 @@ def declared(record: dict) -> dict:
 
 # The log block written by base.report_failure ends with the same phase that opened it.
 # A tool's output can contain another phase's failure. Keep the inner start visible to findall.
-FAILURE = re.compile(r"(?=DAODAN-(RESTORE|VCS|GENERATE)-FAILED (\S+) (.+)\n((?:.*\n)*?)DAODAN-\1-END)")
+FAILURE = re.compile(r"(?=DAODAN-(RESTORE|PARTIAL|VCS|GENERATE)-FAILED (\S+) (.+)\n((?:.*\n)*?)DAODAN-\1-END)")
 UNREACHED = re.compile(
     r"dns error|lookup address|no such host|name resolution|Name or service not known|"
     r"resolve host|UnknownHost|ENOTFOUND|"
@@ -543,13 +543,13 @@ MISSING = re.compile(r"DAODAN-MISSING (\S+)@(\S+)(?: (.+))?")
 
 def failure_gaps(stderr: str) -> tuple[list[dict], list[dict]]:
     """Return restore and generation failures separately, counting a failed install only once."""
-    found = {"RESTORE": [], "VCS": [], "GENERATE": []}
+    found = {"RESTORE": [], "PARTIAL": [], "VCS": [], "GENERATE": []}
     for phase, manager, folder, lines in FAILURE.findall(stderr or ""):
         detail = " | ".join(line.strip() for line in lines.splitlines() if line.strip())[:600]
         found[phase].append((manager, folder, detail))
     restore = [
         *({"kind": "restore_failed", "manager": manager, "path": folder, "detail": detail}
-          for manager, folder, detail in found["RESTORE"]),
+          for manager, folder, detail in [*found["RESTORE"], *found["PARTIAL"]]),
         *({"kind": "vcs_not_installed", "manager": manager, "path": folder,
            "detail": f"installed without the VCS requirements the project declares: {detail}"}
           for manager, folder, detail in found["VCS"]),

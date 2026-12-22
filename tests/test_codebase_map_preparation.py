@@ -641,6 +641,7 @@ def test_a_python_folder_whose_install_fails_is_installed_again_without_its_vcs_
     programs, state = tmp_path / "programs", tmp_path / "state"
     for folder in (programs, state, tmp_path / "a"):
         folder.mkdir()
+    (tmp_path / "a" / "pyproject.toml").write_text(texts["pyproject.toml"], encoding="utf-8")
     (programs / "uv").write_text(FAKE_UV, encoding="utf-8", newline="\n")
     (programs / "uv").chmod(0o755)
     (tmp_path / "first").write_text(UV_GIT, encoding="utf-8")

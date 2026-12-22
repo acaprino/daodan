@@ -157,7 +157,7 @@ Symbols are in `container.py` unless another module is named.
     No request for that destination enters the pending list.
 15. **Cleanup** (`finally`). Reads the proxy's refusals, removes what the registry names (`clean_run`), stops the
     engine unless the caller keeps it, and turns refusals into pending requests and gaps (`egress.collect`). In the
-    App, `Asked.settle` uses what remains of the proxy’s ten-minute answer window. A late approval
+    App, `Asked.settle` waits what is left of each host’s own ten minutes. A late approval
     normally permits one more run. With `replay_execution=False` only a run that
     ended before entering `execute` can be repeated. Otherwise Daodan keeps the first
     output and reports `execution_not_repeated`.

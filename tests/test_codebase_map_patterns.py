@@ -20,9 +20,9 @@ FORMATS_ALLOWED = {
 }
 ALLOWED = {
     "change_set.py": 4, "classifier.py": 1, "code_graph.py": 1,
-    "comment_rewriter.py": 39, "container.py": 11, "doc_review.py": 18, "docker_build.py": 12,
+    "comment_rewriter.py": 39, "container.py": 7, "doc_review.py": 18, "docker_build.py": 12,
     "dynamic/__init__.py": 2, "dynamic/callgrind.py": 4, "dynamic/clang.py": 3, "dynamic/dotnet.py": 6,
-    "dynamic/go.py": 1, "dynamic/javascript.py": 5, "dynamic/jvm.py": 4, "dynamic/python.py": 9, "dynamic/rust.py": 2,
+    "dynamic/go.py": 1, "dynamic/javascript.py": 5, "dynamic/jvm.py": 4, "dynamic/python.py": 7, "dynamic/rust.py": 2,
     "engine_tools.py": 1, "flows.py": 4, "import_resolution.py": 1, "link_types.py": 3, "indexers/clang.py": 12,
     "indexers/clang_run.py": 6, "indexers/csharp.py": 8, "indexers/css.py": 58, "indexers/go.py": 7,
     "indexers/java.py": 6, "indexers/jvm.py": 6, "indexers/kotlin.py": 1, "indexers/python.py": 11,
@@ -36,7 +36,8 @@ ALLOWED = {
     "premap/cmake.py": 2, "premap/compose.py": 2, "premap/dockerfile.py": 2,
     "premap/gradle.py": 1, "premap/jvm_files.py": 1, "premap/make.py": 2, "premap/renovate.py": 6,
     "premap/requirements.py": 1, "premap/sbt.py": 2, "premap/uv.py": 1,
-    "preparation/__init__.py": 8, "registry_build.py": 6, "repository.py": 3,
+    "premap/shell.py": 1,  # GitHub's `${{ }}` in a step's text, which no shell grammar has (`EXPRESSION`)
+    "preparation/__init__.py": 4, "registry_build.py": 6, "repository.py": 3,
     "retrieval.py": 4, "review_experience.py": 3, "review_roster.py": 31, "run_store.py": 1, "semantic_map.py": 3,
     "semantic_store.py": 1, "service_registry.py": 1, "snapshot.py": 2, "source_files.py": 2,
     "symbols_at.py": 1, "system_map.py": 2, "tree_scope.py": 2, "usage_finder.py": 1,

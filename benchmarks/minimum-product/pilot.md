@@ -156,8 +156,10 @@ uses winit only for selected targets. A symbol in an optional dependency
 cannot justify a Linux desktop launch.
 
 Count a recovered launch only for a window the probe sees with the
-same verification settings. A selection hint, successful compilation or
-live process alone earns no credit. Report a failed check separately.
+same verification settings and a successful interaction, as the
+[frozen D07.1 rule](../module-runtime/README.md#d071--base-pilot-targets-before-execution) asks of every desktop launch. A selection hint,
+successful compilation, live process or window alone earns no credit.
+Report a failed check separately.
 Run `python benchmarks/module-runtime/pilot.py --groups base-1 --only alacritty,neovide --out runs/rust-window`.
 Neovide is an independent control, outside the five-project denominator.
 
@@ -267,10 +269,10 @@ speed trend. No model was requested and no invoice was available.
 | NormCap | 10 or 5 failed, missing desktop portal. Pytest reported 398 passed, 3 failed and 13 skipped in 21.15 s. | 2 or 4 still opened a Qt window in 2 s with five elements and two controls. No successful interaction. Failed tests leave it unverified. |
 | Healthchecks | 1 or 2 absent from the plan. | 6–9 via Compose 4 still responded locally in 1 s. HTTP 400 proves a response and leaves page health unknown. |
 | Paperless | Backend 3 or 4 exited 1 in 332 s, 3,995 passed, 142 failed, 13 skipped, one error. Frontend 16 or 28 passed all 189 suites and 1,785 tests in 53.536 s. The pnpm alternative and e2e 17 or 29 stopped at a second install. | No backend 40, consumer 41 or worker observation. Frontend 21 stopped at the second pnpm install with EPERM changing ownership of the temporary lockfile. |
-| Alacritty | Workspace 2 passed 267 tests in 67 s. Separate terminal 4 and Linux features 5 and 6 absent. | **7 or 33 recovered**. The window probe saw the terminal in 11 s. No control or successful interaction was recorded. |
+| Alacritty | Workspace 2 passed 267 tests in 67 s. Separate terminal 4 and Linux features 5 and 6 absent. | 7 or 33 now opens its window, seen by the probe in 11 s. No control was read and no interaction was recorded, so D07.1 leaves the launch `not_verified`. |
 | LLDAP | Workspace 3 with 4–11 exited 101 in 387 s, 170 passed and 5 failed. No separate server check 12–16 passed. | 17 or 18 still missing the subcommand. The alternative image failed at Dockerfile line 48. The administrative tools gave no server evidence. |
 
-**2/15 suite objectives and 2/6 ready launches** compared with 1/15 and
+**2/15 suite objectives and 1/6 launch objectives** compared with 1/15 and
 1/6 at the baseline. Both successes of the first repeat remain. All
 29 unlabelled module/kind pairs stay outside the score. The unknown
 duration of an absent command remains unknown.
@@ -281,3 +283,19 @@ The graphics development packages reported by pkg-config remain
 unavailable. The separate builder image has no declared port and
 was never launched. This run took 699.6 VM
 seconds including 675.0 in Kiri.
+
+**Correction, 22 December 2026.** This section first counted Alacritty as a second successful launch. Its record says
+`ready`, Daodan's own state for a window that opened with no failed test, while D07.1 also asks for a successful
+interaction. The recovered launch criterion stays open and D07.4 with it.
+
+### Still open for D07.4
+
+| Project | Missing objectives | Cause or missing evidence |
+| --- | --- | --- |
+| NormCap | Suite 10 or 5, launch 2 or 4 | The desktop portal has no screenshot interface. The window opens, with no successful interaction |
+| Healthchecks | Suite 1 or 2 | The Django suite is not in the plan |
+| Paperless | Suites 3 or 4 and 17 or 29, backend 40, frontend 21 | 142 backend tests and one error. The second pnpm install fails with EPERM. The backend, consumer 41 and workers are not observed |
+| Alacritty | Suites 4, 5 and 6, launch 7 or 33 | The three suites are not in the plan. The launch has no recorded interaction, and the probe reads no control |
+| LLDAP | Suites 3 with 4–11 and 12–16, launch 17 or 18 | Five failed tests, a start without its subcommand and an image that stops at Dockerfile line 48 |
+
+The next count needs another paid run of the five projects, which starts only when the owner asks for it.

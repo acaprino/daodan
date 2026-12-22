@@ -117,7 +117,7 @@ are not in the catalogue. They ask like any other host.
 
 | Surface | Who answers | An unanswered host |
 |---|---|---|
-| The App | The person, in the App. The proxy waits up to ten minutes for this analysis. An unanswered request grants no access ([ADR](../adr/2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)) | Waits |
+| The App | The person, in the App. Each host waits up to ten minutes from its own first request, in this analysis. An unanswered request grants no access ([ADR](../adr/2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)) | Waits |
 | The MCP server and the command line | Nobody | Refused at once. The step records an `approval_required` gap and the request stays pending for the App |
 | The command line with `--dangerously-allow-all-hosts` | The flag, for that one analysis: `once` for every public host, `no` for a literal private, loopback, link-local or cloud-metadata address, and the proxy refuses a name that resolves to one ([ADR](../adr/2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)) | Does not occur: each request is answered at once |
 
