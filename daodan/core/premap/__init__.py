@@ -231,14 +231,16 @@ def _used(packages: list[dict]) -> list[dict]:
         fold(target, entry, entry.get("used_in") or [])
     for entry in kept:
         for place in entry.get("used_in") or ():
-            site = key(entry, place)
-            uses[site] = entry if site not in uses else None
+            for catalog in {entry.get("catalog"), None}:  # one file can take a package from two catalogs
+                site = *key(entry, place), catalog
+                uses[site] = entry if site not in uses else None
     out = []
     for entry in kept:
         place = entry.get("declared_in")
-        target = uses.get(key(entry, place))
-        if target is None or entry.get("used_in") or (
-                entry.get("version") and (entry.get("group") or entry["version"] != target.get("version"))):
+        catalog = entry.get("catalog")
+        target = uses.get((*key(entry, place), catalog))
+        if target is None or entry.get("used_in") or (entry.get("version") and (
+                entry.get("group") and not catalog or entry["version"] != target.get("version"))):
             out.append(entry)
             continue
         fold(target, entry, [place])

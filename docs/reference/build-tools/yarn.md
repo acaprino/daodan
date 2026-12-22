@@ -19,7 +19,7 @@ Family: [Node.js](families/node.md).
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
-| 4 `find_modules` | host | `npm-files` reads `npmRegistryServer` in the YAML root and scopes of `.yarnrc.yml`, and the origins in its catalogs. `npm-start` names the runner | `registries`, `starts` and `builds` with `runner: "yarn"` |
+| 4 `find_modules` | host | `npm-files` reads `npmRegistryServer` in the YAML root and scopes of `.yarnrc.yml`, and the range or the origin that its catalogs give to a `catalog:` request. `npm-start` names the runner | `registries`, `starts` and `builds` with `runner: "yarn"` |
 | 4 `find_modules` | container | Yarn's parser beside Renovate reads `resolved` and `resolution` URLs and folder descriptors (`file:`, `link:`, `portal:`) | registry origins, `local_dependency_refused` gaps and Renovate's catalog entries |
 | 4 `find_modules` | container | Corepack runs Classic's `workspaces info` or Berry's `workspaces list --verbose --json` | [Package units, membership and local links](families/node.md#model-step-4) |
 | 5 `link_calls` | container | as the family; a Plug'n'Play folder is laid out in `node_modules` | `build_edited` gap per folder |

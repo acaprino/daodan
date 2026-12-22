@@ -30,17 +30,9 @@ def _request(row, **site):
     return row["ecosystem"], name, row.get("version"), {"kind": "declared", **site, **_site(row)}
 
 
-def _declarations(facts, asked=True):
-    """The declared packages, each at the files that ask for it. The line of a shared table of versions asks for nothing
-    (`asked=False`): the files that take their version from it do. One that no file uses is known only in a catalog of
-    pnpm or Yarn. In Cargo's `[workspace.dependencies]` it looks like any other declaration."""
-    from daodan.core import service_registry
-    for package in facts.get("packages") or ():
-        users = {str(place).partition("#")[0] for place in package.get("used_in") or ()}
-        shared = users or package.get("catalog")
-        for row in service_registry.package_declarations([package]):
-            if asked == (not shared or row[2] in users):
-                yield row
+def _asks(row, path):
+    """The line of a pnpm or Yarn catalog asks for nothing: the package.json files that take their version from it do."""
+    return not row.get("catalog") or PurePosixPath(path or "").name == "package.json"
 
 
 def _remaining(facts, projected, represented, observed):
@@ -76,8 +68,8 @@ def _remaining(facts, projected, represented, observed):
         for line, reference in dict.fromkeys(sites):
             yield "docker", name, reference, {"kind": "declared", "path": path, "line": line}
 
-    for eco, name, path, line, row in _declarations(facts):
-        if eco == "docker" and (name, path) in images:
+    for eco, name, path, line, row in service_registry.package_declarations(facts.get("packages")):
+        if not _asks(row, path) or eco == "docker" and (name, path) in images:
             continue
         if service_registry._is_excluded(path, excluded):
             continue
@@ -134,7 +126,6 @@ def inventory(stack, facts, environment, gaps, references=()):
 
     represented = set()
     projected = set()
-    tables = {_declaration(row, path) for _, _, path, _, row in _declarations(facts, asked=False)}
     for module in stack.get("modules", ()):
         seen = defaultdict(list)
         for row in versions.library_resolutions(module):
@@ -149,9 +140,8 @@ def inventory(stack, facts, environment, gaps, references=()):
                 "kind": "resolved", "module": module["id"],
                 **{k: row[k] for k in ("path", "direct") if k in row}, **_site(row)}
         for row in module.get("libraries", ()):
-            declaration = _declaration(row, row.get("path"))
-            represented.add(declaration)
-            if declaration in tables or observed(row["ecosystem"], row["name"], row.get("path"), row):
+            represented.add(_declaration(row, row.get("path")))
+            if not _asks(row, row.get("path")) or observed(row["ecosystem"], row["name"], row.get("path"), row):
                 continue
             if not any(versions.library_match(row, choice) is True for choice in seen[versions.library_key(row)]):
                 yield _request(row, module=module["id"], **{k: row[k] for k in ("path", "line") if k in row})
@@ -215,12 +205,14 @@ class Origins:
         self.answers = {}
         if not self.stated:
             return
+        from daodan.core import service_registry
         from daodan.core.technologies import python_environments
         environments = python_environments(facts) if (environment or {}).get("packages") and facts.get("units") else {}
         for path, root in environments.items():
             self.files[root].add(path)
         # A declaration that an installed package answers is not in `sites`.
-        declared = [_request(row, path=path) for _, _, path, _, row in _declarations(facts)]
+        declared = [_request(row, path=path) for _, _, path, _, row
+                    in service_registry.package_declarations(facts.get("packages")) if _asks(row, path)]
         for manager, name, _, site in [*declared, *sites]:
             if site["kind"] not in OBSERVED:
                 eco = ecosystems.canonical(manager)

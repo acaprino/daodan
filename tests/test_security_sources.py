@@ -232,6 +232,8 @@ def deep_lock(depth=1200):
     # Only the entry that the project asks for says it.
     ({"package.json": {}, "pnpm-workspace.yaml": f"packages: [web]\ncatalog:\n  '{NAME}': ^2.1.0\ncatalogs:\n  next:\n"
       f"    '{NAME}': github:o/fork\n", "web/package.json": FROM_CATALOG}, {}, None),
+    ({"package.json": {}, "pnpm-workspace.yaml": f"packages: [web]\ncatalog:\n  '{NAME}': github:o/fork\ncatalogs:\n  next:\n"
+      f"    '{NAME}': ^2.1.0\n", "web/package.json": {"dependencies": {NAME: "catalog:next"}}}, {}, None),
     ({"package.json": {}, "pnpm-workspace.yaml": f"packages: [web]\ncatalog:\n  '{NAME}': github:o/fork\n",
       "web/package.json": PACKAGE, "pnpm-lock.yaml": PNPM}, {}, None),
     ({"package.json": FROM_CATALOG, "pnpm-workspace.yaml": f"packages: [web]\ncatalog:\n  '{NAME}': github:o/fork\n",
@@ -246,6 +248,8 @@ def deep_lock(depth=1200):
       "web/package.json": {**FROM_CATALOG, "catalog": {NAME: "github:o/fork"}}}, {}, None),
     ({"package.json": {"workspaces": ["web"]}, "yarn.lock": "", ".yarnrc.yml": f"catalog:\n  '{NAME}': ^2.1.0\n",
       "pnpm-workspace.yaml": f"catalog:\n  '{NAME}': github:o/fork\n", "web/package.json": FROM_CATALOG}, {}, None),
+    ({"package.json": {"workspaces": ["web"], "packageManager": "yarn@4.12.0"}, ".yarnrc.yml": f"catalog:\n  '{NAME}': ^2.1.0\n",
+      "pnpm-workspace.yaml": f"catalog:\n  '{NAME}': github:o/fork\n", "web/package.json": FROM_CATALOG}, {}, None),
     # `bun install --yarn` writes a yarn.lock too, and the lockfile says the manager.
     ({"package.json": {"workspaces": {"packages": ["web"], "catalog": {NAME: "github:o/fork"}}}, "yarn.lock": "",
       "web/package.json": FROM_CATALOG}, {}, "https://github.com"),
@@ -253,9 +257,9 @@ def deep_lock(depth=1200):
         "pnpm folder", "bun git", "bun github", "bun folder", "fork", "npm 6 github", "npm 6 no address",
         "npm 6 alias", "no address", "bundled", "npm 6 bundled", "yarn above", "pnpm root", "pnpm 7 address", "lock name", "deep lock",
         "npmrc above pnpm", "npmrc above Bun", "npmrc above npm", "npmrc above a member", "npmrc above yarn",
-        "pnpm catalog", "pnpm named catalog", "yarn catalog", "bun catalog", "bun top catalog", "another catalog", "unused catalog",
+        "pnpm catalog", "pnpm named catalog", "yarn catalog", "bun catalog", "bun top catalog", "another catalog", "named, not default", "unused catalog",
         "the root's own catalog", "nearer catalog", "yarn catalogs joined", "left beside pnpm", "left beside yarn",
-        "yarn.lock beside Bun"])
+        "left beside packageManager", "yarn.lock beside Bun"])
 def test_an_npm_package_comes_from_where_its_lock_or_its_settings_take_it(database, tmp_path, files, npmrc, origin):
     def replay(commands, **_):
         return [{"returncode": 0, "stderr": "", "stdout": json.dumps(npmrc[command["cwd"]])}
@@ -322,7 +326,8 @@ def test_a_member_of_a_workspace_has_the_origins_of_its_root(database, tmp_path,
     (f"npm:{NAME}@^2.1.0", None, "github:o/fork", None, "https://github.com")], ids=["fork", "public"])
 def test_a_package_under_another_name_is_the_one_that_its_own_request_names(
         database, tmp_path, entry, mine, theirs, pretty, plain):
-    """`web` asks the catalog for `pretty`. The package has the name that it, or a member beside it, asks from another source."""
+    """`web` asks the catalog for `pretty`. The package has the name that it, or a member beside it, asks from another source.
+    What another package brings under a name of its own is judged as any package that no file asks for."""
     _, facts = record(tmp_path, {
         "package.json": {}, "pnpm-workspace.yaml": f"packages: [web, api]\ncatalog:\n  pretty: '{entry}'\n",
         "web/package.json": {"dependencies": {"pretty": "catalog:", **({NAME: mine} if mine else {})}},
@@ -333,39 +338,50 @@ def test_a_package_under_another_name_is_the_one_that_its_own_request_names(
     row = {"name": NAME, "version": "2.1.0", "direct": True}
     facts["node_installations"] = [
         {"root": "web", "observed_at": 1, "installed": [{**row, "alias": "pretty", "location": "web/node_modules/pretty"}]},
-        {"root": "web" if mine else "api", "observed_at": 1, "installed": [{**row, "location": f"node_modules/{NAME}"}]}]
+        {"root": "web" if mine else "api", "observed_at": 1, "installed": [{**row, "location": f"node_modules/{NAME}"}]},
+        {"root": "web", "observed_at": 1, "installed": [
+            {**row, "direct": False, "alias": "deep", "location": "node_modules/kit/node_modules/deep"}]}]
     report = scan.report(database, {"modules": []}, facts)
     assert {site.get("alias"): component.get("origin") for component in report["components"] if component["name"] == NAME
-            for site in component["evidence"] if site["kind"] == "installed"} == {"pretty": pretty, None: plain}
+            for site in component["evidence"] if site["kind"] == "installed"} == {"pretty": pretty, None: plain, "deep": plain}
 
 
-@pytest.mark.parametrize("entry,installed,importing,origin,candidates", [
-    (f"{CORP}/x.tgz", "2.1.0", "scripts/seed.js", CORP, 0), ("^2.1.0", "2.2.0", "web/index.js", None, 0),
-    ("^2.1.0", None, None, None, 1)], ids=["archive", "clean release", "not installed"])
-@pytest.mark.parametrize("unused", [False, True])
-def test_a_line_of_a_shared_table_of_versions_asks_for_nothing_by_itself(
-        database, tmp_path, entry, installed, importing, origin, candidates, unused):
-    """Renovate gives the line of a catalog as a package, with the files that take their version from it. The module that
-    holds the catalog's file has it among its libraries."""
+@pytest.mark.parametrize("entry,peers,theirs,installed,importing,origin,candidates", [
+    (f"{CORP}/x.tgz", None, None, "2.1.0", "scripts/seed.js", CORP, 0),
+    ("^2.1.0", "catalog:next", f"{CORP}/x.tgz", "2.1.0", "scripts/seed.js", CORP, 2),
+    ("^2.1.0", None, None, "2.2.0", "web/index.js", None, 0), ("^2.1.0", None, None, None, None, None, 1),
+    ("^2.1.0", "catalog:next", None, None, None, None, 2)],
+    ids=["archive", "archive beside two catalogs", "clean release", "not installed", "two catalogs, not installed"])
+@pytest.mark.parametrize("seen", [True, False])
+def test_the_line_of_a_catalog_asks_for_nothing_by_itself(
+        database, tmp_path, entry, peers, theirs, installed, importing, origin, candidates, seen):
+    """Renovate gives the line as a package, with the files that take their version from it: those that the project's own
+    settings let it read (`seen`). The module that holds the catalog's file has one of the two lines among its libraries."""
+    catalogs = {"default": entry, "next": "^2.1.0 || ^3"}
+    answer = {"repositories": {"local": {"packageFiles": {"npm": [
+        {"packageFile": "pnpm-workspace.yaml", "deps": [
+            {"depName": NAME, "currentValue": text, "depType": f"pnpm.catalog.{title}"} for title, text in catalogs.items()]},
+        *([{"packageFile": "web/package.json", "deps": [
+            {"depName": NAME, "currentValue": text, "skipReason": "unspecified-version"} for text in ("catalog:", peers) if text]}]
+          if seen else [])]}}}}
     _, facts = record(tmp_path, {
-        "package.json": {}, "pnpm-workspace.yaml": f"packages: [web]\ncatalog:\n  '{NAME}': {entry}\n",
-        "web/package.json": FROM_CATALOG, "web/index.js": "x\n", "scripts/seed.js": "x\n"}, (npm_lock,))
-    facts["packages"] = [{"ecosystem": "npm", "name": NAME, "declared_in": "pnpm-workspace.yaml", "catalog": "catalog:default",
-                          "used_in": ["web/package.json#L1"], "use_sites": {"web/package.json": [
-                              {"declared_in": "web/package.json#L1", "group": "dependencies"}]},
-                          **({"version": entry} if "/" not in entry else {})},
-                         *([{"ecosystem": "npm", "name": NAME, "declared_in": "pnpm-workspace.yaml", "version": "^2.1.0",
-                             "catalog": "catalog:next"}] if unused else [])]
-    facts["node_installations"] = [{"root": "web", "observed_at": 1, "installed": [
+        "package.json": {}, "web/index.js": "x\n", "scripts/seed.js": "x\n", "pnpm-workspace.yaml": "packages: [web, api]\ncatalogs:\n"
+        + "".join(f"  {title}:\n    '{NAME}': {text}\n" for title, text in catalogs.items()),
+        "web/package.json": {"devDependencies": {NAME: "catalog:"}, "peerDependencies": {NAME: peers} if peers else {}},
+        "api/package.json": {"dependencies": {NAME: theirs} if theirs else {}}},
+        (npm_lock, renovate), lambda commands, **_: [{"returncode": 0, "stderr": "", "stdout": json.dumps(answer)} for _ in commands])
+    facts["workspace"] = [{"tool": "pnpm", "root": ".", "members": ["web", "api"]}]
+    facts["node_installations"] = [{"root": "api" if theirs else "web", "observed_at": 1, "installed": [
         {"name": NAME, "version": installed, "direct": True, "location": f"node_modules/{NAME}"}]}] if installed else []
     held = [{**{key: row[key] for key in ("ecosystem", "name", "version", "catalog") if key in row}, "path": row["declared_in"]}
-            for row in facts["packages"]]
-    report = scan.report(database, {"modules": [{"id": "root", "libraries": held}]}, facts, references=[
+            for row in facts["packages"] if row["declared_in"] == "pnpm-workspace.yaml"]
+    assert len(held) == 2
+    report = scan.report(database, {"modules": [{"id": "root", "libraries": held[:1]}]}, facts, references=[
         {"manager": "npm", "package": NAME, "version": installed, "path": importing, "source": "scip-typescript",
          "language": "javascript"}] if importing else [])
-    sites = [(row.get("origin"), site) for row in report["components"] if row["name"] == NAME for site in row["evidence"]
-             if site.get("path") != "pnpm-workspace.yaml"]
-    assert {found for found, _ in sites} == {origin} and not report["findings"]
+    sites = [(row.get("origin"), site) for row in report["components"] if row["name"] == NAME for site in row["evidence"]]
+    assert {found for found, site in sites if site["kind"] != "declared" or not installed} == {origin} and not report["findings"]
+    assert not any(site.get("path") == "pnpm-workspace.yaml" for _, site in sites)
     assert sum(len(row["candidates"]) for row in report["unresolved"]) == candidates
 
 

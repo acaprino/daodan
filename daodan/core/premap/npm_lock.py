@@ -162,14 +162,15 @@ def _first_format(dependencies):
             tables.append(_table(entry.get("dependencies")))
 
 
-def _catalogs(inventory, root: str, manager: str, manifest: dict) -> list[tuple[str, dict]]:
-    """The catalogs of a folder with their names. Each manager has its own place: Bun's is package.json, beside
+def _catalogs(inventory, root: str, manager: str, manifest: dict) -> list[tuple[str, str, dict]]:
+    """The catalogs of a folder: file, name and entries. Each manager has its own file: Bun's is package.json, beside
     `workspaces` or in it. npm has none: it stands for a project that shows no manager, whose catalog can be in any."""
     files = {"pnpm": "pnpm-workspace.yaml", "yarn": ".yarnrc.yml"}
-    holders = [_document(inventory, _join(root, file), [], _yaml) for name, file in files.items() if manager in (name, "npm")]
+    holders = [(path, _document(inventory, path, [], _yaml)) for name, file in files.items()
+               if manager in (name, "npm") for path in [_join(root, file)]]
     if manager in ("bun", "npm"):
-        holders += [manifest, _table(manifest.get("workspaces"))]
-    return [(name, table) for holder in holders
+        holders += [(_join(root, "package.json"), holder) for holder in (manifest, _table(manifest.get("workspaces")))]
+    return [(path, name, table) for path, holder in holders
             for name, table in (("default", holder.get("catalog")), *_table(holder.get("catalogs")).items())
             if isinstance(table, dict)]
 
@@ -308,21 +309,24 @@ def run(context: FactContext) -> FactResult | None:
     managers = npm_start.named(documents)
 
     @cache
-    def held(folder: str, manager: str) -> list[tuple[str, dict]]:
+    def held(folder: str, manager: str) -> list[tuple[str, str, dict]]:
         return _catalogs(inventory, folder, manager, documents.get(folder, {}))
 
     @cache
-    def catalogs(root: str) -> list[tuple[str, dict]]:
-        """Those that a package can ask, nearest first. The manager's own come before what another one left behind."""
+    def catalogs(root: str) -> list[tuple[str, str, dict]]:
+        """Those that a package can ask, nearest first. The manager's own come before what another one left behind: the
+        others refuse a project whose `packageManager` names it."""
         folders = [str(folder) for folder in (PurePosixPath(root), *PurePosixPath(root).parents)]
-        return [catalog for manager in (npm_start.runner(root, inventory, managers), "npm") for folder in folders
+        own = next((managers[folder] for folder in folders if folder in managers), None)
+        return [catalog for manager in (own or npm_start.runner(root, inventory, managers), "npm") for folder in folders
                 for catalog in held(folder, manager)]
 
-    def of_catalog(root: str, name: str, spec: str) -> str | None:
-        """The origin that the entry of a `catalog:` request asks for."""
+    def of_catalog(root: str, name: str, spec: str) -> tuple[str, dict]:
+        """What a `catalog:` request asks for, as if it were written in its place, and the catalog that says it."""
         asked = spec.partition(":")[2].strip() or "default"
-        entries = (table.get(name) for title, table in catalogs(root) if title == asked)
-        return next((_requested(_fallback(entry.strip())) for entry in entries if isinstance(entry, str)), None)
+        entries = ((path, table.get(name)) for path, title, table in catalogs(root) if title == asked)
+        return next(((_fallback(entry.strip()), {"catalog": f"catalog:{asked}", "version_from": path})
+                     for path, entry in entries if isinstance(entry, str)), (spec, {}))
 
     for root, manifest in documents.items():
         rel = _join(root, "package.json")
@@ -356,11 +360,13 @@ def run(context: FactContext) -> FactResult | None:
             if spec.startswith(("file:", "link:")):
                 declaration.setdefault("path_dependencies", []).append(
                     {"name": name, "path": _join(root, spec.partition(":")[2])})
-            origins.append((name, of_catalog(root, name, spec) if spec.startswith("catalog:") else
-                            PATH if spec.startswith(PATHS) else origin(spec)))
+            shared = {}
+            if spec.startswith("catalog:"):
+                spec, shared = of_catalog(root, name, spec)
+            origins.append((name, _requested(spec) if shared else PATH if spec.startswith(PATHS) else origin(spec)))
             line = lines.get((field, name))
             sign = {"ecosystem": "npm", "name": name, "group": field,
-                    "declared_in": f"{rel}#L{line}" if line else rel}
+                    "declared_in": f"{rel}#L{line}" if line else rel, **shared}
             if is_alias(spec):
                 target = aliases.get((rel, field, name))
                 if not target:

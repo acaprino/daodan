@@ -206,8 +206,8 @@ The scanner takes the origin from step 4's `package_origins`. It looks in the fi
 and in the folders above it, nearest first. In each place, the first of these that is there answers:
 
 1. the origin of the package itself. For a `catalog:` request, the one that the entry of that catalog asks for. The
-   catalog is the project's package manager's own, in the nearest folder where that catalog has the package. Another
-   manager's is read only when that one has no entry;
+   catalog is the one of the manager that `packageManager` names, else of the manager that the lockfile shows, in the
+   nearest folder where it has the package. Another manager's is read only when that one has no entry;
 2. the word of a lockfile that writes where its packages come from: the public registry gives every one it does not name
    (`==`). For a package that an npm lockfile holds without an address (`?`) the settings answer;
 3. the registry of the package's npm scope, then the one of every package (`*`), if it is not public. A public one only
@@ -232,9 +232,9 @@ above that has it, where Node finds it. If none of them has it, the code reaches
 such as a linked folder, and the files of any project that select it decide. A list of installed packages that is not
 complete does not show this.
 
-The line of a shared table of versions, such as a catalog or Cargo's `[workspace.dependencies]`, asks for nothing by
-itself: the files that take their version from it ask for the package, and only they are among its sites. A package
-installed under another name comes from where the request with that name takes it.
+The line of a pnpm or Yarn catalog asks for nothing by itself: the `package.json` files that take their version from it
+ask for the package, and only they are among its sites. A package installed under another name comes from where the
+request with that name takes it.
 
 With another origin the component has the state `unsupported_source` and the `origin`, without credentials or path.
 It has no finding, candidate or support cycle, and each site is in `coverage_gaps`. The same release taken from the
@@ -250,6 +250,8 @@ The rule prefers a gap to a wrong verdict, so it also withholds these:
 - an installed Python package that no file declares, when a file of its environment sets another index and no lockfile
   answers for it;
 - every release of a package name that one lockfile takes from two origins;
+- a public package installed under another name, when the same `package.json` takes the package's own name from another
+  source;
 - the packages of an npm project without a lockfile, or of a pnpm project, below a folder whose `.npmrc` sets a registry:
   nothing says that it is no member of that folder's workspace;
 - a package that a requirements file asks without an index, when the uv or Poetry project of a folder above takes that
