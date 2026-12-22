@@ -43,10 +43,14 @@ the version is installed only when every locked pnpm folder without a Corepack d
 Restore and lifecycle scripts (`RESTORES["pnpm"]`), after the family's Corepack setup:
 
 ```sh
-corepack pnpm install --frozen-lockfile --ignore-scripts --config.strict-dep-builds=false
-corepack pnpm install --no-frozen-lockfile --ignore-scripts --config.strict-dep-builds=false   # no lockfile
+CI=true corepack pnpm install --frozen-lockfile --ignore-scripts --config.strict-dep-builds=false
+CI=true corepack pnpm install --no-frozen-lockfile --ignore-scripts --config.strict-dep-builds=false   # no lockfile
 timeout 600 sh -c 'corepack pnpm rebuild --config.strict-dep-builds=false'
 ```
+
+The restore carries the `CI=true` of the runs that follow. With `CI`, pnpm records `enableGlobalVirtualStore: false`
+in `node_modules/.pnpm-workspace-state-v1.json`. From pnpm 11, `pnpm run` and `pnpm exec` compare the settings in that
+file with their own and install again when they differ ([`verifyDepsBeforeRun`](https://pnpm.io/settings/build#verifydepsbeforerun)).
 
 Step 7, after the family's [Corepack](families/node.md#corepack) lines:
 

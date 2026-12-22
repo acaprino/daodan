@@ -334,6 +334,35 @@ def test_pnpm_s_restore_of_a_dependency_with_a_build_script_left_unrun_is_no_gap
         assert gap["path"] == "before" and "ERR_PNPM_IGNORED_BUILDS" in gap["detail"], (version, said)
 
 
+@pytest.mark.skipif(not os.environ.get("MODAL_TASK_ID"), reason="a real pnpm, on Modal (tests/modal_pytest.py)")
+@pytest.mark.parametrize("pnpm", ["11.15.1", "12.23.0"])
+def test_pnpm_runs_a_script_on_what_the_restore_installed_without_installing_again(tmp_path, monkeypatch, pnpm):
+    """paperless-ngx: from pnpm 11 `pnpm run` installs again when a setting is not the one the restore recorded, and
+    `CI` changes one. The Node restore an analysis shares runs without `CI` (`node_preparation._seed`), the project's
+    commands with it (`runner.run_processes`): `verifyDepsBeforeRun: error` makes that second install a failure."""
+    import subprocess
+    monkeypatch.setattr(preparation, "LOG", str(tmp_path / "restore.log"))
+    node = Path(shutil.which("node")).resolve().parent
+    env = {**{key: value for key, value in os.environ.items() if key != "CI"},
+           "PATH": f"{node}:{os.environ['PATH']}", "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0",
+           "COREPACK_HOME": str(tmp_path / "corepack")}
+    (tmp_path / "app").mkdir()
+    (tmp_path / "app" / "package.json").write_text(json.dumps({
+        "name": "app", "version": "1.0.0", "packageManager": f"pnpm@{pnpm}", "scripts": {"start": "echo started"},
+        "dependencies": {"is-number": "7.0.0"}}), encoding="utf-8")
+    (tmp_path / "app" / "pnpm-workspace.yaml").write_text("verifyDepsBeforeRun: error\n", encoding="utf-8")
+
+    def run(line, **more):
+        return subprocess.run(["sh", "-c", line], cwd=tmp_path, env={**env, **more}, capture_output=True, text=True,
+                              timeout=300)
+
+    locked = run("cd app && corepack pnpm install --lockfile-only --ignore-scripts")
+    assert locked.returncode == 0, locked.stdout + locked.stderr
+    assert preparation.restore_gaps(run(preparation.restore("pnpm", ["app"])).stderr) == []
+    started = run("cd app && corepack pnpm run start", CI="true")
+    assert started.returncode == 0 and "started" in started.stdout, started.stdout + started.stderr
+
+
 def _package(folder: Path, name: str, scripts: dict) -> str:
     """A package's tarball, as npm packs it (`package/` inside), in `folder`: its file name."""
     import io
