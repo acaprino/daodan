@@ -205,7 +205,9 @@ A private package can have the name and the version of a public one, and an advi
 The scanner takes the origin from step 4's `package_origins`. It looks in the file of each evidence site, in its folder
 and in the folders above it, nearest first. In each place, the first of these that is there answers:
 
-1. the origin of the package itself. For a `catalog:` request, the one that the entry of that catalog asks for;
+1. the origin of the package itself. For a `catalog:` request, the one that the entry of that catalog asks for. The
+   catalog is the project's package manager's own, in the nearest folder where that catalog has the package. Another
+   manager's is read only when that one has no entry;
 2. the word of a lockfile that writes where its packages come from: the public registry gives every one it does not name
    (`==`). For a package that an npm lockfile holds without an address (`?`) the settings answer;
 3. the registry of the package's npm scope, then the one of every package (`*`), if it is not public. A public one only
@@ -229,6 +231,10 @@ lockfile show that a project does not have a package its code imports, the packa
 above that has it, where Node finds it. If none of them has it, the code reaches it through a file of another project,
 such as a linked folder, and the files of any project that select it decide. A list of installed packages that is not
 complete does not show this.
+
+The line of a shared table of versions, such as a catalog or Cargo's `[workspace.dependencies]`, asks for nothing by
+itself: the files that take their version from it ask for the package, and only they are among its sites. A package
+installed under another name comes from where the request with that name takes it.
 
 With another origin the component has the state `unsupported_source` and the `origin`, without credentials or path.
 It has no finding, candidate or support cycle, and each site is in `coverage_gaps`. The same release taken from the
@@ -258,6 +264,7 @@ A source that nothing records leaves its packages public. These are not recorded
 - the registries of `uv.toml` and `Pipfile`, and those of `.yarnrc` or `bunfig.toml` where no text lockfile writes them;
 - the package that a requirement gives only as a URL, when uv did not resolve the file, and an npm package that Git
   gives under another key, without an npm lockfile, or that a catalog asks only as `owner/repository`;
+- the entry that a catalog takes from another one with YAML's merge key (`<<`);
 - the index of a requirements file for what the project beside it requests, when one pip run installs both;
 - the index of the `.in` file behind a compiled file that was moved to another folder afterwards: the header still names
   the place where it was, which is a gap when no file is there.
@@ -328,12 +335,15 @@ that analysis environment. A production deployment may have different platform c
 For direct registry tags such as `latest`, `next` or `beta`, npm-package-arg identifies the request, including
 aliases. Kiri asks for dist-tags only for a package with a recorded public npm tarball, through the existing
 proxy. It shares a lookup between workspaces, with up to four concurrent requests. A missing reply keeps
-the installed evidence and reports a gap. For a dependency that takes its range from a catalog (`catalog:` in pnpm, Yarn
-and Bun), which npm's parser refuses, the package that stands in `node_modules` is the one the manager selected. When
-the catalog's entry asks for Git or an archive, the package is listed with that source, which no public advisory
-describes. A package that the project asks of Git or an archive directly is not listed, nor is what only it brings: the
-list is reported as incomplete. Local links, private registries and layouts without readable `node_modules` such as Yarn
-Plug’n’Play can leave coverage incomplete too.
+the installed evidence and reports a gap. A tag that stands in a catalog is not looked up.
+
+For a dependency that takes its range from a catalog (`catalog:` in pnpm, Yarn and Bun), which npm's parser refuses,
+the package that stands in `node_modules` is the one the manager selected. When the catalog's entry asks for Git or an
+archive, the package is listed with that source, which no public advisory describes. A package that the project asks of
+Git or an archive directly is not listed, nor is what only it brings: the list is reported as incomplete. npm refuses
+the whole tree when `overrides` in the root's `package.json` names a package that the root asks with `catalog:`: no
+installed package is listed then, which is a gap. Local links, private registries and layouts without readable
+`node_modules` such as Yarn Plug’n’Play can leave coverage incomplete too.
 
 A new full analysis refreshes Node observations after 15 minutes. Fast scans, viewing a saved stack and
 `security scan --watch` use the recorded evidence offline. The watcher can see new advisories between

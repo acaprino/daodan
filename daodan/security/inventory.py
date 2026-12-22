@@ -30,6 +30,19 @@ def _request(row, **site):
     return row["ecosystem"], name, row.get("version"), {"kind": "declared", **site, **_site(row)}
 
 
+def _declarations(facts, asked=True):
+    """The declared packages, each at the files that ask for it. The line of a shared table of versions asks for nothing
+    (`asked=False`): the files that take their version from it do. One that no file uses is known only in a catalog of
+    pnpm or Yarn. In Cargo's `[workspace.dependencies]` it looks like any other declaration."""
+    from daodan.core import service_registry
+    for package in facts.get("packages") or ():
+        users = {str(place).partition("#")[0] for place in package.get("used_in") or ()}
+        shared = users or package.get("catalog")
+        for row in service_registry.package_declarations([package]):
+            if asked == (not shared or row[2] in users):
+                yield row
+
+
 def _remaining(facts, projected, represented, observed):
     """Preserve evidence without an owning module, even in a partially modeled workspace."""
     from daodan.core import service_registry, stack_recognition
@@ -63,7 +76,7 @@ def _remaining(facts, projected, represented, observed):
         for line, reference in dict.fromkeys(sites):
             yield "docker", name, reference, {"kind": "declared", "path": path, "line": line}
 
-    for eco, name, path, line, row in service_registry.package_declarations(facts.get("packages")):
+    for eco, name, path, line, row in _declarations(facts):
         if eco == "docker" and (name, path) in images:
             continue
         if service_registry._is_excluded(path, excluded):
@@ -121,6 +134,7 @@ def inventory(stack, facts, environment, gaps, references=()):
 
     represented = set()
     projected = set()
+    tables = {_declaration(row, path) for _, _, path, _, row in _declarations(facts, asked=False)}
     for module in stack.get("modules", ()):
         seen = defaultdict(list)
         for row in versions.library_resolutions(module):
@@ -135,8 +149,9 @@ def inventory(stack, facts, environment, gaps, references=()):
                 "kind": "resolved", "module": module["id"],
                 **{k: row[k] for k in ("path", "direct") if k in row}, **_site(row)}
         for row in module.get("libraries", ()):
-            represented.add(_declaration(row, row.get("path")))
-            if observed(row["ecosystem"], row["name"], row.get("path"), row):
+            declaration = _declaration(row, row.get("path"))
+            represented.add(declaration)
+            if declaration in tables or observed(row["ecosystem"], row["name"], row.get("path"), row):
                 continue
             if not any(versions.library_match(row, choice) is True for choice in seen[versions.library_key(row)]):
                 yield _request(row, module=module["id"], **{k: row[k] for k in ("path", "line") if k in row})
@@ -200,14 +215,12 @@ class Origins:
         self.answers = {}
         if not self.stated:
             return
-        from daodan.core import service_registry
         from daodan.core.technologies import python_environments
         environments = python_environments(facts) if (environment or {}).get("packages") and facts.get("units") else {}
         for path, root in environments.items():
             self.files[root].add(path)
         # A declaration that an installed package answers is not in `sites`.
-        declared = [_request(row, path=path) for _, _, path, _, row
-                    in service_registry.package_declarations(facts.get("packages"))]
+        declared = [_request(row, path=path) for _, _, path, _, row in _declarations(facts)]
         for manager, name, _, site in [*declared, *sites]:
             if site["kind"] not in OBSERVED:
                 eco = ecosystems.canonical(manager)
@@ -255,6 +268,8 @@ class Origins:
             return None
         if site["kind"] not in OBSERVED:
             return self._first(eco, name, [(site.get("path"), site.get("declared_in"), site.get("alias"))])
+        if site.get("direct") and site.get("alias"):  # the package.json that gives it this other name asks for it
+            return self._first(eco, name, [((PurePosixPath(site["root"]) / "package.json").as_posix(), None, site["alias"])])
         # Installed and imported packages do not say which file selects them. A Python environment's: one of its files.
         # Else the nearest folder where one does, else any of the same installation: no npm package manager reads what
         # another project says. A dependency of another package: what holds for all. Node finds a package that the
