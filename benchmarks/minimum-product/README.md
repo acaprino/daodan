@@ -578,6 +578,29 @@ exception or unexpected pass fails Verify. [The rerun](https://github.com/acapri
 and Windows. The Linux group including these cases reported 234 passed, 23 deselected and 3 expected
 failures. This closes the D09.1 measurement at 9/12. D09.2 must pass all 12 without expected failures.
 
+### DR-D17 · Offline comparison
+
+We checked the published interfaces against the twelve cases above. This is a design comparison.
+We did not run a second scanner or measure its accuracy or speed.
+
+OSV-Scanner can take a [custom lockfile](https://github.com/google/osv-scanner/blob/6f4e47f5c69ad0a59eb54a1a500ee6266390ceeb/docs/supported_languages_and_lockfiles.md#custom-lockfiles)
+made from an existing inventory. Its [offline mode](https://github.com/google/osv-scanner/blob/6f4e47f5c69ad0a59eb54a1a500ee6266390ceeb/docs/offline-mode.md)
+can use preloaded per-ecosystem archives without sending package details to a service.
+This avoids a second checkout scan. The archives would need to agree with the edition
+used for the rest of the report. The tool would also make its own range comparisons.
+
+For each ecosystem above, project the affected and private controls onto the documented
+package tuple of ecosystem, name and version. Both inputs in each pair are identical.
+No matcher given just those inputs and the same catalog can distinguish their origins.
+An adapter would still have to check origin evidence before export, keep the skipped
+sites, and join results back to the correct modules.
+
+Keep the [shared matcher and catalog](../../docs/adr/2026-12-13-check-dependencies-against-one-verified-local-edition.md).
+For D09.2, test the same public and private coordinate in different modules together.
+Withhold the public verdict where the recorded origin is insufficient and keep the reason.
+Revisit the alternative if it can use the same edition and comparison rules while preserving
+site evidence. The twelve baseline verdicts remain unchanged by this decision.
+
 ## D10.1 · Isolation
 
 The [host program inventory and runtime matrix](isolation.md) identify existing tests and the missing

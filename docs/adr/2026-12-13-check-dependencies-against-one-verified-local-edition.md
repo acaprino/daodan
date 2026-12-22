@@ -34,6 +34,8 @@ the analysis, the App, the CLI and MCP. Only the pipeline writes the report for 
 
 - A registry query for every package during a scan would disclose the inventory and prevent offline checks.
 - A single mutable feed path can serve a different generation between reading the index and the last download.
+- [Offline OSV-Scanner with a generated inventory](../../benchmarks/minimum-product/README.md#dr-d17--offline-comparison)
+  would add another database format and version matcher while leaving origin checks to Daodan.
 - Recording a moving tag as installed would attribute a registry change to an unchanged deployment.
 
 ## Consequences

@@ -3190,9 +3190,9 @@
     "DR-D17"
    ],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "in-corso",
    "attende": null,
-   "nota": null,
+   "nota": "Confrontate le interfacce di OSV-Scanner offline con i dodici casi. Tre coppie hanno le stesse coordinate pubbliche e private. Restano da provare l’origine per modulo, i dodici verdetti e la parità tra le interfacce.",
    "criteri": [
     {
      "testo": "Sullo stesso inventario e catalogo App, CLI e MCP restituiscono lo stesso esito, provato da un test",
@@ -3215,8 +3215,19 @@
      "prova": null
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "benchmarks/minimum-product/README.md#dr-d17--offline-comparison",
+    "docs/adr/2026-12-13-check-dependencies-against-one-verified-local-edition.md"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 64,
+     "data": "2026-12-22",
+     "stato": "in-corso",
+     "riga": "Confrontate le interfacce di OSV-Scanner offline con i dodici casi. Tre coppie hanno le stesse coordinate pubbliche e private. Restano da provare l’origine per modulo, i dodici verdetti e la parità tra le interfacce."
+    }
+   ]
   },
   {
    "codice": "D16.2",
@@ -5666,8 +5677,8 @@
     "D09.2",
     "D28.3"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Conservare il catalogo verificato e il confronto centralizzato. OSV-Scanner offline può ricevere l’inventario generato. Servirebbe comunque distinguere le fonti prima di esportarlo, con un secondo formato di catalogo e un altro confronto di versioni. Valutazione documentale, senza prova di velocità o precisione. (Decisione tecnica su delega esplicita del proprietario, 22 dicembre 2026. benchmarks/minimum-product/README.md#dr-d17--offline-comparison)"
   },
   {
    "sigla": "DR-D18",
@@ -6454,6 +6465,17 @@
    "eseguite": [
     "D11.1",
     "D11.3"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 64,
+   "data": "2026-12-22",
+   "testa": "bbd0578d2209640f8a189c669a53427269c52aeb",
+   "eseguite": [
+    "D09.2"
    ],
    "chiuse": [],
    "riparazione": false,
