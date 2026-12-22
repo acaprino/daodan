@@ -248,7 +248,7 @@ screen does:
 | The cookie banner stands in front of everything, over the "Pay" button | Yes | Nothing moves, yet the banner hides a control the customer needs while it is open |
 | Marking one order as sent draws the whole list again, back at the top and without the ticks | Yes | The change concerns one row |
 | "Delivery details" opens and pushes down what follows | No | The customer asked for it there |
-| The customer presses "Pay" and an error appears at once under the empty address, pushing down the rest of the form | No | It answers there and at once what the customer did. An error that waits for the server, or that moves "Pay" away while it is being pressed, is reported |
+| The customer presses "Pay" and an error appears at once under the empty address, pushing down the rest of the form | No | It answers there and at once what the customer did. An error that waits for the server and then moves the fields below is reported |
 | The total bar stays at the foot, in room of its own | No | Nothing moves for it |
 | Another category replaces the products | No | The new products take the place of the old ones |
 | A dialog opened with `showModal()` has a lower `z-index` than the menu | No | The browser puts that dialog above every `z-index` |

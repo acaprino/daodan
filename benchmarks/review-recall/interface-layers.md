@@ -55,7 +55,8 @@ PYTHONPATH=. python -B benchmarks/review-recall/reach.py . fixes/daodan.json sen
 
 The defects and the answers stay outside this repository, like
 [the other cases](README.md#keeping-the-two-editions-blind-and-recoverable).
-[layering-1.sha256](layering-1.sha256) identifies the two archives. `layering-1-input.zip` holds what a reviewer may
+[layering-1.sha256](layering-1.sha256) identifies the two archives of the first trial and
+[layering-2.sha256](layering-2.sha256) those of the second. `layering-1-input.zip` holds what a reviewer may
 see, with the briefs and the scripts of the runs. `layering-1-judge.zip` holds the defects, the repairs, every answer
 and the scripts that count the tables below: `count.py`, `commits.py` and `cost.py`.
 
@@ -72,55 +73,6 @@ Each rule was written before the runs it decides.
 An earlier rule, for the planted defects, asked the reviewer to add at least two to those that one light job finds. With
 Claude it added one, because the others already found eight of nine. That rule failed, so the ten real defects and rule
 1 were added to decide.
-
-## Second trial: decision rule
-
-Written on 22 December 2026, before any case of this trial was drawn or opened. The instructions of
-`ui-layering-auditor` changed in six places after the first trial, so the results below belong to the text before them.
-
-**Groups.** The same job of `accessibility-auditor`, three times: without `ui-layering-auditor`, with its text of the
-first trial (the old one) and with the changed text (the new one). The job without it uses the text its two members had
-before `ui-layering-auditor`, because today's hands displaced and hidden content over to that reviewer. Nothing else
-differs.
-
-**Cases.**
-
-- Fourteen real defects, each from the repair that removed it: eight of Sigrid (four of placement, two of layers, two of
-  redraw) that no reviewer has seen, and three from each of two projects without Sigrid, on different frameworks. The one
-  repair that the author of the first text had read stays out.
-- Four ordinary changes: two of Sigrid and one of each other project.
-- One small page with pairs written for the six changes: a defect and a correct case that looks like it. It checks that
-  the text is followed. It says nothing on how often such defects occur, and its author knows the text.
-
-A fixed seed draws the cases. In the other projects it orders the commits that call themselves a fix and change at most
-five interface files and 150 KB, whatever words they use, and a reader goes down the list until three hold a defect of
-layers, placement or redraw. A reviewer gets the files of the repair and others of the same folders, up to eight files
-and 200 KB, without knowing which are which.
-
-**Readings.** Every group reads every real defect twice, so each has 28 readings. The new text reads every ordinary
-change twice. Old and new text, each alone, read the page of pairs three times.
-
-**Judges.** Another model than the one that reviews. A judge sees all the findings on one case, shuffled and without
-their group, with the repair at hand. A finding counts as the defect only if it names the same element and the same
-consequence. A finding that decides a rule and can be shown in a browser is shown there.
-
-**Rules.**
-
-1. The new text replaces the old one if it finds the defect in at most two readings fewer than the old, at most one in
-   four findings of `ui-layering-auditor` is not a defect, that share is at most ten points above the old one's, and on
-   the page of pairs it gives no fewer expected answers than the old.
-2. `ui-layering-auditor` earns its place in the job if the job with the text that rule 1 keeps finds the defect in at
-   least three readings more than the job without it, and finds at least two defects that the job without it never finds.
-   If it does not, the owner decides what to do with it.
-3. On the ordinary changes at most one in four findings is not a defect, and at most two of the eight readings hold such
-   a finding.
-
-The figures are also given for each project. They are too few there to decide anything.
-
-**Added after the count, before the run it describes.** The reviewers of this trial are a lighter model than users
-often run, and they found few defects. A larger model therefore reads the fourteen defects once with each version of the
-job. It decides none of the rules. It tells whether the model explains the low count. In both runs a judge also marks
-the open checks (`gaps`) that name the known defect.
 
 ## Result
 
@@ -188,6 +140,99 @@ reviewer. It gives a low and a high estimate:
 
 A job of its own on the same stylesheet would cost 16 to 19 % more.
 
+## Second trial
+
+### What it asked and its decision rule
+
+A review of the instructions of `ui-layering-auditor` had proposed six changes, each where the text seemed to give no
+clear answer: an element in front that hides what the person needs, an error under its field, a winning layer kept as an
+open check, the limits of scroll anchoring, writing directions, and who owns what a redraw takes from the rest of the
+screen. A changed text does not inherit the results above, so this trial asked whether to adopt it.
+
+Written on 22 December 2026, before any case of this trial was drawn or opened.
+
+**Groups.** The same job of `accessibility-auditor`, three times: without `ui-layering-auditor`, with its text of the
+first trial (the old one) and with the changed text (the new one). The job without it uses the text its two members had
+before `ui-layering-auditor`, because today's hands displaced and hidden content over to that reviewer. Nothing else
+differs.
+
+**Cases.**
+
+- Fourteen real defects, each from the repair that removed it: eight of Sigrid (four of placement, two of layers, two of
+  redraw) that no reviewer has seen, and three from each of two projects without Sigrid, on different frameworks. The one
+  repair that the author of the first text had read stays out.
+- Four ordinary changes: two of Sigrid and one of each other project.
+- One small page with pairs written for the six changes: a defect and a correct case that looks like it. It checks that
+  the text is followed. It says nothing on how often such defects occur, and its author knows the text.
+
+A fixed seed draws the cases. In the other projects it orders the commits that call themselves a fix and change at most
+five interface files and 150 KB, whatever words they use, and a reader goes down the list until three hold a defect of
+layers, placement or redraw. A reviewer gets the files of the repair and others of the same folders, up to eight files
+and 200 KB, without knowing which are which.
+
+**Readings.** Every group reads every real defect twice, so each has 28 readings. The new text reads every ordinary
+change twice. Old and new text, each alone, read the page of pairs three times.
+
+**Judges.** Another model than the one that reviews. A judge sees all the findings on one case, shuffled and without
+their group, with the repair at hand. A finding counts as the defect only if it names the same element and the same
+consequence. A finding that decides a rule and can be shown in a browser is shown there.
+
+**Rules.**
+
+1. The new text replaces the old one if it finds the defect in at most two readings fewer than the old, at most one in
+   four findings of `ui-layering-auditor` is not a defect, that share is at most ten points above the old one's, and on
+   the page of pairs it gives no fewer expected answers than the old.
+2. `ui-layering-auditor` earns its place in the job if the job with the text that rule 1 keeps finds the defect in at
+   least three readings more than the job without it, and finds at least two defects that the job without it never finds.
+   If it does not, the owner decides what to do with it.
+3. On the ordinary changes at most one in four findings is not a defect, and at most two of the eight readings hold such
+   a finding.
+
+The figures are also given for each project. They are too few there to decide anything.
+
+**Added after the count, before the run it describes.** The reviewers of this trial are a lighter model than users
+often run, and they found few defects. A larger model therefore reads the fourteen defects once with each version of the
+job. It decides none of the rules. It tells whether the model explains the low count. In both runs a judge also marks
+the open checks (`gaps`) that name the known defect.
+
+### Result
+
+Rule 1 fails, so the six changes were dropped and the text of the first trial stays. Rule 2 holds with that text, with
+the fewest defects it accepts. Rule 3 holds for the new text, the only one it was asked of.
+
+| Same job of `accessibility-auditor` | Readings that find the defect, of 28 | Defects found at least once, of 14 | Findings of `ui-layering-auditor` | Not a defect |
+| --- | ---: | ---: | ---: | ---: |
+| Without `ui-layering-auditor` | 1 | 1 | | |
+| With the old text | 5 | 3 | 32 | 0 |
+| With the new text | 3 | 2 | 43 | 3 |
+
+| Page of pairs, each text alone, three readings | Defects reported, of 15 | Correct cases reported, of 15 |
+| --- | ---: | ---: |
+| Old text | 15 | 0 |
+| New text | 14 | 0 |
+
+- **Rule 1.** The new text finds the defect in two readings fewer, which the rule allows, and its wrong findings stay
+  within the limit. On the page of pairs it once missed the error that waits for the server and then moves the fields
+  below. The old text gave every expected answer, so on that page the six doubts of a reader changed nothing for the
+  reviewer. One answer in thirty is little, and another run could turn it, but the rule was written beforehand and the
+  new text shows no gain elsewhere either.
+- **Rule 2.** The job with the old text finds the defect in four readings more, and finds two defects the job without it
+  never finds: a line that leaves a guided step and moves the buttons under the pointer, and a notice over the buttons
+  of a dialog. The third is a button that loses the focus as it is redrawn. `accessible-navigation-auditor` finds it in
+  all three versions.
+- **Rule 3.** Seven of the eight readings had nothing to report. The other holds one finding, which is right.
+
+**Few defects are found.** The first trial found eight of ten with this job, this one three of fourteen. All three are of
+Sigrid, eight of the fourteen cases. Of the six defects of the two other projects no reading of the lighter model reports
+one. The larger model does no better: read once, it finds one defect without the reviewer, two with the old text and three
+with the new, one of them outside Sigrid. So the lighter model is not the cause. Here a reviewer had up to eight files and
+not only those of the repair, and the cases were drawn anew. The trial does not tell the two causes apart.
+
+**Many are seen and left open.** With the old text, nine of the 28 readings name the known defect among the open checks,
+six defects in all. In two of those readings a finding reports it too. Four of the six defects never become a finding. A menu without a limit to its height is one: all six
+readings of the three versions ask whether a long list stays within reach, and say that only a measure can tell. The
+measure in the browser is in the [backlog](../../docs/backlog.md).
+
 ## Limits
 
 - All ten real defects and 87 of the 88 repairs come from Sigrid, and the interface of Daodan is built on it. Outside it
@@ -209,3 +254,13 @@ A job of its own on the same stylesheet would cost 16 to 19 % more.
 - The repairs were replayed, not the changes that introduced the defects.
 - The Janura model answered 14 of 18 reviews, six of them at a second try with more room for the answer. The second runs
   of the first two rows are incomplete, so the table leaves them out.
+- In the second trial two different models of one family wrote and judged the findings. Two judges read every finding of
+  `ui-layering-auditor` and every one that matches a known defect, and agreed on all of the lighter model's. On the larger
+  model's they disagreed on three, and at least one judge rejected four of the 34 with the old text and three of the 33
+  with the new. The page of pairs and the open checks of the
+  lighter model had one judge.
+- The answer keys of the second trial were written by an agent from each repair. For the guided step the message of the
+  repair speaks of another reason, and the movement was read in the source, then measured in a rebuilt page at 40 px.
+- The author of the page of pairs knew the six changes.
+- The boundaries that the six changes gave to `react-auditor`, `ui-race-auditor` and `ui-coherence-auditor` were not
+  measured, because those reviewers are not in this job. They were dropped with the rest.
