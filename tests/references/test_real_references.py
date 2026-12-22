@@ -51,6 +51,9 @@ def test_a_command_names_what_is_wrong_and_a_line_that_does_not_hold_its_text(tm
                 "in_daodan": "not measured"}
     proposed = {"kind": "starts", "unit": "web", "root": ".", "argv": ["vite"], "source": "proposal", "grade": "proposto",
                 "rests_on": ["package.json:3"], "why": "No start script.", "what": "Starts it.", "in_daodan": "not measured"}
+    assert real_references._command_problems({**declared, "kind": "deploys"}, {"web"}, set()) == []
+    assert real_references._command_problems({**proposed, "kind": "deploys"}, {"web"}, set()) == [
+        "a deployment needs a declaration in the project"]
     wrong = [{**declared, "has": "jest"}, {**proposed, "grade": "dichiarato", "unit": "api"}, {**declared, "surface": "tv"},
              {**proposed, "rests_on": ["missing.json:1"]}]
     commands = {"schema": real_references.COMMANDS_SCHEMA, "case": "x", "commit": "c", "made": "d",

@@ -858,7 +858,9 @@ Each [reference register](../adr/2026-12-22-keep-reference-registers-separate-fr
 `/api/app/project/records?kind=reference`. In the App, open **Schede del file di progetto → Registri degli esempi**
 to search the entries by command, path or service. The ten sections are `technologies` by unit, `externals`,
 `entry_points` by kind, `config`, `areas`, `packages`, `commands`, `environment`, `logins` and command `gaps`.
-The flow attributes preserve typed entries and effects alongside the variant endpoints.
+The flow attributes preserve the declared entries and effects with their types. When the source gives no causal
+link for an independent step, its variant has an extra starting point and the flow carries a gap for the unknown
+trigger. Display order alone creates no transition.
 The stated-command and execution-choice logs stay empty.
 
 How the corpus files are generated and verified is in [08 ·
