@@ -1234,3 +1234,31 @@ def test_an_unresponsive_recorder_leaves_the_call_tree_not_recorded_gap(tmp_path
     found = json.loads((out / "explore-0.json").read_text(encoding="utf-8"))
     [gap] = [item for item in found["gaps"] if item["kind"] == "call_tree_not_recorded"]
     assert gap["missed"] > 0 and gap["answered"] == 0
+
+
+def test_late_answer_to_the_same_path_stays_out_of_the_next_press(browser):
+    """The first dispatch closes before its answer. The next one must not borrow it."""
+    script = """
+    const { EventEmitter } = require('node:events');
+    const { pressJournal } = require('./explore.cjs');
+    const page = new EventEmitter();
+    const press = pressJournal('http://localhost')(page);
+    const request = () => ({ resourceType: () => 'xhr', url: () => 'http://localhost/add', method: () => 'GET' });
+    const first = request(), second = request();
+    (async () => {
+      const a = {}, b = {};
+      await press(null, a, () => page.emit('request', first));
+      await press(null, b, () => {
+        page.emit('request', second);
+        page.emit('response', { request: () => second, status: () => 201 });
+        page.emit('response', { request: () => first, status: () => 409 });
+        return true;
+      });
+      console.log(JSON.stringify([a, b]));
+    })();
+    """
+    result = subprocess.check_output(["node", "-e", script], cwd=SCRIPTS / "dynamic", timeout=15,
+                                     env={**os.environ, "DAODAN_PLAYWRIGHT": str(browser)})
+    a, b = json.loads(result)
+    assert a["run_id"] == b["run_id"] and [a["press_id"], b["press_id"]] == [1, 2]
+    assert [[r["status"] for r in p["requests"]] for p in (a, b)] == [["unanswered"], [201]]

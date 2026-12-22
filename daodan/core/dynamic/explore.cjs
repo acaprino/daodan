@@ -485,15 +485,62 @@ async function explore(ready, out, name, seeds, pilot, running) {
   }
 }
 
-async function explorePages({ out, name, seeds, pilot, recorder, api, origin, started }) {
+// One sequence per exploration. A new page owns its listeners, so a late event from a closed
+// page cannot enter another visit. Only one press runs at a time in each page.
+function pressJournal(origin) {
   const run = crypto.randomUUID();
   let pressNumber = 0;
+  return (page, wall) => {
+    let requests = null, omitted = 0;
+    // Browser request identity survives concurrent requests to the same URL. Only the active press owns a map.
+    page.on('request', request => {
+      if (!requests) return;
+      // Native form submissions are document navigations. Follow only the app's main document.
+      if (!['fetch', 'xhr'].includes(request.resourceType())
+          && !(wall.mainDocument(request) && web(request.url()) && ownScript(request.url(), origin))) return;
+      const url = reported(request.url());
+      if (!url) return;
+      if (requests.size >= 10) { omitted += 1; return; }
+      const parsed = new URL(url);
+      requests.set(request, { method: request.method(), url, status: 'unanswered',
+        path: ['http:', 'https:'].includes(parsed.protocol) ? parsed.pathname : url });
+    });
+    page.on('response', response => {
+      const row = requests?.get(response.request());
+      if (row) row.status = response.status();
+    });
+    page.on('requestfailed', request => {
+      const row = requests?.get(request);
+      if (row) row.failed = true;
+    });
+
+    return async (recorder, entry, dispatch, gaps) => {
+      try {
+        const result = await app.interval(recorder, () => {
+          requests = new Map();
+          omitted = 0;
+          entry.run_id = run;
+          entry.press_id = ++pressNumber;
+          return dispatch();
+        }, entry, gaps);
+        if (result.hit) {
+          entry.requests = [...requests.values()];
+          if (omitted) entry.requests_omitted = omitted;
+        }
+        return result;
+      } finally { requests = null; }
+    };
+  };
+}
+
+async function explorePages({ out, name, seeds, pilot, recorder, api, origin, started }) {
+  const watch = pressJournal(origin);
   const hit = new Set(), cut = [], visits = { opened: 0, closed: 0 };
   const read = scriptReader(api, origin), unmapped = new Set();
   // A tab is one browser context of its own with its CDP session and what the page did: a press runs in one, from a first visit. The
   // presses of a page are independent, so `LIMITS.workers` tabs take them from the worklist at once.
   const makeTab = () => {
-    const tab = { state: { requests: null, dialogs: [], popups: [], errors: [], frame: null }, session: null, page: null, cdp: null, wall: null,
+    const tab = { state: { dialogs: [], popups: [], errors: [], frame: null }, session: null, page: null, cdp: null, wall: null,
       exchanges: null };
     // what this visit exchanged so far (`exchangesOf`), on the record or the control it is the visit of
     tab.count = into => { if (tab.exchanges) into.exchanges = tab.exchanges(); };
@@ -519,27 +566,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
       await cdp.send('Debugger.setBlackboxPatterns', { patterns: [LIBRARY.source] });
       // a context sees its popups' requests too; Tauri's window has no context events, and no popup
       (counted ? context : page).on('request', request => sent(request.url()));
-      // Browser request identity survives concurrent requests to the same URL. Only the active press owns a map.
-      page.on('request', request => {
-        if (!state.requests || tab.page !== page) return;
-        // Native form submissions are document navigations. Follow only the app's main document.
-        if (!['fetch', 'xhr'].includes(request.resourceType())
-            && !(tab.wall.mainDocument(request) && web(request.url()) && ownScript(request.url(), origin))) return;
-        const url = reported(request.url());
-        if (!url) return;
-        if (state.requests.size >= 10) { state.omitted += 1; return; }
-        const parsed = new URL(url);
-        state.requests.set(request, { method: request.method(), url, status: 'unanswered',
-          path: ['http:', 'https:'].includes(parsed.protocol) ? parsed.pathname : url });
-      });
-      page.on('response', response => {
-        const row = state.requests?.get(response.request());
-        if (row) row.status = response.status();
-      });
-      page.on('requestfailed', request => {
-        const row = state.requests?.get(request);
-        if (row) row.failed = true;
-      });
+      tab.press = watch(page, tab.wall);
       page.on('dialog', dialog => { state.dialogs.push(dialog.type()); dialog.dismiss().catch(() => {}); });
       page.on('pageerror', error => state.errors.push(hide(error.message).slice(0, 200)));
       context.on('page', popup => { if (popup !== page) { state.popups.push(reported(popup.url())); popup.close().catch(() => {}); } });
@@ -645,15 +672,11 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
           if (form.filled.length) Object.assign(entry, { filled: form.filled, invalid: form.invalid });
           // One tab and one observer for both the scripted press and each native gesture that follows.
           const measure = async (entry, from, dispatch, guided = false) => {
-            Object.assign(state, { omitted: 0, dialogs: [], popups: [], frame: null });
+            Object.assign(state, { dialogs: [], popups: [], frame: null });
             tab.wall.forget();
             for (const eventName of ['click', 'submit']) await cdp.send('DOMDebugger.setEventListenerBreakpoint', { eventName });
             await cdp.send('Profiler.takePreciseCoverage');
-            const requests = new Map();
-            const { hit } = await app.interval(recorder, async () => {
-              state.requests = requests;
-              entry.run_id = run;
-              entry.press_id = ++pressNumber;
+            const { hit } = await tab.press(recorder, entry, async () => {
               let delivered;
               try { delivered = await dispatch(); }
               finally {
@@ -662,13 +685,12 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
               await page.waitForLoadState('networkidle', { timeout: 1500 }).catch(() => {});
               await sleep(LIMITS.settle);
               return delivered;
-            }, entry, guided && gaps).finally(() => { state.requests = null; });
+            }, guided && gaps);
             if (!hit) return null;
             const after = await ran(cdp, read, origin, unmapped);
             const calls = [...after].filter(([key]) => !idle.has(key)).map(([, fn]) => fn);
             const landed = where(page.url(), origin), there = tab.wall.exit(); // a provider asked, even one that has not answered yet
             Object.assign(entry, { state: 'pressed', ...(state.frame ? { handler: await handlerOf(read, state.frame.frame, state.frame.url) } : {}), calls,
-              requests: [...requests.values()], ...(state.omitted ? { requests_omitted: state.omitted } : {}),
               effect: !landed ? 'left_app' : landed !== from ? 'navigated' : 'same_page',
               ...(landed && landed !== from ? { navigated: reported(landed) } : {}),
               ...(!landed ? { left_the_app: reported(page.url()) || true } : {}),
@@ -851,4 +873,4 @@ if (require.main === module) {
     : app.run(argv.slice(0, 6), (ready, out, name, running) => explore(ready, out, name, seeds, null, running), hide))
     .then(() => process.exit(0), error => { console.error('DRIVER FAILED', hide(error && error.stack || error)); process.exit(1); });
 }
-module.exports = { explore, browserPilot, controlsOf, where, originOf, scriptReader };
+module.exports = { explore, pressJournal, browserPilot, controlsOf, where, originOf, scriptReader };
