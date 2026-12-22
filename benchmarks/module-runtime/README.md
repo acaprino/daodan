@@ -800,6 +800,8 @@ its selection and its execution are distinct events.
 
 ### D19.2 · Paired diagnostic with Janura
 
+[22 December results, fallback cases and Kiri timings](../minimum-product/pilot.md#d192--what-janura-added)
+
 Run the [base group](#d071--base-pilot-targets-before-execution) and the assisted group from the same
 Daodan checkout. Use the same five pins and one repetition for this diagnostic. The assisted group
 uses the Janura benchmark profile, one reader, both types of guidance and at most three corrections

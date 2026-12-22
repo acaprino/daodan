@@ -231,7 +231,7 @@ I numeri da 61 a 110 sono le attività dopo il prodotto minimo, nell’ordine de
 | 64 | D17.4 Ruoli e lenti di sicurezza della review misurati | W6 | misura | D17.2 |  |  |
 | 65 | D15.3 Risparmio di token a parità di qualità | W6 | misura | D15.2 |  |  |
 | 66 | D19.1 Piano per modulo sui risultati salvati | W7 | misura | Nessuna |  | Fatta · PR #162 |
-| 67 | D19.2 Piano nativo, piano IA e correzioni a confronto | W7 | misura | D19.1, D07.3, D07.2 |  |  |
+| 67 | D19.2 Piano nativo, piano IA e correzioni a confronto | W7 | misura | D19.1, D07.3, D07.2 |  | Fatta · tre piani incompleti |
 | 68 | D19.3 Decidere se estendere la prova del piano IA | W7 | decisione | D19.2 |  |  |
 | 69 | D20.3 Mappa generata contro due riferimenti indipendenti | W7 | misura | D20.2, D08.2 | Sì |  |
 | 70 | D21.1 Quali errori arrivano al modello | W7 | misura | Nessuna |  | Fatta · PR #162 |
@@ -504,7 +504,7 @@ Stato dell'area nel foglio: In prova. Attività: 3, di cui 0 nel prodotto minimo
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
 | 66 | D19.1 Piano per modulo sui risultati salvati | W7 | misura | Nessuna | Fatta · PR #162 |
-| 67 | D19.2 Piano nativo, piano IA e correzioni a confronto | W7 | misura | D19.1, D07.3, D07.2 | Da fare |
+| 67 | D19.2 Piano nativo, piano IA e correzioni a confronto | W7 | misura | D19.1, D07.3, D07.2 | Fatta · tre piani incompleti |
 | 68 | D19.3 Decidere se estendere la prova del piano IA | W7 | decisione | D19.2 | Da fare |
 
 ### 20 Mappa automatica con IA · `daodan-mappa-ia`
@@ -3046,7 +3046,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Sblocca | Cancello W3 |
 | Corsa a pagamento | Sì: l'attività è una corsa su Modal, parte solo su tua richiesta |
 | Stato al 20 dicembre | Da fare. |
-| Esito | In corso al 22 dicembre 2026. Riaperta. Due suite su 15, da una, e nessuna persa. Un avvio su 6, come alla base: di Alacritty è provata solo l’apertura della finestra, senza l’interazione riuscita che D07.1 chiede. Tracce per 9 chiamate su 20. pilot.md elenca gli obiettivi mancanti con la loro causa. La misura successiva è una corsa a pagamento, che parte su richiesta del proprietario. [Prove](../../../benchmarks/minimum-product/pilot.md) |
+| Esito | In corso al 22 dicembre 2026. La [ripetizione a 7c1df4cbe](../../../benchmarks/minimum-product/pilot.md#d074--control-without-a-model) conserva le due suite su 15 e l’avvio di Healthchecks su 6. Nessun avvio recuperato. Di Alacritty è provata l’apertura della finestra, manca l’interazione. Il confronto separato conserva tracce per 9 chiamate su 20. |
 | Nel foglio Jira | Sì: livello 4, priorità High |
 
 **Obiettivo.** Dimostrare sul pilota che le correzioni di W3 recuperano avvii e non ne perdono.
@@ -4428,14 +4428,15 @@ Due cose già note riducono il lavoro. D21.2 è in gran parte decisa: `benchmark
 | Sblocca | D19.3 |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. |
+| Esito al 22 dicembre 2026 | [Misura eseguita](../../../benchmarks/minimum-product/pilot.md#d192--what-janura-added) sulle stesse cinque revisioni, una volta. Janura ha fornito due piani parziali. Negli altri tre casi Daodan ha usato il piano di base. Nessun obiettivo recuperato o perso. Per D19.3 mancano le mediane. |
 | Nel foglio Jira | Sì: livello 4, priorità High |
 
 **Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] Per ciascuna variante sono riportati moduli pronti, suite eseguite, obiettivi persi, minuti Kiri e caratteri inviati
-- [ ] Le prove incomplete sono separate
+- [x] Per ciascuna variante sono riportati moduli pronti, suite eseguite, obiettivi persi, minuti Kiri e caratteri inviati
+- [x] Le prove incomplete sono separate
 
 Leggi gli esiti con il [criterio comune a W3 e W7](#scoperta-dei-comandi-e-verifica-degli-esiti).
 

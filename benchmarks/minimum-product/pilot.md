@@ -298,4 +298,72 @@ interaction. The recovered launch criterion stays open and D07.4 with it.
 | Alacritty | Suites 4, 5 and 6, launch 7 or 33 | The three suites are not in the plan. The launch has no recorded interaction, and the probe reads no control |
 | LLDAP | Suites 3 with 4–11 and 12–16, launch 17 or 18 | Five failed tests, a start without its subcommand and an image that stops at Dockerfile line 48 |
 
-The next count needs another paid run of the five projects, which starts only when the owner asks for it.
+## Paired pilot at 7c1df4cbe on 22 December 2026
+
+The [protocol](../module-runtime/README.md#d192--paired-diagnostic-with-janura) fixes one repetition,
+the same five revisions and the original 15 suite or check objectives and six launches. Both runs
+precede the change to the standalone JavaScript recorder. Exploration was off. An open window
+without a recorded interaction still earns no launch.
+
+### D07.4 · Control without a model
+
+The [five records](results/pilot-2026-12-22-base.jsonl) from
+[Kiri](https://modal.com/apps/alfio-caprino/main/ap-gsfF6s4prHFBTxgI31kB4Z) retain the two passing
+suites and one launch at `f1031d31b`. No additional launch was verified. The VMs took 2,959.8 s
+in total, including 2,711.6 s in Kiri. Seven test commands returned an exit code. Five got as
+far as running tests and two stopped during the additional pnpm install.
+
+| Project | Tests run | Launch evidence | Kiri seconds |
+| --- | --- | --- | ---: |
+| Alacritty | Workspace passed 267 tests | Window opened, zero controls read | 288.0 |
+| Healthchecks | No Django suite in the plan | Local web service answered HTTP 400, sufficient for the response check | 199.9 |
+| LLDAP | Workspace passed 170 and failed 5 across the GraphQL, integration and LDAP targets | Server printed usage. No health check or LDAP response. The image build also failed | 991.6 |
+| NormCap | 398 passed, 3 failed, 13 skipped. The desktop portal was unavailable | Two controls visible, no interaction recorded | 301.8 |
+| Paperless | Angular passed 1,785 tests. Backend passed 3,994 with 143 failures, 13 skips and one error | pnpm 11.15.1 stopped on the installed lockfile with EPERM before the browser tests and UI start. No backend response | 930.3 |
+
+### D19.2 · What Janura added
+
+The [assisted run](https://modal.com/apps/alfio-caprino/main/ap-xajgGXKLrY3Xm6zPmFkRfh)
+finished all five Kiri jobs and returned exit 1 for **three incomplete plans**.
+The [records](results/pilot-2026-12-22-janura.jsonl) distinguish the initial plan, each correction
+request and the last observed outcome. The rows below report what the user would retain, including
+the native fallback. The last row includes the previous row's work.
+
+| Variant | Modules marked ready | Commands returning a suite status | Suites with observed tests | Passed objectives | Verified launches | Gained / lost vs control | Kiri min | Input characters |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Base | 2 | 7 | 5 | 2/15 | 1/6 | — | 45.19 | 0 |
+| With Janura, first plan | 2 | 7 | 5 | 2/15 | 1/6 | 0 / 0 | 41.78 | 534,659 |
+| With Janura, after corrections | 2 | 7 | 5 | 2/15 | 1/6 | 0 / 0 | 43.49 | 591,996 |
+
+No project lost or gained a verified objective, a ready module or a suite execution. The only
+verified launch was Healthchecks, on the fallback. The other ready module was Alacritty.
+The same five suites reached tests in both runs. Two other Paperless commands returned a failure
+status before reaching tests. None of the three incomplete plans earns Janura credit.
+
+| Project | Initial answers / requests | Input characters | Kiri seconds before / after corrections | What ran |
+| --- | ---: | ---: | ---: | --- |
+| Alacritty | 2/3 | 64,424 | 291.2 / 291.2 | Partial plan. Same 267 passing tests. The ready window triggered no correction |
+| LLDAP | 3/6 | 177,216 | 694.4 / 796.8 | Partial plan. One more Cargo test entry, only one workspace execution recorded. Same five failures. The correction retried three starts and the server still printed usage |
+| Healthchecks | 1/4 | 139,423 | 294.2 / 294.2 | Native fallback. HTTP 400, Django suite absent |
+| NormCap | 1/2 | 44,935 | 282.1 / 282.1 | Native fallback. Same three failures and no interaction |
+| Paperless | 1/3 | 108,661 | 945.0 / 945.0 | Native fallback. Same Angular pass and pnpm error. Backend varied by one test, with 3,995 passing, 142 failing, 13 skipped and one error |
+
+**Incomplete responses.** All five module selections returned answers. Three of the next 13
+requests returned answers. The planner reported output limits on every project. Only LLDAP
+entered correction. Its first request used 28,554 characters and produced a revision.
+The second used 28,783 and yielded no executable revision. It added no Kiri run. Overall,
+9 of 20 requests returned answers. These counts include module selection and exclude the
+[separate synthetic check](../module-runtime/README.md#d192--paired-diagnostic-with-janura).
+
+**Timing.** Use `kiri_seconds` throughout, including discovery and excluding the reader queue
+and inference. The initial assisted total is estimated from the phase timestamps. Only LLDAP
+ran a correction, from 1,882.4 to 1,984.8 seconds on the VM clock. Subtract those 102.4 seconds
+from the final 2,609.3 seconds. The inner driver recorded 551.7 seconds for LLDAP's first run
+and 99.9 for its retry. Those narrower timings exclude discovery and invocation overhead.
+The assisted VMs occupied 7,064.8 seconds in aggregate including waits. The single pair gives
+no speed estimate or median for D19.3.
+
+**Decision.** Keep the planner opt-in. Before another full run, isolate why the model runs out
+of output on realistic inputs. Compare completion and retention of declared commands at a fixed
+input, and record any extra time. An unanswered request provides no evidence about the quality
+of a proposed command.
