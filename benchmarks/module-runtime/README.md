@@ -425,6 +425,8 @@ the same commit and network policy; for a project in both, the first run's resul
 python benchmarks/module-runtime/summarize.py --inputs runs/all --out runs/all --partial
 ```
 
+`windows_memory.py` measures the memory a container gets on a Windows PC with WSL 2, from a checkout there.
+
 One shard runs directly on Modal with the same variables: `KIRI_CORPUS_LLM=1` for discovery and `KIRI_PLANNER=1` for
 the per-module planner, `KIRI_CORRECT` for correction rounds and `KIRI_SKILLS` for guidance.
 
@@ -641,6 +643,18 @@ results in the folder given to them.
   no project loses a ready module or a passed test. **The automatic shape stays.** The build of `apps/www` of
   chakra-ui stays killed at 10 GB: its log says «Generating static pages using 19 workers» with the pin to four CPUs
   on.
+- **Memory from the machine, on Windows.** [Run 51108289426](https://github.com/acaprino/daodan/actions/runs/51108289426),
+  22 December 2026, on a GitHub Windows machine with 16 GB and WSL 3.0.5.0, whose WSL 2 machine gets 7.75 GB. Windows
+  alone would have halved the container with nothing else running:
+
+  | Moment | Windows reports | Shape from it | Daodan reads | Shape |
+  |---|---|---|---|---|
+  | Engine started | 12.14 GB | 4 CPUs, 10 GB | 12.52 GB | 4 CPUs, 10 GB |
+  | 6 GB of files written in the machine | 6.38 GB | 2 CPUs, 5 GB | 12.72 GB | 4 CPUs, 10 GB |
+  | The files just removed | 6.53 GB | 2 CPUs, 5 GB | 12.95 GB | 4 CPUs, 10 GB |
+  | 14 seconds later | 10.94 GB | 4 CPUs, 10 GB | 12.50 GB | 4 CPUs, 10 GB |
+
+  A reading takes 0.15 to 0.9 seconds.
 - **What each tool sees.** Run `48741325750` at `6f5b48bb`, in the real Kiri, in a step pinned to four CPUs on a
   machine that shows twenty:
 

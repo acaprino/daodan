@@ -1,11 +1,14 @@
 """Worker limits in both phases. Run the native probes on Modal with modal_engine_pytest.py --smoke WORKERS."""
+import ctypes
 import os
 import subprocess
 import sys
+from contextvars import ContextVar
+from types import SimpleNamespace
 
 import pytest
 
-from daodan.core import container, preparation
+from daodan.core import container, engine_tools, node_preparation, preparation
 from daodan.core.dynamic import module_runtime, runner
 
 GIB = 2**30
@@ -19,6 +22,60 @@ def test_workers_follow_free_memory_even_if_the_tool_needs_more(monkeypatch, fre
     assert preparation.resources(preparation.go, least=least * 2**30, env={"CI": "true"}) == {
         "env": {"CI": "true", "DAODAN_CPUS": str(workers)}, "memory": limit * 2**30, "memory_exact": True,
         "workers": {"count": workers, "variables": ("GOMAXPROCS",)}}
+
+
+def _held(name, kib="7.340.032 K"):  # 7 GB, where the machine of 8 GB uses 1
+    return f'"{name}","7976","Services","0","{kib}"\r\n'
+
+
+@pytest.mark.parametrize("running,machine_free,tasklist,free,workers,limit", [
+    (True, 1, _held("vmmemWSL"), 13, 4, 10),  # 6 GB of cached files
+    (True, 7, _held("vmmem", "5,242,880 K") + _held("vmmemWSL"), 13, 4, 10),  # the same files, removed a moment ago
+    (True, 7, _held("vmmem"), 13, 4, 10),  # the name an older Windows gives it
+    (True, 1, _held("vmmem") * 2, 13, 4, 10),  # beside another virtual machine of that name: the cache alone
+    (True, 1, "INFO: No tasks are running which match the specified criteria.\r\n", 13, 4, 10),
+    (True, 1, None, 13, 4, 10),  # `tasklist` does not answer
+    (True, None, _held("vmmemWSL"), 7, 2, 5),  # WSL does not answer
+    (False, 1, _held("vmmemWSL"), 7, 2, 5)])  # a reading never starts a WSL machine
+def test_on_windows_what_the_running_engine_does_not_use_is_free(monkeypatch, running, machine_free, tasklist, free,
+                                                                 workers, limit):
+    """Windows counts as used all it gave the WSL 2 machine: the files it caches and, for seconds, what was just freed.
+    After an analysis's installs that was 6 GB, and a container started then got one worker's 2.5 GB."""
+    def status(reference):
+        reference._obj.available, reference._obj.page_free = 7 * GIB, 20 * GIB
+        return 1
+
+    def wsl(*args, timeout):
+        assert running and args == ("-d", container.DISTRO, "--cd", "/", "--exec", "cat", "/proc/meminfo")
+        if machine_free is None:
+            raise subprocess.TimeoutExpired(args, timeout)
+        sizes = {"MemTotal": 8, "MemFree": machine_free, "MemAvailable": 7}
+        said = "".join(f"{key}:  {size * 2**20} kB\n" for key, size in sizes.items()) + "HugePages_Total:  0\n"
+        return subprocess.CompletedProcess(args, 0, said.encode())
+
+    def listed(argv, timeout, **_):
+        if tasklist is None:
+            raise subprocess.TimeoutExpired(argv, timeout)
+        return subprocess.CompletedProcess(argv, 0, tasklist.encode())
+
+    monkeypatch.setattr(ctypes, "windll", SimpleNamespace(kernel32=SimpleNamespace(GlobalMemoryStatusEx=status)),
+                        raising=False)
+    monkeypatch.setattr(container, "wsl_program", lambda: "wsl.exe")
+    monkeypatch.setattr(container, "wsl", wsl)
+    monkeypatch.setattr(engine_tools, "program", {"tasklist": "tasklist.exe"}.get)
+    with node_preparation.analysis():
+        if running:
+            node_preparation.windows_engine(lambda: container.Engine("kiri-test", ("wsl", "engine")))
+        handed = node_preparation.child_environment()
+        with monkeypatch.context() as windows:
+            windows.setattr(engine_tools, "os", SimpleNamespace(name="nt"))
+            windows.setattr(engine_tools.subprocess, "run", listed)
+            read, granted = container.free_memory(), container.granted(container.WORKER)
+            for name in ("SESSION", "OWNED_ENGINE"):  # as in the process of an analyzer
+                windows.setattr(node_preparation, name, ContextVar(name, default=None))
+            windows.setenv(node_preparation.CHILD_ENV, handed[node_preparation.CHILD_ENV])
+            assert container.free_memory() == read
+    assert (read, granted) == (free * GIB, (workers, limit * GIB))
 
 
 def test_a_control_two_experts_share_is_capped_once():
