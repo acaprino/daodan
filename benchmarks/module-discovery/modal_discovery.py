@@ -53,8 +53,11 @@ def _run(boxes, source: dict, *, vm_image=image, driver=DRIVER, limit=LIMIT) -> 
         repo = {"repo": source["repo"], "commit": source["commit"]}
         process = box.exec("env", "PYTHONPATH=/repo", "python", "-B", driver, json.dumps(repo), "full",
                            workdir="/repo", timeout=limit)
+        # Drivers emit their result at exit. An idle stdout stream can be reset during a long build.
+        # Check the same execution until Modal reports its exit or the exec timeout, then read it once.
+        while (code := process.poll()) is None:
+            time.sleep(5)
         output = process.stdout.read()
-        code = process.wait()
         for line in reversed(output.splitlines()):
             if line.startswith("RESULT "):
                 return {**json.loads(line.removeprefix("RESULT ")), "vm_seconds": round(time.monotonic() - started)}

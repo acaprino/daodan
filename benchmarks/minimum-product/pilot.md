@@ -112,6 +112,15 @@ Report missing or ambiguous sites, absent recorders, external targets and unexer
 paths separately from wrong destinations. Count a label at most once across batches.
 Report direct and dispatch results separately, including overlap with the static baseline.
 
+In the [first call panel](https://modal.com/apps/alfio-caprino/main/ap-jU6IS427vobQ6U2C2krR6T)
+at 51e151a4e, eight VMs returned their records. The output stream
+was reset on Atuin after 3,083 VM seconds and GeoLibre after 3,216.
+Those are missing receipts, with four labels still in the denominator.
+For long builds poll the same Modal execution before opening its result
+stream. Keep the existing limits and never start another VM implicitly.
+Collect only the two lost records with `--observed --only atuin,geolibre`
+and account for both attempts.
+
 ## First repetition at 6c1c14d1f (D07.4)
 
 [Run](https://modal.com/apps/alfio-caprino/main/ap-MwxOAX51yTiZD76N8gY2qv) · [Five public records](results/pilot-repeat.jsonl)

@@ -2757,7 +2757,8 @@
     "docs/adr/2026-12-22-request-a-private-display-from-cargo-and-event-loop-evidence.md",
     "https://modal.com/apps/alfio-caprino/main/ap-VxYPwKn3lVp5RR4PJcFydq",
     "https://modal.com/apps/alfio-caprino/main/ap-MlZJPKAydEJvjes4c0XcE0",
-    "https://modal.com/apps/alfio-caprino/main/ap-rmNt4n883IG6uVkgUFdf0H"
+    "https://modal.com/apps/alfio-caprino/main/ap-rmNt4n883IG6uVkgUFdf0H",
+    "https://modal.com/apps/alfio-caprino/main/ap-jU6IS427vobQ6U2C2krR6T"
    ],
    "madre": null,
    "storia": [
@@ -2772,6 +2773,12 @@
      "data": "2026-12-22",
      "stato": "in-corso",
      "riga": "Alacritty e Neovide selezionano il display privato ma entrambi si fermano sul caricamento di Xcursor. Completo le dipendenze dinamiche X11 documentate da winit per il solo desktop Cargo. 385 test verdi, 11 saltati, nuova misura necessaria."
+    },
+    {
+     "giro": 53,
+     "data": "2026-12-22",
+     "stato": "in-corso",
+     "riga": "Ricevute 8 misure su 10. Per Atuin e GeoLibre il canale di lettura si interrompe dopo oltre 50 minuti. Interrogo lo stato della stessa esecuzione prima della lettura. Nessun riavvio automatico o aumento dei limiti."
     }
    ]
   },
@@ -6183,6 +6190,17 @@
    "n": 52,
    "data": "2026-12-22",
    "testa": "3035be9ec31a1a867f4bde0cfbcef8c0bb8becd5",
+   "eseguite": [
+    "D07.4"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 53,
+   "data": "2026-12-22",
+   "testa": "f1031d31b3e953ba07ebb93393205d8e192ae697",
    "eseguite": [
     "D07.4"
    ],
