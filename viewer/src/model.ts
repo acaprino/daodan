@@ -1,13 +1,16 @@
 // The explorer's state and backend data: fetches `/api/view` with open groups and nature filter, plus `/api/flow` (list + detail).
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { flowEnds } from './flow-steps.ts';
 import { causeOf } from './http.ts';
 import { readMapKept, writeMapKept } from './kept.ts';
 import { natureParams } from './natures.ts';
 import type { Nature, NatureMode } from './natures.ts';
+import { partAround } from './part.ts';
 import { profileParam } from './profiles.ts';
 import { filterView, parseFlowDetail, parseFlowList, parseView } from './projection.ts';
 import type { FilteredView, FlowDetail, FlowSummary, View } from './projection.ts';
 import { initialState, reduce } from './state.ts';
+import { useLastFlow } from './useLastFlow.ts';
 
 // What the page is doing: there is no run, the view cannot be read, it is being read, or it is shown.
 export type Phase = 'none' | 'failed' | 'loading' | 'ready';
@@ -186,13 +189,18 @@ export function useExplorer(run: string, enabled: boolean, version: number, read
     setReload(n => n + 1);
   }, []);
 
-  const visible = useMemo<FilteredView>(
-    () => (view ? filterView(view, state.filter, state.selected) : { nodes: [], open: [], edges: [], filtered: 0 }),
-    [view, state.filter, state.selected],
-  );
   const scopedFlow = flowDetails.scope === flowScope ? flowDetails.byOpen[viewOpenKey] ?? null : null;
   const flowFailure = typeof scopedFlow === 'string' ? scopedFlow : '';
   const activeFlow = typeof scopedFlow === 'string' ? null : scopedFlow;
+  const lastFlow = useLastFlow(activeFlow, state.flow);
+  const followed = state.around === null ? null : lastFlow;
+  const visible = useMemo<FilteredView>(() => {
+    if (!view) return { nodes: [], open: [], edges: [], filtered: 0 };
+    const found = filterView(view, state.filter, state.selected);
+    if (state.around === null) return found;
+    const part = partAround(found, [...state.around, ...flowEnds(followed)]);
+    return { ...part, filtered: view.nodes.length - part.nodes.length };
+  }, [view, state.filter, state.selected, state.around, followed]);
   const ready = view !== null && failure === '';
 
   return { state, dispatch, view, visible, flows, activeFlow, flowListFailure, flowFailure, viewLoading, failure, retry, ready };

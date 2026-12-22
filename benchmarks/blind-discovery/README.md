@@ -39,11 +39,11 @@ does a model recover when Daodan's App asks it, with nothing but Daodan's MCP se
   thirds of the reference nodes are present and at least half of the proposed nodes match, and as a directed flow
   when a path over proved or declared arrows joins a matched entry to a matched effect over two thirds of the
   reference nodes.
-- **Parameters.** `--case`, `--endpoints` (profiles of `.mukade/endpoints.json`, default `openrouter-qwen4-35b`; the
-  owner allows tests only on Qwen 4 and Sonnet), `--commit`, `--run-commands` (default `preselected`),
-  `--session-timeout` (seconds of each phase, default 3600), `--out`, `--handoff` (where the prepared run is kept on
-  the launching machine, by default `daodan-blind-<case>.tgz` in its temporary folder; named with `--handoff` and
-  present, it starts no VM and runs only the sessions again).
+- **Parameters.** `--case`, `--endpoints` (profiles of `.mukade/endpoints.json`, default `openrouter-qwen4-35b`, the
+  profile of the runs below; the models to test on are the Janura model, `janura-bench`, and Sonnet), `--commit`,
+  `--run-commands` (default `preselected`), `--session-timeout` (seconds of each phase, default 3600), `--out`,
+  `--handoff` (where the prepared run is kept on the launching machine, by default `daodan-blind-<case>.tgz` in its
+  temporary folder; named with `--handoff` and present, it starts no VM and runs only the sessions again).
 - **Rerun.** From a cloud session or the owner's computer, never from GitHub Actions (AGENTS.md, «Modal si lancia da
   qui»), and only on the owner's request: a run pays one VM, and sessions run again on a kept handoff pay no VM.
 

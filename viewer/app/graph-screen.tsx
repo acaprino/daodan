@@ -8,22 +8,24 @@ import { SplitPane } from '@acaprino/sigrid/layout';
 import { useMedia } from '@acaprino/sigrid';
 import { GraphCanvas, GraphLegend } from '@acaprino/sigrid/graph';
 import type { GraphCanvasHandle } from '@acaprino/sigrid/graph';
-import { flowEdgeIds } from '../src/flow-steps.ts';
+import { flowEdgeIds, flowEnds } from '../src/flow-steps.ts';
 import { FLOW_ICON } from '../src/icons.ts';
 import { flowLine } from '../src/names.ts';
 import { CompactToggle, NatureMenu, NatureModeToggle, ProfileSelect } from '../src/nature-controls.tsx';
 import { absentLabel, toggleNature } from '../src/natures.ts';
+import { tooLarge } from '../src/part.ts';
 import { focusIdsFor } from '../src/projection.ts';
 import type { FlowDetail, FlowSummary } from '../src/projection.ts';
 import { inSight, onceDrawn } from '../src/sight.ts';
-import { Failed, Loading } from '../src/states.tsx';
+import { Loading, NotLaidOut } from '../src/states.tsx';
+import { useLastFlow } from '../src/useLastFlow.ts';
 import { useLayout } from '../src/useLayout.ts';
 import { plural } from '../src/words.ts';
 import { ExplorerLink } from './explorer-link.tsx';
 import { ScreenPanel, useFrame } from './frame.tsx';
 import type { Detail } from './frame.tsx';
-import { filtersOn, graphEdgeId, isOpenGroup, levelsName, thingById, toggledGroup, visibleGraph } from './graph.ts';
-import type { Graph } from './graph.ts';
+import { aroundOf, endName, filtersOn, graphEdgeId, isOpenGroup, levelsName, thingById, toggledGroup, visibleGraph } from './graph.ts';
+import type { Graph, Visible } from './graph.ts';
 import { edgeDetail, edgeOf, flowDetail, flowOf, graphDetail, groupOf } from './group-details.tsx';
 import { PROJECT_HISTORY, RECORDS } from './project-screen.tsx';
 import { PROVENANCE } from './provenance.tsx';
@@ -77,7 +79,7 @@ function useClear() {
 }
 
 const DIRECTIONS = [{ value: 'out', label: 'Dipendenze →' }, { value: 'in', label: '← Chiamanti' }, { value: 'both', label: 'Entrambe le direzioni' }];
-const DEPTHS = [{ value: '1', label: '1 livello' }, { value: '2', label: '2 livelli' }, { value: 'all', label: 'Tutto il grafo' }];
+const DEPTHS = [{ value: '1', label: '1 livello' }, { value: '2', label: '2 livelli' }, { value: 'near', label: 'Una parte del grafo' }, { value: 'all', label: 'Tutto il grafo' }];
 const KINDS = [{ value: 'all', label: 'Tutte le relazioni' }, { value: 'calls', label: 'Chiamate' }, { value: 'imports', label: 'Import' }, { value: 'uses', label: 'Utilizzi' }];
 
 const EMPTY_PROFILES: readonly string[] = [];
@@ -173,12 +175,10 @@ function GraphActions({ ready }: { ready: boolean }) {
   </DropdownMenu>;
 }
 
-type Visible = Pick<Graph, 'nodes' | 'edges'>;
-
 // What is in view, or that another graph is being read while this one stays.
 function InView({ graph, visible }: { graph: Graph; visible: Visible }) {
   const loading = useModelSlice(s => s.graphLoading), levels = levelsName(graph);
-  return <>{levels && `${levels} · `}{`${visible.nodes.length} / ${graph.nodes.length} nodi`} · <Text aria-live="polite">{loading ? 'Lettura del grafo…' : plural(visible.edges.length, 'relazione nel grafo', 'relazioni nel grafo')}</Text></>;
+  return <>{levels && `${levels} · `}{`${visible.nodes.length} / ${graph.nodes.length} nodi`} · <Text aria-live="polite">{loading ? 'Lettura del grafo…' : plural(visible.edges.length, 'relazione nel grafo', 'relazioni nel grafo')}</Text>{visible.around && ` · intorno a ${endName(graph, visible.around)}`}</>;
 }
 
 // Drawn again when the graph, what is in view of it, the active flow, compact face or the choice is another: an event of the run does not touch the canvas.
@@ -190,13 +190,13 @@ const Canvas = memo(function Canvas({ graph, visible, flow, compact, minimap, se
   // The graph scales the touch controls along with their nodes.
   const touch = useMedia('(pointer: coarse)');
   const direction = useMedia('(width < 850px)') ? 'down' : 'right';
-  const drawing = useMemo(() => ({ ...visible, open: graph.open, natures: graph.natures, flow, compact }), [visible, graph.open, graph.natures, flow, compact]);
+  const drawing = useMemo(() => ({ ...visible, natures: graph.natures, flow, compact }), [visible, graph.natures, flow, compact]);
   const key = useMemo(() => `${direction}|${layoutKeyOf(drawing)}`, [direction, drawing]);
   const laid = useLayout(drawing, key, direction === 'down' ? 'DOWN' : 'RIGHT', true, drawing.nodes.length > 0 || drawing.open.length > 0, graphOf);
   const scene = useMemo(() => laid.layout && sceneOf(laid.drawing, model.markUrl, laid.layout), [laid.drawing, laid.layout]);
   const canvas = useRef<GraphCanvasHandle>(null), before = useRef(graph), pending = useRef<string | null>(null);
   // Keep the requested relation or group in sight. For an overview that does not fit, start in the middle.
-  const root = useModelSlice(s => s.kept.graphDepth === 'all' ? null : s.kept.graphRoot);
+  const from = useModelSlice(s => s.kept.graphDepth === 'all' ? null : s.kept.graphRoot), root = visible.around ?? from;
   const started = useRef(false);
   useEffect(() => {
     if (!laid.drawn || !scene || started.current) return;
@@ -216,6 +216,8 @@ const Canvas = memo(function Canvas({ graph, visible, flow, compact, minimap, se
     before.current = graph;
     if (toggled !== null) pending.current = toggled;
   }, [graph]);
+  // So is the thing a part of the graph is drawn around: another one is another layout. The first view has its own place.
+  useEffect(() => { if (visible.around && started.current) pending.current = visible.around; }, [visible.around]);
   useEffect(() => {
     if (!pending.current || !laid.drawn || !scene) return;
     const id = pending.current;
@@ -225,7 +227,9 @@ const Canvas = memo(function Canvas({ graph, visible, flow, compact, minimap, se
     });
   }, [laid.drawn, scene]);
   if (laid.failure !== null) {
-    return <Column pad="lg"><Failed title="Impossibile disporre il grafo" cause={laid.failure} retry={laid.retry} /></Column>;
+    const edge = visible.edges.find((item, index) => graphEdgeId(item, index) === selectedEdge);  // the relation in the details stays in the part
+    return <Column pad="lg"><NotLaidOut cause={laid.failure} retry={laid.retry}
+      showPart={tooLarge(visible) && (() => model.keep({ graphDepth: 'near', ...(edge && { graphAround: [edge.source, edge.target] }) }))} /></Column>;
   }
   if (!scene) {
     return <Column fill pad="lg" aria-busy="true"><Progress aria-label="Dispongo il grafo…" valueText="Dispongo il grafo…" value={null} /></Column>;
@@ -278,7 +282,7 @@ function Drawing({ graph, visible }: { graph: Graph; visible: Visible }) {
     if (!thing) { if (shown !== null) close(); return; }
     hush();
     model.selectFlowEdge(null);
-    if (isOpenGroup(thing)) show(graphDetail(thing));  // the graph is read from a node, never from an open group
+    if (isOpenGroup(thing)) { model.keep({ graphAround: aroundOf(thing.id) }); show(graphDetail(thing)); }  // the graph is read from a node, never from an open group
     else model.selectNode(thing.id);
   }, [graph, shown, show, close, hush]);
   const chooseEdge = useCallback((id: string | null) => {
@@ -303,15 +307,18 @@ function Drawing({ graph, visible }: { graph: Graph; visible: Visible }) {
   return <Canvas graph={graph} visible={visible} flow={flow} compact={compact} minimap={minimap} selected={shown} selectedEdge={activeEdge} onSelect={choose} onSelectEdge={chooseEdge} />;
 }
 
+const NOWHERE: string[] = [];
 // What is in view of the graph with the filters. Where the whole graph is, a choice alone does not lay it out again: only the depth is
 // counted from the group chosen.
 export function useVisible(graph: Graph | null): Visible | null {
-  const { graphSearch, graphRoot, graphDirection, graphDepth, graphKind } = useModelSlice(s => s.kept);
+  const { graphSearch, graphRoot, graphDirection, graphDepth, graphAround, graphKind } = useModelSlice(s => s.kept);
   const project = useModelSlice(s => s.project);
-  const root = graphDepth === 'all' ? '' : graphRoot;
+  const root = graphDepth === '1' || graphDepth === '2' ? graphRoot : '', around = graphDepth === 'near' ? graphAround : NOWHERE;
   const searchProject = graphSearch.trim() ? project : null;
-  return useMemo(() => graph && visibleGraph(graph, { graphSearch, graphRoot: root, graphDirection, graphDepth, graphKind }, searchProject),
-    [graph, graphSearch, root, graphDirection, graphDepth, graphKind, searchProject]);
+  const flow = useLastFlow(useModelSlice(s => s.activeFlow?.flow === s.activeFlowRef ? s.activeFlow : null), useModelSlice(s => s.activeFlowRef));
+  const followed = graphDepth === 'near' ? flow : null;
+  return useMemo(() => graph && visibleGraph(graph, { graphSearch, graphRoot: root, graphDirection, graphDepth, graphAround: around, graphKind }, searchProject, flowEnds(followed)),
+    [graph, graphSearch, root, graphDirection, graphDepth, around, graphKind, searchProject, followed]);
 }
 
 export function GraphScreen() {

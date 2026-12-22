@@ -78,8 +78,13 @@
 - The map's graph, in the explorer and in the App's graph screen, is laid out by ELK (`elkjs`), node positions and
   edge routes, in a Web Worker (`viewer/src/layout.worker.ts`, through `viewer/src/useLayout.ts`). A layout that takes
   more than 5,000 ms ends its worker, and the page offers a recoverable state (`createLayoutClient` in
-  `viewer/src/layoutClient.ts`). The App's preview of the graph while it takes shape (`viewer/app/preview.tsx`),
+  `viewer/src/layoutClient.ts`). A layout asked while another runs ends that worker too. The App's preview of the graph while it takes shape (`viewer/app/preview.tsx`),
   which opens no group, lets `GraphCanvas` lay it out.
+- From that state the person goes on without reloading: «Mostra una parte del grafo» («Show a part of the graph») draws
+  what is nearest to the thing they look at (`partAround` in `viewer/src/part.ts`), at most 150 nodes and open groups
+  and 350 arrows. The part follows what they choose, open or close, says how many nodes it leaves out and ends with
+  «Azzera filtri» («Clear filters»). With a direction chosen in the App it follows the arrows that way alone. It takes nodes and arrows out of the view and computes none: an arrow keeps its
+  id, grade and evidence, and one that would pass through a node left out is not drawn. The 5,000 ms stay.
 - The layout is incremental with ELK's own options: `elkGraphOf` (`viewer/src/elkGraph.ts`) gives the nodes that stay
   their previous `elk.position`, turns on the `INTERACTIVE` cycle breaking and layering of `layered` and its
   semi-interactive crossing minimisation, and turns component repacking off during an update; nested groups are laid
@@ -136,6 +141,9 @@
   met the criterion.
 - Computing the projection in the page: rejected; it is a second computation of the view and needs the whole graph in
   the page.
+- For a view past the layout limit: a longer limit, or a second layout engine. Rejected; the densest view needs about a
+  minute, and two engines would place the same graph in two ways.
+- Drawing the part by itself when a layout runs out of time: rejected; the person would read a part as the whole.
 - Applying open, close and filter in separate places: rejected; the order of commands would change the result.
 - One read-only server, with every action in a command line: rejected. The App is one window, and the person acts from
   its page.
@@ -158,6 +166,8 @@
   is stopped and the page shows the recoverable state. Where ELK ends within the budget (33 nodes), the first usable
   drawing takes 1.25-1.30 s and selection p95 is 48-50 ms. The bottleneck is ELK on dense graphs, not the service.
   The canvas draws only the nodes in sight.
+- On five views past the limit (300-600 nodes, 851-3,997 edges) ELK places each of 40 parts in at most 0.9 s. The parts
+  are measured without the page.
 - A file that several modules hold is not drawn once per module: the view puts it under one, and the envelope keeps
   every membership and the `shared_member` gap.
 - Verify runs `sigrid-check` (rule `own-class`) and `imago-check` on the viewer. The React Flow version follows
@@ -178,7 +188,7 @@
 - `tests/test_codebase_map_visual_server.py`: listings, traversals, links and other hosts refused; a token guards
   routes and actions; refused posts change nothing; an image takes the token in the query; the serve command answers
   without a token; the shipped viewer loads nothing remote; the view and flow routes match `app_view`.
-- `viewer/test/elkGraph.test.ts`, `viewer/test/layoutClient.test.ts`.
+- `viewer/test/elkGraph.test.ts`, `viewer/test/layoutClient.test.ts`, `viewer/test/part.test.ts`.
 - Renderer probe of 2026-11-12 on one hand-written `daodan/visual@1` fixture (no results file is kept): LikeC4 Model
   Builder lost 2 of 2 multiple memberships; ELK laid out expandable compound groups (`INCLUDE_CHILDREN`), the first
   layout in 227 ms.

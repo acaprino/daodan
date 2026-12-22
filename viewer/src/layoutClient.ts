@@ -1,4 +1,5 @@
-// Layout requests to a worker: only the latest answer counts, and a worker that overruns its time is ended.
+// Layout requests to a worker: only the latest answer counts, and a worker that overruns its time, or still computes what nobody waits
+// for, is ended: ELK cannot be interrupted, and the next request would spend its own time behind it.
 import { FAILURE } from './words.ts';
 
 // `parent` is the node that holds it: one that holds others is as large as they need. In the answer the place of a node is from the
@@ -25,7 +26,7 @@ export class LayoutError extends Error {
 
 type Pending = { id: number; resolve: (layout: Layout) => void; reject: (error: LayoutError) => void; timer: ReturnType<typeof setTimeout> };
 
-// `make` builds a worker: a new one replaces the worker ended by a timeout.
+// `make` builds a worker: a new one replaces the worker ended.
 export function createLayoutClient(make: () => WorkerLike, timeoutMs = 5000) {
   let worker: WorkerLike | null = null;
   let pending: Pending | null = null;
@@ -65,6 +66,8 @@ export function createLayoutClient(make: () => WorkerLike, timeoutMs = 5000) {
     clearTimeout(pending.timer);
     pending.reject(new LayoutError('superseded'));
     pending = null;
+    worker?.terminate();
+    worker = null;
   };
 
   return {

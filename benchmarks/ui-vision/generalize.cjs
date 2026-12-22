@@ -61,7 +61,7 @@ function windowAdapter(first, read, invoke, pause = sleep, gap = () => {}) {
   function usable(view) {
     if (!view || view.failed || view.tk_failed || view.by !== first.by || !Array.isArray(view.controls)) gap('reader_unavailable');
     else if (view.apps !== 1) gap(view.apps > 1 ? 'multiple_apps' : 'missing_app');
-    else if (view.cut !== false) gap('incomplete_tree');
+    else if (view.cut !== false || view.complete === false) gap('incomplete_tree');
     else return true;
     return false;
   }
@@ -79,19 +79,19 @@ function windowAdapter(first, read, invoke, pause = sleep, gap = () => {}) {
     current = null;
     const target = before?.targets.find((_, i) => command.ref === 'r' + i);
     if (!target || command.snapshot_id !== before.snapshot_id) return { status: 'denied' };
-    let after, stale = false;
+    let after, status = 'blocked'; // as in convertx.cjs: only from the check that lets the press go can it have arrived
     const pressed = await invoke(target, {
       async current() {
-        stale = !same(before.view, await read());
-        return !stale;
+        status = same(before.view, await read()) ? 'unknown' : 'stale';
+        return status === 'unknown';
       },
+      refused() { status = 'blocked'; }, // the reader's proof that the app was asked nothing, or said no
       async delivered() {
         after = await read();
         return usable(after) && !same(before.view, after);
       },
     });
-    if (stale) return { status: 'stale' };
-    if (!pressed || !after) return { status: 'unknown' };
+    if (!pressed || !after) return { status };
     // The effect can still be populating the window. Wait outside the recorded interval,
     // without replaying the action, and re-check the entire reading again before dispatch.
     for (let attempt = 0; attempt < 4; attempt++) {

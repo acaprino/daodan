@@ -15,7 +15,7 @@ import { behind, joined, NO_DIALOGUE } from './dialogue.ts';
 import { groupKey, repliedWords, replyBody } from './egress.ts';
 import type { Reply } from './egress.ts';
 import { engineDestination, isAsking, isLocalHarness, needsEndpoint, NO_ENGINE } from './engine.ts';
-import { endName, graphKey, graphQuery, openWithout, rootOf, shownOpen, shownProfile } from './graph.ts';
+import { aroundOf, endName, graphKey, graphQuery, openWithout, rootOf, shownOpen, shownProfile } from './graph.ts';
 import type { Graph } from './graph.ts';
 import { firstStep, onPath, REPOSITORY, SHOWS_PREMAP } from './path.ts';
 import { accessible, preferredBranch, repositorySlug, urlError } from './repository.ts';
@@ -157,7 +157,8 @@ export function createModel(host: Host) {
     const first = firstStep({ server: found });  // the first step of the plan, once the state has one
     if (c && kept.runId !== c.run_id) {  // what the browser kept belongs to another run
       kept = { ...kept, analysisStage: kept.runId && kept.analysisStage !== REPOSITORY ? first ?? REPOSITORY : kept.analysisStage,
-        runId: c.run_id, treeSelected: '', treeOpen: {}, chosen: {}, graphSearch: '', graphRoot: '', graphOpen: [], graphProfile: null, codeFile: '', codeLine: 0 };
+        runId: c.run_id, treeSelected: '', treeOpen: {}, chosen: {}, graphSearch: '', graphRoot: '', graphOpen: [], graphProfile: null, codeFile: '', codeLine: 0,
+        graphAround: [], graphDepth: kept.graphDepth === 'near' ? 'all' : kept.graphDepth };  // no part of a graph nobody asked it of
     }
     if (!c && kept.runId) kept = { ...kept, runId: '', codeFile: '', codeLine: 0 };
     if (now.selecting && !choosing && found.job?.state !== 'preparing') {  // until the choice is answered, a frame is of what was before it
@@ -700,23 +701,23 @@ export function createModel(host: Host) {
   }
   const togglePlanGraph = () => setPlanGraph(now.kept.screen !== 'analysis' ? true : !now.planGraph);
   // A group chosen on the graph screen, which shows its details.
-  const chosen = (graphRoot: string, graphOpen = now.kept.graphOpen) => set({ kept: { ...now.kept, graphRoot, graphOpen }, groupWanted: true });
+  const chosen = (graphRoot: string, graphOpen = now.kept.graphOpen) => set({ kept: { ...now.kept, graphRoot, graphAround: aroundOf(graphRoot), graphOpen }, groupWanted: true });
   function openGroup(id: string) {
     const nextOpen = [...new Set([...now.kept.graphOpen, id])];
     // Expanding a `more:` block adds children inside the already-open parent group without changing root or opening an inspector.
-    if (blockGroupOf(id) !== null) set({ kept: { ...now.kept, graphOpen: nextOpen }, flowEdge: null });
-    else set({ kept: { ...now.kept, graphRoot: id, graphOpen: nextOpen }, groupWanted: true, flowEdge: null });
+    if (blockGroupOf(id) !== null) set({ kept: { ...now.kept, graphAround: aroundOf(id), graphOpen: nextOpen }, flowEdge: null });
+    else set({ kept: { ...now.kept, graphRoot: id, graphAround: aroundOf(id), graphOpen: nextOpen }, groupWanted: true, flowEdge: null });
     loadGraph();
     if (now.activeFlowRef !== null) loadFlowDetail(now.activeFlowRef);
   }
   function closeGroup(id: string) {  // the group closed is chosen again
-    set({ kept: { ...now.kept, graphRoot: id, graphOpen: openWithout(now.kept.graphOpen, now.graph, id) }, groupWanted: true, flowEdge: null });
+    set({ kept: { ...now.kept, graphRoot: id, graphAround: aroundOf(id), graphOpen: openWithout(now.kept.graphOpen, now.graph, id) }, groupWanted: true, flowEdge: null });
     loadGraph();
     if (now.activeFlowRef !== null) loadFlowDetail(now.activeFlowRef);
   }
   const toggleGroup = (id: string) => (now.graph?.open.some(group => group.id === id) ? closeGroup : openGroup)(id);  // by what is drawn
   function showNode(graphRoot: string) {  // from another screen: the node and what is next to it, and the narrowing said
-    keep({ graphList: false, graphRoot, graphOpen: [], graphDepth: '1', graphSearch: '' });
+    keep({ graphList: false, graphRoot, graphAround: aroundOf(graphRoot), graphOpen: [], graphDepth: '1', graphSearch: '' });
     navigate('graph');
     set({ groupWanted: true });
     const name = now.graph?.nodes.find(node => node.id === graphRoot)?.name;

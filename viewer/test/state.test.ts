@@ -61,6 +61,31 @@ test('filter, resetFilters, dropOpen and reset change only their own state', () 
   assert.deepEqual(reduce(state, { type: 'reset' }), initialState());
 });
 
+test('a part of a graph too large to lay out is drawn around what the person chooses, opens or closes, until the filters are cleared', () => {
+  const around = (...actions: Action[]) => after(...actions).around;
+  assert.equal(around({ type: 'select', id: 'a' }, { type: 'toggleGroup', id: 'b' }), null);  // the whole graph, until a part is asked for
+  assert.deepEqual(around({ type: 'part' }), []);
+  assert.deepEqual(around({ type: 'toggleGroup', id: 'b' }, { type: 'part' }), ['b']);
+  assert.deepEqual(around({ type: 'toggleGroup', id: 'b' }, { type: 'toggleGroup', id: 'more:b#1' }, { type: 'part' }), ['b', 'more:b#1']);
+  assert.deepEqual(around({ type: 'toggleGroup', id: 'b' }, { type: 'select', id: 'a' }, { type: 'part' }), ['a']);
+  assert.deepEqual(around({ type: 'part' }, { type: 'select', id: 'a' }, { type: 'select', id: null }), ['a']);  // letting go of a thing moves nothing
+  assert.deepEqual(around({ type: 'part' }, { type: 'toggleGroup', id: 'b' }), ['b']);
+  assert.deepEqual(around({ type: 'part' }, { type: 'toggleGroup', id: 'b' }, { type: 'select', id: 'a' }, { type: 'toggleGroup', id: 'b', view: VIEW }), ['b']);
+  assert.deepEqual(around({ type: 'select', id: 'a' }, { type: 'part' }, { type: 'closeGroups' }), ['a']);
+  for (const last of ['resetFilters', 'reset'] as const) assert.equal(around({ type: 'select', id: 'a' }, { type: 'part' }, { type: last }), null);
+  const chosen = after({ type: 'toggleGroup', id: 'b' }, { type: 'select', id: 'a' });
+  assert.deepEqual(reduce(chosen, { type: 'part' }), { ...chosen, around: ['a'] });  // the choice and the groups stay
+});
+
+test('the part keeps the relation chosen: it starts from its ends, then from the group opened last', () => {
+  const view: View = { ...VIEW, edges: [{ id: 'x', source: 'c', target: 'd', counts: {}, evidence: [] }, { source: 'a', target: 'b', counts: {}, evidence: [] }] };
+  const part = (...actions: Action[]) => after(...actions, { type: 'part', view }).around;
+  assert.deepEqual(part({ type: 'selectEdge', id: 'x' }), ['c', 'd']);
+  assert.deepEqual(part({ type: 'selectEdge', id: 'a->b#1' }, { type: 'toggleGroup', id: 'g' }), ['a', 'b', 'g']);  // an arrow without an id has its place's
+  assert.deepEqual(part({ type: 'selectEdge', id: 'x' }, { type: 'select', id: 'g' }), ['g']);
+  assert.deepEqual(part({ type: 'selectEdge', id: 'gone' }), []);
+});
+
 test('the inspector shows the chosen element first, then the flow or the project, whichever was asked last', () => {
   assert.equal(shownDetails(initialState()), null);
   assert.equal(shownDetails(after({ type: 'flow', ref: 'flow:pay' })), 'flow');

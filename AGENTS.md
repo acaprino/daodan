@@ -236,6 +236,9 @@ Nei test automatici di preparazione e avvio dei progetti, inclusi i benchmark, p
   che richiede un modello reale, usa il gateway OpenAI-compatible interno configurato nella cartella Mukade portabile
   [`.mukade/endpoints.json`](.mukade/endpoints.json) (`https://llm.janura.com/v1/`): `janura-fast` per test live e
   prove rapide, `janura-bench` per le black box e i benchmark, `janura` come profilo generale.
+- Per Daodan quello che risponde dietro il gateway è «il modello Janura», e basta (il proprietario, 22 dicembre 2026):
+  documenti, piani e benchmark non scrivono mai il nome del modello servito, che cambia senza una modifica qui. Un
+  risultato su Janura porta la data della corsa: due corse di giorni diversi possono venire da modelli diversi.
 - Il gateway Janura è attivo dal lunedì al venerdì, dalle 8:30 alle 19:00 (ora italiana). Fuori da quella fascia non
   accetta connessioni, da Modal come dal PC: lancia lì test live, prove, black box e benchmark, e prima di chiamare
   guasto di rete o di setup una corsa fallita guarda a che ora è partita.

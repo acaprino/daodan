@@ -163,6 +163,7 @@ async function pressWindow(reading, recorder, app, title, ask = askReader, guide
       const said = await ask(['press', JSON.stringify({ path: control.path, role: control.role, name: control.name })], 10, reader);
       entry.delivery = DELIVERIES.has(said.delivery) ? said.delivery : said.pressed === true ? 'delivered' : 'uncertain';
       if (said.pressed !== true) {
+        if (guide && entry.delivery === 'not_delivered') proof.refused?.();
         Object.assign(entry, { state: 'failed', reason: String(said.reason || said.failed || 'no answer').slice(0, 320) });
         return false;
       }

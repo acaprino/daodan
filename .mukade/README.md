@@ -19,6 +19,8 @@ Daodan itself stays **default-off** for external users: nothing in `daodan/` har
 | `openrouter-mistral-5-nano` | Review recall trials at low cost | `mistralai/mistral-5-nano` | 16384 | `OPENROUTER_API_KEY` |
 | `openrouter-sonnet` | Vision fallback | `anthropic/claude-sonnet-5.5` | 16384 | `OPENROUTER_API_KEY` |
 
+`janura-chat` is an alias of the gateway: the model behind it changes without a change here. Documents say "the Janura model" and never the served model's name ([AGENTS.md](../AGENTS.md)).
+
 Change `model` in `janura-fast` or `janura-bench` when separate models are added to the gateway.
 
 ## Usage

@@ -172,6 +172,20 @@ def test_a_crop_alone_never_authorizes_input(options, view):
     assert agent.status == "denied" and agent.adapter.await_count == 2
 
 
+def test_a_session_opened_with_no_permission_offers_neither_pixels_nor_points():
+    agent = ui_agent.Session(AsyncMock(side_effect=[PARTIAL]))
+    first, _ = call(agent, "ui_snapshot")
+    assert first["actions"] == ["ui_click"] and set(agent.commands) == {"ui_snapshot", "ui_click"}
+
+
+def test_two_controls_that_cannot_be_told_apart_are_never_a_target():
+    agent = session({**PARTIAL, "buttons": ["Delete", "Save", "Delete"]})
+    first, _ = call(agent, "ui_snapshot")
+    assert first["buttons"] == {"r1": "Save"}
+    call(agent, "ui_click", snapshot_id="s1", ref="r0")
+    assert agent.status == "denied" and agent.adapter.await_count == 1
+
+
 def test_a_revoked_capture_never_leaves_the_host():
     agent = session(PARTIAL, {**FRAME, "view": {**FRAME["view"], "capture": False}})
     call(agent, "ui_snapshot")
@@ -201,6 +215,14 @@ def test_no_repeat_point_on_an_unchanged_screen():
     assert next_view["actions"] == ["ui_click"] and not next_view["previous"]["changed"]
     call(agent, "ui_screenshot", snapshot_id="s3")
     assert agent.status == "denied" and agent.adapter.await_count == 3
+
+
+def test_a_stop_between_two_gestures_sends_nothing_more():
+    agent = session(PARTIAL)
+    call(agent, "ui_snapshot")
+    agent.cancel()
+    result, _ = call(agent, "ui_click", **CLICK)
+    assert result == {"status": "cancelled", "actions": []} and agent.adapter.await_count == 1
 
 
 def test_cancellation_during_dispatch_leaves_the_outcome_unknown():

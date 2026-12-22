@@ -8,6 +8,7 @@ import { Mark } from './mark.tsx';
 import type { Model, Phase, Shown } from './model.ts';
 import { flowLine, nodeMeta, nodeName, thingIcon } from './names.ts';
 import { isOpenGroup, markOf, opens } from './projection.ts';
+import type { Thing } from './projection.ts';
 import { inOrder } from './scene.ts';
 import { Failed, Loading } from './states.tsx';
 import { imageOf } from './server.ts';
@@ -31,6 +32,11 @@ export function Navigation({ model, phase, show, sidebar }: NavigationProps) {
   const choose = (id: string) => { dispatch({ type: 'select', id }); show({ id }); onOpenChange(false); };
 
   const things = inOrder(visible.nodes, visible.open);
+  // The first press of a double click chooses, and where a part of the graph is drawn the list changes under the pointer: the second is for the same thing.
+  const press = (thing: Thing, count: number) => {
+    const at = count === 2 ? things.find(item => item.id === state.selected) ?? thing : thing;
+    if (count === 2 && (isOpenGroup(at) || opens(at))) toggle(at.id); else choose(at.id);
+  };
   const labels = new Map(things.map(thing => [thing.id, nodeName(thing)]));
   const count = visible.nodes.length;
   const head = <SidebarRow>Mappa{phase === 'ready' && <> <Count value={count} label={count === 1 ? 'elemento visibile' : 'elementi visibili'} /></>}</SidebarRow>;
@@ -60,7 +66,7 @@ export function Navigation({ model, phase, show, sidebar }: NavigationProps) {
           description={[meta, parent !== null && `in ${labels.get(parent) ?? parent}`].filter(Boolean).join(' · ')}
           leading={<Mark image={imageOf(markOf(thing))} icon={thingIcon(thing)} />}
           current={state.selected === thing.id}
-          onClick={event => { if (canToggle && event.detail === 2) toggle(thing.id); else choose(thing.id); }}
+          onClick={event => press(thing, event.detail)}
           controlSide="end"
           control={canToggle && <Button variant="ghost" size="xs" aria-label={`${open ? 'Chiudi' : 'Apri'} ${name}`} onClick={() => toggle(thing.id)}>{open ? 'Chiudi' : 'Apri'}</Button>} />;
       })}</SidebarGroup>}
