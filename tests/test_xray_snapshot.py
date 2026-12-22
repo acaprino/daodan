@@ -677,25 +677,33 @@ class PerimeterTests(unittest.TestCase):
         configuration names as core.fsmonitor wherever it reads the index (check-ignore, ls-files, status): here a
         script of the project that leaves a mark. The snapshot asks Git for the ignored files, the commit, the
         branch and whether the tree is dirty, and the mark stays absent."""
-        marks = self.tmp / "marks"
-        marks.mkdir()
-        hook = write(self.project, "tools/fsmonitor.sh", f"#!/bin/sh\ntouch {marks}/fsmonitor\n")
+        marks = self.marks()
+        hook = write(self.project, "tools/fsmonitor.sh", f"#!/bin/sh\ntouch {marks.as_posix()}/fsmonitor\n")
         hook.chmod(0o755)
         git(self.project, "init", "-q")
         self.commit()
-        git(self.project, "config", "core.fsmonitor", str(hook))
+        git(self.project, "config", "core.fsmonitor", hook.as_posix())
         write(self.project, "src/app.py", "def run():\n    return 2\n")  # dirty: `status` reads the work tree
         manifest = self.manifest()
         self.assertEqual(sorted(manifest["files"]), ["src/app.py", "tools/fsmonitor.sh"])
         self.assertTrue(manifest["git"]["dirty"])
         self.assertEqual(manifest["scope"]["git_ignore"], "applied")
         self.assertEqual(sorted(path.name for path in marks.iterdir()), [])
+        self.control(["fsmonitor"], "status")
 
     def marks(self) -> Path:
         """Where a program of the project leaves its mark when it runs."""
         folder = self.tmp / "marks"
         folder.mkdir(exist_ok=True)
         return folder
+
+    def control(self, marks: list[str], *args: str) -> None:
+        """Git as a person runs it does leave these marks: without them, their absence before would prove nothing."""
+        git(self.project, *args)
+        left = sorted(path.name for path in self.marks().iterdir())
+        if not left:
+            self.skipTest("this machine's Git runs no program of the repository even when asked plainly")
+        self.assertEqual(left, marks)
 
     def touched(self, rel: str) -> None:
         """The same content, a later time: Git hashes the file again and writes its index (a refresh)."""
@@ -713,13 +721,14 @@ class PerimeterTests(unittest.TestCase):
         git(self.project, "init", "-q")
         git(self.project, "config", "filter.mark.clean", "cat")
         self.commit()
-        git(self.project, "config", "filter.mark.clean", f"touch {marks}/clean-filter && cat")
+        git(self.project, "config", "filter.mark.clean", f"touch {marks.as_posix()}/clean-filter && cat")
         write(self.project, "src/app.py", "def run():\n    return 2\n")
         manifest = self.manifest()
         self.assertIsNone(manifest["git"]["dirty"])
         self.assertEqual(manifest["git"]["dirty_unknown"],
                          "the checkout declares a Git filter, which Daodan does not run on the host")
         self.assertEqual(sorted(path.name for path in marks.iterdir()), [])
+        self.control(["clean-filter"], "status")
         # What carries it says unknown, never clean.
         from daodan.core import change_set
         changes = {"files": {"modified": [], "added": [], "removed": []}, "totals": {"files_in_snapshot": 1},
@@ -732,12 +741,12 @@ class PerimeterTests(unittest.TestCase):
         """A configuration file the work tree's includes (include.path, as includeIf does) names a hooks folder of
         the project and an fsmonitor; a refresh of the index would run its post-index-change hook."""
         marks = self.marks()
-        hook = write(self.project, "tools/hooks/post-index-change", f"#!/bin/sh\ntouch {marks}/post-index-change\n")
-        monitor = write(self.project, "tools/fsmonitor.sh", f"#!/bin/sh\ntouch {marks}/fsmonitor\n")
+        hook = write(self.project, "tools/hooks/post-index-change", f"#!/bin/sh\ntouch {marks.as_posix()}/post-index-change\n")
+        monitor = write(self.project, "tools/fsmonitor.sh", f"#!/bin/sh\ntouch {marks.as_posix()}/fsmonitor\n")
         for program in (hook, monitor):
             program.chmod(0o755)
         included = write(self.project, "tools/extra.gitconfig",
-                         f"[core]\n\thooksPath = {hook.parent}\n\tfsmonitor = {monitor}\n")
+                         f"[core]\n\thooksPath = {hook.parent.as_posix()}\n\tfsmonitor = {monitor.as_posix()}\n")
         git(self.project, "init", "-q")
         self.commit()
         git(self.project, "config", "include.path", str(included))
@@ -745,6 +754,7 @@ class PerimeterTests(unittest.TestCase):
         manifest = self.manifest()
         self.assertFalse(manifest["git"]["dirty"])
         self.assertEqual(sorted(path.name for path in marks.iterdir()), [])
+        self.control(["fsmonitor", "post-index-change"], "status")
 
     @unittest.skipUnless(HAVE_GIT, "git is not installed")
     def test_git_on_the_host_runs_nothing_a_submodule_s_own_configuration_names(self):
@@ -759,12 +769,13 @@ class PerimeterTests(unittest.TestCase):
         git(sub, "add", "-A")
         git(sub, "-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false",
             "commit", "-q", "-m", "fixture")
-        git(sub, "config", "filter.mark.clean", f"touch {marks}/submodule-filter && cat")
+        git(sub, "config", "filter.mark.clean", f"touch {marks.as_posix()}/submodule-filter && cat")
         git(self.project, "init", "-q")
         self.commit()
         write(sub, "lib.py", "X = 2\n")
         self.manifest()
         self.assertEqual(sorted(path.name for path in marks.iterdir()), [])
+        self.control(["submodule-filter"], "status")
 
     @unittest.skipUnless(HAVE_GIT, "git is not installed")
     def test_git_status_runs_no_diff_driver_or_textconv_the_checkout_names(self):
@@ -773,12 +784,14 @@ class PerimeterTests(unittest.TestCase):
         write(self.project, ".gitattributes", "*.py diff=mark\n")
         git(self.project, "init", "-q")
         self.commit()
-        git(self.project, "config", "diff.mark.textconv", f"touch {marks}/textconv && cat")
-        git(self.project, "config", "diff.mark.command", f"touch {marks}/diff-command")
+        git(self.project, "config", "diff.mark.textconv", f"touch {marks.as_posix()}/textconv && cat")
+        git(self.project, "config", "diff.mark.command", f"touch {marks.as_posix()}/diff-command")
         write(self.project, "src/app.py", "def run():\n    return 2\n")
         manifest = self.manifest()
         self.assertTrue(manifest["git"]["dirty"])
         self.assertEqual(sorted(path.name for path in marks.iterdir()), [])
+        self.control(["diff-command"], "diff")
+        self.control(["diff-command", "textconv"], "diff", "--no-ext-diff")
 
     @unittest.skipUnless(HAVE_GIT, "git is not installed")
     def test_a_subdirectory_the_repository_does_not_ignore_keeps_the_repository_root(self):

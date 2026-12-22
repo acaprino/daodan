@@ -606,7 +606,7 @@ def test_the_whole_analysis_begins_and_ends_the_egress_of_its_project(shared, mo
     assert seen == {"before": [], "named": PROJECT, "premap": ["10.0.0.3"], "allow": ["10.0.0.2"]}
     assert egress.session(PROJECT) == egress.new_session()  # forgotten when the analysis ends, however it ends
     assert [row["host"] for row in egress.pending(PROJECT)] == ["10.0.0.3"]  # the pre-map's request stays visible
-    assert egress.name("/work/app/sub") == "/work/app/sub"  # outside the analysis, a run names its own folder
+    assert egress.name("/work/app/sub") == str(Path("/work/app/sub").resolve())  # outside the analysis, a run names its own folder
 
 
 def test_a_missing_or_corrupt_shared_file_is_an_empty_one(shared):
