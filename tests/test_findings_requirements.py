@@ -97,6 +97,10 @@ jobs:
       - run: python -m nltk.downloader stopwords
       - run: pytest -q
 """},
+    "d_enchant_desktop": {"requirements.txt": "pyenchant==3.2.2\n", "README.md": "# Spell\n\nRun `python app.py`.\n",
+                          "app.py": ("import tkinter as tk\nimport enchant\n\nroot = tk.Tk()\n"
+                                     "root.title('Spelling')\ntk.Label(root, text=str(enchant.list_languages())).pack()\n"
+                                     "root.mainloop()\n")},
     "d_zbar_desktop": {"requirements.txt": "pyzbar==0.1.9\n", "README.md": "# scanner\n\nRun `python app.py`.\n",
                        "app.py": ("import tkinter as tk\nfrom pyzbar import pyzbar\n\nroot = tk.Tk()\n"
                                   "root.title('Scanner')\ntk.Label(root, text='zbar %s' % pyzbar.ZBarSymbol.QRCODE)"
@@ -279,14 +283,10 @@ def test_real_kiri_a_model_proposal_for_a_data_package_survives_validation(world
     assert proposals, {"kept": kept["commands"], "gaps": gaps}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The `ldd` library scan of desktop starts does not see a library loaded with ctypes (`libzbar.so.0` via pyzbar), "
-    "so it is not installed and the app does not start (F11, R4-GEN-4)"))
-def test_real_kiri_the_library_scan_installs_a_library_loaded_with_ctypes_for_a_desktop_start(tmp_path):
-    """d_zbar_desktop: a Tk desktop app that imports pyzbar (a pure Python wheel: zbar is loaded with ctypes). The
-    `ldd` scan of `libraries.lines` runs for desktop starts as the generic mechanism for native libraries. Correct:
-    `libzbar0` (which its table knows: `libzbar.so.0`) is installed and the app starts."""
-    project = repository(tmp_path, "d_zbar_desktop")
+@pytest.mark.parametrize("case", ["d_zbar_desktop", "d_enchant_desktop"])
+def test_real_kiri_the_library_scan_installs_a_library_loaded_with_ctypes_for_a_desktop_start(tmp_path, case):
+    """Two pure Python wheels with different shared libraries, neither linked by a native extension."""
+    project = repository(tmp_path, case)
     manifest = tmp_path / "d-map" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
     out = tmp_path / "runs"
@@ -298,7 +298,7 @@ def test_real_kiri_the_library_scan_installs_a_library_loaded_with_ctypes_for_a_
             planned = app.plan({**record, "starts": [start]}, project=project)
             seen = app.observe(project, planned, out)
         finally:
-            print("network_decisions", "d_zbar_desktop", egress.answered(str(project)), flush=True)
+            print("network_decisions", case, egress.answered(str(project)), flush=True)
     logs = {p.name: p.read_text(errors="replace") for p in out.rglob("*.log")}
     libraries = [line for text in logs.values() for line in text.splitlines() if "DAODAN-LIBRARIES" in line]
     [observed] = seen["apps"]

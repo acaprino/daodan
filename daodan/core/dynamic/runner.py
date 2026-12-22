@@ -332,7 +332,7 @@ def build_scripts(
     scopes = runtime.get("scopes") or {}
     mgrs, corepack = preparation.corepack_prepare(planned, scopes)
     after_prepare = [line for technology in preparation.TECHNOLOGIES.values()
-                     for line in preparation.base.after_prepare_lines(technology, planned["apps"])]
+                     for line in preparation.base.after_prepare_lines(technology, planned["apps"], own)]
 
     prepare = [
         "set -u", f'mkdir -p {T}/bin "$HOME"', pkgconfig.SETUP, "echo 'DAODAN-PREPARE toolchains'",

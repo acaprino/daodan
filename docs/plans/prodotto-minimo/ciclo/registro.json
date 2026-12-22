@@ -2297,9 +2297,9 @@
     "DR-D9"
    ],
    "corsa": "su-richiesta",
-   "stato": "da-fare",
+   "stato": "in-corso",
    "attende": null,
-   "nota": null,
+   "nota": "F11. Due avvii desktop Python prima bloccati diventano pronti. Ubuntu conferma 3 origini su 4, la quarta resta scoperta. Resta da verificare la preparazione dichiarata nei README e in CI.",
    "criteri": [
     {
      "testo": "I test F11 che non dipendono dal modello passano senza xfail",
@@ -2317,8 +2317,24 @@
      "prova": null
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "benchmarks/minimum-product/w3.md",
+    "docs/adr/2026-12-22-resolve-desktop-wheel-libraries-from-ubuntu-dependencies.md",
+    "https://modal.com/apps/alfio-caprino/main/ap-BHf437wZttQAEUG4z6F7Ey",
+    "https://modal.com/apps/alfio-caprino/main/ap-aYkVIRIanooOEo0DFZDQJQ",
+    "https://modal.com/apps/alfio-caprino/main/ap-Ko0xn5WQV0goVrcbIkcvL2",
+    "https://modal.com/apps/alfio-caprino/main/ap-jvPdesr0nGECy5u4Cnrh7V",
+    "https://modal.com/apps/alfio-caprino/main/ap-uatqgKIJYtRrKsLNHvWtxI"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 40,
+     "data": "2026-12-22",
+     "stato": "in-corso",
+     "riga": "F11. Due avvii desktop Python prima bloccati diventano pronti. Ubuntu conferma 3 origini su 4, la quarta resta scoperta. Resta da verificare la preparazione dichiarata nei README e in CI."
+    }
+   ]
   },
   {
    "codice": "D10.3",
@@ -5788,6 +5804,17 @@
    "testa": "045bce44c23726a3c2cab815929ad79446315be6",
    "eseguite": [
     "D07.3"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 40,
+   "data": "2026-12-22",
+   "testa": "4af99ac424ac00a100959003aa743bb8138d34f3",
+   "eseguite": [
+    "D07.8"
    ],
    "chiuse": [],
    "riparazione": false,

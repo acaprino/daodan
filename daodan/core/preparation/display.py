@@ -90,18 +90,25 @@ def plan(project: Path, planned: dict, **_kwargs) -> PreparationPlan:
         return {}
     env = {"ELECTRON_GET_USE_PROXY": "1"} if any(one.get("pilot") == "electron" for one in piloted) else {}
     table = {libraries.TABLE.name: libraries.TABLE} if any(desktop(one) for one in piloted) else {}
+    if any(desktop(one) and one.get("family") == "python" for one in piloted):
+        table[libraries.WHEELS.name] = libraries.WHEELS
     return {"hosts": ARCHIVES, "keep_root": True, **({"env": env} if env else {}), **({"inputs": table} if table else {})}
 
 
-def after_prepare(apps: Sequence[dict]) -> list[str]:
+def after_prepare(apps: Sequence[dict], own: dict | None = None) -> list[str]:
     """Install `xvfb`, toolkit system packages, and Electron's binary after package restores finish; then, for a desktop
     start, the libraries its shared objects need (`libraries.lines`)."""
     piloted = [one for one in apps if used(one)]
     if not piloted:
         return []
+    python = (own or {}).get("interpreters", {})
+    # Resolve selected environments only. A shell expression (e.g. a Poetry lookup) is never an input path.
+    interpreters = sorted({python[one["root"]] for one in piloted if desktop(one) and one.get("family") == "python"
+                           and python.get(one["root"], "").startswith(VENVS + "/")})
     apt = 'apt-get -o Acquire::http::Proxy="$HTTP_PROXY" -o Acquire::Languages=none'
     pkgs = " ".join(dict.fromkeys([
         "xvfb",
+        *(["python3-apt"] if interpreters else []),
         *(WINDOW if any(desktop(one) for one in piloted) else ()),
         *(name for one in piloted if desktop(one) for name in DESKTOP.get(one.get("family"), ())),
         *(name for one in piloted for name in SCREEN["packages"].get(one.get("pilot"), ())),
@@ -117,7 +124,7 @@ def after_prepare(apps: Sequence[dict]) -> list[str]:
         " || echo 'DAODAN-MISSING electron@project its binary did not install (prepare.log)' >&2"
         for one in piloted if one.get("pilot") == "electron"
     ] + (libraries.lines(SCANNED, f"DEBIAN_FRONTEND=noninteractive {apt} -q install -y --no-install-recommends",
-                         f"{IN}/{libraries.TABLE.name}") if any(desktop(one) for one in piloted) else [])
+                         f"{IN}/{libraries.TABLE.name}", interpreters) if any(desktop(one) for one in piloted) else [])
 
 
 def execute_lines(apps: Sequence[dict]) -> list[str]:

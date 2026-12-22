@@ -58,6 +58,12 @@ A run has two scripts in one container: `prepare`, which has the network behind 
 - Before a verified module's commands, the script checks in the module's folder that the restore succeeded and that the
   declared Node or Bun range accepts the runtime in use. A failed check prints `DAODAN-ENVIRONMENT <n> failed`.
 
+For desktop starts, inspect the restored binaries with `ldd`. For the
+selected Python virtual environments, also check [Ubuntu's direct native
+dependencies](../adr/2026-12-22-resolve-desktop-wheel-libraries-from-ubuntu-dependencies.md) when
+the upstream distribution matches. These packages support execution
+inside Kiri. Keep them separate from project dependency evidence.
+
 ### 3. Build and tests before the start
 
 For each module, in this order; each later step runs only while the module's status `c` is 0.

@@ -53,6 +53,7 @@ from pathlib import Path
 
 DATA = Path(__file__).resolve().parents[2] / "data"
 TABLE = DATA / "system-libraries.tsv"
+WHEELS = Path(__file__).with_name("desktop_wheels.py")
 PKGCONFIG = DATA / "system-pkgconfig.tsv"
 POCKETS = ("", "-updates", "-security")
 COMPONENTS = ("main", "restricted", "universe", "multiverse")  # Ubuntu's components, from the one Canonical supports
@@ -198,11 +199,16 @@ def packages(names: Iterable[str], at: Path = TABLE) -> dict[str, list[str]]:
     return found
 
 
-def lines(folders: Sequence[str], install: str, at: str) -> list[str]:
+def lines(folders: Sequence[str], install: str, at: str, interpreters: Sequence[str] = ()) -> list[str]:
     """Preparation lines that install the libraries the shared objects under `folders` need and the loader does not
     find: `ldd` names them, the table at `at` gives their packages, `install` (an `apt-get install` command) installs
     them. A library in no package or in more than one is a `DAODAN-LIBRARIES` line of the log."""
     where = " ".join(shlex.quote(folder) for folder in folders)
+    helper = posixpath.join(posixpath.dirname(at), WHEELS.name)
+    wheels = []
+    if interpreters:
+        wheels.append(f"timeout -k 5 30 /usr/bin/python3 -I {shlex.join([helper, at, *interpreters])} >> {PACKAGES}"
+                      " || echo 'DAODAN-MISSING libraries@ubuntu Python library lookup failed (prepare.log)' >&2")
     return [
         # ldd writes "<tab>NAME => not found" for a library the loader does not find (text with no grammar: its fields)
         f"find {where} -type f \\( -name '*.so' -o -name '*.so.*' -o -perm -u=x \\)"
@@ -214,6 +220,7 @@ def lines(folders: Sequence[str], install: str, at: str) -> list[str]:
         " END { for (n in need) print \"DAODAN-LIBRARIES \" n \" is in no package that puts it in the search path\""
         " > \"/dev/stderr\" }'"
         f" {NEEDED} {shlex.quote(at)} > {PACKAGES}",
+        *wheels,
         f"[ ! -s {PACKAGES} ] || {{ echo \"DAODAN-LIBRARIES install $(tr '\\n' ' ' < {PACKAGES})\""
         f" && {install} $(cat {PACKAGES}) ; }} >&2"
         " || echo 'DAODAN-MISSING libraries@ubuntu the system libraries the environment needs did not install"

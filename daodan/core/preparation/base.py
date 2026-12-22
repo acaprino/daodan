@@ -443,12 +443,12 @@ def rewrite_argv(technologies: Iterable[Technology], entry: dict) -> list[str] |
     return None
 
 
-def after_prepare_lines(technology: Technology, apps: Sequence[dict]) -> list[str]:
+def after_prepare_lines(technology: Technology, apps: Sequence[dict], own: dict | None = None) -> list[str]:
     """Preparation lines emitted after dependency and JVM restores (e.g. Xvfb and desktop pilot binaries)."""
     if not any(technology.used(one) for one in apps):
         return []
     after_fn = getattr(technology, "after_prepare", None)
-    return list(after_fn(apps)) if after_fn is not None else []
+    return list(after_fn(apps, own)) if after_fn is not None else []
 
 
 def stated_toolchains(technology: Technology, record: dict, one: dict) -> list[dict]:

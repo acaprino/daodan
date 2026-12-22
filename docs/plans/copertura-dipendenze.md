@@ -92,7 +92,7 @@ segue la riga npm. Un'immagine del progetto può comunque avviare un'applicazion
 
 | Ambito | Capacità attuale | Lacuna |
 |---|---|---|
-| Ubuntu · APT, apt-get, dpkg | Kiri installa pacchetti espliciti da comandi ammessi. La preparazione desktop cerca con `ldd` alcune librerie mancanti e usa l'indice Ubuntu | Acquisire versione installata, pacchetto sorgente, distribuzione, architettura e correzioni del fornitore |
+| Ubuntu · APT, apt-get, dpkg | Kiri installa pacchetti espliciti da comandi ammessi. La preparazione desktop cerca con `ldd` le librerie mancanti. Per Python consulta anche i `Depends` nativi tramite `python3-apt` di Ubuntu solo se nome sorgente e pagina del progetto coincidono. Questa misura di supporto resta separata dall'inventario | Acquisire versione installata, pacchetto sorgente, distribuzione, architettura e correzioni del fornitore |
 | Debian · APT, dpkg | Alcune build di immagini possono usare APT | Manca un inventario Debian per distribuzione e versione, separato dall'Ubuntu di Kiri |
 | Alpine · APK | Uso interno e casi di build Dockerfile, con limiti sulle sorgenti HTTP | Manca un percorso generale per i pacchetti APK del progetto |
 | RPM, DNF, YUM, Zypper | Nessun gestore dedicato per il progetto | Distinguere distribuzioni, epoca, versione, release e architettura |
