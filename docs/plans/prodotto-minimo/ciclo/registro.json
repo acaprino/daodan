@@ -2806,12 +2806,12 @@
    "corsa": "si",
    "stato": "in-corso",
    "attende": null,
-   "nota": "22 dicembre 2026. PR #170. Il ripristino dei pacchetti pnpm usa la stessa impostazione `CI` delle esecuzioni e l’interfaccia di Paperless ora risponde con HTTP 200. Rispondono 2 avvii su 6, uno in più della base. Restano 2 suite su 15 e nessuna suite o modulo pronto è perso. Il modulo di Paperless resta non verificato, perché la sua suite e2e chiede `uv` e il backend Python. Gli avvii verificati restano 1 su 6. Resta da decidere se questo avvio basta a chiudere l’attività.",
+   "nota": "Il confronto su Modal e WSL 2 conserva tutte le suite e i moduli pronti. Paperless recupera la risposta HTTP, ma resta non verificato per la suite browser. Dei due avvii con risposta su sei, solo Healthchecks è anche pronto. A esplorazione attiva NormCap registra una pressione, Alacritty nessuna. Questa prova separata non modifica la base.",
    "criteri": [
     {
      "testo": "Il confronto con la base mostra avvii recuperati e nessuna suite o modulo pronto perso",
      "stato": "aperto",
-     "prova": "Avvio recuperato ma non verificato. Nel confronto con la base a 7c1df4cbe l’interfaccia di Paperless passa da avvio fallito a HTTP 200 sulla porta 4200. Conservati Angular, i 267 test di Alacritty e la risposta di Healthchecks. benchmarks/minimum-product/pilot.md#repetition-on-wsl-2-at-d65cf24f-on-22-december-2026"
+     "prova": "D07.1 distingue l’avvio verificato dalla sola risposta. Due confronti su cinque progetti senza perdite. Restano 2 suite su 15 e un solo avvio con evidenza e stato ready su 6. Serve un avvio verificato in più. La prova desktop con esplorazione attiva non sostituisce la ripetizione a parità di impostazioni."
     },
     {
      "testo": "Ogni obiettivo di D07.1 ha esito o causa",
@@ -2852,7 +2852,15 @@
     "benchmarks/minimum-product/pilot.md#repetition-on-wsl-2-at-d65cf24f-on-22-december-2026",
     "benchmarks/minimum-product/results/pilot-2026-12-22-wsl.jsonl",
     "https://github.com/acaprino/daodan/actions/runs/51055186000",
-    "https://github.com/acaprino/daodan/pull/170"
+    "https://github.com/acaprino/daodan/pull/170",
+    "benchmarks/minimum-product/test_pilot_comparison.py",
+    "benchmarks/minimum-product/results/pilot-2026-12-22-modal.jsonl",
+    "benchmarks/minimum-product/results/pilot-2026-12-22-desktop.json",
+    "benchmarks/minimum-product/w3.md",
+    "https://modal.com/apps/alfio-caprino/main/ap-0Ojns12csiZRJOJcT1jE08",
+    "https://modal.com/apps/alfio-caprino/main/ap-L1k5CofneQr2x7QW4w5nnN",
+    "https://modal.com/apps/alfio-caprino/main/ap-GQhtIUh7wlfLVtWFv4DZTu",
+    "https://modal.com/apps/alfio-caprino/main/ap-MRX4PjtVfL3FYpVf5q5Fzk"
    ],
    "madre": null,
    "storia": [
@@ -2909,6 +2917,12 @@
      "data": "2026-12-22",
      "stato": "in-corso",
      "riga": "22 dicembre 2026. PR #170. Il ripristino dei pacchetti pnpm usa la stessa impostazione `CI` delle esecuzioni e l’interfaccia di Paperless ora risponde con HTTP 200. Rispondono 2 avvii su 6, uno in più della base. Restano 2 suite su 15 e nessuna suite o modulo pronto è perso. Il modulo di Paperless resta non verificato, perché la sua suite e2e chiede `uv` e il backend Python. Gli avvii verificati restano 1 su 6. Resta da decidere se questo avvio basta a chiudere l’attività."
+    },
+    {
+     "giro": 73,
+     "data": "2026-12-22",
+     "stato": "in-corso",
+     "riga": "Il confronto su Modal e WSL 2 conserva tutte le suite e i moduli pronti. Paperless recupera la risposta HTTP, ma resta non verificato per la suite browser. Dei due avvii con risposta su sei, solo Healthchecks è anche pronto. A esplorazione attiva NormCap registra una pressione, Alacritty nessuna. Questa prova separata non modifica la base."
     }
    ]
   },
@@ -6787,6 +6801,17 @@
    "testa": "165e8a718e602f48470b4b7b2c1bf241ad90306a",
    "eseguite": [
     "D16.3"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 73,
+   "data": "2026-12-22",
+   "testa": "2f243bd52dd0c12ae3286300e474bfd233fc5fde",
+   "eseguite": [
+    "D07.4"
    ],
    "chiuse": [],
    "riparazione": false,

@@ -7,7 +7,7 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**22 dicembre 2026 · giro 72.** Delle 60 attività principali del prodotto minimo, 53 sono chiuse.
+**22 dicembre 2026 · giro 73.** Delle 60 attività principali del prodotto minimo, 53 sono chiuse.
 Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0, una in W3 e 2 in W5.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
@@ -78,16 +78,19 @@ D16.2 segue i [tre formati di segreti mancati](../../../benchmarks/secret-detect
 D19.1 e D21.1 anticipano W7 con due misure sui dati salvati. D21.1 trova che [un solo errore su 132](../../../benchmarks/stack-review/README.md#which-errors-reach-the-model) arriva al modello, quindi D21.2 va ripensata prima di partire.
 
 **W3 · 22 dicembre.** Dodici attività su 13. D10.2 è completata con le [prove su Windows](../../../benchmarks/minimum-product/isolation.md#d102-results-on-windows).
-D07.4 resta aperta. La [ripetizione senza IA](../../../benchmarks/minimum-product/pilot.md#d074--control-without-a-model)
-conferma due suite su 15 e un avvio su 6. La [ripetizione su WSL 2](../../../benchmarks/minimum-product/pilot.md#repetition-on-wsl-2-at-d65cf24f-on-22-december-2026)
-aggiunge l’interfaccia di Paperless, che risponde ma non è ancora verificata. La finestra di Alacritty si apre, ma manca la prova di interazione.
+D07.4 resta aperta. Il [confronto delle quattro prove](../../../benchmarks/minimum-product/pilot.md#d074--independent-comparison-of-the-saved-starts)
+conserva le suite e i moduli pronti. Paperless risponde con HTTP 200 su Modal e WSL 2, ma fallisce il test del browser.
+Rispondono due avvii su sei. Solo Healthchecks ha sia risposta sia stato `ready`.
+Nella [prova desktop separata](../../../benchmarks/minimum-product/pilot.md#supplementary-desktop-check) NormCap registra una pressione con chiamate collegate.
+Alacritty supera 267 test e apre la finestra, ma manca la prova di interazione.
+I [52 test di W3](../../../benchmarks/minimum-product/w3.md#two-modules-with-separate-ci-setup) hanno un esito positivo dopo la correzione di un controllo.
 Il [fix JavaScript](../../../benchmarks/module-runtime/README.md#standalone-javascript-suites) ha fatto partire i test
 di altri tre progetti con il loro gestore. Restano fuori dai cinque del pilota.
 
 **W4 · 22 dicembre · 7 attività su 7.** D11.3 e D08.3 completano le [prove guidate](../../../benchmarks/minimum-product/web-flows.md).
 In entrambi i controlli la schermata conferma l’operazione anche quando manca il dato atteso.
 Il [confronto W2–W4](../../../benchmarks/minimum-product/w4-calls.md) conta 14 siti con prova su 20, sei aperti e zero false certezze.
-La verifica indipendente degli avvii in W3 resta aperta.
+La [ripetizione su Kiri](../../../benchmarks/minimum-product/web-flows.md#repeat-after-the-example-refresh) conferma entrambi i flussi e i controlli negativi.
 
 **W5 · 22 dicembre · [PR #167](https://github.com/acaprino/daodan/pull/167).** D09.2 e D13.2 completate.
 D09.2 prende la [fonte di ogni pacchetto](../../architecture/services/security.md#packages-from-another-source) dal file che lo sceglie o dal suo lockfile.

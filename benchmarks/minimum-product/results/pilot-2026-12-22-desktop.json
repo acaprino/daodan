@@ -1,0 +1,84 @@
+{
+ "daodan": "948be840691f2bd6a64b89ebe208ab0c7145888d",
+ "discovery": false,
+ "planner": false,
+ "verify": true,
+ "explore": true,
+ "skills": "off",
+ "correct": 0,
+ "repetition": 1,
+ "automatic_approvals": true,
+ "run": "ap-0Ojns12csiZRJOJcT1jE08",
+ "projects": {
+  "alacritty": {
+   "commit": "791efff6d74c66bee390c259e322626ca93aadb6",
+   "seconds": 423.8,
+   "kiri_seconds": 385.2,
+   "app": {
+    "root": "alacritty",
+    "declared_in": "alacritty/src/main.rs",
+    "state": "ready",
+    "seconds": 11,
+    "controls": 0,
+    "read": 0,
+    "window": true
+   },
+   "tests": [],
+   "other_tests": [
+    {
+     "state": "ran",
+     "exit_code": 0,
+     "tests": {
+      "failed": 0,
+      "passed": 267
+     }
+    }
+   ],
+   "presses": [],
+   "gaps": [
+    "window_not_explored"
+   ]
+  },
+  "normcap": {
+   "commit": "acaccb7604d548a56d80a91209647026ec1a9165",
+   "seconds": 320.9,
+   "kiri_seconds": 282.4,
+   "app": {
+    "root": ".",
+    "declared_in": "pyproject.toml#project.scripts.normcap",
+    "state": "not_verified",
+    "seconds": 3,
+    "controls": 2,
+    "read": 5,
+    "explored": {
+     "controls": 1,
+     "failed": 0,
+     "pages": 1,
+     "pressed": 1,
+     "recorded": 1,
+     "skipped": 0
+    },
+    "window": true
+   },
+   "tests": [
+    {
+     "state": "failed",
+     "exit": 1
+    }
+   ],
+   "other_tests": [],
+   "presses": [
+    {
+     "role": "push button",
+     "action": "Show Menu",
+     "state": "pressed",
+     "recorded": true,
+     "joined_ids": 4
+    }
+   ],
+   "gaps": [
+    "module_test_failed"
+   ]
+  }
+ }
+}
