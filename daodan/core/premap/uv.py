@@ -8,8 +8,9 @@ the lock and writes nothing in the project. `--universal` is uv's tree for every
 without it uv filters the tree by an interpreter of the project's `requires-python` and, finding none, stops ("No
 interpreter found for Python >=3.14", Bank of Anthos on Modal, 28 November 2026): the command would need the
 project's Python installed only to read its lock. Registries are the origins the exported lock fetches from: each
-package's index, its files, its git source or its archive. The lock is the whole answer, so `package_origins` names
-the packages that do not come from PyPI and says that every other one does.
+package's index, its files, its git source or its archive. `origins` reads where each package comes from in the lock
+itself, for `python_build`, which states it without a container: the export leaves out the packages of the extras and of
+the groups that uv does not install by default.
 """
 from __future__ import annotations
 
@@ -22,10 +23,10 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 
 from daodan.core import ecosystems, python_manifests
 from daodan.core.paths import inside
-from daodan.core.premap.origins import EVERY, LOCAL, PYPI, source, stated
+from daodan.core.premap.origins import LOCAL, registries, source, whole
 
 NAME, VERSION, RANK = "uv", "0.11.28", "model"  # pinned by the pre-map; the container brings this release
-CACHE_KEYS = ("locked-uv-and-tox-models-v8",)
+CACHE_KEYS = ("locked-uv-and-tox-models-v9",)
 ENV = {"UV_OFFLINE": "1", "UV_PYTHON_DOWNLOADS": "never", "UV_NO_PROGRESS": "1"}
 EXPORT = ["uv", "export", "--frozen", "--all-packages", "--no-hashes", "--format", "pylock.toml"]
 TREE = ["uv", "tree", "--frozen", "--depth", "1", "--universal"]
@@ -65,6 +66,17 @@ def _links(dependencies, local, trees, ambiguous):
     return {"depends_on": names, **({"dependency_roots": roots} if roots else {})}
 
 
+def origins(text: str) -> list:
+    """The packages of a `uv.lock` and where each comes from: an index, a repository, an archive or a path."""
+    pairs, packages = [], tomllib.loads(text).get("package")
+    for package in map(python_manifests.table, packages if isinstance(packages, list) else ()):
+        said = python_manifests.table(package.get("source"))
+        if said and isinstance(package.get("name"), str):
+            url = next((said[key] for key in ("registry", "git", "url") if key in said), None)
+            pairs.append((ecosystems.key("pypi", package["name"]), source(url) or LOCAL))
+    return whole("pypi", pairs)
+
+
 def commands(context: FactContext) -> list[NativeCommand] | None:
     folders = sorted(python_manifests.uv_roots(context.inventory), key=lambda f: (f.count("/"), f))
     return [{"tool": "uv", "argv": argv, "cwd": folder, "env": ENV, "phase": "execute"}
@@ -97,13 +109,9 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         for name in sorted(ambiguous):
             gaps.append({"kind": "model_partial", "path": folder,
                          "detail": f"uv exported multiple directories for {name}. Its tree cannot distinguish them."})
-        origins = stated("pypi", [
-            (ecosystems.key("pypi", p["name"]), source(url))
-            for p in packages for url in [p.get("index"), *(
-                t.get("url") or ("path" in t and LOCAL) for t in [
-                    p.get("directory"), p.get("vcs"), p.get("archive"), p.get("sdist"), *(p.get("wheels") or [])]
-                if isinstance(t, dict))]])
-        origins["package_origins"] = {**origins.get("package_origins", {}), EVERY: PYPI}
+        hosts = registries([(p["name"], source(url)) for p in packages for url in [p.get("index"), *(
+            t.get("url") for t in [p.get("vcs"), p.get("archive"), p.get("sdist"), *(p.get("wheels") or [])]
+            if isinstance(t, dict))]])
         tree = answers[(folder, "tree")]
         trees = _tree(tree["stdout"]) if tree["returncode"] == 0 else {}
         virtual = trees.pop(VIRTUAL, None)
@@ -111,14 +119,14 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             for unit_root in sorted(local.get(name, {folder})):
                 covered.add(unit_root)
                 unit = {"name": name, "kind": "python-project", "root": unit_root,
-                        "manifest": str(PurePosixPath(unit_root) / "pyproject.toml"), **origins}
+                        "manifest": str(PurePosixPath(unit_root) / "pyproject.toml"), **hosts}
                 if tree["returncode"] == 0 and name not in ambiguous:
                     unit.update(_links(trees.get(name, ()), local, trees, ambiguous))
                 units.append(unit)
         directories = {path for paths in local.values() for path in paths}
         if virtual is not None and folder not in directories:  # the root names no package: one unit, with no name
             covered.add(folder)
-            units.append({"kind": "python-project", "root": folder, **origins,
+            units.append({"kind": "python-project", "root": folder, **hosts,
                           "manifest": "pyproject.toml" if folder == "." else f"{folder}/pyproject.toml",
                           **_links(virtual, local, trees, ambiguous)})
         members = sorted(directories - {folder})

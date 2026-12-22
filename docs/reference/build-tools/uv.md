@@ -20,6 +20,7 @@ uv is Astral's Python package and environment manager (`pyproject.toml` with `uv
 | --- | --- | --- | --- |
 | 2 `read_code` | Host | An interpreter of the Python the project states, with no packages, to parse a file in a syntax newer than Daodan's interpreter | The file's syntax tree |
 | 3 `recognize_stack` | Host | As the [family](families/python.md#recognition-step-3) | The `uv` source is enabled |
+| 4 `find_modules` | Host | Reads from `uv.lock` where each package comes from, extras and groups included | `package_origins` |
 | 4 `find_modules` | Container | Exports the lock and prints its tree, offline and without locking again | `units` (`python-project`) with `depends_on` and `registries`, `workspace` (`tool: "uv"`) |
 | 5 `link_calls` | Container | Exports the lock to requirement lines for the wheel-only environment; otherwise as the [family](families/python.md#the-index-step-5) | The environment `scip-python` reads |
 | 7 `run_and_observe` | Container | `uv sync --locked` restores the environment; uv picks the interpreter | `/daodan/state/venvs/<key>`, the folder's [own](families/python.md#restore-restores) |

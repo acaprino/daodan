@@ -202,12 +202,22 @@ still supplies inventory rows. A stale snapshot requires a new analysis.
 ### Packages from another source
 
 A private package can have the name and the version of a public one, and an advisory speaks of the public one.
-The scanner takes the origin from step 4's `package_origins`, in the folder of each evidence site and then in the
-folders above it. The nearest folder that states one decides. Within a folder the package's own origin comes first,
-then its npm scope's, then the one of every other package (`*`). For a package a requirements file selects, that file's
-indexes (`-r`) come before `*`. An installed or a referenced package does not say which file selects it. The files that
-declare or lock it decide, and where none does, any origin the project states that is not public. npm, PyPI and
-crates.io are the public ones, with the hosts in [`package-managers.json`](../../../daodan/data/package-managers.json).
+The scanner takes the origin from step 4's `package_origins`. It looks in the file of each evidence site, in its folder
+and in the folders above it, nearest first. In each place, the first of these that is there answers:
+
+1. the origin of the package itself;
+2. the word of a lockfile that writes where its packages come from: the public registry gives every one it does not name (`==`);
+3. the registry of the package's npm scope, then the one of every package (`*`), if it is not public. A public one only
+   replaces the registries set above: a lockfile above can still name the package.
+
+npm, PyPI and crates.io are the public registries, with the hosts in
+[`package-managers.json`](../../../daodan/data/package-managers.json).
+
+An installed or a referenced package does not say which file selects it. For an installed Python package the files that
+its environment installs decide. For the others the nearest folder where a file selects the package decides, then the
+files of that environment, or the whole project where there is none. When no file selects it, it is the dependency of
+another package, and what those files say of any package holds. If one of the files stands under a lockfile that takes
+the package from the public registry, it is public. Otherwise an origin that is not public wins.
 
 With another origin the component has the state `unsupported_source` and the `origin`, without credentials or path.
 It has no finding, candidate or support cycle, and each site is in `coverage_gaps`. The same release taken from the
@@ -217,17 +227,22 @@ counts as public.
 The rule prefers a gap to a wrong verdict, so it also withholds these:
 
 - a package from a private mirror of the public registry, whose content nothing recorded can prove;
-- every package that requirements files select beside a second index, a local one (`--find-links`) or a requirement
-  that is a bare URL, because pip does not record which source answered;
-- an installed Python package that no file declares, when a project of its environment has another index;
+- every package that a pip run selects beside a second index or a local one (`--find-links`), when uv did not resolve
+  the file: pip does not record which source answered. A file that two services include has the indexes of both;
+- an installed Python package that no file declares, when a file of its environment sets another index and no lockfile
+  answers for it;
 - every release of a package name that one lockfile takes from two origins.
 
 A source that nothing records leaves its packages public. These are not recorded:
 
-- an index or a registry set outside the project, in the user's or the system's configuration;
+- an index or a registry set outside the project, in the user's or the system's configuration, or only by an
+  environment variable;
 - the registries of `.npmrc` when the container does not run, because npm reads them there, and a change inside
   `.npmrc` alone, until another file of the snapshot changes or a new analysis starts;
-- the registries of `bunfig.toml` beside a binary `bun.lockb`. A text `bun.lock` writes them.
+- the registries of `uv.toml` and `Pipfile`, and those of `.yarnrc` or `bunfig.toml` where no text lockfile writes them;
+- the package that a requirement gives only as a URL, when uv did not resolve the file, and an npm package that Git
+  gives under another key, without an npm lockfile;
+- the index of a requirements file for what the project beside it requests, when one pip run installs both.
 
 ## How to read an alert
 
@@ -330,7 +345,7 @@ before offering a paid mirror. Enabling access controls alone grants no redistri
 
 ## Verification
 
-Run the focused tests on Modal with `modal run tests/modal_pytest.py --args "tests/test_security.py tests/test_security_transport.py tests/test_versions.py tests/test_npm_installed.py -q"`.
+Run the focused tests on Modal with `modal run tests/modal_pytest.py --args "tests/test_security.py tests/test_security_sources.py tests/test_security_transport.py tests/test_versions.py tests/test_npm_installed.py -q"`.
 The live source and signed transfer test opts in through `DAODAN_SECURITY_LIVE=1` inside the test container.
 It only downloads public data and transfers the resulting feeds to a second cache over loopback.
 

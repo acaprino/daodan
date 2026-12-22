@@ -73,6 +73,10 @@ def by_root(record, kind):
     return {u["root"]: u for u in record["units"] if u["kind"] == kind}
 
 
+def origins(record, eco):
+    return {row["path"]: row["origins"] for row in record.get("package_origins", ()) if row["ecosystem"] == eco}
+
+
 def gaps(record, kind):
     return [g for g in record["gaps"] if g["kind"] == kind]
 
@@ -209,17 +213,24 @@ def test_a_field_one_source_does_not_give_is_no_conflict():
     assert only["source_roots"] == ["src"] and "conflicts" not in only and only["sources"] == ["b@1", "a@1"]
 
 
-def test_the_origins_two_sources_state_for_one_unit_add_up():
+def test_the_origins_two_sources_state_for_one_folder_add_up():
     """`registries` is where some of a unit's dependencies come from, as each source reads it (a lock's indexes, a
     manifest's VCS URLs): two sources add up, and neither is a conflict."""
     git, index = "https://github.com", "https://pypi.example.org"
-    reader = unit(".", "python-project", None, registries=[git], package_origins={"tool": git, "lib": git})
-    model = unit(".", "python-project", None, registries=[git, index], package_origins={"lib": index, "*": index})
-    [only] = premap.join([part("a@1", "reader", units=[reader]), part("b@1", "model", units=[model])])["units"]
-    assert only["registries"] == [git, index] and "conflicts" not in only
-    assert only["package_origins"] == {"tool": git, "lib": index, "*": index}  # the model's word on one package
-    with pytest.raises(TypeError, match="package origins"):
-        premap._check_rows({"units": [unit(".", "python-project", None, package_origins={"lib": None})]})
+    pypi = "https://pypi.org"
+    def said(**names):
+        return [{"ecosystem": "pypi", "path": ".", "origins": names}]
+    reader = part("a@1", "reader", units=[unit(".", "python-project", None, registries=[git])],
+                  package_origins=said(tool=git, lib=git, six=pypi, other=index))
+    model = part("b@1", "model", units=[unit(".", "python-project", None, registries=[git, index])],
+                 package_origins=said(lib=index, six=index, other=pypi, **{"==": pypi}))
+    joined = premap.join([reader, model])
+    [only], [row] = joined["units"], joined["package_origins"]
+    assert only["registries"] == [git, index] and "conflicts" not in only and "conflicts" not in row
+    # Of two, the model's word on one package, unless it alone says that the package is a public one.
+    assert row["origins"] == {"tool": git, "lib": index, "six": index, "other": index, "==": pypi}
+    with pytest.raises(TypeError, match="package_origins: invalid origins"):
+        premap._check_rows({"package_origins": said(lib=None)})
 
 
 def test_config_keys_join_one_by_one():
@@ -581,9 +592,8 @@ def test_the_origins_of_git_and_url_dependencies_are_registries_from_the_lockfil
         "d": ["https://acme.example", "https://registry.corp.example"],
         "e": ["https://cdn.example.com", "https://git.example.org"],
         "f": ["https://bun.example"]}
-    origins = {row["root"]: row["package_origins"] for row in record["node_declarations"] if "package_origins" in row}
-    assert origins == {
-        ".": {"*": "https://registry.npmjs.org"},
+    assert origins(record, "npm") == {
+        ".": {"==": "https://registry.npmjs.org"},
         "a": {"tool": "ssh://github.com", "x": "https://npm.example.org"},
         "b": {"lib": "https://gitlab.com", "tool": "https://codeload.github.com"},
         "d": {"*": "https://registry.corp.example", "@acme/": "https://acme.example"},
@@ -669,7 +679,7 @@ pkg = { git = "https://git.corp.example/pkg.git" }
     assert units["svc"]["registries"] == [
         "https://corp.example", "https://extra.example", "https://files.example.net", "https://git.corp.example",
         "https://git.example.org", "https://github.com", "https://pypi.internal.example", "ssh://gitlab.example.com"]
-    assert units["svc"]["package_origins"] == {
+    assert origins(record, "pypi")["svc"] == {
         "*": "https://pypi.internal.example", "fast2": "https://git.example.org", "local": "file:",
         "mylib": "https://github.com", "pkg": "https://git.corp.example", "tool": "ssh://gitlab.example.com",
         "wheel1": "https://files.example.net"}
@@ -978,13 +988,12 @@ archive = { url = "https://user:token@archive.example.org/direct-1.0.tar.gz" }
     commands = [{"tool": "uv", "argv": argv, "cwd": ".", "env": uv.ENV, "phase": "execute"}
                 for argv in (uv.EXPORT, uv.TREE)]
     answers = [{"returncode": 0, "stdout": text, "stderr": ""} for text in (lock, "app v0.1.0\n")]
-    [app] = uv.read(None, commands, answers)["facts"]["units"]
+    facts = uv.read(None, commands, answers)["facts"]
+    [app] = facts["units"]
+    assert "package_origins" not in facts  # an export leaves out extras: `python_build` reads `uv.lock` itself
     assert app["registries"] == ["https://archive.example.org", "https://files.corp.example",
                                  "https://files.pythonhosted.org", "https://github.com", "https://pypi.corp.example",
                                  "https://pypi.org"]
-    assert app["package_origins"] == {
-        "*": "https://pypi.org", "app": "file:", "corp": "https://pypi.corp.example",
-        "direct": "https://archive.example.org", "mylib": "https://github.com"}
 
 
 def test_uv_reader_makes_one_unit_without_a_name_of_a_root_that_is_no_package():
@@ -1437,7 +1446,9 @@ def test_a_requirements_file_alone_makes_a_unit_and_its_includes_belong_to_it(tm
     assert (root["name"], root["manifest"], root["depends_on"]) == (None, "requirements.txt", ["localpkg"])
     assert root["config"]["requirements"] == ["requirements-dev.txt", "requirements.txt", "requirements/base.txt"]
     assert root["registries"] == ["https://github.com", "https://pypi.example.org"]  # an index, a VCS requirement
-    assert root["package_origins"] == {"-r": "https://pypi.example.org", "mylib": "https://github.com"}
+    installed = {"*": "https://pypi.example.org", "mylib": "https://github.com"}  # by each run that installs the file
+    assert origins(record, "pypi") == {".": {"mylib": "https://github.com"}, "requirements-dev.txt": installed,
+                                       "requirements.txt": installed, "requirements/base.txt": installed}
 
 
 def test_the_links_and_url_requirements_of_a_requirements_file_are_registries(tmp_path):
@@ -1448,9 +1459,9 @@ def test_the_links_and_url_requirements_of_a_requirements_file_are_registries(tm
     assert by_root(record, "python-project")["."]["registries"] == [
         "https://archive.example.org", "https://download.example.com", "https://files.example.net",
         "https://github.com", "https://pypi.example.org", "ssh://gitlab.example.com"]
-    assert by_root(record, "python-project")["."]["package_origins"] == {
-        "-r": "https://download.example.com", "mylib": "https://github.com", "pkg": "https://files.example.net",
-        "tool": "ssh://gitlab.example.com"}
+    assert origins(record, "pypi")["requirements-urls.txt"] == {
+        "*": "https://download.example.com", "pkg": "https://files.example.net", "tool": "ssh://gitlab.example.com"}
+    assert "*" not in origins(record, "pypi")["."]  # what one file sets is not the folder's
 
 
 def test_a_requirement_path_outside_the_copy_is_refused_and_one_inside_is_unresolved(tmp_path):

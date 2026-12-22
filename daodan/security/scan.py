@@ -12,7 +12,7 @@ from daodan.core import confinement, ecosystems, versions
 from daodan.core.versions import parse_version
 from daodan.security import catalog, matching
 from daodan.security.coverage import coverage_gaps, summarize
-from daodan.security.inventory import components, foreign, stated_origins
+from daodan.security.inventory import components
 from daodan.security.matching import affected
 
 
@@ -131,10 +131,11 @@ def report(path: Path | None, stack: dict, facts: dict, environment=None, *, ref
             if hits:
                 row.update(affected=True, malware=any(hit["malware"] for hit in hits))
                 findings.extend(hits)
-        scopes = stated_origins(facts)
+        elsewhere = {(site["root"], site["location"]) for item in inventory if item.origin for site in item.evidence
+                     if site["kind"] == "installed" and "location" in site}
         for tree in facts.get("node_installations", ()):
             for row in tree["installed"]:
-                if "tag" not in row or foreign(scopes, "npm", row["name"], {**row, "root": tree["root"]}):
+                if "tag" not in row or (tree["root"], row["location"]) in elsewhere:
                     continue
                 name = catalog.key("npm", row["name"])
                 site = {"kind": "registry", "tag": row["tag"], "root": tree["root"],

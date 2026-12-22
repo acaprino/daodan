@@ -121,6 +121,7 @@ EVIDENCE = {
     "premap.json profiles": _NOT + "the deployment profiles",
     "premap.json packages": _PART + "UNIT's libraries, through technologies.json: the first 20, and no Docker image",
     "premap.json package_graphs": _NOT + "the resolved dependency graphs",
+    "premap.json package_origins": _NOT + "the registry, repository or path each package comes from",
     "premap.json gaps": _GAPS,
     "premap.json superseded": _GAPS,
     **dict.fromkeys(("premap.json schema", "premap.json binding", "premap.json egress", "premap.json inputs_digest",

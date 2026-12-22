@@ -8,8 +8,9 @@ and whose other members print that root. `RUSTUP_TOOLCHAIN` pins the toolchain, 
 `--locked` answer, else the `--no-deps` one (a `model_partial` gap: registries unknown), and gives each member the
 gaps of its root's answer. Units are the
 workspace members with their targets, edition, features and build script, and the path dependencies between
-them as edges; registries are the sources of the packages the lockfile resolves, and `package_origins` the packages
-that a repository, another registry or a path gives, with crates.io for every other one of a lock. A resolved workspace
+them as edges; registries are the sources of the packages the lockfile resolves, and the `package_origins` of the
+workspace's root and members the packages that a repository, another registry or a path gives, with crates.io for every
+other one of a lock. A resolved workspace
 also yields Cargo's package graph, including development, build and target-specific edges. Each `bin` target of a
 member is a start, `cargo run --bin <name>` in the member's folder, declared by its source file (Cargo finds a binary by
 its file as often as by a `[[bin]]` table), with `cargo build` as the member's build first (`needs_build`: the start's
@@ -29,12 +30,12 @@ from urllib.parse import urlsplit
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 from daodan.core.languages.semantic import rust_attributes, rust_bindings
 from daodan.core.manifest_syntax import tree
-from daodan.core.premap.origins import CRATES_INDEX, EVERY, LOCAL, public, source
+from daodan.core.premap.origins import CRATES_INDEX, LOCAL, public, registries, source, stated, whole
 from daodan.core.test_runners import RUST_RUNNER
 
 NAME, VERSION, RANK = "cargo", "1.99.1", "model"  # the Rust release Daodan pins (`resolve_edges.RUST_VERSION`)
 CACHE_KEYS = ("cargo-descriptions-v1", "cargo-package-graph-v1", "cargo-starts-v2", "cargo-workspace-roots-v1",
-              "cargo-package-origins-v2")
+              "cargo-package-origins-v3")
 ENV = {"CARGO_TERM_COLOR": "never", "RUSTUP_TOOLCHAIN": VERSION, "RUSTUP_AUTO_INSTALL": "0"}
 MODES = (("--locked", "prepare"), ("--no-deps", "execute"))
 # `cargo metadata` describes the whole workspace from any member: only the workspace's root (its manifest is the one
@@ -54,8 +55,8 @@ def commands(context: FactContext) -> list[NativeCommand] | None:
 
 
 def _origin(source: str) -> str:
-    """`registry+https://...`, `sparse+https://...`, `git+https://...?rev#sha` as the URL the install reaches, with no
-    credentials."""
+    """`registry+https://...`, `sparse+https://...`, `git+https://...?rev#sha` as the URL Cargo reaches, with no
+    credentials. A private registry's path can hold a token: only its origin is a fact."""
     parts = urlsplit(source.split("+", 1)[-1])
     return parts._replace(netloc=parts.netloc.rpartition("@")[2], query="", fragment="").geturl()
 
@@ -128,7 +129,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         else:
             by_folder.setdefault(command["cwd"], {})[command["argv"][-1]] = result
     gaps, units, workspaces, toolchains = [], [], [], []
-    starts, builds, tests, graphs = [], [], [], []
+    starts, builds, tests, graphs, statements = [], [], [], [], []
 
     for folder, answers in sorted(by_folder.items(), key=lambda item: (len(PurePosixPath(item[0]).parts), item[0])):
         locked, plain = answers.get("--locked"), answers.get("--no-deps")
@@ -161,15 +162,15 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                              "detail": "cargo metadata returned an incomplete resolved package graph"})
         if not members:  # a virtual manifest that lists none: no crate, test or workspace
             continue
-        sources = {p["id"]: _origin(p["source"]) for p in data["packages"]
-                   if p.get("source") and p["id"] not in data["workspace_members"]}
-        registries = sorted(set(sources.values())) if data.get("resolve") is not None else None
-        # What the lock resolves, then what a member declares, where Cargo gives no source for a path.
-        named = [*(p for p in data["packages"] if p["id"] not in data["workspace_members"]),
-                 *(dep for package in members for dep in package["dependencies"])]
-        origins = {**{row["name"]: source(url) or LOCAL for row in named
-                      if not public("crates", url := _origin(row.get("source") or ""))},
-                   **({EVERY: CRATES_INDEX} if registries is not None else {})}
+        locks = data.get("resolve") is not None
+        outside = [p for p in data["packages"] if p["id"] not in data["workspace_members"]]
+        # What the lock resolves, then what a member declares. Cargo gives a path no source.
+        said = [(row["name"], url if public("crates", url) else source(url) or LOCAL)
+                for row in [*outside, *(dep for package in members for dep in package["dependencies"])]
+                for url in [_origin(row.get("source") or "")]]
+        hosts = registries(said[:len(outside)])
+        if locks:
+            said = whole("crates", said, CRATES_INDEX)
         member_dirs = []
         for package in members:
             manifest = rel(package["manifest_path"])
@@ -193,10 +194,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                     "depends_on": depends, "config": config}
             if package.get("description"):
                 unit["description"] = package["description"][:200]
-            if registries is not None:
-                unit["registries"] = registries
-            if origins:
-                unit["package_origins"] = origins
+            if locks:
+                unit["registries"] = hosts.get("registries", [])
             units.append(unit)
             bins = [t for t in targets if t["kind"] == "bin"]
             winit = next((dep for dep in package["dependencies"] if dep["name"] == "winit"
@@ -218,12 +217,14 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                         toolchains.append(toolchain)
         tests.append({"root": ws_root, "runner": RUST_RUNNER, "declared_in": ws_manifest,
                       "args": ["--workspace"] if len(members) > 1 else []})
+        statements += [row for place in sorted({ws_root, *member_dirs}) for row in stated("crates", place, said)]
         if len(member_dirs) > 1 or member_dirs != [ws_root]:
             workspaces.append({"tool": "cargo", "root": ws_root, "members": member_dirs})
     # A member's folder has the gaps its own `cargo metadata` would have given: those of its root's answer.
     gaps += [{**gap, "path": member} for member, owner in owners.items() for gap in gaps if gap["path"] == owner]
     return {"facts": {"units": units, "workspace": workspaces, "toolchains": toolchains,
                       **({"package_graphs": graphs} if graphs else {}),
+                      **({"package_origins": statements} if statements else {}),
                       **({"starts": sorted(starts, key=lambda e: (e["root"], e["declared_in"])), "builds": builds}
                          if starts else {}),
                       **({"tests": sorted(tests, key=lambda e: e["root"])} if tests else {})}, "gaps": gaps}

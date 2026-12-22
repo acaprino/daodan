@@ -20,8 +20,8 @@ with pip's own parser and lets uv resolve and install them.
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
 | 3 `recognize_stack` | Host | As the [family](families/python.md#recognition-step-3) | The `requirements` and `uv-pip` sources are enabled |
-| 4 `find_modules` | Host | `requirements` reads each file with `pip-requirements-parser`, never running it | `units` (`python-project`, with `config.requirements`, `config.wheel_requirements`, `registries`, `depends_on` for local paths), `packages` (`pypi`) |
-| 4 `find_modules` | Container | `uv-pip` resolves each root `.txt` file as pip would install it, for every platform, writing nothing in the project | One `package_graphs` entry (`pypi`) per file |
+| 4 `find_modules` | Host | `requirements` reads each file with `pip-requirements-parser`, never running it | `units` (`python-project`, with `config.requirements`, `config.wheel_requirements`, `registries`, `depends_on` for local paths), `packages` (`pypi`), `package_origins` per file |
+| 4 `find_modules` | Container | `uv-pip` resolves each root `.txt` file as pip would install it, for every platform, writing nothing in the project | One `package_graphs` entry (`pypi`) and the `package_origins` per file |
 | 5 `link_calls` | Container | The indexer passes the pre-map's parsed registry requirements to the [wheel-only environment](families/python.md#the-index-step-5) | The environment `scip-python` reads |
 | 7 `run_and_observe` | Container | `uv venv` and `uv pip install` restore the folder | `/daodan/state/venvs/<key>`, the folder's [own](families/python.md#restore-restores) |
 
@@ -42,7 +42,7 @@ generated requirements. An indexer run without a pre-map uses the same parser on
 Step 4, in the unit's folder, one command per root file, with `UV_NO_PROGRESS=1` and `UV_PYTHON_DOWNLOADS=never`:
 
 ```sh
-uv pip compile --universal --no-header --quiet <file>.txt
+uv pip compile --universal --no-header --quiet --emit-index-annotation <file>.txt
 ```
 
 Step 5: the commands of the [uv card](uv.md#commands-daodan-runs), without the export.
