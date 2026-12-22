@@ -1,0 +1,92 @@
+name: Check the remaining changed references against source commits
+on:
+  push:
+    branches: [codex/reference-corpus-d82ba3c8]
+permissions:
+  contents: read
+jobs:
+  citations:
+    if: github.repository == 'acaprino/daodan'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -q pytest tree-sitter-python==0.25.0 -r daodan/core/requirements.txt
+      - name: Read only the cited paths from each public project
+        env:
+          GIT_CONFIG_NOSYSTEM: '1'
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_TERMINAL_PROMPT: '0'
+          GIT_LFS_SKIP_SMUDGE: '1'
+        run: |
+          PYTHONPATH=tests/references python -u - <<'PY'
+          import json, tempfile, subprocess, re, concurrent.futures
+          from pathlib import Path
+          import reference, real_references as r, verify_corpus as v
+          def check(case):
+              folder, source, system, graph, commands, expected = v._case_files(case)
+              repo, rev = source['repo'], source['commit']
+              assert re.fullmatch(r"https://github.com/[\w.-]+/[\w.-]+/?",repo) and re.fullmatch(r"[a-f0-9]{40}",rev)
+              assert rev == system['commit']
+              with tempfile.TemporaryDirectory() as work:
+                  root = Path(work)
+                  def git(*args, data=None):
+                      return subprocess.run(['git','-c','core.hooksPath=/dev/null','-c','core.symlinks=false','-C',work,*args],input=data,check=True,capture_output=True,timeout=150).stdout
+                  git('init','-q')
+                  git('remote','add','origin',repo)
+                  git('config','remote.origin.promisor','true')
+                  git('config','remote.origin.partialclonefilter','blob:limit=512k')
+                  git('fetch','-q','--no-tags','--depth=1','--filter=blob:limit=512k','origin',rev)
+                  files, dirs = set(), set()
+                  for row in git('ls-tree','-r','-t','-z',rev).decode().split('\0'):
+                      if row:
+                          label, path = row.split('\t',1)
+                          if label.split()[1]=='blob': files.add(path)
+                          if label.split()[1]=='tree': dirs.add(path)
+                  # Sparse checkout of cited files only, plus the directories in the reference checks.
+                  places = [a[1] for a in v._collect_veracity_checks(system,graph,commands)[0]]
+                  places.extend(r._places(graph))
+                  places.extend(a['at'] for a in (r._secrets(case) or {}).get('secrets',[]))
+                  selected = set()
+                  for p in places:
+                      parsed = r.parse_place(p)
+                      if not parsed: continue
+                      path = parsed[0].rstrip('/')
+                      if path in files: selected.add(path)
+                      if path in dirs: (root/path).mkdir(exist_ok=True,parents=True)
+                  if selected:
+                      git('--literal-pathspecs','checkout','-q',rev,'--pathspec-from-file=-','--pathspec-file-nul',data='\0'.join(sorted(selected)).encode()+b'\0')
+                  class Source:
+                      def tree(self,repo,rev): return files, dirs, ''
+                      def raw_blob(self,repo,rev,path): return (root/path).read_text(encoding="utf-8",errors="replace")
+                      def blobs(self,repo,rev,paths): return {path:(self.raw_blob(repo,rev,path),None) for path in paths}
+                  groups = {
+                      'L3':v.check_l3_completeness(case,files,dirs),
+                      'L4':v.check_l4_veracity(case,Source()),
+                      'SYSTEM':reference.check(system,root)['problems'],
+                      'SHAPE':r.shape(case)+r.commands_shape(case)+r.secrets_shape(case),
+                      'GRAPH':r.cited(case,root), 'COMMAND':r.commands_cited(case,root), 'SECRET':r.secrets_cited(case,root)
+                  }
+                  print("CHECK",case,*[k+'='+str(len(vv)) for k,vv in groups.items()])
+                  for name, errors in groups.items():
+                      for e in errors[:5]:
+                          detail = str(e).split(' does not hold')[0].split(' has=')[0].split('does not contain')[0][:130]
+                          print("ISSUE",case,name,detail if name!='SECRET' else 'secret citation')
+                  return sum(map(len,groups.values()))
+          def safe(case):
+              try:
+                  return check(case)
+              except Exception as e:
+                  print('UNREAD',case,type(e).__name__,e.cmd[7] if isinstance(e,subprocess.SubprocessError) and hasattr(e,'cmd') else '')
+                  return 1
+          cases = ["bookstack","jellyfin","linkwarden","mattermost-mobile","owncast","plausible","polar","rich","symfony-demo","vaultwarden","yaak","actual","atuin","dex","documenso","flameshot","healthchecks","hexpm","hoppscotch","huginn","karakeep","kuvasz","listmonk","mealie","microbin","netbox","opengist","pake","peopleinspace","postgrest","python-semver","radicale","robot-shop","spotify-player","teslamate","tiny-rdm","whisper-webui","yazi"]
+          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex:
+              count = sum(ex.map(safe,cases))
+          print('Checked', len(cases), 'projects with',count,'findings')
+          if count: raise SystemExit(1)
+          PY
