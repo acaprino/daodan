@@ -80,7 +80,7 @@ READER_HARD_LIMIT = READER_SECONDS + 120
 # launcher asks for more readers at once (`KIRI_READERS`, `modal_corpus.main`): the internal gateway has one model slot.
 @app.function(cpu=2, memory=4096, timeout=READER_HARD_LIMIT, max_containers=int(os.environ.get("KIRI_READERS") or 1),
               secrets=[modal.Secret.from_name("daodan-llm")])
-def infer_commands(source: dict, given: dict, endpoint: str = "janura-bench", *, compare_call: int = 0,
+def infer_commands(source: dict, given: dict, endpoint: str = "janura-bench", *, compare_call: int = 0, compare_output: bool = False,
                    runnable_given: dict | None = None, revision: dict | None = None) -> dict:
     """The command reader's record on `given`. With `revision` (`{record, reports}`: the planner's record and Kiri's
     report of each folder that failed), a correction round: only the units those reports name are asked
@@ -106,6 +106,8 @@ def infer_commands(source: dict, given: dict, endpoint: str = "janura-bench", *,
         manifest = Path(folder) / "snapshot" / "manifest.sqlite"
         snapshot.read_project(project, manifest)
         with commands._read(manifest, {}, include_source=per_module) as (checked, _found, _marks, _why):
+            if compare_output:
+                return corpus_reader.compare_output(given, checked, engine, source["commit"], deadline=deadline)
             if revision is not None:
                 from daodan.core.delegated_tasks import module_commands
                 record = revision["record"]

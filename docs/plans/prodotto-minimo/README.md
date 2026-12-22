@@ -7,7 +7,7 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**22 dicembre 2026 · giro 74.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
+**22 dicembre 2026 · giro 75.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
 Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0 e 2 in W5.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
@@ -102,7 +102,8 @@ D16.3 ripete la [misura sugli 80 progetti](../../../benchmarks/secret-detection/
 
 **W7 · D19.2 anticipata il 22 dicembre.** Nella [prova con Janura](../../../benchmarks/minimum-product/pilot.md#d192--what-janura-added)
 nessun obiettivo guadagnato o perso. Tre piani incompleti su cinque hanno lasciato in uso i comandi della base.
-Prima delle ripetizioni per D19.3 va isolato il limite di risposta del modello.
+Dieci richieste di pianificazione su 13 sono rimaste senza risposta. Il [controllo del client](../../../benchmarks/module-runtime/README.md#planning-reply-limits-and-command-retention)
+distingue una risposta vuota da un piano interrotto. Resta da misurare su Janura se più spazio recupera comandi verificabili prima delle ripetizioni di D19.3.
 
 Il piano parte da `4bb14d02`. Le prime 60 attività portano al prodotto minimo sulle tecnologie già supportate
 (W0–W5), le altre 50 vengono dopo (W6–W11).

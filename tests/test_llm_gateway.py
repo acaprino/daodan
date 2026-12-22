@@ -547,3 +547,109 @@ def test_effort_comparison_replays_only_the_selected_masked_call(tmp_path, monke
     assert probes == [("masked", ""), ("masked", ""), ("masked", "low")]
     assert result == {"call": 2, "results": [
         {"effort": effort, "outcome": "output_limit", "seconds": 0} for effort in ("default", "low")]}
+
+
+def test_output_comparison_checks_command_identity_and_keeps_each_failure_with_its_call(tmp_path, monkeypatch):
+    import corpus_reader
+    from test_module_commands import _given, _item, _reply
+
+    given, project = _given(tmp_path / "source", "shop")
+    engine = llm_gateway.remote_engine(llm_gateway.BENCH_PROFILE, data_dir=tmp_path / "config", environment={})
+    first = _reply(_item(node="Makefile:start"), read=[{"path": "GUIDE.md", "from": 1, "to": 2}])
+    second = _reply(_item(type="command", node="Makefile:build"), _item(node="missing"))
+    replies = iter([{"state": "done", "text": json.dumps(first)},
+                    {"state": "failed", "cause": "output limit before finishing the JSON answer: private"},
+                    {"state": "done", "text": json.dumps(second)}])
+    prompts = []
+
+    def respond(self, task, say, cancelled):
+        prompts.append(task["prompt"])
+        return next(replies)
+
+    monkeypatch.setattr(type(engine), "run", respond)
+    monkeypatch.setattr(delegated_tasks, "_masked", lambda text: "masked-" + str(len(text)))
+    report = corpus_reader.compare_output(given, project, engine, "revision", deadline=float("inf"))
+    baseline, candidate = report["results"]
+    assert prompts[0] == prompts[2] != prompts[1] and prompts[0].startswith("masked-")
+    assert [call.get("output_limit") for call in baseline["calls"] + candidate["calls"]] == [None, "partial_json", None]
+    assert baseline["declared"] == candidate["declared"] == 1 and report["lost"] == 1
+    assert "box_commands_dropped" in candidate["gaps"]
+    assert all(value not in json.dumps(report) for value in ("private", "Makefile", "masked-"))
+    expired = corpus_reader.compare_output(given, project, engine, "revision", deadline=0)
+    assert expired["lost"] is None and len(expired["results"]) == 1 and not expired["results"][0]["calls"]
+    with pytest.raises(ValueError, match="single planning unit"):
+        corpus_reader.compare_output({"modules": {}}, project, engine, "revision", deadline=float("inf"))
+
+
+@pytest.mark.skipif(not os.environ.get("DAODAN_MUKADE"), reason="requires the pinned Mukade CLI")
+def test_planning_output_budget_on_the_wire(tmp_path, monkeypatch):
+    """Measure the real CLI against a loopback provider. Only synthetic requests and a dummy key."""
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    from threading import Thread
+
+    import corpus_reader
+    from daodan.core.delegated_tasks import module_commands
+    from test_module_commands import _given, _item, _reply
+
+    seen = []
+    plan = json.dumps({"plan": [], "set_aside": [], "read": []})
+
+    profile = llm_gateway.BENCH_PROFILE
+    config = llm_gateway.profile_config(profile)
+    budget = config["max_output"]
+    recovered = json.dumps(_reply(_item(node="Makefile:start")))
+    cases = [
+        (budget, "", "stop", plan, None),
+        (budget, "", "length", "", "before_answer"),
+        (budget, "", "length", plan[:-1], "partial_json"),
+        (budget, "low", "length", plan, None),
+        (budget, "", "length", "", "before_answer"),
+        (2 * budget, "", "stop", recovered, None),
+    ]
+
+    class Provider(BaseHTTPRequestHandler):
+        def do_POST(self):
+            request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            _, _, finish, content, _ = cases[len(seen)]
+            seen.append(request)
+            choice = {"message": {"role": "assistant", "content": content}, "index": 0, "finish_reason": finish}
+            data = json.dumps({"choices": [choice]}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+    engine = llm_gateway.remote_engine(profile, seconds=10, data_dir=tmp_path, mukade_path=os.environ["DAODAN_MUKADE"],
+                                       environment={"PATH": os.environ["PATH"], "FIXTURE_KEY": "fixture"})
+    with HTTPServer(("127.0.0.1", 0), Provider) as server:
+        config.update(base_url=f"http://127.0.0.1:{server.server_port}/v1/", key_env="FIXTURE_KEY", model="fixture")
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            path = tmp_path / "endpoints.json"
+            path.write_text(json.dumps({"endpoints": {profile: config}}), encoding="utf-8")
+            for _, effort, _, _, stage in cases[:-2]:
+                engine.effort = effort
+                result = engine.run({"system": "Plan a module.", "prompt": "There are no commands.",
+                                     "schema": module_commands.OUTPUT})
+                assert corpus_reader.output_limit(result) == stage
+                if stage:
+                    assert result["state"] == "failed"
+                else:
+                    assert result["state"] == "done"
+                    assert delegated_tasks.answer_of(result["text"]) == json.loads(plan)
+            engine.effort = ""
+            given, project = _given(tmp_path / "source", "shop")
+            monkeypatch.setattr(delegated_tasks, "_masked", lambda text: "masked")
+            report = corpus_reader.compare_output(given, project, engine, "revision", deadline=float("inf"))
+            baseline, candidate = report["results"]
+            assert not baseline["answered"] and baseline["calls"][0]["output_limit"] == "before_answer"
+            assert candidate["answered"] and candidate["declared"] == 1 and report["lost"] == 0
+            assert llm_gateway.profile_config(profile, path)["max_output"] == budget
+        finally:
+            server.shutdown()
+            thread.join()
+    assert [row["max_tokens"] for row in seen] == [case[0] for case in cases]
+    assert seen[-1] == {**seen[-2], "max_tokens": 2 * budget}
+    assert [row.get("reasoning_effort", "") for row in seen] == [case[1] for case in cases]

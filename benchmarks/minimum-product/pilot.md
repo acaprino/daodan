@@ -383,6 +383,8 @@ of a proposed command.
 
 The [same-day comparison of two effort settings](../module-runtime/README.md#janura-output-limits-on-two-planning-requests)
 recovered a reply matching the schema on Healthchecks alone. Changing effort did not resolve both failures.
+The [request breakdown and next comparison](../module-runtime/README.md#planning-reply-limits-and-command-retention)
+separate empty replies from interrupted JSON and check which declared commands survive a change in output allowance.
 
 ## Repetition on WSL 2 at d65cf24f on 22 December 2026
 
