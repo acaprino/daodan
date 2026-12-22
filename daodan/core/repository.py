@@ -14,10 +14,12 @@ the project file (`project.daodan`) is in `repositories/<owner>/<name>`, for eve
 """
 from __future__ import annotations
 
+import contextlib
 import os
 import re
 import secrets
 import shutil
+import stat
 import subprocess
 from pathlib import Path
 
@@ -103,6 +105,15 @@ def branches(address: str, work: Path) -> dict:
     return {"repository": found, **_listed(found["url"], Path(work))}
 
 
+def _unlock(_remove, path: str, _error: BaseException) -> None:
+    """`shutil.rmtree`'s `onexc`: Windows refuses to delete Git's objects, which are read-only. Never through a link,
+    whose target is not the checkout's."""
+    if not os.path.islink(path):
+        with contextlib.suppress(OSError):
+            os.chmod(path, stat.S_IWRITE)
+            os.unlink(path)
+
+
 def _clone(source: str, branch: str, folder: Path, work: Path, transports=ALLOWED) -> tuple[Path, str, str]:
     """A shallow checkout of `branch` of `source` under `folder`, in `CHECKOUT` of the folder named by its commit;
     the checkout's folder, the commit and its date (strict ISO 8601, as Git gives it). A commit already there is not
@@ -131,8 +142,7 @@ def _clone(source: str, branch: str, folder: Path, work: Path, transports=ALLOWE
     except subprocess.TimeoutExpired:
         raise ValueError(f"the checkout did not end in {CLONE_SECONDS} s") from None
     finally:
-        shutil.rmtree(incoming, ignore_errors=True)  # shortcut: read-only objects may stay on Windows, a few KB;
-        # when `.incoming-*` folders are seen to pile up under `work`, clear the read-only bit in `rmtree(onexc=...)`
+        shutil.rmtree(incoming, onexc=_unlock)
 
 
 def checkout(address: str, branch: str, work: Path) -> dict:
