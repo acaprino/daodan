@@ -1,5 +1,6 @@
 """Time and check the corpus reader's replies before its Modal worker has to return."""
 import json
+import posixpath
 from copy import copy
 from dataclasses import replace
 from functools import partial
@@ -23,7 +24,40 @@ def output_limit(outcome):
     return "unspecified"
 
 
-def compare_output(given, project, engine, commit, *, deadline):
+def _contributions(items, inventory):
+    """Compare actual invocations independently of changes in a start's surface, port or citation.
+    The planner's item ID includes those options. Keep that stricter test for losses between arms.
+    Return only classifications and one-based reference positions, never command text.
+    """
+    def invocation(entry):
+        kind = entry.get("kind") or module_commands.TYPES[entry["type"]][1]
+        return kind, posixpath.normpath(entry.get("root") or "."), tuple(entry["argv"])
+
+    base = {item["id"] for item in inventory["base"]}
+    planned = {invocation(item) for item in inventory["base"] if item.get("argv")}
+    found = {invocation(item) for item in inventory["found"] if item.get("argv")}
+    references = {}
+    for number, item in enumerate(inventory["references"], 1):
+        if item.get("argv"):
+            references.setdefault(invocation(item), []).append(number)
+    seen, rows = set(), []
+    for item in items:
+        # A convention or an image without argv can only be a base item. Keep distinct ones separate.
+        key = invocation(item) if item["argv"] else item["id"]
+        if key in seen:
+            origin = "repeat"
+        elif item["id"] in base or key in planned:
+            origin = "base"
+        elif key in found:
+            origin = "found"
+        else:
+            origin = "new"
+        seen.add(key)
+        rows.append({"type": item["type"], "origin": origin, "references": references.get(key, [])})
+    return rows
+
+
+def compare_output(given, project, engine, commit, *, deadline, reverse=False, inventory=None):
     """Run one unit through the ordinary planner and checker twice. Only the temporary profile's cap changes."""
     import llm_gateway
 
@@ -31,7 +65,7 @@ def compare_output(given, project, engine, commit, *, deadline):
         raise ValueError("the output comparison needs janura-bench and a single planning unit")
     [name] = given["modules"]
     config = llm_gateway.profile_config(engine.endpoint, Path(engine.environment["MUKADE_DATA_DIR"]) / "endpoints.json")
-    results, commands_kept = [], []
+    results, commands_kept = [], {}
     with TemporaryDirectory() as folder:
         # Mukade takes max_output from its profile. Keep the staged original and the process environment intact.
         path = Path(folder) / "endpoints.json"
@@ -40,18 +74,25 @@ def compare_output(given, project, engine, commit, *, deadline):
         extended = {**config, "max_output": 2 * config["max_output"]}
         path.write_text(json.dumps({"endpoints": {engine.endpoint: extended}}), encoding="utf-8")
         llm_gateway.load_endpoints(path)
-        for reader, profile in ((engine, config), (larger, extended)):
+        arms = [(engine, config), (larger, extended)]
+        if reverse:
+            arms.reverse()
+        for reader, profile in arms:
             record = read(given, project, reader, commit, deadline=deadline)
             unit = (record.get("output") or {}).get("modules", {}).get(name)
-            kept = {item["id"] for item in (unit or {}).get("plan", [])
-                    if item["type"] in ("command", "test", "start") and item["declared_in"]}
-            commands_kept.append(kept)
-            results.append({"max_output": profile["max_output"], "calls": record["gateway"]["calls"],
-                            "answered": unit is not None, "declared": len(kept),
-                            "gaps": sorted({gap["kind"] for gap in record["gaps"]})})
-            if record["gateway"].get("unreachable") or "inference_budget_exhausted" in results[-1]["gaps"]:
+            kept = [item for item in (unit or {}).get("plan", [])
+                    if item["type"] in ("command", "test", "start") and item["declared_in"]]
+            commands_kept[profile["max_output"]] = {item["id"] for item in kept}
+            row = {"max_output": profile["max_output"], "calls": record["gateway"]["calls"],
+                   "answered": unit is not None, "declared": len(kept),
+                   "gaps": sorted({gap["kind"] for gap in record["gaps"]})}
+            if inventory is not None:
+                row["commands"] = _contributions(kept, inventory)
+            results.append(row)
+            if record["gateway"].get("unreachable") or "inference_budget_exhausted" in row["gaps"]:
                 return {"module": name, "commit": commit, "results": results, "lost": None}
-    return {"module": name, "commit": commit, "results": results, "lost": len(commands_kept[0] - commands_kept[1])}
+    lost = commands_kept[config["max_output"]] - commands_kept[extended["max_output"]]
+    return {"module": name, "commit": commit, "results": results, "lost": len(lost)}
 
 
 def _compare(given, project, engine, commit, deadline, clock, number):

@@ -82,7 +82,7 @@ LINKED = {"routes": "routes", "stores": "store_count", "gaps": "gap_count"}  # w
 DRAWN = {"nodes": "nodes", "flows": "flows", "left": "coverage"}  # what the state says of the system map
 WRITING = "the engine is writing the link rules or the system map: wait for it"  # `link` and `map`: one at a time
 STALE_MAP = "the recorded map still has stale or incomplete records"  # `viewer/app/notices.ts` words this one
-FINAL = ("fresh", "unavailable", "failed", "off")  # the pass's states that change no more by themselves
+FINAL = ("fresh", "partial", "unavailable", "failed", "off")  # the pass's states that change no more by themselves
 LEVELS = view_cache.LEVELS
 TURN, RECHECK = 0.5, 1.5  # seconds between two reads of the stream, and between two reads of a running pass's state
 
@@ -1195,7 +1195,8 @@ class App:
                  {"requests": {"type": "array", "items": {"type": "object"}}}, ["requests"],
                  lambda a: service.read(run, a["requests"])),
             tool("codebase_map_flows", "The project's link rules and its system map. `rules` records the rules, and the "
-                                       "answer is what they link (routes, stores, gaps) or why a rule is refused; with "
+                                       "answer is what they link (routes, stores, gaps), the rules that match nothing "
+                                       "(unmet_rules) or why a rule is refused; with "
                                        "nothing, what the recorded rules link or the rule format. `brief` gives the "
                                        "system brief and the map format; `map` records a proposal and reports it; "
                                        "`about` answers for an area, a flow or a node. shape_offset pages unknown "

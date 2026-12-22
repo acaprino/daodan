@@ -16,8 +16,10 @@ Where, one of:
 - `callee`: `file::name`, a project function the call resolves to, or a value of that
   name declared there and called by its name (a store hook a library creates).
 - `written`: the callee as written, dotted, for calls that go through a library
-  object (`router.post`, `db.*.find_one|find`); `*` is any part, `|` separates
-  alternatives. `in` restricts it to directories or single files.
+  object (`router.post`, `db.*.find_one|find`); `*` is a whole part, `|` separates
+  alternatives of one part, never two dotted callees: `a.save|b.save` is two rules. The part
+  of a receiver that is no name is `(expr)`: `items().find()` is `(expr).find`. `in`
+  restricts it to directories or single files.
 - `attribute`: a markup attribute bound to a handler (`on*`), within `in`.
 
 What (`link`):
@@ -221,6 +223,8 @@ def validate_rules(rules: list, *, recorded=False) -> list[dict]:
 
 def _under(file: str, prefixes) -> bool:
     # not `paths.inside`, where '' is the root: here an empty prefix (a rule's `in`, `--boundary`) holds no file
+    if isinstance(prefixes, str):  # one place written as a text: read letter by letter, a dot in it would be the root
+        prefixes = [prefixes]
     return not prefixes or any(p == "." or file == p or file.startswith(p.rstrip("/") + "/") for p in prefixes)
 
 
@@ -1140,6 +1144,7 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
             (written if "written" in rule else attributes).append(rule)
     wanted = {rule["callee"].rsplit("::", 1)[1].split(".")[-1] for rule in rules if "callee" in rule}
     recorded = {id(rule) for rule in rules}  # the rules of the file: not the ones `http_wrappers` proves, nor the client table's
+    met: set[int] = set()  # the rules a call or a markup attribute matched; the others are `unmet_rules`
     accesses, entries, actions, routes_offered, route_calls, gaps, calls = [], [], [], [], [], [], []
     held: dict[tuple[str, str, str], str] = {}
     called: dict[tuple[str, str, str], tuple] = {}  # (caller, ecosystem, package) -> site, resolver, file of 1st call
@@ -1229,6 +1234,7 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                 holders = facts.targets(parts[0], ref["file"], -1, -1, ("binding",))
                 target = facts.named(holders[0]) if holders else None
             matched = by_callee.get(target or "", []) + [rule for rule in written if _written(rule, parts, ref["file"])]
+            met.update(map(id, matched))
             if (spec := http_wrappers.asked(ref)) and (ref["file"], *span[:2]) not in proved \
                     and not any(rule["link"] == "rotta" for rule in matched):
                 matched.append({"link": "rotta", "route": {"service": asking, "method": spec["method"],
@@ -1341,7 +1347,8 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                 if captured is None or captured != outer:
                     continue
             calls.append({"from": caller, "to": target, "site": site, "origin": "dedotto", "rule": True})
-        _classify_entries(candidates, attributes, decisions, held, actions, entries, gaps)
+        _classify_entries(candidates, attributes, decisions, held, actions, entries, gaps, met)
+        entries = _read_once(entries)
         starts = {entry["symbol"] for entry in entries if entry.get("reader") != "observed"}
         entries[:] = [entry for entry in entries if entry.get("reader") != "observed" or entry["symbol"] not in starts]
         actions[:] = [action for action in actions if action.get("reader") != "observed" or action["handler"] not in starts]
@@ -1467,6 +1474,7 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                                              e.get("path") or "")),
             "source_gaps": source_gaps,
             "edges": sorted(unique.values(), key=lambda e: (e["from"], e["to"], e["type"], e["site"], e.get("profile") or "")),
+            "unmet_rules": [rule for rule in rules if "shape" not in rule and id(rule) not in met],
             "store_types": {rule["store"]: rule["node_type"] for rule in rules if rule.get("node_type")},
             "routes": {"offered": len({o["key"] for o in routes_offered}),
                        "called": len(route_calls),
@@ -1836,7 +1844,7 @@ def _join_observed_routes(observed_asked: list[dict], observed_offered: list[dic
     return list(added.values())
 
 
-def _classify_entries(candidates, attributes, decisions, held, actions, found, gaps):
+def _classify_entries(candidates, attributes, decisions, held, actions, found, gaps, met):
     """Apply classifications to snapshot evidence, including the original attribute glob rules."""
     from daodan.core import entries
     registered = entries.registry_rules(candidates)
@@ -1857,8 +1865,9 @@ def _classify_entries(candidates, attributes, decisions, held, actions, found, g
                 continue
             item = {**item, "handler_source": "regola"}
         shape = item["shape"]
-        legacy = item["reader"] == entries.ATTRIBUTE and any(
-            _under(file, rule.get("in")) and fnmatch.fnmatchcase(shape, rule["attribute"]) for rule in attributes)
+        legacy = [rule for rule in attributes if item["reader"] == entries.ATTRIBUTE
+                  and _under(file, rule.get("in")) and fnmatch.fnmatchcase(shape, rule["attribute"])]
+        met.update(map(id, legacy))
         rule = by_shape.get((item["reader"], shape))
         if (rule is None and not legacy) or (rule and rule["entry"] == entries.NO_ENTRY):
             continue
@@ -1877,6 +1886,19 @@ def _classify_entries(candidates, attributes, decisions, held, actions, found, g
         if owner:
             actions.append({"symbol": owner, "site": site, "handler": handler, **evidence, "label": item.get("label") or shape,
                             **({"rule": True} if source in RULE_SOURCES or item.get("unbound") else {})})
+
+
+def _read_once(entries: list[dict]) -> list[dict]:
+    """One start, one entry across the readers (`entry_points.one_entry` joins the declared rows alone). Two rows say less than
+    another and only open the same flow again: a route with no path, on a function a tool declares a route with its path for, and
+    the row a rule gives (it has no reader) where a reader has the same function at the same place.
+    shortcut: a rule or a syntax reader has no path to compare, so a second route of that function the tool missed adds no entry;
+    when their rows carry the path, compare it."""
+    routed = {entry["symbol"] for entry in entries if entry["kind"] == "rotta" and "schema" in entry}
+    read = {(entry["symbol"], entry["site"]) for entry in entries if entry.get("reader") not in (None, "observed")}
+    return [entry for entry in entries
+            if not (entry["kind"] == "rotta" and "schema" not in entry and entry["symbol"] in routed)
+            and not ("reader" not in entry and (entry["symbol"], entry["site"]) in read)]
 
 
 def _external_nodes(manifest: Path, graph=None) -> list[dict]:

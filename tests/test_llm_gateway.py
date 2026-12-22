@@ -549,6 +549,46 @@ def test_effort_comparison_replays_only_the_selected_masked_call(tmp_path, monke
         {"effort": effort, "outcome": "output_limit", "seconds": 0} for effort in ("default", "low")]}
 
 
+def test_planning_contribution_compares_invocations_and_only_emits_reference_positions():
+    import corpus_reader
+    from daodan.core.delegated_tasks.module_commands import item
+
+    suite = item("test", ".", runner="pytest", argv=["pytest", "-q"])
+    image = item("start", ".", declared_in="Dockerfile")
+    start = item("start", "web", argv=["serve"], surface="web")
+    changed = item("start", "web", argv=["serve"], port=9000)
+    build = item("command", "web", argv=["serve"])
+    other = item("start", "api", argv=["serve"])
+    found = {"kind": "starts", "root": "./web", "argv": ["serve"]}
+    inventory = {"base": [suite, image], "found": [found], "references": [
+        {"kind": "tests", "argv": None}, found, {"kind": "builds", "root": "web", "argv": ["serve"]}]}
+    measured = corpus_reader._contributions([suite, image, start, changed, build, other], inventory)
+    assert [row["origin"] for row in measured] == ["base", "base", "found", "repeat", "new", "new"]
+    assert [row["references"] for row in measured] == [[], [], [2], [2], [3], []]
+    assert "serve" not in json.dumps(measured) and "pytest" not in json.dumps(measured)
+
+
+def test_reverse_output_comparison_measures_losses_from_the_smaller_cap(tmp_path, monkeypatch):
+    import corpus_reader
+    from test_module_commands import _given, _item, _reply
+
+    given, project = _given(tmp_path / "source", "shop")
+    engine = llm_gateway.remote_engine(llm_gateway.BENCH_PROFILE, data_dir=tmp_path / "config", environment={})
+    replies = iter([_reply(), _reply(_item(node="Makefile:start"))])
+
+    def respond(self, task, say, cancelled):
+        return {"state": "done", "text": json.dumps(next(replies))}
+
+    monkeypatch.setattr(type(engine), "run", respond)
+    monkeypatch.setattr(delegated_tasks, "_masked", lambda text: "masked")
+    report = corpus_reader.compare_output(given, project, engine, "revision", deadline=float("inf"), reverse=True,
+                                          inventory={"base": [], "found": [], "references": []})
+    larger, smaller = report["results"]
+    assert larger["max_output"] == 2 * smaller["max_output"]
+    assert larger["commands"] == [] and smaller["commands"] == [{"origin": "new", "type": "start", "references": []}]
+    assert report["lost"] == 1
+
+
 def test_output_comparison_checks_command_identity_and_keeps_each_failure_with_its_call(tmp_path, monkeypatch):
     import corpus_reader
     from test_module_commands import _given, _item, _reply

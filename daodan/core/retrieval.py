@@ -15,10 +15,11 @@ from daodan.core import confinement
 from daodan.core import file_inventory
 from daodan.core import snapshot
 from daodan.core import source_reader
+from daodan.core.languages.base import MAX_SYMBOL_LINE
 from daodan.core.snapshot_store import open_snapshot, logical_digest, artifact_digest
 
 SCHEMA = "daodan/retrieval-index/v1"
-DOCUMENT_VERSION = 2  # Rebuild indexes whose source blocks could contain private environment assignments.
+DOCUMENT_VERSION = 3  # Rebuild indexes that repeat one minified line in the document of every symbol on it.
 TOKENIZER_VERSION = "subtokens-unicode-v1"
 RANKING_VERSION = "exact-fts5-bm25-v1"
 
@@ -81,12 +82,16 @@ def _documents(store):
         numbered = sources[rel]
         lines = [line.split(": ", 1)[1] for line in numbered.removesuffix("\n").split("\n")]
         symbols = dict(entry.get("symbols") or {})
+        # A line this wide holds many symbols and isolates none: only the file's document carries it. A minified bundle
+        # would otherwise be indexed once for each of its symbols.
+        wide = {number for number, line in enumerate(lines, 1) if len(line) > MAX_SYMBOL_LINE}
         covered = set()
         for spec in symbols.values():
             start, end = spec.get("start"), spec.get("end")
             if type(start) is not int or type(end) is not int or not 1 <= start <= end <= len(lines):
                 raise ValueError(f"invalid symbol span: {rel}; refresh the snapshot")
             covered.update(range(start, end + 1))
+        covered -= wide
         symbols.setdefault("@file", {
             "kind": "file", "start": 1, "end": entry["lines"], "span_precision": "file",
             "hash": entry.get("hash"), "signatures": [],
@@ -99,7 +104,7 @@ def _documents(store):
             # Keep imports, configuration and other non-symbol text searchable
             # without duplicating symbol bodies in the file context document.
             body = "\n".join(line for number, line in enumerate(lines[start - 1:end], start)
-                             if name != "@file" or number not in covered)
+                             if number not in (covered if name == "@file" else wide))
             signature = _json(record["signatures"])
             document = {"record": record, "name": name, "path": rel, "signature": signature,
                         "body": body, "parser": entry.get("parser_profile"),
@@ -152,8 +157,10 @@ def refresh_index(manifest: Path, index_path: Path) -> dict:
                     db.execute("CREATE VIRTUAL TABLE search_text USING fts5(entity_id UNINDEXED,name,path,signature,body)")
                 removed = set(previous) - set(docs)
                 changed = {key for key in docs if previous.get(key) != docs[key][1]}
-                for key in sorted(removed | changed):
-                    db.execute("DELETE FROM search_text WHERE entity_id=?", (key,))
+                # `entity_id` is not indexed in the FTS5 table, which finds a row fast only by its rowid.
+                rows = {key: row for row, key in db.execute("SELECT rowid,entity_id FROM search_text")}
+                for key in sorted((removed | changed) & set(previous)):
+                    db.execute("DELETE FROM search_text WHERE rowid=?", (rows[key],))
                     db.execute("DELETE FROM documents WHERE entity_id=?", (key,))
                 for key in sorted(changed):
                     document, digest = docs[key]

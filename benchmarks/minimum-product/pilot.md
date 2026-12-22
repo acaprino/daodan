@@ -383,8 +383,10 @@ of a proposed command.
 
 The [same-day comparison of two effort settings](../module-runtime/README.md#janura-output-limits-on-two-planning-requests)
 recovered a reply matching the schema on Healthchecks alone. Changing effort did not resolve both failures.
-The [request breakdown and next comparison](../module-runtime/README.md#planning-reply-limits-and-command-retention)
-separate empty replies from interrupted JSON and check which declared commands survive a change in output allowance.
+In the [separate comparison of output limits](../module-runtime/README.md#live-results-on-22-december-2026),
+the larger allowance yielded 13 checked commands across five units. One follow-up timed out before a retry
+and another never received an answer. The smaller allowance yielded no commands to test for loss.
+Keep the current cap. These planning requests add no suite or launch observations to the pilot.
 
 ## Repetition on WSL 2 at d65cf24f on 22 December 2026
 
@@ -529,16 +531,22 @@ three corrections:
 - `scip-python` had a fixed heap of 1.5 GB and aborted, so Paperless had no Python graph in either run
   ([PR #181](https://github.com/acaprino/daodan/pull/181)).
 
-Paperless ran again on two runners with `dev-35bcc0a`, the build that has the three corrections. On the first, at minute 66
-and with the exploration of the UI still running:
+Paperless ran again on two runners with `dev-35bcc0a`, the build that has the three corrections. On the first the whole
+analysis ended after 76 minutes:
 
 - `scip-python` built the Python graph. It is partial, because `langdetect`, `mysqlclient` and `torch` were not installed.
 - With a Python graph, the project's Python tests ran too: 4,688 passed, 155 failed, 13 were skipped and 1,874 calls were observed.
-- The PC always had at least 3.1 GB of memory free, with at most 8.0 GB in the WSL machine. Free space on the disk went from 24.7 to 7.5 GB.
+- The PC always had at least 3.1 GB of memory free, with at most 8.0 GB in the WSL machine. Free space on the disk went from 24.7 to 7.5 GB
+  and was back to 22.8 GB after the end. Every container that left a record exited with 0.
+- The UI is still `not_verified`: HTTP 200 on port 4200, 4 pages, 20 of 66 controls pressed, 22 presses failed.
+- The window did not say that the analysis had ended. It still showed “Analisi in corso” 30 minutes later, because neither the
+  server of the App nor its pages took a `partial` graph as an end. That build has this defect; the correction and its tests
+  came after it. The run was cancelled in that state, so its last records are those of minute 106.
 
 The other runner lost its connection to GitHub, like the only one of [an earlier attempt](https://github.com/acaprino/daodan/actions/runs/51126674376).
 GitHub closed both jobs 47 minutes after they began. The second runner had not saved its records at minute 5, and the Python graph
 starts after minute 9: the loss points to the first minutes, before any Python step. Its cause is not known.
 
 Every container had a limit of 10 GB inside a WSL machine of 7.75 GB. The programs in it never used more than 4.4 GB,
-but one that needed more than the machine has would be stopped before its container's limit.
+but one that needed more than the machine has would be stopped before its container's limit. After that build a container
+gets [no more than the machine has](../module-runtime/README.md#result), with fewer CPUs.

@@ -28,6 +28,12 @@ The lexical search index `retrieval.sqlite` is not written by this step: the cal
 ([ADR](../../adr/2026-10-27-search-lexically-by-default-and-keep-embeddings-and-the-static-packet-optional.md)). A
 failed index leaves the snapshot usable: `mcp_service` emits `index_failed`.
 
+A line over 10,000 characters is indexed once, in the document of its file. The symbols on it keep their name, path
+and signature in the index, without that line as their text.
+
+**Example.** `web/vendor/chart.js` is a library squeezed into one line that holds 3,000 functions. Search for a word
+written inside it and you get the file. Search for the name of one of its functions and you get that function.
+
 ### Contract departures
 
 None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md#the-nine-steps).

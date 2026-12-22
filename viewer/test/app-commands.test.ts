@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import {
   argvOf, commandFacts, commandList, confirmBody, confirmedWords, draftErrors, draftOf, ENV_NONE, ENV_USER, envNameError,
   envOptionLabel, gradeOf, isReady, KINDS, lineOf, memoryField, NONE, offerNote, pickedCount, removeBody,
-  removedWords, resolveSlotEnv, runBody, runOff, runWords, setBody, setWords, sourceOf, titleOf, withMemory, workOf,
+  removedWords, resolveSlotEnv, runAsk, runBody, runOff, runWords, setBody, setWords, sourceOf, titleOf, withMemory, workOf,
 } from '../app/commands.ts';
 import type { AppState, Command, Plan, SlotVariables } from '../app/server.ts';
 
@@ -158,6 +158,19 @@ test('Yes requests all eligible commands and keeps the selected alternative', ()
   ] });
   assert.deepEqual([runWords(false), runWords(true)], [
     'Analisi avviata senza esecuzione dinamica.', 'Analisi dinamica avviata nel container, test inclusi.']);
+});
+
+test('once the commands ran, the list offers to run them again, with nothing left to skip', () => {
+  const after = (state: string, more: object = {}): Plan => ({ ...PLAN,
+    steps: PLAN.steps.map(step => (step.id === 'run_and_observe' ? { ...step, state, ...more } as typeof step : step)) });
+  for (const plan of [after('done'), after('failed', { cause: 'memoria' }), after('skipped')]) {
+    const ask = runAsk(plan, 3);
+    assert.deepEqual([ask.run, ask.skip], ['Esegui di nuovo (3)', false]);
+    assert.match(ask.text, /già eseguito/);
+  }
+  // Nothing ran: before the step, with it turned off, and where it says why no command started.
+  for (const plan of [PLAN, null, after('skipped', { requested: false }), after('skipped', { cause: 'nessun comando scelto' })])
+    assert.deepEqual([runAsk(plan, 3).run, runAsk(plan, 3).skip], ['Sì, esegui tutto (3)', true]);
 });
 
 test('the buttons wait for the analysis and for a list that follows a command', () => {

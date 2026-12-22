@@ -20,8 +20,9 @@ LINKS = ("Write the link rules of the project of run `{run}`: the machine applie
          "how the project reads and writes its state, calls and declares its routes, reaches its stores and binds "
          "user actions, then pass rules to `codebase_map_flows` to record them. Its answer is what they link: "
          "`routes` counts the calls of a route, the routes offered and the calls linked to one; `stores`; `gaps`, "
-         "each call or value no rule links, with its reason. A rule it refuses comes back with why. Correct your "
-         "rules on those leftovers and record them again, at most {rounds} times, then stop.\n\n"
+         "each call or value no rule links, with its reason; `unmet_rules`, each rule that matches nothing in the code "
+         "and so links nothing: correct it or drop it. A route the links already offer needs no rule. A rule it refuses "
+         "comes back with why. Correct your rules on those leftovers and record them again, at most {rounds} times, then stop.\n\n"
          "Known entry forms are already classified. Classify remaining forms with shape_offset and shape_answers; "
          "keep project route and store rules with rules. First numbered shapes: {shapes}\n\n"
          "The technologies of each build unit:\n{technologies}\n\nThe rule format:\n{format}")

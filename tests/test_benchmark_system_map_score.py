@@ -10,6 +10,10 @@ SCORE = Path(__file__).resolve().parents[1] / "tests/fixtures/benchmarks/system-
 spec = importlib.util.spec_from_file_location("system_map_score", SCORE)
 score = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(score)
+spec = importlib.util.spec_from_file_location(
+    "blind_score", SCORE.parents[4] / "benchmarks/blind-discovery/score_blind.py")
+blind = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(blind)
 
 EXPECTED = {"nodes": [{"name": "Paywall", "type": "schermata", "files": ["app/Paywall.tsx", "app/Plans.tsx"]},
                       {"name": "API acquisti", "type": "servizio o API", "files": ["api/checkout.py", "api/webhook.py"]},
@@ -209,6 +213,15 @@ class SystemScoreTests(unittest.TestCase):
         self.assertEqual(result["arrows"], {"proved": 10, "declared": 0, "refused": 0, "refused_share": 0.0})
         self.assertEqual(result["reach"], {"found": 7, "of": 7})
         self.assertEqual(result["services"], {"of": 1, "family": 1, "role": 1, "mode": 1})
+
+    def test_a_nested_function_is_the_one_the_reference_names_alone(self):
+        """In both scorers: Daodan writes `create_app.login`, the reference `login`; `create_app.other` is still another function."""
+        reference = {"nodes": [_node("Login page", "schermata", None, ["api/main.py::login", "api/main.py::Form.check"]),
+                               _node("Home page", "schermata", None, ["api/main.py::home"])], "flows": []}
+        nested = {"nodes": [_node("Sign in", "schermata", None, ["api/main.py::create_app.login", "api/main.py::Form.check"]),
+                            _node("Else", "schermata", None, ["api/main.py::create_app.other"])], "flows": []}
+        for scorer in (score, blind):
+            self.assertEqual(scorer.score_system(nested, reference, FILES)["nodes"]["missing"], ["Home page"])
 
     def test_a_node_that_names_one_file_of_a_part_reaches_the_part_without_finding_it(self):
         pointer = {"nodes": [{"name": "Shop site", "type": "schermata", "members": ["web/pages/cart.tsx"]},

@@ -596,7 +596,7 @@ try {
     await stage('Esecuzione').click();
     const exploring = stepPanel('Esecuzione');
     await exploring.waitFor();
-    // The commands found, by module: each slot arrives with its best one picked, and the button starts what is picked.
+    // The commands found, by module: each slot arrives with its best one picked, and the button runs again what is picked.
     const found = exploring.getByRole('region', { name: 'Comandi da eseguire', exact: true });
     await found.getByRole('region', { name: 'web', exact: true }).getByRole('radiogroup', { name: 'Avvio dell’app in web', exact: true })
       .getByRole('radio', { name: /^start\s*File del progetto: web\/package\.json#scripts\.start · porta 3000$/, checked: true }).waitFor();
@@ -607,8 +607,8 @@ try {
     await webCard.getByRole('group', { name: 'Profilo variabili: Avvio dell’app in web', exact: true })
       .getByRole('button', { name: 'CI', exact: true, pressed: true }).waitFor();
     await webCard.getByRole('combobox', { name: 'Variabile DATABASE_URL: Avvio dell’app in web', exact: true }).waitFor();
-    await button(found, 'Sì, esegui tutto (3)').waitFor();
-    await button(found, 'No, salta').waitFor();
+    await button(found, 'Esegui di nuovo (3)').waitFor();  // this analysis ran them: nothing is left to skip
+    assert.equal(await button(found, 'No, salta').count(), 0);
     await tasks.click();
     await button(activity, 'Comando: Esplorazione dell’app in web').click();
     const commands = page.getByRole('dialog', { name: 'Comandi del progetto', exact: true });

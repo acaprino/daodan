@@ -89,7 +89,8 @@ were not repeated.
 #### What the two runs lost
 
 Found on copies of the recorded runs, with no model. A second, independent replay of the runs confirmed points 1, 2 and
-4 on Bank of Anthos. None of the four is corrected yet.
+4 on Bank of Anthos. The first three are now corrected, the fourth is not: see
+[what the corrections change](#what-the-corrections-change).
 
 1. **A link rule that matches no call says nothing.** On Linkding the model wrote rules for the ORM's writes with `|`
    between whole callees (`*.*.update|*.*.delete`). Daodan splits a callee at its dots first, so the rule matched no
@@ -107,14 +108,34 @@ Found on copies of the recorded runs, with no model. A second, independent repla
    of Anthos only 6 of the 67 entry functions reach a write, and 8 if all four stores were linked: correcting the first
    three points does not raise the flows.
 
+<a id="what-the-corrections-change"></a>**What the corrections change.** The recorded rules, applied again to the same
+two preparations with no model (`replay_rules.py`, with the handoff unpacked in `/work`). The two maps were not drawn again, so nothing here says how a map would score.
+
+| | Bank of Anthos, before | after | Linkding, before | after |
+| --- | --- | --- | --- | --- |
+| Entries, on 67 and 101 functions | 106 | 67 | 155 | 126 |
+| Rules the answer gives back as matching nothing | not said | 10 of 22 | not said | 5 of 6 |
+| Places that write a store | 2 | 4 | 0 | 0, and 23 with one rule for each callee |
+| Entry functions that reach a write | 6 | 8 | 0 | 0, and 9 with one rule for each callee |
+
+On Linkding the gain depends on the model: it now reads which rules were lost and has to write them again. Of the 10
+rules of Bank of Anthos, 6 are for `GetMapping` and `PostMapping`, annotations no spelling can match: the answer
+says «correct it or drop it». The entries left over on Linkding are functions with more than one entry, mostly
+one view that answers `GET` and `POST`.
+
+The score had a defect too. Daodan names a function written inside another `create_app.login`, the reference writes
+`login`, and the two did not meet. Scored again, the recorded map of Bank of Anthos has **12 nodes of 47** in place of
+11, with a precision of 13 of 20 (0.65). The Docker run has 10 in place of 9, run 9 stays at 12 and Linkding at 0. The
+tables of this page and the result files keep the scores of their day.
+
 The score adds a limit of its own. A perfect set of such paths, beside perfect parts, scores 0 of 26 on both projects,
 and the reference scored against itself gets 18 of 26 on Bank of Anthos and 13 of 26 on Linkding, because its flows
 omit the return arrows. No good flow was missed for this: the best one recorded on Bank of Anthos covers half of a
 reference flow.
 
 **Example.** A bookmarks project saves with `bookmark.save()`. The model writes the rule `*.create|*.save`, which
-Daodan reads as a callee of three parts, so nothing matches. The person sees «no entry can be followed to a store» and
-not the rule that was lost.
+Daodan reads as a callee of three parts, so nothing matches. The answer now gives the rule back in `unmet_rules`, and
+the model can write it as `*.create|save`. The person still sees only «no entry can be followed to a store».
 
 **Example.** A person signs in and gets a session cookie. The reference records that journey. Daodan accepts only paths
 that end in a write to a store, so it refuses this one whatever the model answers.

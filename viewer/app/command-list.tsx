@@ -6,7 +6,7 @@ import {
 } from '@acaprino/sigrid/primitives';
 import { Empty, FormField, Note, SettingRow } from '@acaprino/sigrid/components';
 import {
-  commandList, ENV_USER, envNameError, FEW_PICKS, memoryField, NONE, offerNote, pickedCount, runOff,
+  commandList, ENV_USER, envNameError, FEW_PICKS, memoryField, NONE, offerNote, pickedCount, runAsk, runOff,
 } from './commands.ts';
 import type { EnvDraft, Slot } from './commands.ts';
 import { planSteps } from './plan.ts';
@@ -115,7 +115,7 @@ export function CommandsResult() {
   const s = useModel();
   const groups = commandList(s.server?.run?.plan, s.commandPicks, s.envDrafts), busy = s.commandBusy, off = runOff(s.server);
   const step = planSteps(s).find(row => row.id === STEP), offer = offerNote(s.server);
-  const why = off ? WHY : undefined, picked = pickedCount(groups);
+  const why = off ? WHY : undefined, ask = runAsk(s.server?.run?.plan, pickedCount(groups));
   const memory = memoryField(s.server?.run?.plan, s.memoryDraft), sending = busy === 'run' || busy === 'skip';
   return <>
     {step?.why && step.status === 'skipped' && <Note tone="info" announce={false} title="Nessun comando è stato eseguito.">
@@ -123,12 +123,12 @@ export function CommandsResult() {
     {offer && <Note tone={offer.tone} announce={false} title={offer.title}><Text pre data-selectable="">{offer.text}</Text></Note>}
     <Section title="Comandi da eseguire" level={3} icon={<Icon name="terminal" />} gap="lg">
       <Split>
-        <Text variant="soft">Eseguire l’analisi dinamica? Daodan esegue nel container tutti i test e gli avvii disponibili. Le proposte richiedono la tua approvazione.</Text>
+        <Text variant="soft">{ask.text}</Text>
         <Cluster>
-          <Button variant="ghost" loading={busy === 'skip'} disabled={busy !== '' || off !== ''} aria-describedby={why}
-            onAction={() => model.runCommands(false)}>No, salta</Button>
+          {ask.skip && <Button variant="ghost" loading={busy === 'skip'} disabled={busy !== '' || off !== ''} aria-describedby={why}
+            onAction={() => model.runCommands(false)}>No, salta</Button>}
           <Button variant="outline" loading={busy === 'run'} disabled={busy !== '' || off !== ''} aria-describedby={why}
-            onAction={() => model.runCommands(true)}><Icon name="play" />Sì, esegui tutto ({picked})</Button>
+            onAction={() => model.runCommands(true)}><Icon name="play" />{ask.run}</Button>
         </Cluster>
       </Split>
       {off && <Text id={WHY} variant="note">{off}</Text>}

@@ -64,18 +64,35 @@ def _meminfo(text: str) -> dict[str, int]:
 def _engine_spare() -> int:
     """Bytes Windows gave the WSL 2 machine of this analysis's engine that the machine does not use: the files it
     caches and, for seconds, what was just freed. Windows counts them as used, and a container gets them at once. 0
-    where the engine is not running, since asking would start the machine, or where it does not answer."""
+    where `_engine_machine` has no answer."""
+    machine = _engine_machine()
+    if machine is None:
+        return 0
+    cached = machine["MemAvailable"] - machine["MemFree"]
+    given = _wsl_machine() - (machine["MemTotal"] - machine["MemAvailable"])
+    return max(0, cached, given)
+
+
+def engine_room() -> int | None:
+    """Bytes the WSL 2 machine of this analysis's engine can still give its containers: by default it has half of the
+    PC's memory, so it can have less than `free_memory`. None on Linux, where the engine has the host's memory, and
+    where `_engine_machine` has no answer."""
+    machine = _engine_machine() if os.name == "nt" else None
+    return machine and machine["MemAvailable"]
+
+
+def _engine_machine() -> dict[str, int] | None:
+    """`/proc/meminfo` of the WSL 2 machine of this analysis's engine. None where the engine is not running, since
+    asking would start the machine, or where it does not answer."""
     from daodan.core import container, node_preparation
     if not node_preparation.engine_running():
-        return 0
+        return None
     try:
         answer = container.wsl(*container.distro_argv()[1:], "cat", "/proc/meminfo", timeout=10)
         machine = _meminfo(answer.stdout.decode("ascii"))
-        cached = machine["MemAvailable"] - machine["MemFree"]
-        given = _wsl_machine() - (machine["MemTotal"] - machine["MemAvailable"])
-        return max(0, cached, given)
+        return {key: machine[key] for key in ("MemTotal", "MemFree", "MemAvailable")}
     except (container.Gap, OSError, subprocess.TimeoutExpired, ValueError, KeyError):
-        return 0
+        return None
 
 
 def _wsl_machine() -> int:
