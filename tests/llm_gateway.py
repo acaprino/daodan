@@ -41,7 +41,7 @@ KEY_ENV = "JANURA_LLM_API_KEY"
 LIVE_FLAG_ENV = "DAODAN_LIVE_LLM"
 MODAL_SECRET_NAME = "daodan-llm"
 MUKADE_REPO = "acaprino/mukade"
-MUKADE_TAG = "v0.1.19"  # `MUKADE_VERSION` of `daodan/core/engines.py`
+MUKADE_TAG = "v0.1.22"  # `MUKADE_VERSION` of `daodan/core/engines.py`
 
 _MIN_CONTEXT_WINDOW = 1024
 _MAX_CONTEXT_WINDOW = 100_000_000

@@ -259,6 +259,41 @@ def test_only_standalone_named_nx_projects_are_static(tmp_path):
         "nx", "lerna", "angular-workspace"}
 
 
+@pytest.mark.parametrize("lock,name", [
+    ({"packages": {"node_modules/tool": {"resolved": "git+ssh://git@github.com/acme/tool.git#01"},
+                   "node_modules/x": {"resolved": "https://registry.npmjs.org/x/-/x-1.0.0.tgz"}}}, "package-lock.json"),
+    ({"dependencies": {"x": {"resolved": "http://registry.npmjs.org/x/-/x-1.0.0.tgz", "dependencies": {
+        "tool": {"version": "git+ssh://git@github.com:acme/tool.git#01"}}}}}, "package-lock.json"),
+    ({"packages": {"/tool/1.0.0_x@1.0.0": {"resolution": {"tarball": "ssh://github.com/tool.tgz"}},
+                   "/x/1.0.0": {"resolution": {"integrity": "sha512-x"}}}}, "pnpm-lock.yaml"),
+], ids=["npm", "npm-1", "pnpm-5"])
+def test_a_git_dependency_says_nothing_of_the_other_packages(tmp_path, lock, name):
+    """The manifest writes GitHub's address in one way and the lock in another: neither is a registry of the folder."""
+    package = {"dependencies": {"tool": "git+https://github.com/acme/tool.git", "x": "^1", "near": "~/near", "old": "~2.1.0"}}
+    manifest = _project(tmp_path, {"package.json": json.dumps(package), name: json.dumps(lock)})
+    [row] = premap.write(manifest, sources=(premap.npm_lock,))["node_declarations"]
+    assert row["package_origins"].pop("tool") == "ssh://github.com" and row["package_origins"].pop("near") == "file:"
+    assert not row["package_origins"] or [*row["package_origins"]] == ["*"] and "registry.npmjs.org" in row["package_origins"]["*"]
+    assert "https://github.com" in row["registries"]
+
+
+def test_yarn_s_locks_give_each_package_the_host_it_is_taken_from(tmp_path):
+    """Yarn's own parser is in the image: a stand-in of its version reads the entries as JSON."""
+    parsers = tmp_path / "parsers"
+    parsers.mkdir()
+    (parsers / "package.json").write_text(json.dumps({"version": premap.renovate.YARN_PARSERS, "main": "index.js"}))
+    (parsers / "index.js").write_text("exports.parseSyml = JSON.parse;")
+    (tmp_path / "read.cjs").write_text(premap.renovate.YARN_READ)
+    (tmp_path / "yarn.lock").write_text(json.dumps({
+        "x@^1.0.0": {"resolved": "https://user:token@npm.example/x/-/x-1.0.0.tgz#ab"},
+        "@acme/ui@npm:^1.0.0": {"resolution": "@acme/ui@npm:1.0.0::__archiveUrl=https%3A%2F%2Fnpm.corp.example%2Fui.tgz"},
+        "tool@git@git.example:acme/tool.git": {"resolution": "tool@git@git.example:acme/tool.git#commit=01"},
+        "y@npm:^1.0.0": {"resolution": "y@npm:1.0.0"}, "near@file:../near": {"resolution": "near@file:../near"}}))
+    done = subprocess.run(["node", "read.cjs", str(parsers), "yarn.lock"], cwd=tmp_path, capture_output=True, text=True)
+    assert json.loads(done.stdout)["yarn.lock"]["origins"] == [
+        ["x", "https://npm.example"], ["@acme/ui", "https://npm.corp.example"], ["tool", "ssh://git.example"]], done.stderr
+
+
 def test_yarn_origins_are_joined_with_configuration_only_from_the_parser_answer(tmp_path):
     manifest = _project(tmp_path, {
         "package.json": "{}",

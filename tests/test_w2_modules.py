@@ -67,17 +67,19 @@ def test_workspace_lock_selections_keep_the_requesting_modules(tmp_path):
 
 
 def test_lock_gaps_withhold_private_values_and_report_missing_versions():
-    result = premap.npm_lock.locked({
+    packages = {
         "node_modules/private": {"version": "2.0.0", "resolved": "https://name:secret@corp.invalid/x.tgz"},
         "node_modules/incomplete": {},
         "node_modules/internal": {"link": True, "resolved": "apps/a"},
         "node_modules/outer/node_modules/nested": {"version": "1.0.0"},
-    }, "package-lock.json")
-    assert result["ignored_lock_entries"] == 2
-    assert result["lock_gaps"] == {"non_public_source": 1, "missing_identity_or_version": 1}
+    }
+    result = premap.npm_lock.locked(packages, "package-lock.json")
+    assert (result["ignored_lock_entries"], result["lock_gaps"]) == (1, {"missing_identity_or_version": 1})
     assert "secret" not in str(result) and "corp.invalid" not in str(result)
-    [transitive] = result["locked"]
-    assert "declared_in" not in transitive
+    private, transitive = result["locked"]
+    assert private["name"] == "private" and "declared_in" not in transitive
+    before = premap.npm_lock.locked(packages, "package-lock.json", public_only=True)
+    assert "locked" not in before and before["lock_gaps"] == {"non_public_source": 1}
 
 
 def test_technical_parent_keeps_its_own_code_and_only_direct_members(tmp_path):

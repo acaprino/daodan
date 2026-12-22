@@ -80,6 +80,19 @@ def test_the_lock_names_the_packages_pypi_does_not_give_and_pypi_for_the_others(
                                        "near": "file:", "tool": "https://example.org"}
 
 
+def test_a_linked_lock_keeps_the_graphs_and_says_that_its_sources_are_not_known(tmp_path):
+    root = tmp_path / "proj"
+    (root / "b").mkdir(parents=True)
+    (root / "b/poetry.lock").symlink_to("../a/poetry.lock")
+    manifest = project(tmp_path, {"a/pyproject.toml": PYPROJECT, "a/poetry.lock": LOCK, "b/pyproject.toml": PYPROJECT})
+    record = premap.write(manifest, sources=(poetry,), runner=lambda commands, **_: [
+        {"returncode": 0, "stdout": json.dumps(SHOWN[c["argv"][-1]]), "stderr": "", "root": "/work"} for c in commands])
+    assert [graph["path"] for graph in record["package_graphs"]] == ["a/poetry.lock", "b/poetry.lock"]
+    assert [unit["root"] for unit in record["units"]] == ["a"]
+    [gap] = [gap for gap in record["gaps"] if gap["path"] == "b/poetry.lock"]
+    assert gap["kind"] == "model_partial" and str(tmp_path) not in json.dumps(gap)
+
+
 def test_a_show_that_fails_is_a_model_failed_gap_naming_poetry_s_words(tmp_path):
     manifest = project(tmp_path, {"pyproject.toml": PYPROJECT, "poetry.lock": LOCK})
     record = premap.write(manifest, sources=(poetry,), runner=lambda commands, **_: [

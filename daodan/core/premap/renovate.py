@@ -95,7 +95,7 @@ CACHE_KEYS = (
     "npm-registry-aliases-v3",
     "ci-prerequisites-v9",
     "workflow-triggers-v4",
-    "yarn-origins-v2",
+    "yarn-origins-v3",
     "package-roles-v1",
     "package-tables-v1",
     "renovate-ended-v1",
@@ -186,9 +186,10 @@ YARN_READ = ("const [dir, ...locks] = process.argv.slice(2); const fs = require(
              ".filter(d => ['file:', 'link:', 'portal:'].some(p => range(d).startsWith(p)));\n"
              "  const origins = new Map();\n"
              "  for (const [key, entry] of Object.entries(entries)) {\n"
-             "    const value = entry?.resolved || (entry?.resolution && range(entry.resolution));\n"
-             "    if (!value || !URL.canParse(value)) continue;\n"
-             "    const url = new URL(value);\n"
+             "    const said = entry?.resolved || (entry?.resolution && range(entry.resolution)) || '';\n"
+             "    const value = new URLSearchParams(said.split('::')[1]).get('__archiveUrl') || said;\n"
+             "    const url = URL.canParse(value) ? new URL(value) :"
+             " {protocol: 'ssh:', host: value.split('@')[1]?.split(':')[0]}; // Git's user@host:path\n"
              "    const pair = [name(key), url.protocol + '//' + url.host];\n"
              "    if (url.host) origins.set(pair.join(' '), pair);\n"
              "  }\n"
@@ -294,7 +295,7 @@ def _yarn_refused(result: dict, declarations: list[dict] | None = None) -> list[
     parameter names (a query string, Yarn's `structUtils.makeRange`); a failed read is a `model_failed` gap."""
     from urllib.parse import parse_qs
     from daodan.core import preparation
-    from daodan.core.premap.origins import origin, stated
+    from daodan.core.premap.origins import origin, stated, whole
     if result["returncode"] != 0:
         return [{"kind": "model_failed", "path": ".",
                  "detail": "Yarn could not parse yarn.lock. Check its syntax and retry in the container."}]
@@ -302,7 +303,8 @@ def _yarn_refused(result: dict, declarations: list[dict] | None = None) -> list[
     for lock, answer in json.loads(result["stdout"]).items():
         folder = posixpath.dirname(lock) or "."
         if declarations is not None and answer["origins"]:
-            declarations.append({"root": folder, **stated("npm", [(name, origin(url)) for name, url in answer["origins"]])})
+            declarations.append({"root": folder, **stated("npm", whole(
+                "npm", [(name, origin(url)) for name, url in answer["origins"]]))})
         for descriptor in answer["descriptors"]:
             path, _, params = descriptor[descriptor.index("@", 1) + 1:].partition(":")[2].partition("::")
             locator = (parse_qs(params).get("locator") or [""])[0]

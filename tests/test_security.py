@@ -89,10 +89,11 @@ def test_minimum_product_recorded_selection(local, eco, name, affected, fixed, a
     if case == "private":
         # The only declared source is private. A coincident public name and release prove no identity.
         origins = ["https://packages.example.invalid"]
+        stated = {"registries": origins, "package_origins": {"*": origins[0]}}
         if eco == "npm":
-            facts["node_declarations"] = [{"root": ".", "registries": origins}]
+            facts["node_declarations"] = [{"root": ".", **stated}]
         else:
-            unit["registries"] = origins
+            unit.update(stated)
 
     report = scan.report(None if case == "no-catalog" else local, stack, facts)
     component, = report["components"]
@@ -146,10 +147,11 @@ def test_one_release_from_two_sources_is_checked_only_where_it_is_the_public_one
     ({"web": {"package_origins": {"*": PRIVATE, "@scope/example": "https://registry.npmjs.org"}}}, None),
     ({"web": {"package_origins": {"@scope/example": "file:"}}}, "file:"),
     ({"web": {"registries": ["https://registry.npmjs.org", "https://registry.yarnpkg.com"]}}, None),
-    ({"web": {"registries": ["https://registry.npmjs.org", "https://user:token@npm.example.invalid/x"]}},
-     "https://npm.example.invalid"),  # a source it does not attribute: any package can come from it
+    ({"web": {"registries": ["https://registry.npmjs.org", PRIVATE]}}, None),  # the source of no package: an explicit index
     ({".": {"package_origins": {"*": PRIVATE}}}, PRIVATE),  # the workspace's
-    ({".": {"registries": [PRIVATE]}, "web": {"package_origins": {"*": "https://registry.npmjs.org"}}}, None),
+    ({"web": {"package_origins": {"*": PRIVATE, "@scope/": "https://registry.npmjs.org"}}}, None),
+    ({"web": {"package_origins": {"*": PRIVATE, "@scope/example": "http://registry.npmjs.org"}}}, None),
+    ({".": {"package_origins": {"*": PRIVATE}}, "web": {"package_origins": {"*": "https://registry.npmjs.org"}}}, None),
     ({"tool": {"package_origins": {"*": PRIVATE}}}, None),  # a folder beside it
 ])
 def test_the_nearest_folder_that_states_a_source_decides(local, stated, origin):
@@ -161,6 +163,46 @@ def test_the_nearest_folder_that_states_a_source_decides(local, stated, origin):
     assert component["state"] == ("unsupported_source" if origin else "checked")
     assert len(report["findings"]) == (origin is None)
     assert "token" not in json.dumps(report)
+
+
+def test_the_scope_of_an_alias_does_not_say_where_the_package_it_names_comes_from(local):
+    tree = {"root": ".", "observed_at": 1, "installed": [{"name": "@scope/example", "alias": "@acme/example",
+                                                          "version": "2.1.0", "direct": True, "location": "x"}]}
+    facts = {"node_installations": [tree], "node_declarations": [{"root": ".", "package_origins": {"@acme/": PRIVATE}}]}
+    [component] = scan.report(local, {"modules": []}, facts)["components"]
+    assert component["state"] == "checked"
+
+
+def test_each_member_of_a_shared_lock_states_its_own_origins(local):
+    graph = {"ecosystem": "crates", "path": "Cargo.lock", "nodes": [
+        {"name": root, "version": "1", "manifest": f"{root}/Cargo.toml", "dependencies": [{"to": 2}]}
+        for root in ("app", "core")] + [{"name": "widget", "version": "1.9.9", "dependencies": []}]}
+    unit = {"kind": "cargo-crate", "root": "core", "package_origins": {"widget": PRIVATE}}
+    rows = scan.report(local, {"modules": []}, {"package_graphs": [graph], "units": [unit]})["components"]
+    assert {site["declared_in"]: row["state"] for row in rows for site in row["evidence"]} == {
+        "app/Cargo.toml": "checked", "core/Cargo.toml": "unsupported_source"}
+
+
+PYPI = "https://pypi.org"
+
+
+@pytest.mark.parametrize("stated,private", [
+    ({".": {"*": PYPI, "-r": PRIVATE}}, {"our-lib", "loose"}),  # a lock, beside a requirements file with its own index
+    ({".": {"*": PRIVATE, "-r": PYPI}}, {"six", "loose"}),
+    ({"svc": {"*": PRIVATE}}, {"our-lib", "loose"}),  # a project that the environment of the folder above installs
+    ({".": {"-r": PYPI}, "svc": {"six": PRIVATE}}, {"six"}),  # its lock names a package that the root declares too
+])
+def test_an_installed_python_package_comes_from_where_the_file_that_selects_it_takes_it(local, stated, private):
+    selecting = "svc/pyproject.toml" if "svc" in stated else "requirements.txt"
+    facts = {"units": [{"kind": "python-project", "root": root, "package_origins": rows} for root, rows in stated.items()],
+             "packages": [{"ecosystem": "pypi", "name": "our-lib", "version": "==1.9", "declared_in": selecting},
+                          {"ecosystem": "pypi", "name": "six", "version": "==1.0", "declared_in": "pyproject.toml"}]}
+    environment = {"source": "index", "packages": {".": {"our-lib": "1.9", "six": "1.0", "loose": "1.0"}}}
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr("daodan.core.technologies.python_environments", lambda _: {selecting: ".", "pyproject.toml": "."})
+        report = scan.report(local, {"modules": []}, facts, environment)
+    assert {row["name"] for row in report["components"] if row["state"] == "unsupported_source"} == private
+    assert bool(report["findings"]) == ("our-lib" not in private)
 
 
 def test_a_request_or_a_tag_for_another_registry_gets_no_public_candidate(local):
@@ -322,8 +364,9 @@ def test_offline_pipeline_and_cached_modules_recheck_the_feed(local, prefix, tmp
     [release] = data["releases"]
     assert release["eol"] and release["latest"] == "2.1.1" and release["newer"]
     assert finding["malware"] and finding["evidence"][0]["path"] == prefix + "package-lock.json"
-    assert "private.example" not in path.read_text() and "token@" not in path.read_text()
-    assert data["gaps"]["ignored_lock_entries"] == 1
+    assert "token" not in path.read_text() and "x.tgz" not in path.read_text()
+    [private] = [row for row in data["coverage_gaps"] if row["kind"] == "unsupported_source"]
+    assert (private["name"], private["version"], private["origin"]) == ("private", "1.2.3", "https://private.example")
     assert cli.main(["scan", str(manifest)]) == 1
     _update(local, {"npm": _zip(_record("npm", "MAL-b", "other", versions=["1.0.0"]))})
     again = pipeline.run(manifest, discovery_only=True, fast_scan=True)
