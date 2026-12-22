@@ -298,9 +298,43 @@ def test_pip_compile_is_recognized_only_in_a_header_comment():
 
 
 def test_a_lock_compiled_from_a_file_of_another_folder_stays_with_its_own_service(tmp_path):
-    record = _scan(tmp_path, {"requirements/api.in": "flask\n", "requirements/dev.txt": "attrs\n",
-                              "services/api/requirements.txt": "# pip-compile requirements/api.in\nflask==3.1.0\n"})
-    assert {unit["root"] for unit in record["units"]} == {".", "services/api"}
+    record = _scan(tmp_path, {
+        "requirements/api.in": "-e ../../lib\n", "requirements/dev.txt": "attrs\n",
+        "services/api/requirements.txt": "#    uv pip compile ../../requirements/api.in\n-e ../../lib\n",
+        "lib/setup.py": "from setuptools import setup\nsetup(name='lib')\n"})
+    assert {unit["root"]: unit.get("depends_on") or [] for unit in record["units"]} == {
+        ".": [], "services/api": ["lib"], "lib": []}
+
+
+@pytest.mark.parametrize("files,unread", [
+    ({"deps/app.in": "-e ./lib\n", "deps/README.md": "x\n"}, []), ({}, ["requirements.txt"]),
+    ({"deps/app.in": "-e ./lib\n"}, ["requirements.txt"]),
+    ({"deps/app.in": "-e ./lib\n", "deps/README.md": "x\n", "requirements.txt":  # the path of the machine that compiled it
+      "#    pip-compile deps/app.in\n-e file:///home/someone/app/lib\n"}, []),
+], ids=["read", "missing", "alone in its folder", "compiled elsewhere"])
+def test_a_compiled_file_keeps_its_local_project_wherever_its_source_stands(tmp_path, files, unread):
+    record = _scan(tmp_path, {"requirements.txt": "#    uv pip compile deps/app.in -o requirements.txt\n-e ./lib\n",
+                              "lib/setup.py": "from setuptools import setup\nsetup(name='lib')\n", **files})
+    assert {unit["root"]: unit.get("depends_on") or [] for unit in record["units"]} == {".": ["lib"], "lib": []}
+    assert [gap["path"] for gap in record["gaps"] if gap.get("cause") == "source not read"] == unread
+    assert not [gap for gap in record["gaps"] if "/lib" in gap["detail"]]
+
+
+@pytest.mark.parametrize("lock", ["uv.lock", "poetry.lock"])
+def test_a_lock_that_is_a_link_or_cannot_be_read_is_a_gap_without_the_path_of_the_machine(tmp_path, monkeypatch, lock):
+    (tmp_path / "project").mkdir()
+    (tmp_path / lock).write_text("version = 1\n", encoding="utf-8")
+    (tmp_path / "project" / lock).symlink_to(tmp_path / lock)
+    files = {"pyproject.toml": '[project]\nname = "app"\n'}
+    causes = [[gap["cause"] for gap in _scan(tmp_path, files)["gaps"] if gap["path"] == lock]]
+
+    def refuse(context, rel):
+        raise PermissionError(13, "Permission denied", str(context.root / rel))
+
+    monkeypatch.setattr(premap.python_build, "disk_text", refuse)
+    record = _scan(tmp_path, files)
+    causes.append([gap["cause"] for gap in record["gaps"] if gap["path"] == lock])
+    assert causes == [[f"{lock} is a link"], ["PermissionError"]] and str(tmp_path) not in str(record["gaps"])
 
 
 def test_setup_vcs_sources_must_be_passed_to_setup():

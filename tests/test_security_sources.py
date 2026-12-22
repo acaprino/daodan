@@ -77,6 +77,12 @@ def uv_lock(origin, our_lib=None):
     # The command names its files from the folder where it ran.
     ({"requirements/deps.in": f"{INDEX}our-lib\n", "requirements/base.txt": "#    pip-compile --no-emit-index-url "
       "--output-file=requirements/base.txt requirements/deps.in\nour-lib==1.9\n"}, ".", "main.py", CORP),
+    ({"requirements/deps.in": f"{INDEX}our-lib\n", "requirements/dev.txt": "x\n", "requirements.txt":  # typed on Windows
+      "#    pip-compile --no-emit-index-url 'requirements\\deps.in'\nour-lib==1.9\n    # via x\n"}, ".", "main.py", CORP),
+    # Two services share one of its files, and only the other one sets an index.
+    ({"shared/requirements.in": "x\n", "shared/README.md": "x\n", "api/requirements.txt": "#    uv pip compile shared/requirements.in\n"
+      "our-lib==1.9\n    # via x\n", "ml/requirements.in": f"{INDEX}torch\n", "ml/requirements.txt":
+      "#    uv pip compile shared/requirements.in ml/requirements.in\ntorch==2\n"}, "api", "api/main.py", None),
     # Poetry's PyPI has no URL, and a supplemental source gives only what no other has.
     ({"pyproject.toml": f'{POETRY}our-lib={{version="1.9", source="PyPI"}}\n[[tool.poetry.source]]\nname="corp"\n'
       f'url="{CORP}/simple"\n[[tool.poetry.source]]\nname="PyPI"\npriority="explicit"\n'}, ".", "main.py", None),
@@ -107,9 +113,9 @@ def uv_lock(origin, our_lib=None):
     ({"C#/requirements.txt": f"{INDEX}our-lib==1.9\n"}, ".", "C#/main.py", CORP),
     ({"pyproject.toml": f'{PROJECT}[[tool.pdm.source]]\nname="corp"\nurl="{CORP}/simple"\n'}, ".", "main.py", CORP),
 ], ids=["shared file", "included file", "constraints", "constraint URL", "compiled file", "uv compiled file",
-        "compiled from the root", "poetry PyPI", "poetry supplemental", "poetry lock", "poetry private lock", "nested service",
-        "development file", "docs", "tools", "group", "folder", "unreadable lock", "index and lock",
-        "index and unreadable lock", "script", "hash folder", "pdm"])
+        "compiled from the root", "compiled on Windows", "compiled with others", "poetry PyPI", "poetry supplemental",
+        "poetry lock", "poetry private lock", "nested service", "development file", "docs", "tools", "group", "folder",
+        "unreadable lock", "index and lock", "index and unreadable lock", "script", "hash folder", "pdm"])
 def test_a_python_package_comes_from_the_run_or_the_lock_that_selects_it(
         database, tmp_path, files, root, importing, origin):
     manifest, facts = record(tmp_path, {importing: "import our_lib\n", **files}, (module_graph, python_build, requirements))
@@ -163,6 +169,9 @@ def deep_lock(depth=1200):
      "https://github.com"),
     ({"web/package.json": PACKAGE, "web/package-lock.json": {"lockfileVersion": 1, "dependencies": {
         "x": {"version": "1.0.0", "resolved": f"{NPM}/x.tgz"}, NAME: {"version": "2.0.0"}}}}, {}, None),
+    ({"web/package.json": {"dependencies": {"pretty": f"npm:{NAME}@^2.1.0"}}, "web/package-lock.json": {
+        "lockfileVersion": 1, "dependencies": {"x": {"version": "1.0.0", "resolved": f"{NPM}/x.tgz"},
+                                               "pretty": {"version": f"npm:{NAME}@2.1.0"}}}}, {}, None),
     # Without an address in the lock npm asks the registry of the settings. A bundled package has none.
     ({"web/package.json": PACKAGE, "web/package-lock.json": package_lock(None, **{
         "node_modules/x": {"version": "1.0.0", "resolved": f"{NPM}/x.tgz"}})}, {"web": [["@scope/", CORP]]}, CORP),
@@ -184,7 +193,7 @@ def deep_lock(depth=1200):
     ({"web/package.json": PACKAGE, "bad/package.json": {}, "bad/package-lock.json": deep_lock()}, {}, None),
 ], ids=["member", "yarn beside npmrc", "yarn variable", "yarn private variable", "pnpm workspace", "pnpm default",
         "pnpm folder", "bun git", "bun github", "bun folder", "fork", "npm 6 github", "npm 6 no address",
-        "no address", "bundled", "npm 6 bundled", "yarn above", "pnpm root", "pnpm 7 address", "lock name", "deep lock"])
+        "npm 6 alias", "no address", "bundled", "npm 6 bundled", "yarn above", "pnpm root", "pnpm 7 address", "lock name", "deep lock"])
 def test_an_npm_package_comes_from_where_its_lock_or_its_settings_take_it(database, tmp_path, files, npmrc, origin):
     def replay(commands, **_):
         return [{"returncode": 0, "stderr": "", "stdout": json.dumps(npmrc[command["cwd"]])}
@@ -194,7 +203,8 @@ def test_an_npm_package_comes_from_where_its_lock_or_its_settings_take_it(databa
     settings = {f"{folder}/.npmrc": "# read in the container\n" for folder in npmrc}
     _, facts = record(tmp_path, {"web/index.js": f"import '{NAME}'\n", **files, **settings}, (npm_lock, npm), replay)
     facts["node_installations"] = [{"root": "web", "observed_at": 1, "installed": [
-        {"name": NAME, "version": "2.1.0", "direct": True, "location": f"node_modules/{NAME}"}]}]
+        {"name": NAME, "version": "2.1.0", "direct": True, "location": f"node_modules/{NAME}",
+         **({"alias": "pretty"} if "pretty" in str(files) else {})}]}]
     reference = {"manager": "npm", "package": NAME, "version": "2.1.0", "path": "web/index.js", "source": "scip-typescript",
                  "language": "javascript"}
     assert origins_of(database, NAME, facts, references=[reference]) == {origin}
@@ -225,6 +235,51 @@ def test_a_dependency_of_a_dependency_is_judged_by_the_project_that_installs_it(
     report = scan.report(database, {"modules": []}, facts, references=[reference])
     seen = {site["kind"]: row.get("origin") for row in report["components"] for site in row["evidence"]}
     assert (seen["installed"], seen["referenced"]) == (origin, origin)
+
+
+def tree(root, *locations):
+    return {"root": root, "observed_at": 1, "partial": not locations, "installed": [
+        {"name": "ms", "version": "2.1.3", "direct": True, "location": f"{location}/ms"} for location in locations]}
+
+
+@pytest.mark.parametrize("trees,members", [
+    ([tree("web")], ["web"]),  # the restore failed, or web asks only for private packages
+    ([tree("web", "web/node_modules")], ["web"]),  # Yarn's nohoist, npm's nested strategy
+    ([tree("web")], None),  # no manager stated the workspace
+    ([tree("web", "web/node_modules", "node_modules"), tree("web/e2e", "web/node_modules")], None),
+], ids=["not installed", "own folder", "unknown", "member in a member"])
+def test_a_member_of_a_workspace_has_the_origins_of_its_root(database, tmp_path, trees, members):
+    _, facts = record(tmp_path, {
+        "package.json": {"workspaces": ["web"]}, "package-lock.json": package_lock(f"{CORP}/x.tgz"),
+        "web/package.json": PACKAGE, "web/e2e/package.json": PACKAGE, "web/index.js": f"import '{NAME}'\n"}, (npm_lock,))
+    facts["workspace"] = [{"tool": "yarn", "root": ".", "members": members}] if members else []
+    for facts["node_installations"] in (trees, trees[::-1]):
+        assert origins_of(database, NAME, facts, references=[
+            {"manager": "npm", "package": NAME, "version": "2.1.0", "path": "web/index.js", "source": "scip-typescript",
+             "language": "javascript"}]) == {CORP}
+
+
+MS = f"lockfileVersion: '9.0'\npackages:\n  'ms@2.1.3':\n    resolution: {{tarball: '{NPM}/ms.tgz'}}\n"
+HELD = f"  '{NAME}@2.1.0':\n    resolution: {{tarball: '{CORP}/x.tgz'}}\n"
+
+
+@pytest.mark.parametrize("files,origin", [
+    ({"package-lock.json": package_lock(f"{CORP}/x.tgz"), "web/pnpm-lock.yaml": MS}, CORP),
+    ({"package-lock.json": package_lock(f"{NPM}/x.tgz"), "web/pnpm-lock.yaml": MS + HELD}, CORP),
+    ({"web/.yarnrc.yml": f'npmRegistryServer: "{CORP}"\n'}, None),
+], ids=["above", "in its lock", "settings"])
+def test_an_import_that_its_project_does_not_have_is_the_package_node_finds_above(database, tmp_path, files, origin):
+    _, facts = record(tmp_path, {
+        "package.json": CONSUMER, "web/package.json": {"dependencies": {"ms": "^2"}}, "web/index.js": f"import '{NAME}'\n",
+        **files}, (npm_lock,))
+    facts["node_installations"] = [tree(".", "node_modules"), tree("web", "web/node_modules")]
+    facts["node_installations"][0]["installed"].append(
+        {"name": NAME, "version": "2.1.0", "direct": False, "location": f"node_modules/{NAME}"})
+    reference = {"manager": "npm", "package": NAME, "version": "2.1.0", "path": "web/index.js", "source": "scip-typescript",
+                 "language": "javascript"}
+    [seen] = [row.get("origin") for row in scan.report(database, {"modules": []}, facts, references=[reference])["components"]
+              for site in row["evidence"] if site["kind"] == "referenced"]
+    assert seen == origin
 
 
 CRATES = "registry+https://github.com/rust-lang/crates.io-index"

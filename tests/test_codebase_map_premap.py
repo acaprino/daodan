@@ -637,7 +637,7 @@ url = "https://corp.example/simple"
 [tool.poetry.dependencies]
 pkg = { git = "https://git.corp.example/pkg.git" }
 """
-    setup = "[metadata]\nname = old\n\n[options]\ninstall_requires =\n    old @ git+https://user:secret@hg.example.org/old\n"
+    setup = "[metadata]\nname = old\n\n[options]\ninstall_requires =\n    old @ git+https://user:secret@hg.example.org/old\n    git+https://user:secret@hg.example.org/x\n"
     backend = '[build-system]\nrequires = ["setuptools>=77"]\nbuild-backend = "setuptools.build_meta"\n'
     extras = f"{setup}\n[options.extras_require]\ngui = PySide6\n"
     dynamic = '[project]\nname = "{}"\ndynamic = ["dependencies"]\n[project.optional-dependencies]\ndev = ["pytest"]\n'

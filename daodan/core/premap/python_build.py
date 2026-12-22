@@ -349,8 +349,8 @@ def run(context: FactContext) -> FactResult | None:
     for root, data in projects.items():
         above = [projects[folder] for path in PurePosixPath(root).parents if (folder := path.as_posix()) in projects]
         pairs[root].extend(_origins(data, above[::-1]))
-    for name, tool, folders in (("uv.lock", uv, python_manifests.uv_roots(inventory)), ("poetry.lock", poetry, projects)):
-        for root in folders:
+    for name, tool in (("uv.lock", uv), ("poetry.lock", poetry)):
+        for root in sorted({*python_manifests.uv_roots(inventory), *projects}):
             lock = _join(root, name)
             try:
                 if (text := disk_text(context, lock)) is not None:
@@ -359,7 +359,11 @@ def run(context: FactContext) -> FactResult | None:
                 gaps.append({"kind": "manifest_unreadable", "path": lock, "cause": f"{name} is a link",
                              "detail": "The packages that do not come from PyPI are not known.",
                              "remedy": "Keep the lockfile itself in the project, not a link, and scan again."})
-            except (OSError, ValueError, RecursionError) as error:
+            except OSError as error:  # its text names the file's absolute path on this machine
+                gaps.append({"kind": "manifest_unreadable", "path": lock, "cause": type(error).__name__,
+                             "detail": "The packages that do not come from PyPI are not known.",
+                             "remedy": f"Make {name} readable and scan again."})
+            except (ValueError, RecursionError) as error:
                 gaps.append({"kind": "manifest_unreadable", "path": lock, "cause": type(error).__name__,
                              "detail": build_units.parse_error(error), "remedy": f"Refresh {name} with {tool.NAME} lock."})
     for root, files in setup_files.items():
@@ -367,7 +371,7 @@ def run(context: FactContext) -> FactResult | None:
         for rel, groups in sorted(files):
             keyed = [(where.split(".")[1], items) for where, items in groups if _strings(items)]
             lines = sorted({item for key, items in keyed if key in read and isinstance(items, list)
-                            for item in items if isinstance(item, str) and not requirement(item)})
+                            for item in items if (req := python_manifests.requirement(item)) and not req.url})
             if any(key in read for key, _items in keyed):
                 configs[root].setdefault("setup_requirements", []).append(rel)
                 configs[root].setdefault("wheel_requirements", {})[rel] = lines

@@ -149,7 +149,8 @@ def _first_format(dependencies):
     for table in tables:  # it grows with the packages inside each package
         for name, entry in ((name, _table(entry)) for name, entry in table.items()):
             text = entry.get("resolved") or entry.get("version")
-            yield None if entry.get("bundled") else name, _written(text) if ":" in str(text) else None
+            yield (None if entry.get("bundled") else name,
+                   _written(text) if ":" in str(text) and not is_alias(text) else None)
             tables.append(_table(entry.get("dependencies")))
 
 

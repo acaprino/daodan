@@ -207,7 +207,7 @@ and in the folders above it, nearest first. In each place, the first of these th
 
 1. the origin of the package itself;
 2. the word of a lockfile that writes where its packages come from: the public registry gives every one it does not name
-   (`==`). For a package that it holds without an address (`?`) the settings answer;
+   (`==`). For a package that an npm lockfile holds without an address (`?`) the settings answer;
 3. the registry of the package's npm scope, then the one of every package (`*`), if it is not public. A public one only
    replaces the registries set above: a lockfile above can still name the package.
 
@@ -220,9 +220,11 @@ files of the same installation. When no file selects it, it is the dependency of
 say of any package holds. If one of the files stands under a lockfile that takes the package from the public registry,
 it is public. Otherwise an origin that is not public wins.
 
-Two npm projects in one repository do not answer for each other. The place of the installed packages says which project
-installed them, and the members of a workspace share one. From the folders above that project only the settings hold,
-because Yarn reads `.yarnrc.yml` there.
+Two npm projects in one repository do not answer for each other. The members of a workspace share one project, as the
+package manager lists them (`workspace`). Where it lists none, the place of the installed packages says which project
+installed them. From the folders above that project only the settings hold, because Yarn reads `.yarnrc.yml` there. A
+package that the code imports and its project does not have is the one of the nearest project above that has it, where
+Node finds it.
 
 With another origin the component has the state `unsupported_source` and the `origin`, without credentials or path.
 It has no finding, candidate or support cycle, and each site is in `coverage_gaps`. The same release taken from the

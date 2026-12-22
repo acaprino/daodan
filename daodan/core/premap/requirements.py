@@ -173,7 +173,9 @@ def _compiled(comment: str) -> list[str]:
     """The `.in` files of the command in the header of a compiled file: a comment, text without grammar."""
     words = comment.lstrip("#").split()
     command = words[:1] == ["pip-compile"] or words[:3] == ["uv", "pip", "compile"]
-    return [word for word in words if word.endswith(".in")] if command else []
+    # pip-tools quotes a Windows path, uv writes it as typed
+    names = [word.strip("'").replace("\\", "/") for word in words]
+    return [name for name in names if name.endswith(".in")] if command else []
 
 
 def _parse(text: str) -> dict:
@@ -240,6 +242,13 @@ def _unread(rel: str, name: str) -> dict:
             "remedy": "Keep the included file in the project, readable and not a link, or correct the path."}
 
 
+def _uncompiled(rel: str, name: str) -> dict:
+    """The gap of a `.in` that the header of a compiled file names and that was not read."""
+    return {"kind": "manifest_partial", "path": rel, "cause": "source not read",
+            "detail": f"{rel} was compiled from {name}, which was not read: an index that it sets is not known.",
+            "remedy": "Compile it with --emit-index-url, or keep the .in file beside the compiled one."}
+
+
 def run(context: FactContext) -> FactResult | None:
     inventory = context.inventory
     gaps = []
@@ -276,23 +285,34 @@ def run(context: FactContext) -> FactResult | None:
         return [target for option in ("includes", *options) for name in parsed[rel][option]
                 if not is_url(name) and held(target := _join(_parent(rel), name))]
 
-    def sources(rel: str) -> list[str]:
-        """The `.in` files that `rel` was compiled from."""
+    def sources(rel: str) -> dict[str, str | None]:
+        """By the name in its header, the `.in` files that `rel` was compiled from. None for one that is not read."""
         folders = [_parent(rel), *map(str, PurePosixPath(_parent(rel)).parents)]
-        return [found for name in parsed[rel]["compiled"]
-                if (found := next(filter(held, (_join(folder, name) for folder in folders)), None))]
-    files = sorted(graph_algorithms.reachable(files, lambda rel: [*includes(rel), *sources(rel)]))
+        return {name: next(filter(held, (_join(folder, name) for folder in folders)), None)
+                for name in parsed[rel]["compiled"]}
+    listed = set(files)
+    files = sorted(graph_algorithms.reachable(files, lambda rel: [
+        *includes(rel), *filter(None, sources(rel).values())]))
     gaps += [_unread(rel, name) for rel in files for name in parsed[rel]["includes"]
              if _join(_parent(rel), name) not in parsed]
-    compiled = {rel: sources(rel) for rel in files if parsed[rel]["compiled"]}
+    compiled, locks = {}, {}  # by compiled file, its `.in` files; by `.in` file, those compiled from it
+    for rel in files:
+        for name, found in sources(rel).items():
+            compiled.setdefault(rel, [])
+            if found:
+                compiled[rel].append(found)
+                locks.setdefault(found, []).append(rel)
+            else:
+                gaps.append(_uncompiled(rel, name))
     included = {_join(_parent(rel), name) for rel in files for name in parsed[rel]["includes"]}
     constraints = {_join(_parent(rel), name) for rel in files for name in parsed[rel]["constraints"]}
     # Each file's unit folder: a file no other includes speaks for its own folder; an included one goes with
-    # the first file that includes it.
+    # the first file that includes it, and a `.in` that only a header names with the file compiled from it.
     home = {}
     for rel, (_, includer) in graph_algorithms.breadth_first_search(
-            [rel for rel in files if rel not in included and rel not in constraints], lambda rel: [
-                target for name in parsed[rel]["includes"] if (target := _join(_parent(rel), name)) in parsed]).items():
+            [rel for rel in files if rel in listed and rel not in included and rel not in constraints], lambda rel: [
+                *(target for name in parsed[rel]["includes"] if (target := _join(_parent(rel), name)) in parsed),
+                *(source for source in compiled.get(rel, ()) if source not in listed)]).items():
         home[rel] = requirements_home(rel) if includer is None else home[includer]  # a parent comes before its children
     for rel in files:
         if rel not in home and rel not in constraints:
@@ -301,13 +321,13 @@ def run(context: FactContext) -> FactResult | None:
         home.update({rel: home[source] for source in found if source in home and _parent(source) == _parent(rel)})
 
     def run_of(rel: str) -> list[str]:
-        """What a pip run on `rel` reads beside it: its includes, its constraints, and the pair of a compiled file."""
-        return [*includes(rel, "constraints"), *compiled.get(rel, ()),
-                *(lock for lock, found in compiled.items() if rel in found)]
+        """What a pip run on `rel` reads beside it: its includes, its constraints, and what it was compiled from."""
+        return [*includes(rel, "constraints"), *compiled.get(rel, ())]
 
     given = {rel: [] for rel in files}  # each file: the origins of every run that installs what it lists
     for rel in files:
-        said = [pair for read in sorted(graph_algorithms.reachable([rel], run_of)) for pair in parsed[read]["origins"]]
+        runs = graph_algorithms.reachable([rel, *locks.get(rel, ())], run_of)
+        said = [pair for read in sorted(runs) for pair in parsed[read]["origins"]]
         for target in graph_algorithms.reachable([rel], includes):
             given[target] += said
     units, by_folder, origins = [], {}, []
@@ -330,8 +350,8 @@ def run(context: FactContext) -> FactResult | None:
         depends = set()
         for rel in members:
             facts = parsed[rel]
-            if rel in compiled:
-                continue
+            if compiled.get(rel) and all(home.get(source) == folder for source in compiled[rel]):
+                continue  # its `.in` files name the same paths
             for path in facts["paths"]:  # pip reads a local path from where it runs: the unit's folder
                 target = _join(folder, path)
                 if target in roots:

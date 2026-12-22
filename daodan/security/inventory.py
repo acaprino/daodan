@@ -5,7 +5,7 @@ from pathlib import Path, PurePosixPath
 from string import ascii_letters, digits
 
 from daodan.core import ecosystems, versions
-from daodan.core.premap import origins
+from daodan.core.premap import node_workspaces, origins
 from daodan.security import catalog
 
 OBSERVED = ("installed", "referenced")  # the sites that do not say which file selects the package
@@ -178,11 +178,17 @@ class Origins:
         # the root of the installation they are part of: a Python environment, or a Node tree.
         self.selections, self.installed = defaultdict(lambda: defaultdict(set)), defaultdict(set)
         self.files = defaultdict(set)  # by root, the files a Python environment installs
-        self.trees = {}  # by the folder of a package.json, the topmost one whose `node_modules` it takes packages from
-        for tree in facts.get("node_installations", ()):
+        # By the folder of a package.json, the root of its workspace. Without one that a manager stated, the topmost folder
+        # whose `node_modules` it takes packages from. Folders above come first.
+        self.trees = {}
+        for tree in sorted(facts.get("node_installations", ()), key=lambda tree: tree["root"]):
             owners = {row["location"].partition("node_modules")[0].rstrip("/") or "." for row in tree["installed"]}
-            root = [tree["root"], *(place for place in _places(tree["root"]) if place in owners)][-1]
-            self.trees[tree["root"]] = self.trees[root] = root
+            if owners:  # an installation that failed, or gave only private packages, says nothing of the place
+                root = [tree["root"], *(place for place in _places(tree["root"]) if place in owners)][-1]
+                self.trees[tree["root"]] = self.trees.setdefault(root, root)
+        for space in facts.get("workspace", ()):
+            if space["tool"] in ("npm", *node_workspaces.PROBES):
+                self.trees.update(dict.fromkeys((space["root"], *space.get("members", ())), space["root"]))
         self.answers = {}
         if not self.stated:
             return
@@ -202,10 +208,15 @@ class Origins:
                     folder = PurePosixPath(path).parent.as_posix()
                     self.selections[package][folder].add(row)
                     self.installed[*package, self._root(folder) if eco == "npm" else environments.get(path)].add(row)
+            elif manager == "npm" and site["kind"] == "installed":  # its tree holds it, even if no file selects it
+                self.installed.setdefault(("npm", ecosystems.key("npm", name), self._root(site["root"])), set())
+
+    def _roots(self, path):
+        """The roots of the npm projects around a path, nearest first: the members of a workspace share theirs."""
+        return (self.trees[place] for place in _places(path) if place in self.trees)
 
     def _root(self, path):
-        """The root of the project that installs the npm packages a path uses: the members of a workspace share it."""
-        return next((self.trees[place] for place in _places(path) if place in self.trees), None)
+        return next(self._roots(path), None)
 
     def _said(self, eco, name, *paths, alias=None):
         """(origin, does a lockfile say it is the public registry?). The nearest place that names the package, or whose
@@ -234,16 +245,24 @@ class Origins:
             return self._first(eco, name, [(site.get("path"), site.get("declared_in"), site.get("alias"))])
         # Installed and imported packages do not say which file selects them. A Python environment's: one of its files.
         # Else the nearest folder where one does, else any of the same installation: no npm package manager reads what
-        # another project says. A dependency of another package: what holds for all.
+        # another project says. A dependency of another package: what holds for all. Node finds a package that the
+        # nearest project does not have in the `node_modules` of one above.
         here = site.get("root") or PurePosixPath(site.get("path") or ".").parent.as_posix()
-        root = self._root(here) if eco == "npm" else next((place for place in _places(here) if place in self.files), None)
-        files, folders = self.files.get(root, ()) if eco == "pypi" else (), self.selections.get((eco, name), {})
+        root, files, folders = None, (), self.selections.get((eco, name), {})
+        if eco == "npm":
+            near = self._root(here)
+            root = next((root for root in self._roots(here) if (eco, name, root) in self.installed
+                         or name in self.stated.get((eco, root), ())), near)  # its lockfile names one that no row has
+            here = here if root == near else root
+        elif eco == "pypi":
+            root = next((place for place in _places(here) if place in self.files), None)
+            files = self.files.get(root, ())
         place = None
         if site["kind"] == "referenced" or not files:
             above = PurePosixPath(root).parents if eco == "npm" and root else ()
             place = next((place for place in _places(here) if place in folders and PurePosixPath(place) not in above), None)
         rows = folders[place] if place else self.installed.get((eco, name, root))
-        key = (eco, name, place, root) if rows else (eco, name, here, None, site.get("alias"))
+        key = (eco, name, place, root) if rows else (eco, name, None if files else here, root, site.get("alias"))
         if key not in self.answers:
             self.answers[key] = self._first(eco, name, rows or [(path, None, site.get("alias")) for path in files or [here]])
         return self.answers[key]
@@ -251,8 +270,8 @@ class Origins:
     def _first(self, eco, name, rows):
         """A lockfile's word that it is the public registry comes first, then an origin that is not."""
         said = [self._said(eco, name, path, declared_in, alias=alias) for path, declared_in, alias in rows]
-        return None if any(locked for _, locked in said) else next(
-            (url for url, _ in said if url and not origins.public(eco, url)), None)
+        return None if any(locked for _, locked in said) else min(
+            (url for url, _ in said if url and not origins.public(eco, url)), default=None)
 
 
 # This is a display allowlist, not a version parser. Preserve epochs, revisions and
