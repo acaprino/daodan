@@ -2413,6 +2413,370 @@
         ]
       },
       "in_daodan": "not measured"
+    },
+    {
+      "unit": "help.mantine.dev",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "hc:deploy"
+      ],
+      "declared_in": "package.json:21",
+      "has": "\"hc:deploy\":",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Publish the documentation to Cloudflare Pages (help-mantine-dev)."
+    },
+    {
+      "unit": "docs",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "docs:deploy"
+      ],
+      "declared_in": "package.json:38",
+      "has": "\"docs:deploy\":",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Publish the documentation to GitHub Pages."
+    },
+    {
+      "unit": "docs",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "docs:deploy:alpha"
+      ],
+      "declared_in": "package.json:39",
+      "has": "\"docs:deploy:alpha\":",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Publish the documentation to Cloudflare Pages (alpha-mantine-dev)."
+    },
+    {
+      "unit": "docs",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "docs:deploy:v7"
+      ],
+      "declared_in": "package.json:40",
+      "has": "\"docs:deploy:v7\":",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Publish the documentation to Cloudflare Pages (v7-mantine-docs)."
+    },
+    {
+      "unit": "docs",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "docs:deploy:v8"
+      ],
+      "declared_in": "package.json:85",
+      "has": "\"docs:deploy:v8\":",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Publish the documentation to Cloudflare Pages (v8-mantine-docs)."
+    },
+    {
+      "kind": "starts",
+      "unit": "docs",
+      "root": "apps/mantine.dev",
+      "argv": [
+        "npm",
+        "run",
+        "start"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/mantine.dev/package.json:13",
+      "has": "\"start\":",
+      "what": "Requests the production Next.js server for Mantine documentation.",
+      "in_daodan": "not measured",
+      "interface": "Mantine documentation",
+      "surface": "web",
+      "configured_in": "apps/mantine.dev/next.config.mjs:22",
+      "note": "The Next.js configuration selects static export. The declared next start script is incompatible with that output.",
+      "port": null
+    },
+    {
+      "kind": "starts",
+      "unit": "help.mantine.dev",
+      "root": "apps/help.mantine.dev",
+      "argv": [
+        "npm",
+        "run",
+        "start"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/help.mantine.dev/package.json:9",
+      "has": "\"start\":",
+      "what": "Requests the production Next.js server for Mantine help centre.",
+      "in_daodan": "not measured",
+      "interface": "Mantine help centre",
+      "surface": "web",
+      "configured_in": "apps/help.mantine.dev/next.config.mjs:13",
+      "note": "The Next.js configuration selects static export. The declared next start script is incompatible with that output.",
+      "port": null
+    },
+    {
+      "kind": "builds",
+      "unit": "docs",
+      "root": "apps/mantine.dev",
+      "argv": [
+        "npm",
+        "run",
+        "build:alpha"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/mantine.dev/package.json:7",
+      "has": "\"build:alpha\":",
+      "what": "Builds the alpha documentation site and writes the hosting files to out.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "docs",
+      "root": "apps/mantine.dev",
+      "argv": [
+        "npm",
+        "run",
+        "build:v7"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/mantine.dev/package.json:8",
+      "has": "\"build:v7\":",
+      "what": "Builds the v7 documentation site and writes the hosting files to out.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "docs",
+      "root": "apps/mantine.dev",
+      "argv": [
+        "npm",
+        "run",
+        "build:v8"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/mantine.dev/package.json:9",
+      "has": "\"build:v8\":",
+      "what": "Builds the v8 documentation site and writes the hosting files to out.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "yarn wrangler pages deploy",
+        "job": "deploy",
+        "step": 7
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy-help-mantine-dev.yml:37",
+      "has": "yarn wrangler pages deploy",
+      "what": "Publish the website to Cloudflare Pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346",
+        "job": "docs",
+        "step": 9
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docs.yml:50",
+      "has": "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346",
+      "what": "Deploy the Pages artifact.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm run publish:ci",
+        "job": "publish",
+        "step": 7,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:122",
+      "has": "npm run publish:ci",
+      "what": "Publish packages through the CI script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "publish:ci"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm run publish:ci",
+        "job": "publish",
+        "step": 7,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:124",
+      "has": "npm run publish:ci",
+      "what": "Publish packages through the CI script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346",
+        "job": "docs",
+        "step": 9,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:173",
+      "has": "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346",
+      "what": "Deploy the Pages artifact.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release create",
+        "job": "announce",
+        "step": 7,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:216",
+      "has": "gh release create",
+      "what": "Create the GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "publish:package"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:45",
+      "has": "\"publish:package\"",
+      "what": "Run the package publication script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "publish:ci"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:46",
+      "has": "\"publish:ci\"",
+      "what": "Publish packages through the CI script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "publish:package:alpha"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:47",
+      "has": "\"publish:package:alpha\"",
+      "what": "Publish the alpha packages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "publish:package:beta"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:48",
+      "has": "\"publish:package:beta\"",
+      "what": "Publish the beta packages.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2549,16 +2913,67 @@
       ],
       "default_in": "scripts/llm/mcp-local-smoke.ts:10",
       "what": "Port for the smoke test's loopback static server."
+    },
+    {
+      "name": "CLOUDFLARE_API_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/deploy-help-mantine-dev.yml:35",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy-help-mantine-dev.yml:35",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "CLOUDFLARE_ACCOUNT_ID",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/deploy-help-mantine-dev.yml:36",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy-help-mantine-dev.yml:36",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/publish.yml:213",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish.yml:213",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [],
   "gaps": [
-    {
-      "class": "other_kind",
-      "unit": "mantine-a91763c0e2",
-      "what": "Package release and deployment",
-      "why": "Publishing and static hosting use separate CI workflows and are outside the mapped local development commands."
-    },
     {
       "class": "other_kind",
       "what": "Standalone format, type, lint and link diagnostics.",

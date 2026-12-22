@@ -331,6 +331,16 @@
         "ILSpy",
         "ICSharpCode.Decompiler"
       ]
+    },
+    {
+      "name": null,
+      "root": "ICSharpCode.ILSpyX/MermaidDiagrammer/html",
+      "kind": "npm-package",
+      "manifest": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/package.json",
+      "source_roots": [
+        "ICSharpCode.ILSpyX/MermaidDiagrammer/html"
+      ],
+      "depends_on": []
     }
   ],
   "workspace": [

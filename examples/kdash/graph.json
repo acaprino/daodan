@@ -40,7 +40,8 @@
         "rust",
         "serde",
         "syntect",
-        "tokio"
+        "tokio",
+        "serde-json"
       ],
       "start": {
         "command": "cargo run",

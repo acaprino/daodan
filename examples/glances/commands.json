@@ -1573,6 +1573,62 @@
       "why": "No debugger launch script is declared for the nested npm package; node --inspect is the standard Node.js debugger attach flag over webpack serve.",
       "what": "Starts the Webpack Dev Server under the Node.js V8 inspector for debugging build and proxy configuration.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "pypa/gh-action-pypi-publish@cef221092ed1bacb1cc03d23a2d87d1d172e277b"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:63",
+      "has": "pypa/gh-action-pypi-publish@cef221092ed1bacb1cc03d23a2d87d1d172e277b",
+      "what": "Upload the built Python distribution to PyPI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "pypa/gh-action-pypi-publish@cef221092ed1bacb1cc03d23a2d87d1d172e277b",
+        "job": "pypi_test",
+        "step": 2,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:89",
+      "has": "pypa/gh-action-pypi-publish@cef221092ed1bacb1cc03d23a2d87d1d172e277b",
+      "what": "Publish the Python distributions to a package index.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@bcafcacb16a39f128d818304e6c9c0c18556b85f",
+        "job": "build_docker_images",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_docker.yml:102",
+      "has": "docker/build-push-action@bcafcacb16a39f128d818304e6c9c0c18556b85f",
+      "what": "Build and push the container image when the workflow enables publishing.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

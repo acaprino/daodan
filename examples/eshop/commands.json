@@ -2117,6 +2117,39 @@
       "targets": [
         "eShop.AppHost"
       ]
+    },
+    {
+      "kind": "deploys",
+      "unit": "eShop.AppHost",
+      "root": ".",
+      "argv": [
+        "aspire",
+        "deploy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:130",
+      "has": "aspire deploy",
+      "what": "Deploy the distributed application using Aspire.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "eShop.AppHost",
+      "root": ".",
+      "argv": [
+        "aspire",
+        "deploy",
+        "--non-interactive"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:139",
+      "has": "aspire deploy --non-interactive",
+      "what": "Deploy with Azure settings supplied in the environment.",
+      "in_daodan": "not measured",
+      "from_docs": true
     }
   ],
   "environment": [
@@ -3326,7 +3359,7 @@
     {
       "class": "other_kind",
       "unit": "eShop.AppHost",
-      "what": "aspire deploy, aspire deploy --list-steps, aspire deploy --non-interactive, aspire publish and aspire destroy, and aspire ps and aspire stop, all written in the README.",
+      "what": "aspire deploy --list-steps, aspire publish, aspire destroy, aspire ps and aspire stop in README.md.",
       "why": "They deploy, publish and remove the system on Azure, or show the state and stop it."
     },
     {

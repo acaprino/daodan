@@ -93,6 +93,24 @@
       "in_daodan": "not measured",
       "runner": "go test",
       "scope": "unit"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:14",
+      "has": "charmbracelet/meta/.github/workflows/goreleaser.yml@main",
+      "what": "Delegate the tagged release to the shared GoReleaser workflow.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "charmbracelet/meta/.github/workflows/goreleaser.yml@main",
+        "job": "goreleaser"
+      }
     }
   ],
   "environment": [],

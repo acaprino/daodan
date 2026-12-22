@@ -564,6 +564,29 @@
       "category": "support",
       "kind": "example",
       "surfaces": []
+    },
+    {
+      "name": null,
+      "root": "ICSharpCode.ILSpyX/MermaidDiagrammer/html",
+      "tool": "npm",
+      "manifest": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/package.json",
+      "lockfile": null,
+      "languages": [
+        "javascript",
+        "less",
+        "css",
+        "html"
+      ],
+      "technologies": [
+        "gulp",
+        "less",
+        "eslint"
+      ],
+      "runnable": false,
+      "description": "Gulp builds the LESS stylesheet for the Mermaid diagrams embedded by ILSpyX.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
     }
   ],
   "module_edges": [
@@ -728,6 +751,14 @@
       "to": "ICSharpCode.Decompiler",
       "kind": "project-reference",
       "at": "TestPlugin/TestPlugin.csproj:11"
+    },
+    {
+      "from": "ICSharpCode.ILSpyX",
+      "to": "ICSharpCode.ILSpyX/MermaidDiagrammer/html",
+      "kind": "assets",
+      "at": "ICSharpCode.ILSpyX/ICSharpCode.ILSpyX.csproj:88",
+      "via": "Embedded styles.css and the diagram viewer resources",
+      "declared_in": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/gulpfile.js:8"
     }
   ],
   "externals": [

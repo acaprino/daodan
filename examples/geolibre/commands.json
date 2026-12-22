@@ -3045,6 +3045,471 @@
       "what": "Starts the GeoLibre iOS app in Tauri dev mode in the simulator or on a tethered device.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "geolibre@.",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/deploy-pages@v5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pages.yml:180",
+      "has": "actions/deploy-pages@v5",
+      "what": "Publish the generated site to GitHub Pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "geolibre-desktop@apps/geolibre-desktop",
+      "root": "apps/geolibre-desktop",
+      "argv": [
+        "npm",
+        "run",
+        "tauri:build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/geolibre-desktop/package.json:14",
+      "has": "\"tauri:build\":",
+      "what": "Builds the Tauri desktop application.",
+      "in_daodan": "not measured",
+      "interface": "Desktop and mobile shell"
+    },
+    {
+      "kind": "builds",
+      "unit": "geolibre-desktop@apps/geolibre-desktop",
+      "root": "apps/geolibre-desktop",
+      "argv": [
+        "npm",
+        "run",
+        "tauri:build:native-duckdb"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/geolibre-desktop/package.json:15",
+      "has": "\"tauri:build:native-duckdb\":",
+      "what": "Builds the Tauri desktop application with native DuckDB.",
+      "in_daodan": "not measured",
+      "interface": "Desktop and mobile shell"
+    },
+    {
+      "kind": "builds",
+      "unit": "geolibre-desktop@apps/geolibre-desktop",
+      "root": "apps/geolibre-desktop",
+      "argv": [
+        "npm",
+        "run",
+        "tauri:build:mas"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/geolibre-desktop/package.json:16",
+      "has": "\"tauri:build:mas\":",
+      "what": "Builds the Mac App Store variant of the Tauri application.",
+      "in_daodan": "not measured",
+      "interface": "Desktop and mobile shell"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release upload",
+        "job": "build",
+        "step": 24,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/android.yml:599",
+      "has": "gh release upload",
+      "what": "Upload assets to the GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "cloudflare/wrangler-action@v4",
+        "job": "deploy",
+        "step": 2
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy-collab.yml:28",
+      "has": "cloudflare/wrangler-action@v4",
+      "what": "Deploy to Cloudflare with Wrangler.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "cloudflare/wrangler-action@v4",
+        "job": "deploy",
+        "step": 4,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy-tiles.yml:44",
+      "has": "cloudflare/wrangler-action@v4",
+      "what": "Deploy to Cloudflare with Wrangler.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "cloudflare/wrangler-action@v4",
+        "job": "deploy",
+        "step": 2
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy-viewer.yml:28",
+      "has": "cloudflare/wrangler-action@v4",
+      "what": "Deploy to Cloudflare with Wrangler.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release upload",
+        "job": "build",
+        "step": 21,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ios.yml:681",
+      "has": "gh release upload",
+      "what": "Upload assets to the GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release upload",
+        "job": "build",
+        "step": 14,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/mas-store.yml:297",
+      "has": "gh release upload",
+      "what": "Upload assets to the GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "cloudflare/wrangler-action@v4",
+        "job": "cloudflare",
+        "step": 4,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pr-preview-deploy.yml:160",
+      "has": "cloudflare/wrangler-action@v4",
+      "what": "Deploy to Cloudflare with Wrangler.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "build",
+        "step": 7
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-container.yml:59",
+      "has": "docker/build-push-action@v7",
+      "what": "Build and push the container image when the workflow enables publishing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm publish",
+        "job": "publish",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-embed.yml:54",
+      "has": "npm publish",
+      "what": "Publish the npm package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm publish",
+        "job": "publish",
+        "step": 8,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-packages.yml:73",
+      "has": "npm publish",
+      "what": "Publish the npm package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm publish",
+        "job": "publish",
+        "step": 9,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-packages.yml:79",
+      "has": "npm publish",
+      "what": "Publish the npm package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086",
+        "job": "publish",
+        "step": 7,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-python.yml:112",
+      "has": "pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086",
+      "what": "Publish the Python distributions to a package index.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release upload",
+        "job": "chrome-extension",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:54",
+      "has": "gh release upload",
+      "what": "Upload assets to the GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "tauri-apps/tauri-action@v1.0",
+        "job": "build",
+        "step": 7
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:129",
+      "has": "tauri-apps/tauri-action@v1.0",
+      "what": "Attach Tauri builds to the GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release upload",
+        "job": "build",
+        "step": 8,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:181",
+      "has": "gh release upload",
+      "what": "Upload assets to the GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release upload",
+        "job": "build",
+        "step": 10,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:199",
+      "has": "gh release upload",
+      "what": "Upload assets to the GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release upload",
+        "job": "build",
+        "step": 12,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:217",
+      "has": "gh release upload",
+      "what": "Upload assets to the GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "KSXGitHub/github-actions-deploy-aur@084b0d9b15415bf9cdb65d44dad1efe37a354050",
+        "job": "aur",
+        "step": 3,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:330",
+      "has": "KSXGitHub/github-actions-deploy-aur@084b0d9b15415bf9cdb65d44dad1efe37a354050",
+      "what": "Publish the AUR package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "geolibre-collab-worker",
+      "root": "workers/collab",
+      "argv": [
+        "npm",
+        "run",
+        "deploy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "workers/collab/package.json:9",
+      "has": "\"deploy\"",
+      "what": "Deploy the collaboration worker with Wrangler.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "geolibre-tiles-worker",
+      "root": "workers/tiles",
+      "argv": [
+        "npm",
+        "run",
+        "deploy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "workers/tiles/package.json:8",
+      "has": "\"deploy\"",
+      "what": "Deploy the tiles worker with Wrangler.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3124,7 +3589,8 @@
       ],
       "used_for": [
         "builds",
-        "starts"
+        "starts",
+        "release"
       ],
       "read_in": "apps/geolibre-desktop/vite.config.ts:259",
       "required": false,
@@ -3135,6 +3601,11 @@
           "where": "dockerfile",
           "at": "Dockerfile:48",
           "how": "empty"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:133",
+          "how": "secret"
         }
       ],
       "what": "Build-time Vite variable configuring Google Earth Engine OAuth sign-in."
@@ -5651,6 +6122,26 @@
           "where": "deployment",
           "at": "workers/ai-proxy/wrangler.jsonc:16",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy-collab.yml:31",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy-tiles.yml:47",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy-viewer.yml:31",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pr-preview-deploy.yml:163",
+          "how": "secret"
         }
       ],
       "what": "Cloudflare account ID used to address Cloudflare AI Gateway from workers/ai-proxy."
@@ -5933,6 +6424,208 @@
       "default_in": null,
       "set_in": [],
       "what": "Forces hatch_build.py to rebuild JS embed and MCP preview bundles even when static assets exist."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/android.yml:597",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/android.yml:597",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ios.yml:671",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/mas-store.yml:294",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:131",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:164",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:193",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:211",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:52",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "CLOUDFLARE_API_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/deploy-collab.yml:30",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy-collab.yml:30",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy-tiles.yml:46",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy-viewer.yml:30",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pr-preview-deploy.yml:162",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "APPLE_CERTIFICATE",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/release.yml:140",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:140",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "APPLE_CERTIFICATE_PASSWORD",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/release.yml:141",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:141",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "APPLE_SIGNING_IDENTITY",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/release.yml:142",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:142",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "APPLE_ID",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/release.yml:143",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:143",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "APPLE_PASSWORD",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/release.yml:144",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:144",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "APPLE_TEAM_ID",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/release.yml:145",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:145",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [
@@ -6260,8 +6953,8 @@
     {
       "class": "other_kind",
       "unit": "geolibre-collab-worker",
-      "what": "typecheck and deploy (workers/collab/package.json:7, :9)",
-      "why": "type-checking and Cloudflare deployment are outside the five command kinds"
+      "what": "typecheck (workers/collab/package.json:7)",
+      "why": "Static type checking is separate from the Wrangler deployment."
     },
     {
       "class": "other_kind",
@@ -6272,8 +6965,8 @@
     {
       "class": "other_kind",
       "unit": "geolibre-tiles-worker",
-      "what": "typecheck and deploy (workers/tiles/package.json:6, :8)",
-      "why": "type-checking and Cloudflare deployment are outside the five command kinds"
+      "what": "typecheck (workers/tiles/package.json:6)",
+      "why": "Static type checking is separate from the Wrangler deployment."
     },
     {
       "class": "other_kind",

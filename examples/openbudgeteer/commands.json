@@ -1107,6 +1107,103 @@
       "port_in": "OpenBudgeteer.API/Properties/launchSettings.json:6",
       "what": "Launch profile of an editor that runs the API under IIS Express, on Windows.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "OpenBudgeteer.Blazor",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "deploy-docker-app",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-image-pre-release.yml:43",
+      "has": "docker/build-push-action@v7",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "OpenBudgeteer.API",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "deploy-docker-api",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-image-pre-release.yml:72",
+      "has": "docker/build-push-action@v7",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "OpenBudgeteer.Blazor",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "deploy-docker-app",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-image-release.yml:80",
+      "has": "docker/build-push-action@v7",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "OpenBudgeteer.API",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "deploy-docker-api",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-image-release.yml:111",
+      "has": "docker/build-push-action@v7",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release create",
+        "job": "github-release",
+        "step": 2,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-image-release.yml:143",
+      "has": "gh release create",
+      "what": "Create the GitHub release.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2370,14 +2467,8 @@
     {
       "class": "other_kind",
       "unit": "OpenBudgeteer.Blazor",
-      "what": "The build and push of the app image by docker/build-push-action, the check of the version and the creation of the GitHub release (gh release view, gh release create).",
-      "why": "Release steps of .github/workflows/docker-image-pre-release.yml and .github/workflows/docker-image-release.yml; the action has no command words."
-    },
-    {
-      "class": "other_kind",
-      "unit": "OpenBudgeteer.API",
-      "what": "The build and push of the API image by docker/build-push-action.",
-      "why": "Release steps of .github/workflows/docker-image-pre-release.yml and .github/workflows/docker-image-release.yml; the action has no command words."
+      "what": "The version check with gh release view.",
+      "why": "This reads the release metadata before publication."
     },
     {
       "class": "secret_in_source",

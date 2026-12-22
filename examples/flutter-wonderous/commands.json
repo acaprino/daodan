@@ -457,6 +457,84 @@
       "has": "\"name\": \"flutter-wonders-app (release mode)\"",
       "what": "Launches Wonderous in VS Code release mode.",
       "in_daodan": "not measured"
+    },
+    {
+      "unit": "wonders",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "wlixcc/SFTP-Deploy-Action@v1.2.4"
+      },
+      "declared_in": ".github/workflows/build_and_deploy_web_staging.yml:36",
+      "has": "wlixcc/SFTP-Deploy-Action@v1.2.4",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Upload build/web by SFTP to staging after rewriting the base href."
+    },
+    {
+      "unit": "wonders",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "wlixcc/SFTP-Deploy-Action@v1.2.4"
+      },
+      "declared_in": ".github/workflows/build_and_deploy_web_production.yml:28",
+      "has": "wlixcc/SFTP-Deploy-Action@v1.2.4",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Upload build/web by SFTP to production after rewriting the base href."
+    },
+    {
+      "kind": "debug",
+      "unit": "ios",
+      "root": "ios",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme:73",
+      "has": "Xcode.DebuggerFoundation.Debugger.LLDB",
+      "what": "Launches Runner for iOS under LLDB with the Runner scheme and Debug configuration.",
+      "in_daodan": "not measured",
+      "interface": "Wonderous App",
+      "surface": "ios",
+      "launcher": {
+        "tool": "Xcode",
+        "type": "LaunchAction",
+        "request": "launch",
+        "project": "Runner.xcodeproj",
+        "scheme": "Runner",
+        "configuration": "Debug",
+        "debugger": "Xcode.DebuggerFoundation.Debugger.LLDB"
+      }
+    },
+    {
+      "kind": "debug",
+      "unit": "macos",
+      "root": "macos",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "macos/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme:44",
+      "has": "Xcode.DebuggerFoundation.Debugger.LLDB",
+      "what": "Launches Runner for macOS under LLDB with the Runner scheme and Debug configuration.",
+      "in_daodan": "not measured",
+      "interface": "Wonderous App",
+      "surface": "desktop",
+      "launcher": {
+        "tool": "Xcode",
+        "type": "LaunchAction",
+        "request": "launch",
+        "project": "Runner.xcodeproj",
+        "scheme": "Runner",
+        "configuration": "Debug",
+        "debugger": "Xcode.DebuggerFoundation.Debugger.LLDB"
+      }
     }
   ],
   "environment": [
@@ -694,18 +772,6 @@
     },
     {
       "class": "no_debug",
-      "unit": "ios",
-      "what": "No standalone CLI debug command for ios or WonderousWidgetExtension",
-      "why": "Native Swift debugging requires Xcode on macOS; Dart debugging attaches via Flutter/VS Code on wonders."
-    },
-    {
-      "class": "no_debug",
-      "unit": "macos",
-      "what": "No standalone CLI debug command for macos",
-      "why": "Debugging attaches through Flutter/VS Code launch configurations on wonders."
-    },
-    {
-      "class": "no_debug",
       "unit": "flutter_wonders_app",
       "what": "No standalone CLI debug command for Windows C++ runner",
       "why": "Debugging attaches through Flutter/VS Code launch configurations on wonders."
@@ -743,8 +809,8 @@
     {
       "class": "other_kind",
       "unit": "wonders",
-      "what": "SDK setup commands in README.md:29-30 (flutter channel stable, flutter upgrade), splash removal comment in flutter_native_splash.yaml:7 (flutter pub run flutter_native_splash:remove), and SFTP release deployment steps in .github/workflows/build_and_deploy_web_staging.yml:33-43 and .github/workflows/build_and_deploy_web_production.yml:25-35",
-      "why": "SDK management, asset teardown, and SFTP release deployment fall outside the five command kinds."
+      "what": "SDK setup commands in README.md:29-30 (flutter channel stable, flutter upgrade), splash removal comment in flutter_native_splash.yaml:7 (flutter pub run flutter_native_splash:remove)",
+      "why": "SDK management and asset teardown."
     }
   ]
 }

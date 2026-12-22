@@ -1611,6 +1611,62 @@
       "what": "Starts a Locust master and four workers with Docker Compose.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "locust",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "pypa/gh-action-pypi-publish@release/v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:519",
+      "has": "pypa/gh-action-pypi-publish@release/v1",
+      "what": "Upload the built Python distribution to PyPI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "publish-docker",
+        "step": 8,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:442",
+      "has": "docker/build-push-action@v7",
+      "what": "Build and push the container image when the workflow enables publishing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "publish-docker-otel",
+        "step": 7,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:485",
+      "has": "docker/build-push-action@v7",
+      "what": "Build and push the container image when the workflow enables publishing.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

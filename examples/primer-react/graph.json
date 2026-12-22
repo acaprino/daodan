@@ -16,7 +16,14 @@
         "npm",
         "turborepo",
         "vitest",
-        "playwright"
+        "playwright",
+        "babel",
+        "eslint",
+        "prettier",
+        "storybook",
+        "stylelint",
+        "typescript",
+        "vite"
       ],
       "runnable": false,
       "description": "Workspace root: npm workspaces and Turborepo scripts, Vitest and Playwright configuration, repository scripts.",
@@ -36,7 +43,10 @@
       "technologies": [
         "npm",
         "react",
-        "vite"
+        "vite",
+        "react-dom",
+        "styled-components",
+        "typescript"
       ],
       "runnable": false,
       "description": "Vite example app that uses @primer/react, the template of the CodeSandbox example.",
@@ -56,7 +66,9 @@
       "technologies": [
         "npm",
         "next.js",
-        "react"
+        "react",
+        "react-dom",
+        "typescript"
       ],
       "runnable": false,
       "description": "Next.js example app that uses @primer/react.",
@@ -76,7 +88,9 @@
       "technologies": [
         "npm",
         "next.js",
-        "react"
+        "react",
+        "react-dom",
+        "typescript"
       ],
       "runnable": false,
       "description": "Next.js example app that shows theming with @primer/react and a color preference cookie.",
@@ -94,7 +108,9 @@
         "typescript"
       ],
       "technologies": [
-        "npm"
+        "npm",
+        "rolldown",
+        "typescript"
       ],
       "runnable": false,
       "description": "Prebundled build of @primer/react for canvas extensions, used through an import map without a build step.",
@@ -112,7 +128,10 @@
         "typescript"
       ],
       "technologies": [
-        "npm"
+        "npm",
+        "prettier",
+        "typescript",
+        "rolldown"
       ],
       "runnable": false,
       "description": "Documentation generator for the Primer Design System: derives and validates component docs from TypeScript types (the doc-gen binary).",
@@ -134,7 +153,9 @@
         "npm",
         "node.js",
         "model context protocol",
-        "rolldown"
+        "rolldown",
+        "zod",
+        "typescript"
       ],
       "runnable": true,
       "description": "MCP server that connects AI tools to the Primer Design System over stdio.",
@@ -152,7 +173,9 @@
         "typescript"
       ],
       "technologies": [
-        "npm"
+        "npm",
+        "postcss",
+        "typescript"
       ],
       "runnable": false,
       "description": "PostCSS preset with the plugins and mixins used for Primer.",
@@ -175,7 +198,11 @@
         "react",
         "vite",
         "storybook",
-        "rolldown"
+        "rolldown",
+        "babel",
+        "testinglibrary",
+        "react-dom",
+        "typescript"
       ],
       "runnable": false,
       "description": "React implementation of GitHub's Primer Design System, with its Storybook.",
@@ -193,7 +220,8 @@
         "typescript"
       ],
       "technologies": [
-        "npm"
+        "npm",
+        "typescript"
       ],
       "runnable": false,
       "description": "Checks whether a source file compiles with React Compiler, used by the lint script of @primer/react.",
@@ -211,7 +239,10 @@
         "typescript"
       ],
       "technologies": [
-        "npm"
+        "npm",
+        "postcss",
+        "rolldown",
+        "typescript"
       ],
       "runnable": false,
       "description": "Rolldown plugin that emits the generated CSS beside transformed CSS Modules, used in the build of @primer/react.",
@@ -229,7 +260,9 @@
         "typescript"
       ],
       "technologies": [
-        "npm"
+        "npm",
+        "rolldown",
+        "typescript"
       ],
       "runnable": false,
       "description": "Rolldown plugin that keeps module directives such as 'use client' in the built files.",
@@ -252,7 +285,11 @@
         "react",
         "vite",
         "storybook",
-        "rolldown"
+        "rolldown",
+        "babel",
+        "react-dom",
+        "styled-components",
+        "typescript"
       ],
       "runnable": false,
       "description": "Styled-components variants of Primer React components, with their Storybook.",
@@ -270,7 +307,8 @@
         "typescript"
       ],
       "technologies": [
-        "npm"
+        "npm",
+        "vitest"
       ],
       "runnable": false,
       "description": "Shared Vitest configuration, setup and flaky-test reporter of the workspace.",
@@ -415,6 +453,84 @@
       "at": "packages/styled-react/package.json:64",
       "what": "Selected from the local npm workspace in package-lock.json.",
       "via": "workspace-dependency"
+    },
+    {
+      "from": "primer",
+      "to": "rolldown-plugin-import-css",
+      "kind": "workspace-member",
+      "at": "package.json:5"
+    },
+    {
+      "from": "primer",
+      "to": "@primer/react",
+      "kind": "workspace-member",
+      "at": "package.json:6"
+    },
+    {
+      "from": "primer",
+      "to": "@primer/mcp",
+      "kind": "workspace-member",
+      "at": "package.json:7"
+    },
+    {
+      "from": "primer",
+      "to": "@primer/react-canvas",
+      "kind": "workspace-member",
+      "at": "package.json:8"
+    },
+    {
+      "from": "primer",
+      "to": "@primer/doc-gen",
+      "kind": "workspace-member",
+      "at": "package.json:8"
+    },
+    {
+      "from": "primer",
+      "to": "postcss-preset-primer",
+      "kind": "workspace-member",
+      "at": "package.json:8"
+    },
+    {
+      "from": "primer",
+      "to": "@primer/react-compiler-check",
+      "kind": "workspace-member",
+      "at": "package.json:8"
+    },
+    {
+      "from": "primer",
+      "to": "rolldown-plugin-preserve-directives",
+      "kind": "workspace-member",
+      "at": "package.json:8"
+    },
+    {
+      "from": "primer",
+      "to": "@primer/styled-react",
+      "kind": "workspace-member",
+      "at": "package.json:8"
+    },
+    {
+      "from": "primer",
+      "to": "@primer/vitest-config",
+      "kind": "workspace-member",
+      "at": "package.json:8"
+    },
+    {
+      "from": "primer",
+      "to": "codesandbox",
+      "kind": "workspace-member",
+      "at": "package.json:9"
+    },
+    {
+      "from": "primer",
+      "to": "example-nextjs",
+      "kind": "workspace-member",
+      "at": "package.json:9"
+    },
+    {
+      "from": "primer",
+      "to": "example-theming",
+      "kind": "workspace-member",
+      "at": "package.json:9"
     }
   ],
   "externals": [

@@ -453,6 +453,170 @@
       "what": "Builds the Roslyn source generator.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "root": "WinUIGallery",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": "WinUIGallery",
+      "kind": "debug",
+      "argv": [],
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "MsixPackage",
+        "request": "WinUIGallery Packaged",
+        "nativeDebugging": false
+      },
+      "interface": "WinUI Gallery app",
+      "surface": "windows",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": "README.md:66"
+          },
+          {
+            "name": "Windows App CLI",
+            "at": "README.md:69"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Windows desktop and development mode",
+            "at": "README.md:66"
+          }
+        ]
+      },
+      "declared_in": "WinUIGallery/Properties/launchSettings.json:3",
+      "has": "\"WinUIGallery Packaged\"",
+      "what": "IDE launch profile WinUIGallery Packaged for WinUIGallery."
+    },
+    {
+      "root": "WinUIGallery",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": "WinUIGallery",
+      "kind": "debug",
+      "argv": [],
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "WinUIGallery Unpackaged",
+        "nativeDebugging": true
+      },
+      "interface": "WinUI Gallery app",
+      "surface": "windows",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": "README.md:66"
+          },
+          {
+            "name": "Windows App CLI",
+            "at": "README.md:69"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Windows desktop and development mode",
+            "at": "README.md:66"
+          }
+        ]
+      },
+      "declared_in": "WinUIGallery/Properties/launchSettings.json:7",
+      "has": "\"WinUIGallery Unpackaged\"",
+      "what": "IDE launch profile WinUIGallery Unpackaged for WinUIGallery."
+    },
+    {
+      "kind": "debug",
+      "unit": "WinUIGallery.UITests",
+      "root": "tests/WinUIGallery.UITests",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/WinUIGallery.UITests/Properties/launchSettings.json:3",
+      "has": "\"WinUIGallery.UITests (Package)\"",
+      "what": "Launches the packaged WinUIGallery.UITests test host.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "MsixPackage",
+        "request": "WinUIGallery.UITests (Package)"
+      },
+      "surface": "windows"
+    },
+    {
+      "kind": "debug",
+      "unit": "WinUIGallery.UITests",
+      "root": "tests/WinUIGallery.UITests",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/WinUIGallery.UITests/Properties/launchSettings.json:6",
+      "has": "\"WinUIGallery.UITests (Unpackaged)\"",
+      "what": "Launches the unpackaged WinUIGallery.UITests test host.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "WinUIGallery.UITests (Unpackaged)"
+      },
+      "surface": "windows"
+    },
+    {
+      "kind": "debug",
+      "unit": "WinUIGallery.UnitTests",
+      "root": "tests/WinUIGallery.UnitTests",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/WinUIGallery.UnitTests/Properties/launchSettings.json:3",
+      "has": "\"WinUIGallery.UnitTests (Package)\"",
+      "what": "Launches the packaged WinUIGallery.UnitTests test host.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "MsixPackage",
+        "request": "WinUIGallery.UnitTests (Package)"
+      },
+      "surface": "windows"
+    },
+    {
+      "kind": "debug",
+      "unit": "WinUIGallery.UnitTests",
+      "root": "tests/WinUIGallery.UnitTests",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/WinUIGallery.UnitTests/Properties/launchSettings.json:6",
+      "has": "\"WinUIGallery.UnitTests (Unpackaged)\"",
+      "what": "Launches the unpackaged WinUIGallery.UnitTests test host.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "WinUIGallery.UnitTests (Unpackaged)"
+      },
+      "surface": "windows"
+    },
+    {
+      "kind": "deploys",
+      "unit": "WinUIGallery",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "azure-pipelines",
+        "type": "MS-RDX-MRO.windows-store-publish.publish-task.store-publish@3"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".pipelines/WinUI-Gallery-Store-Release.yml:235",
+      "has": "MS-RDX-MRO.windows-store-publish.publish-task.store-publish@3",
+      "what": "Submit the StoreBroker package to the selected Windows Store track.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [],

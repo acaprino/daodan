@@ -101,6 +101,10 @@
     {
      "at": "scripts/test.sh:13",
      "has": "pytest --cov"
+    },
+    {
+      "at": ".github/workflows/test.yml:3",
+      "has": "on:"
     }
    ],
    "members": [
@@ -167,7 +171,7 @@
    "name": "Preview the project documentation",
    "area": "esercizio",
    "types": [
-    "funzionale"
+    "operativo"
    ],
    "nodes": [
     "CLI developer or user",
@@ -201,7 +205,7 @@
    "name": "Test the command-line interface",
    "area": "esercizio",
    "types": [
-    "funzionale"
+    "devops"
    ],
    "nodes": [
     "CLI developer or user",
@@ -210,8 +214,13 @@
    "entries": [
     {
      "node": "CLI developer or user",
-     "kind": "comando",
-     "what": "Starts the test wrapper in the prepared environment."
+     "kind": "evento del repository",
+     "what": "A push to master or a pull request starts the test workflow."
+    },
+    {
+      "node": "CI test suite",
+      "kind": "orario",
+      "what": "The workflow also runs every Monday at 00:00 UTC."
     }
    ],
    "effects": [

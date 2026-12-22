@@ -1102,6 +1102,121 @@
       ],
       "what": "Runs the CLI under the Node inspector to step through one packaging run.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "pake-cli",
+      "root": ".",
+      "argv": [
+        "npm",
+        "publish"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-publish.yml:109",
+      "has": "npm publish",
+      "what": "Publish the built CLI package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd",
+        "job": "create-release",
+        "step": 1,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:62",
+      "has": "ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8",
+        "job": "publish-docker",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:203",
+      "has": "docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd",
+        "job": "build",
+        "step": 12,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/single-app.yaml:433",
+      "has": "ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd",
+        "job": "build",
+        "step": 13,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/single-app.yaml:443",
+      "has": "ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd",
+        "job": "build",
+        "step": 14,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/single-app.yaml:453",
+      "has": "ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1803,6 +1918,40 @@
       "default_in": null,
       "set_in": [],
       "what": "Proxy the app's downloads go through when no proxy is configured in pake.json."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/release.yml:64",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:64",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/single-app.yaml:440",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/single-app.yaml:450",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/single-app.yaml:460",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [],
@@ -1816,8 +1965,8 @@
     {
       "class": "other_kind",
       "unit": "pake-cli",
-      "what": "format (package.json:51), format:check (package.json:52), release:check (package.json:53), update (package.json:54), analyze with cargo bloat (package.json:45), node scripts/check-release-version.mjs (.github/workflows/npm-publish.yml:94), npm pack --dry-run (.github/workflows/npm-publish.yml:106), npm publish (.github/workflows/npm-publish.yml:109), npx prettier --write (.github/workflows/update-contributors.yml:61), node scripts/check-incidents.mjs and node scripts/risk-tier.mjs (scripts/check-incidents.mjs:4, scripts/risk-tier.mjs:4)",
-      "why": "format, lint, release and review commands, none of the five kinds"
+      "what": "format (package.json:51), format:check (package.json:52), release:check (package.json:53), update (package.json:54), analyze with cargo bloat (package.json:45), node scripts/check-release-version.mjs (.github/workflows/npm-publish.yml:94), npm pack --dry-run (.github/workflows/npm-publish.yml:106), npx prettier --write (.github/workflows/update-contributors.yml:61), node scripts/check-incidents.mjs and node scripts/risk-tier.mjs (scripts/check-incidents.mjs:4, scripts/risk-tier.mjs:4)",
+      "why": "Formatting, dry runs and review commands."
     },
     {
       "class": "other_kind",

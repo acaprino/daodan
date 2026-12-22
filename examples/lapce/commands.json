@@ -1358,6 +1358,27 @@
       "has": "sudo xbps-install -S base-devel clang",
       "what": "Installs the native build dependencies on Void Linux before building from source.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release create",
+        "job": "publish",
+        "step": 9,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:373",
+      "has": "gh release create",
+      "what": "Create the GitHub release.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

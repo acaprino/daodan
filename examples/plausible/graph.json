@@ -132,7 +132,8 @@
         "typescript",
         "eslint",
         "prettier",
-        "stylelint"
+        "stylelint",
+        "react-dom"
       ],
       "start": null,
       "test": {
@@ -795,6 +796,26 @@
       ],
       "used_by": [
         "lib/mix/tasks/download_ip_registries.ex::run"
+      ]
+    },
+    {
+      "name": "OAuth client metadata endpoint",
+      "type": "servizio o API",
+      "declared_in": [
+        "lib/plausible/ssrf.ex:87"
+      ],
+      "used_by": [
+        "lib/plausible/ssrf.ex"
+      ]
+    },
+    {
+      "name": "Plausible changelog",
+      "type": "servizio o API",
+      "declared_in": [
+        "assets/js/app.js:64"
+      ],
+      "used_by": [
+        "assets/js/app.js"
       ]
     }
   ],
@@ -6056,7 +6077,7 @@
     },
     {
       "caller": "lib/plausible/ssrf.ex:87",
-      "to": "client metadata document",
+      "to": "OAuth client metadata endpoint",
       "what": "GET of the document of an OAuth client, with a check of the address"
     },
     {
@@ -6086,7 +6107,7 @@
     },
     {
       "caller": "extra/lib/plausible/auth/sso/domain/verification.ex:98",
-      "to": "DNS",
+      "to": "DNS resolver",
       "what": "TXT lookup"
     },
     {
@@ -6096,7 +6117,7 @@
     },
     {
       "caller": "lib/plausible/dns_lookup.ex:27",
-      "to": "DNS",
+      "to": "DNS resolver",
       "what": "lookup of a host"
     },
     {
@@ -6111,7 +6132,7 @@
     },
     {
       "caller": "assets/js/app.js:64",
-      "to": "plausible.io",
+      "to": "Plausible changelog",
       "what": "GET /changes.txt, date of the last change"
     },
     {

@@ -832,6 +832,26 @@
       "what": "Installs the Firefox browser the scenarios run in.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/bake-action@59cb1203cd42bcefd40a1b6d73b589e48c86040e",
+        "job": "docker-build",
+        "step": 14,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:188",
+      "has": "docker/bake-action@59cb1203cd42bcefd40a1b6d73b589e48c86040e",
+      "what": "Export the build as a registry image by digest.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

@@ -1693,6 +1693,57 @@
       "why": "The development start is go run . --config config.yml with OG_DEV=1, and Delve builds and debugs the same main package with the same arguments.",
       "what": "Debugs the Go server with Delve.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/thomiceli/opengist",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:84",
+      "has": "docker/build-push-action@v7",
+      "what": "Publish the multi-platform release image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": "target-repo",
+      "argv": [
+        "git",
+        "push"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/helm.yml:50",
+      "has": "git push",
+      "what": "Publish the Helm archive and repository index from the checked-out docs repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3",
+        "job": "binaries-build-release",
+        "step": 6
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:33",
+      "has": "softprops/action-gh-release@v3",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3828,14 +3879,14 @@
     {
       "class": "other_kind",
       "unit": "github.com/thomiceli/opengist",
-      "what": "make fmt, make check_changes, make go_mod, make check-tr, make clean, make clean_docker, make update_js_deps, make update_go_deps and make package_webdist (Makefile), golangci-lint (.github/workflows/go.yml:29) and the image build and push of the release (.github/workflows/release.yml:84)",
-      "why": "format, lint, checks, cleaning, dependency updates and release steps"
+      "what": "make fmt, make check_changes, make go_mod, make check-tr, make clean, make clean_docker, make update_js_deps, make update_go_deps and make package_webdist (Makefile), golangci-lint (.github/workflows/go.yml:29)",
+      "why": "Formatting, lint, maintenance and dependency updates."
     },
     {
       "class": "other_kind",
       "unit": null,
-      "what": "helm dependency update and helm package ./opengist of the Helm chart (.github/workflows/helm.yml:22 and 27), and the pushes of the docs and of the chart to the static-site repository",
-      "why": "release steps; the chart is not a module of graph.json"
+      "what": "Helm chart packaging (.github/workflows/helm.yml:22 and 27) and separate documentation updates.",
+      "why": "Chart preparation and documentation are separate from the chart push."
     },
     {
       "class": "outside_repository",

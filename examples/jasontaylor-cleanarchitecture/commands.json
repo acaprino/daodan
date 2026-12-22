@@ -1818,6 +1818,128 @@
       "what": "Packs the templates into the NuGet package of a release, with the version of the tag.",
       "note": "Two steps before it rewrite template.json and the nuspec with jq and Python.",
       "in_daodan": "not measured"
+    },
+    {
+      "root": "src/AppHost",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": "AppHost",
+      "kind": "debug",
+      "argv": [],
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "https"
+      },
+      "port": 17000,
+      "port_in": "src/AppHost/Properties/launchSettings.json:8",
+      "declared_in": "src/AppHost/Properties/launchSettings.json:4",
+      "has": "\"https\"",
+      "what": "IDE launch profile https for AppHost."
+    },
+    {
+      "root": "src/AppHost",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": "AppHost",
+      "kind": "debug",
+      "argv": [],
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "http"
+      },
+      "port": 15000,
+      "port_in": "src/AppHost/Properties/launchSettings.json:20",
+      "declared_in": "src/AppHost/Properties/launchSettings.json:16",
+      "has": "\"http\"",
+      "what": "IDE launch profile http for AppHost."
+    },
+    {
+      "root": "src/Web",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": "Web",
+      "kind": "debug",
+      "argv": [],
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "http"
+      },
+      "interface": "Scalar API Reference",
+      "needs": {
+        "env": [
+          {
+            "name": "ConnectionStrings__CleanArchitectureDb",
+            "at": "src/Infrastructure/DependencyInjection.cs:17"
+          }
+        ]
+      },
+      "port": 5000,
+      "port_in": "src/Web/Properties/launchSettings.json:9",
+      "declared_in": "src/Web/Properties/launchSettings.json:4",
+      "has": "\"http\"",
+      "what": "IDE launch profile http for Web."
+    },
+    {
+      "root": "src/Web",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "unit": "Web",
+      "kind": "debug",
+      "argv": [],
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "https"
+      },
+      "interface": "Scalar API Reference",
+      "needs": {
+        "env": [
+          {
+            "name": "ConnectionStrings__CleanArchitectureDb",
+            "at": "src/Infrastructure/DependencyInjection.cs:17"
+          }
+        ]
+      },
+      "port": 5001,
+      "port_in": "src/Web/Properties/launchSettings.json:19",
+      "declared_in": "src/Web/Properties/launchSettings.json:14",
+      "has": "\"https\"",
+      "what": "IDE launch profile https for Web."
+    },
+    {
+      "kind": "deploys",
+      "unit": "Clean.Architecture.Solution.Template",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "nuget",
+        "push",
+        "*.nupkg",
+        "--source",
+        "https://api.nuget.org/v3/index.json",
+        "--api-key",
+        "${{ steps.login.outputs.NUGET_API_KEY }}",
+        "--skip-duplicate"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "publish",
+        "step": 11
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:76",
+      "has": "dotnet nuget push",
+      "what": "Publish the template packages to NuGet using the short-lived login output and skip duplicates.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2459,13 +2581,13 @@
     {
       "class": "no_debug",
       "unit": "AppHost",
-      "what": "no debug command",
+      "what": "No standalone command-line debugger.",
       "why": "no .vscode folder; src/AppHost/Properties/launchSettings.json holds launch profiles for dotnet run and for an IDE, with no debugger option"
     },
     {
       "class": "no_debug",
       "unit": "Web",
-      "what": "no debug command",
+      "what": "No standalone command-line debugger.",
       "why": "no .vscode folder; src/Web/Properties/launchSettings.json holds launch profiles for dotnet run and for an IDE, with no debugger option"
     },
     {
@@ -2501,8 +2623,8 @@
     {
       "class": "other_kind",
       "unit": "Clean.Architecture.Solution.Template",
-      "what": "dotnet nuget push (release.yml:76), the rewriting of template.json and of the nuspec (release.yml:37 and :45), dotnet new uninstall (repack.ps1:9), dotnet new ca-usecase (README-template.md:40 and :46) and the dotnet new install of the published package (README.md:26, README-template.md:52)",
-      "why": "release, removal, scaffolding and use of the product"
+      "what": "the rewriting of template.json and of the nuspec (release.yml:37 and :45), dotnet new uninstall (repack.ps1:9), dotnet new ca-usecase (README-template.md:40 and :46) and the dotnet new install of the published package (README.md:26, README-template.md:52)",
+      "why": "Template maintenance, uninstallation and scaffolding are separate from publication."
     },
     {
       "class": "other_kind",

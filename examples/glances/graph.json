@@ -122,7 +122,8 @@
         "playwright",
         "ruff",
         "sphinx",
-        "snapcraft"
+        "snapcraft",
+        "jinja"
       ],
       "start": {
         "command": "python -m glances -C conf/glances.conf -s",
@@ -478,6 +479,106 @@
       ],
       "used_by": [
         ".github/workflows/build_docker.yml"
+      ]
+    },
+    {
+      "name": "libvirt",
+      "type": "altro",
+      "declared_in": [
+        "glances/plugins/vms/engines/virsh.py:24"
+      ],
+      "used_by": [
+        "glances/plugins/vms/engines/virsh.py"
+      ]
+    },
+    {
+      "name": "Multipass",
+      "type": "altro",
+      "declared_in": [
+        "glances/plugins/vms/engines/multipass.py:22"
+      ],
+      "used_by": [
+        "glances/plugins/vms/engines/multipass.py"
+      ]
+    },
+    {
+      "name": "MQTT broker",
+      "type": "coda",
+      "declared_in": [
+        "glances/exports/glances_mqtt/export.py:90"
+      ],
+      "used_by": [
+        "glances/exports/glances_mqtt/export.py"
+      ]
+    },
+    {
+      "name": "StatsD",
+      "type": "servizio o API",
+      "declared_in": [
+        "glances/exports/glances_statsd/export.py:63"
+      ],
+      "used_by": [
+        "glances/exports/glances_statsd/export.py"
+      ]
+    },
+    {
+      "name": "Riemann",
+      "type": "servizio o API",
+      "declared_in": [
+        "glances/exports/glances_riemann/export.py:52"
+      ],
+      "used_by": [
+        "glances/exports/glances_riemann/export.py"
+      ]
+    },
+    {
+      "name": "ZeroMQ subscribers",
+      "type": "coda",
+      "declared_in": [
+        "glances/exports/glances_zeromq/export.py:55"
+      ],
+      "used_by": [
+        "glances/exports/glances_zeromq/export.py"
+      ]
+    },
+    {
+      "name": "REST metrics endpoint",
+      "type": "servizio o API",
+      "declared_in": [
+        "glances/exports/glances_restful/export.py:69"
+      ],
+      "used_by": [
+        "glances/exports/glances_restful/export.py"
+      ]
+    },
+    {
+      "name": "Model provider via LiteLLM",
+      "type": "servizio o API",
+      "declared_in": [
+        "glances/plugins/llm_reporter/llm_reporter.py:164"
+      ],
+      "used_by": [
+        "glances/plugins/llm_reporter/llm_reporter.py"
+      ]
+    },
+    {
+      "name": "Public IP lookup API",
+      "type": "servizio o API",
+      "declared_in": [
+        "glances/plugins/ip/model.py:318"
+      ],
+      "used_by": [
+        "glances/plugins/ip/model.py"
+      ]
+    },
+    {
+      "name": "mDNS service discovery",
+      "type": "servizio o API",
+      "declared_in": [
+        "glances/zeroconf.py:104"
+      ],
+      "used_by": [
+        "glances/zeroconf.py"
       ]
     }
   ],
@@ -1131,7 +1232,7 @@
     },
     {
       "caller": "glances/plugins/vms/engines/multipass.py:22",
-      "to": "multipass",
+      "to": "Multipass",
       "what": "multipass subprocess queries via secure_popen"
     },
     {
@@ -1196,7 +1297,7 @@
     },
     {
       "caller": "glances/exports/glances_mqtt/export.py:90",
-      "to": "mqtt",
+      "to": "MQTT broker",
       "what": "paho-mqtt client publishing metric payloads to MQTT broker"
     },
     {
@@ -1216,7 +1317,7 @@
     },
     {
       "caller": "glances/exports/glances_statsd/export.py:63",
-      "to": "statsd",
+      "to": "StatsD",
       "what": "StatsClient sending UDP gauge metrics"
     },
     {
@@ -1226,17 +1327,17 @@
     },
     {
       "caller": "glances/exports/glances_riemann/export.py:52",
-      "to": "riemann",
+      "to": "Riemann",
       "what": "bernhard Client sending metric events to Riemann"
     },
     {
       "caller": "glances/exports/glances_zeromq/export.py:55",
-      "to": "zeromq",
+      "to": "ZeroMQ subscribers",
       "what": "pyzmq PUB socket publishing multipart JSON metric frames"
     },
     {
       "caller": "glances/exports/glances_restful/export.py:69",
-      "to": "restful",
+      "to": "REST metrics endpoint",
       "what": "requests.post sending JSON metrics to configured HTTP receiver"
     },
     {
@@ -1256,7 +1357,7 @@
     },
     {
       "caller": "glances/plugins/llm_reporter/llm_reporter.py:164",
-      "to": "litellm",
+      "to": "Model provider via LiteLLM",
       "what": "LiteLLM completion router call for configured model"
     },
     {
@@ -1271,7 +1372,7 @@
     },
     {
       "caller": "glances/plugins/ip/model.py:318",
-      "to": "public_ip_api",
+      "to": "Public IP lookup API",
       "what": "SSRF-guarded urllib GET to configured public IP JSON API"
     },
     {
@@ -1281,7 +1382,7 @@
     },
     {
       "caller": "glances/zeroconf.py:104",
-      "to": "zeroconf",
+      "to": "mDNS service discovery",
       "what": "mDNS _glances._tcp.local. service announcement and discovery"
     }
   ],

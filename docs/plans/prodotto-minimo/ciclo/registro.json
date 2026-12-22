@@ -3437,23 +3437,38 @@
    ],
    "decisioni": [],
    "corsa": "su-richiesta",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "La ripetizione su 80 progetti e 98.177 file porta i gruppi di credenziali rilevati da 36 a 39 su 40. Tre archivi PKCS#12 recuperati. Il gruppo residuo duplica una credenziale già trovata. Nessun falso positivo fra i 159 valori innocui.",
    "criteri": [
     {
      "testo": "Il README riporta prima e dopo sui 40 gruppi e sui 159 innocui, il costo e le cause residue",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "D16.3 nel README del benchmark e results/repeat.json. A 828857169 i 452 gruppi conservano le etichette del 18 dicembre. 103,37 s in totale, mediana 0,325 s. Altri segreti 44/116, segnaposto 75/137."
     },
     {
      "testo": "Ogni nuovo falso positivo ha una riga con la causa",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Nessuno dei 159 innocui segnalato prima o dopo. Tutte le 597 segnalazioni ricadono nei gruppi esistenti."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "benchmarks/secret-detection/README.md",
+    "benchmarks/secret-detection/repeat.py",
+    "benchmarks/secret-detection/test_repeat.py",
+    "benchmarks/secret-detection/results/repeat.json",
+    "https://modal.com/apps/alfio-caprino/main/ap-JWjkilprfgRnGTPKjAeWSV",
+    "https://modal.com/apps/alfio-caprino/main/ap-U4noQgZTuUXQaNaERaijaz"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 72,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "La ripetizione su 80 progetti e 98.177 file porta i gruppi di credenziali rilevati da 36 a 39 su 40. Tre archivi PKCS#12 recuperati. Il gruppo residuo duplica una credenziale già trovata. Nessun falso positivo fra i 159 valori innocui."
+    }
+   ]
   },
   {
    "codice": "D14.1",
@@ -6761,6 +6776,17 @@
    "eseguite": [
     "D11.3",
     "D08.3"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 72,
+   "data": "2026-12-22",
+   "testa": "165e8a718e602f48470b4b7b2c1bf241ad90306a",
+   "eseguite": [
+    "D16.3"
    ],
    "chiuse": [],
    "riparazione": false,

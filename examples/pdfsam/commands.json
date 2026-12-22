@@ -1573,6 +1573,23 @@
       "what": "Compiles and packages the themes jar; it has no test classes.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@3d0d9888cb7fd7b750713d6e236d1fcb99157228"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:95",
+      "has": "softprops/action-gh-release@3d0d9888cb7fd7b750713d6e236d1fcb99157228",
+      "what": "Publish the release assets on GitHub.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

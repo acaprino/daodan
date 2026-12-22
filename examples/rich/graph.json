@@ -238,6 +238,36 @@
       "used_by": [
         "docs/source/conf.py:76"
       ]
+    },
+    {
+      "name": "randomuser.me",
+      "type": "servizio o API",
+      "declared_in": [
+        "examples/columns.py:25"
+      ],
+      "used_by": [
+        "examples/columns.py"
+      ]
+    },
+    {
+      "name": "www.textualize.io",
+      "type": "servizio o API",
+      "declared_in": [
+        "examples/file_progress.py:7"
+      ],
+      "used_by": [
+        "examples/file_progress.py"
+      ]
+    },
+    {
+      "name": "User-supplied download URL",
+      "type": "servizio o API",
+      "declared_in": [
+        "examples/downloader.py:50"
+      ],
+      "used_by": [
+        "examples/downloader.py"
+      ]
     }
   ],
   "entry_points": {
@@ -1209,7 +1239,7 @@
     },
     {
       "caller": "examples/downloader.py:50",
-      "to": "any URL given on the command line",
+      "to": "User-supplied download URL",
       "what": "the downloader example downloads files"
     }
   ],

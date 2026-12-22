@@ -2357,6 +2357,95 @@
       "why": "No debug launch config is declared for the frontend; bun --inspect is Bun's documented inspector flag over the dev script.",
       "what": "Starts the Vite SPA dev server under Bun's inspector.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "app",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docs.yaml:51",
+      "has": "JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445",
+      "what": "Publish the generated site to GitHub Pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@litestar-spa/email-templates",
+      "root": "src/js/templates",
+      "argv": [
+        "bun",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/js/templates/package.json:8",
+      "has": "\"dev\":",
+      "what": "Rebuilds email templates on changes with Bun.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "app",
+      "root": "tools/deploy/k8s",
+      "argv": [
+        "python",
+        "deploy.py",
+        "deploy",
+        "-e",
+        "dev",
+        "--env-file",
+        ".env",
+        "--api-image-repo",
+        "gcr.io/my-project/app"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/deploy/k8s/deploy.py:418",
+      "has": "python deploy.py deploy -e dev --env-file .env --api-image-repo gcr.io/my-project/app",
+      "what": "Deploy the development example using the documented sample image repository.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "deploys",
+      "unit": "app",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/deploy/railway/deploy.sh:175",
+      "has": "railway up --service",
+      "what": "Deploy the application service to Railway.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "command": "railway up --service"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "app",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tools/deploy/railway/deploy.sh:179",
+      "has": "railway up --service",
+      "what": "Deploy a separate Railway worker only when dedicated worker mode is enabled.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "command": "railway up --service"
+      }
     }
   ],
   "environment": [
@@ -4851,8 +4940,8 @@
     {
       "class": "other_kind",
       "unit": "app",
-      "what": "Lint, format, security audit, cleanup, upgrade, release, container stop/wipe/logs/shell, docs-linkcheck, queue status/maintenance (`app queues status`, `app queues run-maintenance --json`), migration authoring (`app database make-migrations`), and deployment scripts (`tools/deploy/k8s/deploy.py`, `tools/deploy/railway/deploy.sh`, `tools/deploy/railway/env-setup.sh`) are outside the five command kinds.",
-      "why": "Declared in Makefile, .github/workflows/ci.yaml, .github/workflows/pr-title.yaml, docs/usage/, and tools/deploy/ for linting, upkeep, or deployment."
+      "what": "Lint, format, security audit, cleanup, upgrade, release, container stop/wipe/logs/shell, docs-linkcheck, queue status/maintenance (`app queues status`, `app queues run-maintenance --json`), migration authoring (`app database make-migrations`).",
+      "why": "Source maintenance and operations, including the separate Railway environment setup."
     },
     {
       "class": "other_kind",

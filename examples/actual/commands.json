@@ -3333,6 +3333,316 @@
       "why": "The binary is a Node program, and attaching to the inspector is Node's convention.",
       "what": "Runs the command line with the inspector.",
       "in_daodan": "not measured"
+    },
+    {
+      "unit": "actual",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "workspace",
+        "docs",
+        "deploy"
+      ],
+      "declared_in": "package.json:48",
+      "has": "yarn workspace docs deploy",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Forward the docs deployment to Docusaurus.",
+      "targets": [
+        "docs"
+      ],
+      "also_in": [
+        "packages/docs/package.json:10"
+      ]
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@bcafcacb16a39f128d818304e6c9c0c18556b85f",
+        "job": "build",
+        "step": 12,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-nightly.yml:109",
+      "has": "docker/build-push-action@bcafcacb16a39f128d818304e6c9c0c18556b85f",
+      "what": "Build and push the container image when the workflow enables publishing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@bcafcacb16a39f128d818304e6c9c0c18556b85f",
+        "job": "build",
+        "step": 12
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-release.yml:108",
+      "has": "docker/build-push-action@bcafcacb16a39f128d818304e6c9c0c18556b85f",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@bcafcacb16a39f128d818304e6c9c0c18556b85f",
+        "job": "build",
+        "step": 15
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-release.yml:134",
+      "has": "docker/build-push-action@bcafcacb16a39f128d818304e6c9c0c18556b85f",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release create",
+        "job": "create-release",
+        "step": 2
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/electron-master.yml:48",
+      "has": "gh release create",
+      "what": "Create the GitHub release as a draft.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release upload",
+        "job": "build",
+        "step": 12
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/electron-master.yml:155",
+      "has": "gh release upload",
+      "what": "Upload assets to the GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "netlify deploy",
+        "job": "build-and-deploy",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/netlify-release.yml:50",
+      "has": "netlify deploy",
+      "what": "Deploy the site to Netlify.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@actual-app/crdt",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm publish",
+        "job": "publish",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-crdt.yml:88",
+      "has": "npm publish",
+      "what": "Publish the npm package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "./.github/actions/app-store-connect-publish",
+        "job": "publish-ios",
+        "step": 10
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-ios.yml:146",
+      "has": "./.github/actions/app-store-connect-publish",
+      "what": "Submit the application build to App Store Connect.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "./.github/actions/app-store-connect-publish",
+        "job": "publish-mac-app-store",
+        "step": 9
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-mac-app-store.yml:106",
+      "has": "./.github/actions/app-store-connect-publish",
+      "what": "Submit the application build to App Store Connect.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@actual-app/core",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm publish",
+        "job": "publish",
+        "step": 3
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-npm-packages.yml:122",
+      "has": "npm publish",
+      "what": "Publish the npm package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@actual-app/web",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm publish",
+        "job": "publish",
+        "step": 4
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-npm-packages.yml:126",
+      "has": "npm publish",
+      "what": "Publish the npm package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@actual-app/sync-server",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm publish",
+        "job": "publish",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-npm-packages.yml:130",
+      "has": "npm publish",
+      "what": "Publish the npm package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@actual-app/api",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm publish",
+        "job": "publish",
+        "step": 6
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-npm-packages.yml:134",
+      "has": "npm publish",
+      "what": "Publish the npm package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@actual-app/cli",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "npm publish",
+        "job": "publish",
+        "step": 7
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-npm-packages.yml:138",
+      "has": "npm publish",
+      "what": "Publish the npm package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "docs",
+      "root": "packages/docs",
+      "argv": [
+        "yarn",
+        "run",
+        "deploy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/docs/package.json:10",
+      "has": "\"deploy\"",
+      "what": "Publish the Docusaurus site from the documentation workspace.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -5694,6 +6004,16 @@
           "where": "ci",
           "at": ".github/workflows/vrt-update-apply.yml:133",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/electron-master.yml:143",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/electron-master.yml:31",
+          "how": "secret"
         }
       ],
       "what": "Token of the workflow for GitHub's API."
@@ -6184,6 +6504,97 @@
         }
       ],
       "what": "Authorization endpoint in the test OpenID schema."
+    },
+    {
+      "name": "NETLIFY_API_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/netlify-release.yml:48",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/netlify-release.yml:48",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "APP_STORE_CONNECT_API_KEY_ID",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/publish-ios.yml:151",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-ios.yml:151",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-mac-app-store.yml:111",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "APP_STORE_CONNECT_API_ISSUER_ID",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/publish-ios.yml:152",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-ios.yml:152",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-mac-app-store.yml:112",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "APP_STORE_CONNECT_API_KEY_P8",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/publish-ios.yml:153",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-ios.yml:153",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-mac-app-store.yml:113",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [
@@ -6390,8 +6801,8 @@
     {
       "class": "other_kind",
       "unit": "actual",
-      "what": "lint, lint:fix, knip, constraints, typecheck, check:tsconfig-references, sync:tsconfig-references, generate:release-notes, deploy:docs, playwright.",
-      "why": "Lint, format, type checks and release are none of the five kinds."
+      "what": "lint, lint:fix, knip, constraints, typecheck, check:tsconfig-references, sync:tsconfig-references, generate:release-notes, playwright.",
+      "why": "Checks, formatting and release note generation."
     },
     {
       "class": "other_kind",
@@ -6420,8 +6831,8 @@
     {
       "class": "other_kind",
       "unit": "@actual-app/crdt",
-      "what": "typecheck; yarn pack and npm publish in CI.",
-      "why": "Type check and release."
+      "what": "typecheck and yarn pack in CI.",
+      "why": "Static checks and packing precede publication."
     },
     {
       "class": "other_kind",
@@ -6438,8 +6849,8 @@
     {
       "class": "other_kind",
       "unit": "docs",
-      "what": "docusaurus, swizzle, deploy, clear, write-translations, write-heading-ids.",
-      "why": "Maintenance and release."
+      "what": "docusaurus, swizzle, clear, write-translations, write-heading-ids.",
+      "why": "Documentation maintenance."
     },
     {
       "class": "other_kind",

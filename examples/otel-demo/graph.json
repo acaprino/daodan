@@ -530,7 +530,11 @@
         "openfeature",
         "opentelemetry",
         "pino",
-        "cypress"
+        "cypress",
+        "dotenv",
+        "react-dom",
+        "eslint",
+        "typescript"
       ],
       "runnable": true,
       "description": "Next.js web store of the demo, with the API routes that connect the browser to the backend services.",
@@ -744,7 +748,11 @@
         "react-hook-form",
         "async storage",
         "ts-proto",
-        "opentelemetry"
+        "opentelemetry",
+        "react",
+        "react-dom",
+        "eslint",
+        "typescript"
       ],
       "runnable": true,
       "description": "Expo React Native app of the shop, taken from the web frontend.",

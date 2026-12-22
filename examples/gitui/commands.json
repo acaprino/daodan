@@ -597,6 +597,25 @@
       "what": "Compiles the crate; it has no tests of its own.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v2",
+        "job": "release",
+        "step": 18
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:117",
+      "has": "softprops/action-gh-release@v2",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

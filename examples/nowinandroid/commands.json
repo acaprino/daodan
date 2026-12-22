@@ -1073,6 +1073,46 @@
       "what": "Compiles and packages the convention plugins of the included build, which have no tests.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/create-release@v1",
+        "job": "build",
+        "step": 10,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Release.yml:65",
+      "has": "actions/create-release@v1",
+      "what": "Create a GitHub release as a draft.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/upload-release-asset@v1",
+        "job": "build",
+        "step": 11,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Release.yml:75",
+      "has": "actions/upload-release-asset@v1",
+      "what": "Upload a GitHub release asset.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1260,6 +1300,11 @@
         {
           "where": "ci",
           "at": ".github/workflows/Release.yml:67",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/Release.yml:77",
           "how": "secret"
         }
       ],

@@ -668,6 +668,26 @@
       "why": "No debug script or launch configuration is declared; Electron runs Node.js in its main process and supports the standard --inspect flag ahead of the declared electron . start, while electron-debug already enables renderer DevTools.",
       "what": "Starts Caprine with the Node.js V8 inspector attached to the Electron main process on port 5858.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "caprine",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:59",
+      "has": "curl",
+      "what": "Upload the Linux package to Gemfury from the Ubuntu job.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "build",
+        "step": 10,
+        "conditional": true,
+        "command": "curl"
+      }
     }
   ],
   "environment": [
@@ -887,8 +907,8 @@
     {
       "class": "other_kind",
       "unit": "caprine",
-      "what": "npm test (package.json:23), npm run lint (package.json:21), npm run lint:xo / xo (package.json:19, .github/workflows/tests.yml:49), npm run lint:stylelint / stylelint \"css/**/*.css\" (package.json:20, .github/workflows/tests.yml:63), EyeCantCU/rpmlint-action (.github/workflows/tests.yml:69), npm run release / np --no-publish (package.json:29, readme.md:396), Gemfury curl upload (.github/workflows/build.yml:59), husky pre-push hook (package.json:191), and packages/deb/addRepo.sh end-user APT installer",
-      "why": "linting, release publishing, git hooks, and end-user package installation scripts are none of the five command kinds"
+      "what": "npm test (package.json:23), npm run lint (package.json:21), npm run lint:xo / xo (package.json:19, .github/workflows/tests.yml:49), npm run lint:stylelint / stylelint \"css/**/*.css\" (package.json:20, .github/workflows/tests.yml:63), EyeCantCU/rpmlint-action (.github/workflows/tests.yml:69), npm run release / np --no-publish (package.json:29, readme.md:396), husky pre-push hook (package.json:191), and packages/deb/addRepo.sh end-user APT installer",
+      "why": "Lint, hooks, local release preparation and installation."
     },
     {
       "class": "not_established",

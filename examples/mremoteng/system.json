@@ -96,11 +96,11 @@
    ],
    "proof": [
     {
-     "at": "mRemoteNG.PluginContracts/mRemoteNG.PluginContracts.csproj:11",
+     "at": "mRemoteNG.PluginContracts/mRemoteNG.PluginContracts.csproj:10",
      "has": "<AssemblyName>mRp.Contracts</AssemblyName>"
     },
     {
-     "at": "mRemoteNG.PluginContracts/IPlugin.cs:1",
+     "at": "mRemoteNG.PluginContracts/IPlugin.cs:3",
      "has": "namespace mRemoteNG.PluginContracts"
     }
    ]

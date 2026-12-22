@@ -110,5 +110,13 @@
    ],
    "depends_on": []
   }
- ]
+ ],
+ "workspace": {
+  "tool": "pnpm",
+  "root": ".",
+  "manifest": "pnpm-workspace.yaml",
+  "members": [
+   "docs"
+  ]
+ }
 }

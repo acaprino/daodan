@@ -37,6 +37,6 @@ Check actual selector conditions, native semantics, shared primitives, alternati
 
 ## Boundaries and output
 
-Keyboard/focus navigation belongs to accessible navigation; order-dependent geometry or late events to UI race; backend-to-UI state, label and action coherence to ui-coherence; rendering cost and runtime support retain their owners.
+Keyboard/focus navigation belongs to accessible navigation; order-dependent geometry or late events to UI race; an element that displaces, hides or replaces other content when it appears, without blocking a required action, to ui-layering; backend-to-UI state, label and action coherence to ui-coherence; rendering cost and runtime support retain their owners.
 
 Include user/outcome, reachable state and exact markup/handler/rule chain. Distinguish source-proved obstruction from geometry or assistive behavior awaiting exercise.

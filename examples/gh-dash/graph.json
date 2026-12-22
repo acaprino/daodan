@@ -30,7 +30,8 @@
         "Cobra",
         "Lip Gloss",
         "Glamour",
-        "go-gh"
+        "go-gh",
+        "testify"
       ],
       "runnable": true,
       "description": "Bubble Tea terminal dashboard, also a gh extension, that lists and acts on GitHub pull requests, issues and notifications.",
@@ -69,7 +70,9 @@
         "Astro",
         "Starlight",
         "Tailwind CSS",
-        "Docker"
+        "Docker",
+        "eslint",
+        "prettier"
       ],
       "runnable": false,
       "description": "Astro Starlight documentation site of gh-dash, with its own Docker image.",

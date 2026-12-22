@@ -76,7 +76,10 @@
         "husky",
         "commitlint",
         "lint-staged",
-        "eas"
+        "eas",
+        "react-dom",
+        "babel",
+        "dotenv"
       ],
       "start": {
         "command": "expo start",

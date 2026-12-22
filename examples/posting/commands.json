@@ -1087,6 +1087,42 @@
       "has": "python3 demo/server.py &",
       "what": "Starts the fake sample API on 127.0.0.1:8765 for the sample-api collection.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "posting",
+      "root": ".",
+      "argv": [
+        "mkdocs",
+        "gh-deploy",
+        "--force"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docs.yml:28",
+      "has": "mkdocs gh-deploy --force",
+      "what": "Publish the generated site to GitHub Pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "goreleaser/goreleaser-action@v6",
+        "job": "release",
+        "step": 3,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:25",
+      "has": "goreleaser/goreleaser-action@v6",
+      "what": "Publish the GoReleaser distribution.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1521,8 +1557,8 @@
     {
       "class": "other_kind",
       "unit": "posting",
-      "what": "mkdocs gh-deploy --force (docs.yml:28) and the python-coverage-comment-action steps (test.yml:69, coverage.yml:24)",
-      "why": "deployment and reporting, none of the five kinds"
+      "what": "Coverage comment steps in test.yml:69 and coverage.yml:24",
+      "why": "Reporting the test results."
     },
     {
       "class": "environment_file",

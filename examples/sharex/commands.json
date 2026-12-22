@@ -406,6 +406,88 @@
       "what": "Runs the Avalonia desktop app from source with the .NET CLI.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "root": "ShareX",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "kind": "debug",
+      "unit": "ShareX",
+      "argv": [],
+      "launcher": {
+        "tool": "vscode",
+        "type": "dotnet",
+        "request": "launch",
+        "name": "C#: ShareX",
+        "projectPath": "${workspaceFolder}/ShareX/ShareX.csproj"
+      },
+      "interface": "Avalonia capture app",
+      "surface": "desktop",
+      "declared_in": ".vscode/launch.json:5",
+      "has": "\"C#: ShareX\"",
+      "what": "Launch ShareX in the VS Code .NET debugger."
+    },
+    {
+      "root": "ShareX.ImageEditor.App",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "kind": "debug",
+      "unit": "ShareX.ImageEditor.App",
+      "argv": [],
+      "launcher": {
+        "tool": "vscode",
+        "type": "dotnet",
+        "request": "launch",
+        "name": "C#: ShareX.ImageEditor.App",
+        "projectPath": "${workspaceFolder}/ShareX.ImageEditor.App/ShareX.ImageEditor.App.csproj"
+      },
+      "interface": "Image editing",
+      "surface": "desktop",
+      "declared_in": ".vscode/launch.json:11",
+      "has": "\"C#: ShareX.ImageEditor.App\"",
+      "what": "Launch ShareX.ImageEditor.App in the VS Code .NET debugger."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3",
+        "job": "release",
+        "step": 13,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:408",
+      "has": "softprops/action-gh-release@v3",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3",
+        "job": "release",
+        "step": 14,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:433",
+      "has": "softprops/action-gh-release@v3",
+      "what": "Create or update a GitHub release as a draft (prerelease).",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -471,6 +553,25 @@
           "at": ".github/workflows/build.yml:62"
         }
       ]
+    },
+    {
+      "name": "CUSTOM_GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/build.yml:406",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:406",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [],
@@ -478,7 +579,7 @@
     {
       "class": "no_debug",
       "what": "Project-declared command-line debugger launch",
-      "why": "The main window provides access to the application debug log, and the solution exposes a Debug build configuration."
+      "why": "The two declared debuggers are VS Code launch profiles (.vscode/launch.json:5 and :11). Neither declares a command-line invocation."
     },
     {
       "class": "outside_repository",

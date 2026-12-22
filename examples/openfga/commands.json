@@ -1295,7 +1295,10 @@
           "port_in": "Dockerfile:23"
         }
       ],
-      "note": "The image sets no CMD: the run subcommand that starts the server is passed by the compose file (docker-compose.yaml:38); without it the binary prints its help."
+      "note": "The image sets no CMD: the run subcommand that starts the server is passed by the compose file (docker-compose.yaml:38); without it the binary prints its help.",
+      "also_in": [
+        "Dockerfile.goreleaser:11"
+      ]
     },
     {
       "kind": "starts",
@@ -1346,6 +1349,79 @@
       "has": "\"name\": \"Launch Package\"",
       "what": "VS Code Go debug configuration that launches cmd/openfga/main.go with the run argument.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/openfga/openfga",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de",
+        "job": "goreleaser",
+        "step": 4
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-nightly.yaml:36",
+      "has": "goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de",
+      "what": "Publish the GoReleaser distribution.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/openfga/openfga",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de",
+        "job": "goreleaser",
+        "step": 8
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yaml:62",
+      "has": "goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de",
+      "what": "Publish the GoReleaser distribution.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/openfga/openfga",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release upload",
+        "job": "release-provenance",
+        "step": 2
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yaml:177",
+      "has": "gh release upload",
+      "what": "Upload assets to the GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yaml:200",
+      "has": "openfga/.github/.github/workflows/undraft-release.yml@15d8dd0e50827f4233abbbc3c394413940ba8db4",
+      "what": "Publish the previously prepared draft release.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "openfga/.github/.github/workflows/undraft-release.yml@15d8dd0e50827f4233abbbc3c394413940ba8db4",
+        "job": "undraft-release"
+      }
     }
   ],
   "environment": [
@@ -4142,6 +4218,11 @@
           "where": "ci",
           "at": ".github/workflows/release.yaml:68",
           "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yaml:173",
+          "how": "secret"
         }
       ],
       "what": "Workflow GitHub token: GoReleaser's token (the release job sets it from GORELEASER_GITHUB_TOKEN), the ghcr.io login, the benchmark comparison and the permission checks of the release-tag and Helm workflows."

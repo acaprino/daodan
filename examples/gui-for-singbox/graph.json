@@ -51,7 +51,15 @@
         "pinia",
         "vue-router",
         "vue-i18n",
-        "wails"
+        "wails",
+        "codemirror",
+        "dompurify",
+        "marked",
+        "prettier",
+        "eslint",
+        "less",
+        "oxlint",
+        "typescript"
       ],
       "runnable": true,
       "description": "Vue 3 and Vite interface of GUI.for.SingBox for profiles, subscriptions, rulesets, plugins and the core, shown in the Wails webview.",

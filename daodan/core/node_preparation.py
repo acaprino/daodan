@@ -33,6 +33,12 @@ def child_environment() -> dict:
     return {CHILD_ENV: str(folder)} if folder else {}
 
 
+def engine_running() -> bool:
+    """Whether this analysis has started its engine, here or in the process that started this one."""
+    folder = _session()
+    return folder is not None and (folder / "engine").is_file()
+
+
 def windows_engine(discover):
     """Kiri's daemon belongs to the analysis. Only the parent releases its daemon and installation lock."""
     from daodan.core import container

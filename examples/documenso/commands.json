@@ -2755,6 +2755,219 @@
       "why": "The testing compose file builds the image and starts it with its database and mail catcher, and no script or document calls it.",
       "what": "Starts the whole system in containers.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@documenso/root",
+      "root": ".",
+      "argv": [
+        "docker",
+        "push",
+        "--all-tags",
+        "documenso/documenso-$BUILD_PLATFORM"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:70",
+      "has": "docker push --all-tags",
+      "what": "Publish platform tags to Docker Hub.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@documenso/root",
+      "root": ".",
+      "argv": [
+        "docker",
+        "push",
+        "--all-tags",
+        "ghcr.io/documenso/documenso-$BUILD_PLATFORM"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:75",
+      "has": "docker push --all-tags",
+      "what": "Publish platform tags to GHCR.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker manifest push",
+        "job": "create_and_publish_manifest",
+        "step": 4
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:120",
+      "has": "docker manifest push",
+      "what": "Push the multi-platform manifest.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker manifest push",
+        "job": "create_and_publish_manifest",
+        "step": 4
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:129",
+      "has": "docker manifest push",
+      "what": "Push the multi-platform manifest.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker manifest push",
+        "job": "create_and_publish_manifest",
+        "step": 4
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:142",
+      "has": "docker manifest push",
+      "what": "Push the multi-platform manifest.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker manifest push",
+        "job": "create_and_publish_manifest",
+        "step": 4
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:143",
+      "has": "docker manifest push",
+      "what": "Push the multi-platform manifest.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker manifest push",
+        "job": "create_and_publish_manifest",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:161",
+      "has": "docker manifest push",
+      "what": "Push the multi-platform manifest.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker manifest push",
+        "job": "create_and_publish_manifest",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:170",
+      "has": "docker manifest push",
+      "what": "Push the multi-platform manifest.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker manifest push",
+        "job": "create_and_publish_manifest",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:183",
+      "has": "docker manifest push",
+      "what": "Push the multi-platform manifest.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker manifest push",
+        "job": "create_and_publish_manifest",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:184",
+      "has": "docker manifest push",
+      "what": "Push the multi-platform manifest.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "file": "docker/buildx-and-push.sh",
+        "command": "docker buildx build"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/buildx-and-push.sh:24",
+      "has": "docker buildx build",
+      "what": "Build and push the container image with Buildx from the script.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -7293,8 +7506,8 @@
     {
       "class": "other_kind",
       "unit": "@documenso/root",
-      "what": "docker/buildx-and-push.sh, the pushes and manifests of publish.yml, the branch push of deploy.yml, the pull requests of the translation workflows.",
-      "why": "Release and publication."
+      "what": "docker/buildx-and-push.sh, manifest assembly in publish.yml, the branch push of deploy.yml and translation pull requests.",
+      "why": "Additional orchestration, repository updates and pull requests."
     },
     {
       "class": "port_not_declared",

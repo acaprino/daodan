@@ -646,3 +646,9 @@ The guard now refuses the three archives, and the review page shows no line of o
 review page, the project file and its exports. The
 [results and the formats still uncovered](../secret-detection/README.md#each-format-at-each-channel-21-december-2026)
 are in the secret detection benchmark.
+
+### D16.3 · Repeat on the labelled projects
+
+[Across the same 80 projects](../secret-detection/README.md#d163--detection-after-the-key-store-change-22-december-2026)
+Daodan found 39 of 40 provider groups, up from 36, with zero detections among 159 non-secrets.
+All three gains were PKCS#12 stores. The remaining group duplicates a text credential under another span.

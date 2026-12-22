@@ -1854,6 +1854,158 @@
       "why": "The project declares no debug configuration; JDWP is the documented way to attach a debugger to a JVM, added to the java -jar the script starts the module with.",
       "what": "Starts the jar of the Admin Server listening for a debugger on port 5005.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "file": "scripts/pushImages.sh",
+        "command": "docker push"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/pushImages.sh:2",
+      "has": "docker push",
+      "what": "Push the container image from the script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "file": "scripts/pushImages.sh",
+        "command": "docker push"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/pushImages.sh:3",
+      "has": "docker push",
+      "what": "Push the container image from the script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "file": "scripts/pushImages.sh",
+        "command": "docker push"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/pushImages.sh:4",
+      "has": "docker push",
+      "what": "Push the container image from the script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "file": "scripts/pushImages.sh",
+        "command": "docker push"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/pushImages.sh:5",
+      "has": "docker push",
+      "what": "Push the container image from the script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "file": "scripts/pushImages.sh",
+        "command": "docker push"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/pushImages.sh:6",
+      "has": "docker push",
+      "what": "Push the container image from the script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "file": "scripts/pushImages.sh",
+        "command": "docker push"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/pushImages.sh:7",
+      "has": "docker push",
+      "what": "Push the container image from the script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "file": "scripts/pushImages.sh",
+        "command": "docker push"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/pushImages.sh:8",
+      "has": "docker push",
+      "what": "Push the container image from the script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "shell",
+        "type": "script",
+        "file": "scripts/pushImages.sh",
+        "command": "docker push"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/pushImages.sh:9",
+      "has": "docker push",
+      "what": "Push the container image from the script.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

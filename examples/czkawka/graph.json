@@ -68,7 +68,8 @@
         "ashpd",
         "criterion",
         "ffmpeg",
-        "ffprobe"
+        "ffprobe",
+        "tempfile-rust"
       ],
       "runnable": false,
       "description": "Core of Czkawka: the scanning engine for duplicates, similar media and broken or useless files shared by every front end.",
@@ -560,6 +561,36 @@
       "kind": "dependency",
       "declared_in": "cedinia/android/app/build.gradle.kts:6",
       "via": "prebuilt cdylib packaging (libcedinia.so)"
+    },
+    {
+      "from": ".",
+      "to": "czkawka_core",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:3"
+    },
+    {
+      "from": ".",
+      "to": "czkawka_cli",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:4"
+    },
+    {
+      "from": ".",
+      "to": "czkawka_gui",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:5"
+    },
+    {
+      "from": ".",
+      "to": "cedinia",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:6"
+    },
+    {
+      "from": ".",
+      "to": "krokiet",
+      "kind": "workspace-member",
+      "at": "Cargo.toml:7"
     }
   ],
   "externals": [

@@ -193,7 +193,8 @@
     "npm",
     "docusaurus",
     "react",
-    "mdx"
+    "mdx",
+    "react-dom"
    ],
    "start": {
     "command": "docusaurus start",

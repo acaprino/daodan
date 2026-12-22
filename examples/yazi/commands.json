@@ -1065,6 +1065,147 @@
       "what": "Runs the ya command line from source.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "peter-evans/repository-dispatch@v4"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:34",
+      "has": "peter-evans/repository-dispatch@v4",
+      "what": "Request stable APT publication in the builds repository for a non-prerelease.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "snapcraft",
+        "promote",
+        "yazi",
+        "--from-channel",
+        "latest/candidate",
+        "--to-channel",
+        "latest/stable",
+        "--yes"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:63",
+      "has": "snapcraft promote yazi --from-channel latest/candidate --to-channel latest/stable --yes",
+      "what": "Promote the candidate snap to stable on full releases.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3",
+        "job": "draft",
+        "step": 2,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/draft.yml:236",
+      "has": "softprops/action-gh-release@v3",
+      "what": "Create or update a GitHub release as a draft.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3",
+        "job": "nightly",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/draft.yml:272",
+      "has": "softprops/action-gh-release@v3",
+      "what": "Create or update a GitHub release (prerelease).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/draft.yml:215",
+      "has": "snapcraft upload -v --release latest/candidate",
+      "what": "Publish the snap files in parallel to the candidate channel.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "snap",
+        "step": 3,
+        "conditional": true,
+        "command": "snapcraft upload -v --release latest/candidate"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/draft.yml:222",
+      "has": "snapcraft upload -v --release latest/edge",
+      "what": "Publish the snap files in parallel to the edge channel.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "snap",
+        "step": 4,
+        "conditional": true,
+        "command": "snapcraft upload -v --release latest/edge"
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/draft.yml:286",
+      "has": "peter-evans/repository-dispatch@v4",
+      "what": "Request the nightly APT publication in yazi-rs/builds.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "peter-evans/repository-dispatch@v4",
+        "job": "nightly",
+        "step": 6,
+        "conditional": true
+      }
     }
   ],
   "environment": [
@@ -1996,6 +2137,11 @@
           "where": "ci",
           "at": ".github/workflows/draft.yml:288",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish.yml:36",
+          "how": "secret"
         }
       ],
       "what": "GitHub token triggering repository-dispatch events on yazi-rs/builds to publish APT packages."
@@ -2037,6 +2183,35 @@
         }
       ],
       "what": "GitHub Actions token passed to stylua-action for downloading the StyLua binary."
+    },
+    {
+      "name": "SNAPCRAFT_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/publish.yml:60",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish.yml:60",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/draft.yml:213",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/draft.yml:220",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [],
@@ -2074,8 +2249,8 @@
     {
       "class": "other_kind",
       "unit": null,
-      "what": "Workspace lint, format, type-check, and release upload commands: cargo clippy --all (.github/workflows/check.yml:31), rustfmt +nightly --check (.github/workflows/check.yml:48), stylua --color always --check . (.github/workflows/check.yml:58), cargo check -p <package> (AGENTS.md:60), scripts/bump.sh, scripts/icons/generate.lua, snapcraft upload/promote (.github/workflows/draft.yml:215, .github/workflows/publish.yml:63)",
-      "why": "Static analysis, formatting, version bumping, icon generation, and store publishing are outside the five command kinds."
+      "what": "Workspace lint, format, type-check, and maintenance commands: cargo clippy --all (.github/workflows/check.yml:31), rustfmt +nightly --check (.github/workflows/check.yml:48), stylua --color always --check . (.github/workflows/check.yml:58), cargo check -p <package> (AGENTS.md:60), scripts/bump.sh, scripts/icons/generate.lua.",
+      "why": "Static analysis, formatting and project maintenance."
     },
     {
       "class": "outside_repository",

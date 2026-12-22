@@ -319,6 +319,187 @@
       "grade": "dichiarato",
       "in_daodan": "not measured",
       "note": "Uses the workspace dependencies and shell job control."
+    },
+    {
+      "kind": "starts",
+      "unit": "playground",
+      "root": "apps/playground",
+      "argv": [
+        "pnpm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/playground/package.json:6",
+      "has": "\"dev\":",
+      "what": "Starts the Next.js playground in development mode.",
+      "in_daodan": "not measured",
+      "interface": "Playground web app",
+      "surface": "web",
+      "port": 3000,
+      "port_in": ".github/CONTRIBUTING.md:107"
+    },
+    {
+      "kind": "tests",
+      "unit": "playground",
+      "root": "apps/playground",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:vr"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/playground/package.json:11",
+      "has": "\"test:vr\":",
+      "what": "Runs the playground visual regressions.",
+      "in_daodan": "not measured",
+      "runner": "playwright",
+      "scope": "ui"
+    },
+    {
+      "kind": "tests",
+      "unit": "playground",
+      "root": "apps/playground",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:vr:update"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/playground/package.json:13",
+      "has": "\"test:vr:update\":",
+      "what": "Runs the playground visual regressions and updates snapshots.",
+      "in_daodan": "not measured",
+      "runner": "playwright",
+      "scope": "ui"
+    },
+    {
+      "kind": "tests",
+      "unit": "monorepo",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:vr:update"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:11",
+      "has": "\"test:vr:update\":",
+      "what": "Updates the playground visual snapshots through the recursive workspace script.",
+      "in_daodan": "not measured",
+      "targets": [
+        "playground"
+      ],
+      "runner": "playwright",
+      "scope": "ui"
+    },
+    {
+      "kind": "builds",
+      "unit": "monorepo",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:pkg"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:8",
+      "has": "\"build:pkg\":",
+      "what": "Builds the filtered Radix UI workspace packages.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@radix-ui/themes"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@radix-ui/themes",
+      "root": "packages/radix-ui-themes",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/radix-ui-themes/package.json:80",
+      "has": "\"build\":",
+      "what": "Builds the JavaScript, declarations and styles for the themes library.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@radix-ui/themes",
+      "root": "packages/radix-ui-themes",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/radix-ui-themes/package.json:81",
+      "has": "\"build:js\":",
+      "what": "Builds the CommonJS and ESM bundles and their declarations.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@radix-ui/themes",
+      "root": "packages/radix-ui-themes",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:css"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/radix-ui-themes/package.json:86",
+      "has": "\"build:css\":",
+      "what": "Generates the library CSS with the build-css script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@radix-ui/themes",
+      "root": "packages/radix-ui-themes",
+      "argv": [
+        "pnpm",
+        "run",
+        "dev:css"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/radix-ui-themes/package.json:93",
+      "has": "\"dev:css\":",
+      "what": "Watches the theme styles and writes the PostCSS output.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "pnpm --filter",
+        "job": "publish",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:41",
+      "has": "pnpm --filter",
+      "what": "Publish the filtered Radix UI packages to npm with provenance.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [],

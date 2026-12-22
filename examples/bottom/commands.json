@@ -800,6 +800,152 @@
       "what": "Builds and runs the btm terminal monitor from source.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "unit": "bottom",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "publish"
+      ],
+      "declared_in": ".github/workflows/post_release.yml:98",
+      "has": "cargo publish",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Publish the crate after release."
+    },
+    {
+      "unit": "docs",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128"
+      },
+      "declared_in": ".github/workflows/publish_github_pages.yml:44",
+      "has": "actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Deploy the documentation artifact to GitHub Pages."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release create",
+        "job": "upload-release",
+        "step": 6
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deployment.yml:140",
+      "has": "gh release create",
+      "what": "Create the GitHub release as a draft.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "docs",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "mike deploy",
+        "job": "build-documentation",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docs.yml:59",
+      "has": "mike deploy",
+      "what": "Publish the versioned documentation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "docs",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "mike deploy",
+        "job": "build-documentation",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docs.yml:61",
+      "has": "mike deploy",
+      "what": "Publish the versioned documentation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "docs",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "mike deploy",
+        "job": "build-documentation",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docs.yml:63",
+      "has": "mike deploy",
+      "what": "Publish the versioned documentation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release create",
+        "job": "upload-release",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:141",
+      "has": "gh release create",
+      "what": "Create the GitHub release as a draft (prerelease).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "publish"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/content/contribution/development/deploy_process.md:46",
+      "has": "cargo publish",
+      "what": "Publish the crate as documented in the release procedure.",
+      "in_daodan": "not measured",
+      "from_docs": true
     }
   ],
   "environment": [
@@ -1259,14 +1405,8 @@
     {
       "class": "other_kind",
       "unit": "bottom",
-      "what": "format, lint, security audit, release publication, and git hook commands",
-      "why": "cargo fmt --all -- --check (.github/workflows/ci.yml:105, scripts/hooks/pre-push:8) checks formatting; cargo clippy (.github/workflows/ci.yml:121, scripts/hooks/pre-push:11) lints; rustsec/audit-check (.github/workflows/audit.yml:44) and zizmor (.github/workflows/zizmor.yml:40) audit dependencies and workflows; gh release create/edit/delete (.github/workflows/deployment.yml:140, nightly.yml:141), curl choco-bottom dispatch (post_release.yml:77), and cargo publish (post_release.yml:98) perform release publication."
-    },
-    {
-      "class": "other_kind",
-      "unit": "docs",
-      "what": "versioned documentation deployment commands",
-      "why": "mike deploy --push (.github/workflows/docs.yml:59, :61, :63) and actions/deploy-pages (.github/workflows/publish_github_pages.yml:44) publish docs to GitHub Pages."
+      "what": "format, lint, security audit and git hook commands",
+      "why": "Formatting, static checks and local hook maintenance."
     },
     {
       "class": "not_established",

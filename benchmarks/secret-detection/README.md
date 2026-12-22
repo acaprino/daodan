@@ -2197,8 +2197,7 @@ only Google's own stores. So Daodan tells a key store by its first bytes
 
 `secret_mask.key_store` tells the three archives of the corpus at their pinned commits (`documenso`, `eartrumpet`,
 `jhipster-sample`). Of 35,479 files of a Linux machine it told one, a `.pfx` that CMake ships. `measure.daodan` now
-reports a store as gitleaks does, at line 0 with no value, so the next run of the corpus counts the three. That run is
-still to be made.
+reports a store as gitleaks does, at line 0 with no value, and the [D16.3 repeat](#d163--detection-after-the-key-store-change-22-december-2026) counts all three.
 
 **Still uncovered.**
 
@@ -2215,3 +2214,45 @@ still to be made.
 | Values read only near a name or in some files | Listed with their fix among the [known secret holes](../../docs/architecture/services/secrets-and-masking.md#known-secret-holes) |
 
 A host's Bash tool is outside the guard, so a command can still print any of these files.
+
+### D16.3 · Detection after the key store change, 22 December 2026
+
+[Run on Modal](https://modal.com/apps/alfio-caprino/main/ap-JWjkilprfgRnGTPKjAeWSV) · [Per-project counts and milliseconds](results/repeat.json)
+
+Daodan found three more provider groups, one PKCS#12 store each in Documenso, EarTrumpet and JHipster.
+No group previously detected was lost. **New false positives on the 159 labelled non-secrets were zero.**
+All 597 findings matched an existing group. There was no additional finding to classify.
+
+| Label | Fixed groups | Found on 18 December, `3b0f0ff5` | Found at `828857169` | Gained | Lost |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Provider credential | 40 | 36 | 39 | 3 | 0 |
+| Chosen secret | 116 | 44 | 44 | 0 | 0 |
+| Placeholder | 137 | 75 | 75 | 0 | 0 |
+| Non-secret | 159 | 0 | 0 | 0 | 0 |
+
+The remaining provider group is the [duplicate identified on 17 December](#after-the-review-17-december-2026).
+In Bank of Anthos one scanner included the setting name in the span and reported a different line.
+Daodan found the encoded value in the other group. Both groups stay in the denominator.
+The 72 undetected chosen secrets have no fixed provider format. This change only adds binary store
+recognition. The [channel controls](#each-format-at-each-channel-21-december-2026) still apply.
+Detection alone does not establish full masking, and no credential was checked against a provider.
+
+[The repeat](repeat.py) reconstructs the 452 original groups from the [18 December findings](results/corpus.json)
+and labels. It checks the repository pins and [original totals](results/summary.json) before fetching.
+Only Daodan runs again, on all 98,177 tracked files of the same 80 commits. Each group matches on any
+member's file and line or equal nonempty value within the project. A file with no text matches at line zero
+of that file. New findings cannot change the denominator. The result records each transition as `kept`,
+`gained`, `lost` or `missed` (undetected both times). An unread case or any finding outside the groups
+fails the comparison. No project code ran. Only counts, timings and project names left the worker.
+
+**Cost.** One sequential pass on two CPUs and 4 GiB took 103.37 s inside `measure.daodan`.
+Per project the median was 0.325 s, mean 1.292 s, 95th percentile 6.722 s (nearest rank) and maximum
+10.752 s. These times include file reads, store checks and first use of the engine. They exclude checkout,
+file listing, scoring and VM setup. The earlier engine-only timings used a different machine and scope.
+
+```sh
+modal run tests/modal_pytest.py --command 'python -B -I benchmarks/secret-detection/repeat.py --out benchmarks/secret-detection/results/repeat.json' --fetch benchmarks/secret-detection/results/repeat.json
+modal run tests/modal_pytest.py --args 'benchmarks/secret-detection/test_repeat.py tests/test_secrets_minimum_product.py tests/test_secrets_channels.py -q'
+```
+
+For a failed checkout, keep the fetched JSON and append `--only` and the failed case names to the Python command.

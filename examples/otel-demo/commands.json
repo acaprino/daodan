@@ -4617,6 +4617,58 @@
         "src/mcp",
         "src/chatbot"
       ]
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+        "job": "build_and_push_images",
+        "step": 8,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/component-build-images.yml:293",
+      "has": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+      "what": "Build and push the container image when the workflow enables publishing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "make",
+        "build-and-push"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:192",
+      "has": "build-and-push:",
+      "what": "Build and push the Compose images.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "make",
+        "build-multiplatform-and-push"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:214",
+      "has": "build-multiplatform-and-push:",
+      "what": "Build and push the platform images using Bake.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

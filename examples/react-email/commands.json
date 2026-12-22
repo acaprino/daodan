@@ -752,6 +752,456 @@
       "what": "Runs the benchmark of hot email previews against a preview server it starts.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "web",
+      "root": "apps/web",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/web/package.json:10",
+      "has": "\"test:watch\":",
+      "what": "Starts Vitest in watch mode for web.",
+      "in_daodan": "not measured",
+      "runner": "vitest"
+    },
+    {
+      "kind": "builds",
+      "unit": "@react-email/editor",
+      "root": "packages/editor",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/editor/package.json:79",
+      "has": "\"build\":",
+      "what": "Builds @react-email/editor with tsdown.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@react-email/editor",
+      "root": "packages/editor",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/editor/package.json:87",
+      "has": "\"test:watch\":",
+      "what": "Starts Vitest in watch mode for @react-email/editor.",
+      "in_daodan": "not measured",
+      "runner": "vitest"
+    },
+    {
+      "kind": "builds",
+      "unit": "@react-email/editor",
+      "root": "packages/editor",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/editor/package.json:81",
+      "has": "\"build:watch\":",
+      "what": "Rebuilds @react-email/editor with tsdown as the sources change.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "react-email",
+      "root": "packages/react-email",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react-email/package.json:15",
+      "has": "\"build\":",
+      "what": "Builds react-email with tsdown.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "react-email",
+      "root": "packages/react-email",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react-email/package.json:20",
+      "has": "\"test:watch\":",
+      "what": "Starts Vitest in watch mode for react-email.",
+      "in_daodan": "not measured",
+      "runner": "vitest"
+    },
+    {
+      "kind": "builds",
+      "unit": "react-email",
+      "root": "packages/react-email",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react-email/package.json:16",
+      "has": "\"build:watch\":",
+      "what": "Rebuilds react-email with tsdown as the sources change.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "react-email",
+      "root": "packages/react-email",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:e2e"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react-email/package.json:19",
+      "has": "\"test:e2e\":",
+      "what": "Runs the end-to-end Vitest configuration for react-email.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "integration"
+    },
+    {
+      "kind": "builds",
+      "unit": "@react-email/render",
+      "root": "packages/render",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/render/package.json:98",
+      "has": "\"build\":",
+      "what": "Builds @react-email/render with tsdown.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@react-email/render",
+      "root": "packages/render",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/render/package.json:103",
+      "has": "\"test:watch\":",
+      "what": "Starts Vitest in watch mode for @react-email/render.",
+      "in_daodan": "not measured",
+      "runner": "vitest"
+    },
+    {
+      "kind": "builds",
+      "unit": "@react-email/render",
+      "root": "packages/render",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/render/package.json:99",
+      "has": "\"build:watch\":",
+      "what": "Rebuilds @react-email/render with tsdown as the sources change.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@react-email/render",
+      "root": "packages/render",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:e2e"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/render/package.json:102",
+      "has": "\"test:e2e\":",
+      "what": "Runs the end-to-end Vitest configuration for @react-email/render.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "integration"
+    },
+    {
+      "kind": "builds",
+      "unit": "@react-email/ui",
+      "root": "packages/ui",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/ui/package.json:6",
+      "has": "\"build\":",
+      "what": "Builds @react-email/ui with the UI build script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@react-email/ui",
+      "root": "packages/ui",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/ui/package.json:12",
+      "has": "\"test:watch\":",
+      "what": "Starts Vitest in watch mode for @react-email/ui.",
+      "in_daodan": "not measured",
+      "runner": "vitest"
+    },
+    {
+      "kind": "tests",
+      "unit": "@react-email/editor",
+      "root": "packages/editor",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:unit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/editor/package.json:85",
+      "has": "\"test:unit\":",
+      "what": "Selects the editor unit project in Vitest.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "@react-email/editor",
+      "root": "packages/editor",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:browser"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/editor/package.json:86",
+      "has": "\"test:browser\":",
+      "what": "Runs the editor browser project in Vitest.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "ui"
+    },
+    {
+      "kind": "builds",
+      "unit": "@react-email/editor",
+      "root": "packages/editor",
+      "argv": [
+        "pnpm",
+        "run",
+        "build:css"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/editor/package.json:80",
+      "has": "\"build:css\":",
+      "what": "Copies editor styles into the distribution.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "playground",
+      "root": "playground",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "playground/package.json:6",
+      "has": "\"build\":",
+      "what": "Builds the email preview application for the playground.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "web",
+      "root": "apps/web",
+      "argv": [
+        "pnpm",
+        "run",
+        "components:build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/web/package.json:13",
+      "has": "\"components:build\":",
+      "what": "Builds the email preview from the website components directory.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "web",
+      "root": "apps/web",
+      "argv": [
+        "pnpm",
+        "run",
+        "start"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/web/package.json:9",
+      "has": "\"start\":",
+      "what": "Runs the production Next.js website.",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "interface": "Website and email checks",
+      "port": null
+    },
+    {
+      "kind": "starts",
+      "unit": "web",
+      "root": "apps/web",
+      "argv": [
+        "pnpm",
+        "run",
+        "components:dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/web/package.json:12",
+      "has": "\"components:dev\":",
+      "what": "Starts the email preview server for the website components.",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "interface": "Template preview server",
+      "port": null
+    },
+    {
+      "kind": "starts",
+      "unit": "playground",
+      "root": "playground",
+      "argv": [
+        "pnpm",
+        "run",
+        "start"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "playground/package.json:9",
+      "has": "\"start\":",
+      "what": "Starts the built playground preview server.",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "interface": "Template preview server",
+      "port": null
+    },
+    {
+      "kind": "tests",
+      "unit": "react-email-monorepo",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:16",
+      "has": "\"test:watch\":",
+      "what": "Runs the workspace test watchers through Turbo.",
+      "in_daodan": "not measured",
+      "runner": "turbo"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "pnpm pkg-pr-new publish",
+        "job": "preview-release",
+        "step": 7,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/preview-release.yml:48",
+      "has": "pnpm pkg-pr-new publish",
+      "what": "Publish a preview of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "pnpm release:github",
+        "job": "github-release",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:106",
+      "has": "pnpm release:github",
+      "what": "Create the GitHub releases from the published results.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "release:github"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:13",
+      "has": "\"release:github\"",
+      "what": "Run the GitHub release script for published packages.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -783,6 +1233,63 @@
           "at": ".github/workflows/e2e.yml:40"
         }
       ]
+    },
+    {
+      "name": "NODE_OPTIONS",
+      "secret": false,
+      "units": [
+        "@react-email/ui"
+      ],
+      "used_for": [
+        "builds",
+        "starts",
+        "tests"
+      ],
+      "read_in": "packages/ui/package.json:6",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/ui/package.json:6",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/ui/package.json:9",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/ui/package.json:11",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/ui/package.json:12",
+          "how": "literal"
+        }
+      ],
+      "what": "Node runtime options for the UI package scripts."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/release.yml:108",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:108",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [],

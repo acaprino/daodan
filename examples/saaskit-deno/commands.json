@@ -585,6 +585,22 @@
       "why": "No debug command is declared; Deno supports the V8 inspector flag --inspect in front of the declared start command.",
       "what": "Starts the Fresh development server with the Deno V8 inspector enabled for debugger attachment.",
       "in_daodan": "not measured"
+    },
+    {
+      "unit": ".",
+      "kind": "deploys",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "denoland/deployctl@v1"
+      },
+      "declared_in": ".github/workflows/deploy.yml:31",
+      "has": "denoland/deployctl@v1",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "what": "Publish ./main.ts to the saaskit project after deno task build on pushes or pull requests to main."
     }
   ],
   "environment": [
@@ -911,8 +927,8 @@
     {
       "class": "other_kind",
       "unit": ".",
-      "what": "deno task db:dump (deno.json:5), deno task db:reset (deno.json:9), deno task check:license (deno.json:12), deno task check:types (deno.json:13), deno task update (deno.json:15), deno fmt --check, deno lint (deno.json:14), crate-ci/typos (.github/workflows/ci.yml:29), codecov/codecov-action@v5 (.github/workflows/ci.yml:35), and denoland/deployctl@v1 (.github/workflows/deploy.yml:31)",
-      "why": "Backup, reset, formatting, linting, license/type/typo checks, Fresh updater, coverage upload, and Deno Deploy release are outside the five command kinds."
+      "what": "deno task db:dump (deno.json:5), deno task db:reset (deno.json:9), deno task check:license (deno.json:12), deno task check:types (deno.json:13), deno task update (deno.json:15), deno fmt --check, deno lint (deno.json:14), crate-ci/typos (.github/workflows/ci.yml:29), codecov/codecov-action@v5 (.github/workflows/ci.yml:35)",
+      "why": "Backup, reset, formatting, static checks, the Fresh updater and coverage upload remain outside the command register."
     },
     {
       "class": "not_established",

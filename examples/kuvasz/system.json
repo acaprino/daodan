@@ -351,7 +351,7 @@
    "what": "The address of a generic webhook integration.",
    "proof": [
     {
-     "at": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/integrations/GenericWebhookService.kt:67",
+     "at": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/services/integrations/GenericWebhookService.kt:68",
      "has": "WebhookHttpMethod.POST"
     }
    ]
@@ -6304,7 +6304,7 @@
      "to": "Configuration import",
      "data": "settings, integrations and monitors",
      "kind": "legge",
-     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/config/YamlConfigPropertySourceLoader.kt:40",
+     "cite": "app/src/main/kotlin/com/kuvaszuptime/kuvasz/config/YamlConfigPropertySourceLoader.kt:43",
      "has": ".loadAll(input)"
     },
     {

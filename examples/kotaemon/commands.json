@@ -437,6 +437,149 @@
       "what": "Runs the pytest tests in ktem_tests of the ktem package.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "kotaemon-app",
+      "root": ".",
+      "argv": [
+        "sh",
+        "/app/launch.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:56",
+      "has": "ENTRYPOINT",
+      "what": "Starts the lite, full, paddle and ollama images through the same launcher. It selects the demo, SSO or standard app.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "Dockerfile:99",
+        "Dockerfile:113",
+        "Dockerfile:124"
+      ],
+      "surface": "web",
+      "port": 7860,
+      "port_in": "launch.sh:7",
+      "interface": "Kotaemon web app"
+    },
+    {
+      "kind": "starts",
+      "unit": "kotaemon-app",
+      "root": ".",
+      "argv": [
+        ".venv/bin/uvicorn",
+        "sso_app_demo:app",
+        "--host",
+        "$GRADIO_SERVER_NAME",
+        "--port",
+        "$GRADIO_SERVER_PORT"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "launch.sh:14",
+      "has": "sso_app_demo:app",
+      "what": "Serves the demo application with Uvicorn using the configured Gradio bind address and port.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "inside": "Dockerfile:56",
+      "surface": "web",
+      "port": 7860,
+      "port_in": "launch.sh:7",
+      "interface": "Kotaemon web app"
+    },
+    {
+      "kind": "starts",
+      "unit": "kotaemon-app",
+      "root": ".",
+      "argv": [
+        ".venv/bin/uvicorn",
+        "sso_app:app",
+        "--host",
+        "$GRADIO_SERVER_NAME",
+        "--port",
+        "$GRADIO_SERVER_PORT"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "launch.sh:18",
+      "has": "sso_app:app",
+      "what": "Serves the single sign-on application with Uvicorn using the configured Gradio bind address and port.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "inside": "Dockerfile:56",
+      "surface": "web",
+      "port": 7860,
+      "port_in": "launch.sh:7",
+      "interface": "Kotaemon web app"
+    },
+    {
+      "kind": "starts",
+      "unit": "kotaemon-app",
+      "root": ".",
+      "argv": [
+        ".venv/bin/python",
+        "app.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "launch.sh:21",
+      "has": ".venv/bin/python app.py",
+      "what": "Starts the standard application after launching the Ollama server in the background.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "ollama",
+            "serve"
+          ],
+          "declared_in": "launch.sh:20"
+        }
+      ],
+      "inside": "Dockerfile:56",
+      "surface": "web",
+      "port": 7860,
+      "port_in": "launch.sh:7",
+      "interface": "Kotaemon web app"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v2",
+        "job": "auto-bump-and-release",
+        "step": 4,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/auto-bump-and-release.yaml:46",
+      "has": "softprops/action-gh-release@v2",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v6",
+        "job": "build",
+        "step": 8
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-push-docker.yaml:95",
+      "has": "docker/build-push-action@v6",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -503,6 +646,142 @@
         "starts"
       ],
       "what": "Directory made available for Gradio temporary files."
+    },
+    {
+      "name": "KH_DEMO_MODE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "launch.sh:11",
+        "flowsettings.py:30"
+      ],
+      "default_in": "flowsettings.py:30",
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [],
+      "what": "Selects the demo application before the SSO branch."
+    },
+    {
+      "name": "KH_SSO_ENABLED",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "launch.sh:16",
+        "flowsettings.py:69"
+      ],
+      "default_in": "flowsettings.py:69",
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "launch.sh:18",
+          "how": "literal"
+        }
+      ],
+      "what": "Selects the single sign-on branch when demo mode is off."
+    },
+    {
+      "name": "KH_FEATURE_USER_MANAGEMENT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "flowsettings.py:75"
+      ],
+      "default_in": "flowsettings.py:75",
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "launch.sh:14",
+          "how": "literal"
+        }
+      ],
+      "what": "Controls user management for the demo application."
+    },
+    {
+      "name": "USE_LIGHTRAG",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "flowsettings.py:358"
+      ],
+      "default_in": "flowsettings.py:358",
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "launch.sh:14",
+          "how": "literal"
+        }
+      ],
+      "what": "Controls the LightRAG option in demo mode."
+    },
+    {
+      "name": "GR_FILE_ROOT_PATH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "libs/ktem/ktem/app.py:16"
+      ],
+      "default_in": "libs/ktem/ktem/app.py:16",
+      "units": [
+        "kotaemon-app",
+        "ktem"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "launch.sh:14",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "launch.sh:18",
+          "how": "literal"
+        }
+      ],
+      "what": "Provides the file root used by the embedded document viewer."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/auto-bump-and-release.yaml:50",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/auto-bump-and-release.yaml:50",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [],

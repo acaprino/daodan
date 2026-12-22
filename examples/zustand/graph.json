@@ -12,10 +12,19 @@
         "typescript"
       ],
       "technologies": [
-        "React",
-        "Rollup",
-        "Vitest",
-        "pnpm"
+        "react",
+        "rollup",
+        "vitest",
+        "pnpm",
+        "typescript",
+        "nodejs",
+        "eslint",
+        "prettier",
+        "jsdom",
+        "redux",
+        "esbuild",
+        "testinglibrary",
+        "react-dom"
       ],
       "runnable": false,
       "description": "State management library for React, with a vanilla store and optional middleware such as persistence.",
@@ -34,8 +43,12 @@
         "typescript"
       ],
       "technologies": [
-        "React",
-        "Vite"
+        "react",
+        "vite",
+        "swc",
+        "eslint",
+        "zustand",
+        "react-dom"
       ],
       "runnable": false,
       "description": "Vite and React demo page of Zustand, with a 3D scene and the code snippets.",
@@ -54,8 +67,13 @@
         "typescript"
       ],
       "technologies": [
-        "React",
-        "Vite"
+        "react",
+        "vite",
+        "typescript",
+        "swc",
+        "tailwind",
+        "zustand",
+        "react-dom"
       ],
       "runnable": false,
       "description": "Vite and React starter example: a counter kept in a Zustand store.",
@@ -65,7 +83,32 @@
     }
   ],
   "module_edges": [],
-  "externals": [],
+  "externals": [
+    {
+      "name": "npm registry",
+      "type": "servizio o API",
+      "declared_in": ".github/workflows/publish.yml:24",
+      "used_by": [
+        ".github/workflows/publish.yml"
+      ]
+    },
+    {
+      "name": "Redux DevTools",
+      "type": "applicazione",
+      "declared_in": "src/middleware/devtools.ts:253",
+      "used_by": [
+        "src/middleware/devtools.ts"
+      ]
+    },
+    {
+      "name": "Tailwind Play CDN",
+      "type": "servizio o API",
+      "declared_in": "examples/starter/index.html:9",
+      "used_by": [
+        "examples/starter/index.html"
+      ]
+    }
+  ],
   "entry_points": {
     "main": [
       {
@@ -80,8 +123,18 @@
       },
       {
         "module": "zustand-starter",
-        "at": "examples/starter/src/index.tsx",
+        "at": "examples/starter/src/index.tsx:57",
         "name": "Starter browser entry"
+      },
+      {
+        "module": "zustand",
+        "at": "src/vanilla.ts:99",
+        "name": "Vanilla store factory"
+      },
+      {
+        "module": "zustand",
+        "at": "src/react.ts:63",
+        "name": "Bound store factory"
       }
     ],
     "test": [
@@ -89,20 +142,39 @@
         "module": "zustand",
         "at": "tests/basic.test.tsx:131",
         "name": "Selector re-render test"
+      },
+      {
+        "module": "zustand",
+        "at": "tests/devtools.test.tsx:132",
+        "name": "DevTools connection test"
       }
     ]
   },
   "routes": [],
-  "external_calls": [],
+  "external_calls": [
+    {
+      "caller": ".github/workflows/publish.yml:28",
+      "to": "npm registry"
+    },
+    {
+      "caller": "src/middleware/devtools.ts:282",
+      "to": "Redux DevTools"
+    },
+    {
+      "caller": "examples/starter/index.html:9",
+      "to": "Tailwind Play CDN"
+    }
+  ],
   "stores": {
     "Application storage": {
       "kind": "caller-selected storage",
-      "declared_in": "src/middleware/persist.ts:195",
+      "declared_in": "src/middleware/persist.ts:179",
       "reads": [
         "src/middleware/persist.ts:259"
       ],
       "writes": [
-        "src/middleware/persist.ts:212"
+        "src/middleware/persist.ts:212",
+        "src/middleware/persist.ts:342"
       ]
     }
   },
@@ -114,6 +186,22 @@
     {
       "name": "Browser examples use Vite defaults",
       "at": "examples/starter/vite.config.ts:5"
+    },
+    {
+      "name": "Vitest jsdom environment",
+      "at": "vitest.config.mts:16"
+    },
+    {
+      "name": "Release event",
+      "at": ".github/workflows/publish.yml:5"
+    },
+    {
+      "name": "Publish working directory",
+      "at": ".github/workflows/publish.yml:29"
+    },
+    {
+      "name": "React SWC plugin in the demo",
+      "at": "examples/demo/vite.config.js:6"
     }
   ],
   "gaps": [

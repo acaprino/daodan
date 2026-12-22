@@ -17,7 +17,8 @@
         "ZXing-C++",
         "uv",
         "Poethepoet",
-        "Briefcase"
+        "Briefcase",
+        "hatchling"
       ],
       "runnable": true,
       "description": "Qt for Python (PySide6) OCR tool that captures a screen region, recognizes its text or codes locally and copies the result.",

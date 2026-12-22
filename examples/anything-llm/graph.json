@@ -121,7 +121,12 @@
         "web-push",
         "winston",
         "nodemon",
-        "eslint"
+        "eslint",
+        "dompurify",
+        "dotenv",
+        "jsdom",
+        "marked",
+        "prettier"
       ],
       "start": {
         "command": "yarn dev",
@@ -166,7 +171,10 @@
         "katex",
         "onnxruntime-web",
         "fetch-event-source",
-        "eslint"
+        "eslint",
+        "dompurify",
+        "react-dom",
+        "prettier"
       ],
       "start": {
         "command": "yarn dev",
@@ -217,7 +225,9 @@
         "youtubei.js",
         "winston",
         "nodemon",
-        "eslint"
+        "eslint",
+        "dotenv",
+        "prettier"
       ],
       "start": {
         "command": "yarn dev",
@@ -549,7 +559,9 @@
         "server/utils/AiProviders/cohere/index.js:1"
       ],
       "used_by": [
-        "server/utils/AiProviders/cohere/index.js"
+        "server/utils/AiProviders/cohere/index.js",
+        "server/utils/AiProviders/cohere/index.js:164",
+        "server/utils/helpers/customModels.js:1010"
       ]
     },
     {
@@ -569,7 +581,8 @@
         "server/utils/AiProviders/perplexity/index.js:1"
       ],
       "used_by": [
-        "server/utils/AiProviders/perplexity/index.js"
+        "server/utils/AiProviders/perplexity/index.js",
+        "server/utils/agents/aibitat/plugins/web-browsing.js:1287"
       ]
     },
     {
@@ -579,7 +592,8 @@
         "server/utils/AiProviders/deepseek/index.js:1"
       ],
       "used_by": [
-        "server/utils/AiProviders/deepseek/index.js"
+        "server/utils/AiProviders/deepseek/index.js",
+        "server/utils/agents/aibitat/plugins/web-browsing.js:1922"
       ]
     },
     {
@@ -589,7 +603,10 @@
         "server/utils/AiProviders/openRouter/index.js:1"
       ],
       "used_by": [
-        "server/utils/AiProviders/openRouter/index.js"
+        "server/utils/AiProviders/openRouter/index.js",
+        "server/utils/AiProviders/openRouter/index.js:558",
+        "server/utils/EmbeddingEngines/openRouter/index.js:103",
+        "server/utils/helpers/customModels.js:1750"
       ]
     },
     {
@@ -619,7 +636,8 @@
         "server/utils/SpeechToText/deepgram/index.js:1"
       ],
       "used_by": [
-        "server/utils/SpeechToText/deepgram/index.js"
+        "server/utils/SpeechToText/deepgram/index.js",
+        "server/utils/helpers/customModels.js:1173"
       ]
     },
     {
@@ -689,7 +707,9 @@
         "collector/package.json:51"
       ],
       "used_by": [
-        "collector/utils/extensions/YoutubeTranscript/index.js"
+        "collector/utils/extensions/YoutubeTranscript/index.js",
+        "collector/utils/extensions/YoutubeTranscript/YoutubeLoader/youtube-transcript.js:150",
+        "collector/utils/extensions/YoutubeTranscript/YoutubeLoader/youtube-transcript.js:197"
       ]
     },
     {
@@ -752,7 +772,8 @@
         "server/utils/agents/aibitat/plugins/web-browsing.js:1819"
       ],
       "used_by": [
-        "server/utils/agents/aibitat/plugins/web-browsing.js"
+        "server/utils/agents/aibitat/plugins/web-browsing.js",
+        "server/utils/agents/aibitat/plugins/web-browsing.js:1834"
       ]
     },
     {
@@ -809,6 +830,88 @@
         ".github/workflows/run-tests.yaml",
         ".github/workflows/lint.yaml",
         ".github/workflows/build-and-push-image.yaml"
+      ]
+    },
+    {
+      "name": "APIpie",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/utils/AiProviders/apipie/index.js:346"
+      ],
+      "used_by": [
+        "server/utils/AiProviders/apipie/index.js:346"
+      ]
+    },
+    {
+      "name": "Cerebras",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/utils/AiProviders/cerebras/index.js:57"
+      ],
+      "used_by": [
+        "server/utils/AiProviders/cerebras/index.js:57",
+        "server/utils/AiProviders/cerebras/index.js:255",
+        "server/utils/helpers/customModels.js:1303"
+      ]
+    },
+    {
+      "name": "CometAPI",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/utils/AiProviders/cometapi/index.js:397"
+      ],
+      "used_by": [
+        "server/utils/AiProviders/cometapi/index.js:397"
+      ]
+    },
+    {
+      "name": "Novita AI",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/utils/AiProviders/novita/index.js:419"
+      ],
+      "used_by": [
+        "server/utils/AiProviders/novita/index.js:419"
+      ]
+    },
+    {
+      "name": "PPIO",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/utils/AiProviders/ppio/index.js:249"
+      ],
+      "used_by": [
+        "server/utils/AiProviders/ppio/index.js:249"
+      ]
+    },
+    {
+      "name": "Serper",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/utils/agents/aibitat/plugins/web-browsing.js:674"
+      ],
+      "used_by": [
+        "server/utils/agents/aibitat/plugins/web-browsing.js:674"
+      ]
+    },
+    {
+      "name": "Baidu Qianfan",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/utils/agents/aibitat/plugins/web-browsing.js:794"
+      ],
+      "used_by": [
+        "server/utils/agents/aibitat/plugins/web-browsing.js:794"
+      ]
+    },
+    {
+      "name": "AnySearch",
+      "type": "servizio o API",
+      "declared_in": [
+        "server/utils/agents/aibitat/plugins/web-browsing.js:1751"
+      ],
+      "used_by": [
+        "server/utils/agents/aibitat/plugins/web-browsing.js:1751"
       ]
     }
   ],
@@ -6493,6 +6596,132 @@
       "caller": "collector/utils/WhisperProviders/OpenAiWhisper.js:1",
       "to": "openai",
       "what": "OpenAI Whisper audio transcription"
+    },
+    {
+      "caller": "collector/utils/extensions/YoutubeTranscript/YoutubeLoader/youtube-transcript.js:150",
+      "to": "youtube",
+      "kind": "http",
+      "what": "Retrieve the video response used for transcript discovery"
+    },
+    {
+      "caller": "collector/utils/extensions/YoutubeTranscript/YoutubeLoader/youtube-transcript.js:197",
+      "to": "youtube",
+      "kind": "http",
+      "what": "Download the selected transcript"
+    },
+    {
+      "caller": "server/utils/AiProviders/apipie/index.js:346",
+      "to": "APIpie",
+      "kind": "http",
+      "what": "Read the model catalog"
+    },
+    {
+      "caller": "server/utils/AiProviders/cerebras/index.js:57",
+      "to": "Cerebras",
+      "kind": "http",
+      "what": "Query the Cerebras model API"
+    },
+    {
+      "caller": "server/utils/AiProviders/cerebras/index.js:255",
+      "to": "Cerebras",
+      "kind": "http",
+      "what": "Look up model capabilities"
+    },
+    {
+      "caller": "server/utils/helpers/customModels.js:1303",
+      "to": "Cerebras",
+      "kind": "http",
+      "what": "List available models in the custom model settings"
+    },
+    {
+      "caller": "server/utils/AiProviders/cohere/index.js:164",
+      "to": "cohereai",
+      "kind": "http",
+      "what": "Read model capabilities"
+    },
+    {
+      "caller": "server/utils/helpers/customModels.js:1010",
+      "to": "cohereai",
+      "kind": "http",
+      "what": "List available models in the custom model settings"
+    },
+    {
+      "caller": "server/utils/AiProviders/cometapi/index.js:397",
+      "to": "CometAPI",
+      "kind": "http",
+      "what": "Read the model catalog"
+    },
+    {
+      "caller": "server/utils/AiProviders/novita/index.js:419",
+      "to": "Novita AI",
+      "kind": "http",
+      "what": "Read the model catalog"
+    },
+    {
+      "caller": "server/utils/AiProviders/ppio/index.js:249",
+      "to": "PPIO",
+      "kind": "http",
+      "what": "Read the model catalog"
+    },
+    {
+      "caller": "server/utils/AiProviders/openRouter/index.js:558",
+      "to": "openrouter",
+      "kind": "http",
+      "what": "Query the provider model catalog"
+    },
+    {
+      "caller": "server/utils/EmbeddingEngines/openRouter/index.js:103",
+      "to": "openrouter",
+      "kind": "http",
+      "what": "List available embedding models"
+    },
+    {
+      "caller": "server/utils/helpers/customModels.js:1750",
+      "to": "openrouter",
+      "kind": "http",
+      "what": "List available image models"
+    },
+    {
+      "caller": "server/utils/helpers/customModels.js:1173",
+      "to": "deepgram",
+      "kind": "http",
+      "what": "List speech-to-text models"
+    },
+    {
+      "caller": "server/utils/agents/aibitat/plugins/web-browsing.js:674",
+      "to": "Serper",
+      "kind": "http",
+      "what": "Query the selected provider from the web browsing skill"
+    },
+    {
+      "caller": "server/utils/agents/aibitat/plugins/web-browsing.js:794",
+      "to": "Baidu Qianfan",
+      "kind": "http",
+      "what": "Query the selected provider from the web browsing skill"
+    },
+    {
+      "caller": "server/utils/agents/aibitat/plugins/web-browsing.js:1287",
+      "to": "perplexityai",
+      "kind": "http",
+      "what": "Query the selected provider from the web browsing skill"
+    },
+    {
+      "caller": "server/utils/agents/aibitat/plugins/web-browsing.js:1751",
+      "to": "AnySearch",
+      "kind": "http",
+      "what": "Query the selected provider from the web browsing skill"
+    },
+    {
+      "caller": "server/utils/agents/aibitat/plugins/web-browsing.js:1834",
+      "to": "firecrawl",
+      "kind": "http",
+      "what": "Query the selected provider from the web browsing skill"
+    },
+    {
+      "caller": "server/utils/agents/aibitat/plugins/web-browsing.js:1922",
+      "to": "deepseek",
+      "kind": "http",
+      "what": "Query the selected provider from the web browsing skill"
     }
   ],
   "stores": {

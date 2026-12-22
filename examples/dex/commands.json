@@ -1433,6 +1433,22 @@
       "port_in": "examples/example-app/main.go:68",
       "what": "The identity server with the example client: sign in at http://127.0.0.1:5555 through dex at 5556.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/dexidp/dex",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/artifacts.yaml:128",
+      "has": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+      "what": "Push release images only when inputs.publish selects image output at lines 107–109.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -3762,8 +3778,8 @@
     {
       "class": "other_kind",
       "unit": null,
-      "what": "the release image is built and pushed by the docker/build-push-action step (.github/workflows/artifacts.yaml:128), and make down (Makefile:170) tears the development services down",
-      "why": "an action step without command words, and a teardown, are not command kinds"
+      "what": "make down (Makefile:170) tears down the development services.",
+      "why": "Development teardown."
     }
   ]
 }

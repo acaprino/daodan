@@ -146,7 +146,8 @@
         "lombok",
         "junit",
         "wiremock",
-        "testcontainers"
+        "testcontainers",
+        "spring-security"
       ],
       "runnable": false,
       "description": "The Spring Boot Admin server library: instance registry, status polling, event store, notifiers and the REST API that an application enables with @EnableAdminServer.",
@@ -192,7 +193,8 @@
         "thymeleaf",
         "frontend-maven-plugin",
         "lombok",
-        "junit"
+        "junit",
+        "spring-security"
       ],
       "runnable": false,
       "description": "Jar that packages the admin web UI and its Spring configuration (templates, resources, UI extensions) into the admin server.",
@@ -249,7 +251,10 @@
         "storybook",
         "msw",
         "eslint",
-        "prettier"
+        "prettier",
+        "react",
+        "vue",
+        "jsdom"
       ],
       "runnable": true,
       "description": "The Vue 3 single-page admin UI that shows the registered applications, their health, metrics, logs and actuator endpoints.",
@@ -286,7 +291,8 @@
         "spring-cloud-netflix-eureka",
         "spring-cloud-kubernetes",
         "project-reactor",
-        "junit"
+        "junit",
+        "spring-security"
       ],
       "runnable": false,
       "description": "Spring Cloud discovery support for the admin server: registers instances found through a DiscoveryClient (Eureka, Consul, Kubernetes).",
@@ -506,7 +512,8 @@
         "typescript",
         "mdx",
         "mermaid",
-        "dotenv"
+        "dotenv",
+        "react-dom"
       ],
       "runnable": false,
       "description": "The Docusaurus documentation site of Spring Boot Admin.",
@@ -613,7 +620,8 @@
       "toolchains": [],
       "technologies": [
         "vue3",
-        "vite"
+        "vite",
+        "vue"
       ],
       "runnable": false,
       "description": "Vue sources of the sample custom UI extension, built with Vite.",

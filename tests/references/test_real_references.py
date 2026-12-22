@@ -51,6 +51,9 @@ def test_a_command_names_what_is_wrong_and_a_line_that_does_not_hold_its_text(tm
                 "in_daodan": "not measured"}
     proposed = {"kind": "starts", "unit": "web", "root": ".", "argv": ["vite"], "source": "proposal", "grade": "proposto",
                 "rests_on": ["package.json:3"], "why": "No start script.", "what": "Starts it.", "in_daodan": "not measured"}
+    assert real_references._command_problems({**declared, "kind": "deploys"}, {"web"}, set()) == []
+    assert real_references._command_problems({**proposed, "kind": "deploys"}, {"web"}, set()) == [
+        "a deployment needs a declaration in the project"]
     wrong = [{**declared, "has": "jest"}, {**proposed, "grade": "dichiarato", "unit": "api"}, {**declared, "surface": "tv"},
              {**proposed, "rests_on": ["missing.json:1"]}]
     commands = {"schema": real_references.COMMANDS_SCHEMA, "case": "x", "commit": "c", "made": "d",
@@ -150,7 +153,7 @@ def test_registry_excludes_platform_and_release_only_vars_and_formats_read_in_li
     monkeypatch.setattr(real_references, "cases", lambda: ["x"])
     monkeypatch.setattr(real_references, "_commands", lambda case: commands)
     text = real_references.registry()
-    assert "| x | 0 | 0 | 0 | 0 | 0 | 0 | 4 | 3 | 1 | 0 | 0 |" in text
+    assert "| x | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | 3 | 1 | 0 | 0 |" in text
     assert "`a.py:1`, `b.py:2`" in text and "`['a.py:1'" not in text
 
 

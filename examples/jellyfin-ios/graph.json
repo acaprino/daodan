@@ -55,7 +55,8 @@
         "jsdom",
         "typescript",
         "eslint",
-        "babel"
+        "babel",
+        "react-dom"
       ],
       "start": {
         "command": "expo start --dev-client",

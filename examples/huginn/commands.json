@@ -3417,6 +3417,83 @@
       "why": "Gemfile:147 declares Ruby's official debug gem (rdbg); wrapping bin/threaded.rb with rdbg -n --open -c attaches a debugger to the threaded AgentRunner process.",
       "what": "Starts the headless threaded AgentRunner worker under Ruby's rdbg remote debugger.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": ".@bundler",
+      "root": ".",
+      "argv": [
+        "cap",
+        "production",
+        "deploy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/manual/capistrano.md:30",
+      "has": "cap production deploy",
+      "from_docs": true,
+      "what": "Deploy the production instance via Capistrano.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7.4.0",
+        "job": "build-docker-images",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:224",
+      "has": "docker/build-push-action@v7.4.0",
+      "what": "Build and push the container image when the workflow enables publishing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker buildx build",
+        "job": "push-dockerhub-images",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:372",
+      "has": "docker buildx build",
+      "what": "Build and push the container image with Buildx.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7.4.0",
+        "job": "build-test-image",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:412",
+      "has": "docker/build-push-action@v7.4.0",
+      "what": "Build and push the container image.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -7397,8 +7474,8 @@
     {
       "class": "other_kind",
       "unit": ".@bundler",
-      "what": "maintenance, lint, release, and utility commands: rubocop (Gemfile:158), cap production deploy (doc/manual/capistrano.md:30), bin/setup_heroku (bin/setup_heroku:1), bin/screenshots (bin/screenshots:1), bin/decrypt_backup.rb (bin/decrypt_backup.rb:11), rake icons (lib/tasks/icon.rake:5), rake agents:migrate_jsonpaths (lib/tasks/jsonpath.rake:3), rake stats:containers:collect and stats:containers:record (lib/tasks/stats.rake:6,15), rake vendor:update_dotenv (lib/tasks/vendor.rake:7), rake production:check/stop/force_stop/status/restart (lib/tasks/production.rake:25-50), bundle update --ruby (.github/workflows/renovate_bundle_install_ruby.yml:34), gh actions-lock --verify (.github/workflows/actions-lock.yml:28), and docker buildx imagetools create / build --push (.github/workflows/ci.yml:322,372, .github/workflows/docker-tag.yml:145)",
-      "why": "linting, deployment, release tagging, icon/screenshot generation, data migration, and maintenance tasks outside the five command kinds"
+      "what": "maintenance, lint, release, and utility commands: rubocop (Gemfile:158), bin/setup_heroku (bin/setup_heroku:1), bin/screenshots (bin/screenshots:1), bin/decrypt_backup.rb (bin/decrypt_backup.rb:11), rake icons (lib/tasks/icon.rake:5), rake agents:migrate_jsonpaths (lib/tasks/jsonpath.rake:3), rake stats:containers:collect and stats:containers:record (lib/tasks/stats.rake:6,15), rake vendor:update_dotenv (lib/tasks/vendor.rake:7), rake production:check/stop/force_stop/status/restart (lib/tasks/production.rake:25-50), bundle update --ruby (.github/workflows/renovate_bundle_install_ruby.yml:34), gh actions-lock --verify (.github/workflows/actions-lock.yml:28), and docker buildx imagetools create / build --push (.github/workflows/ci.yml:322,372, .github/workflows/docker-tag.yml:145)",
+      "why": "Maintenance, lint, release tagging, icon generation and migration tools."
     }
   ]
 }

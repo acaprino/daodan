@@ -968,6 +968,119 @@
       ],
       "what": "Serves the built static VitePress documentation bundle locally for preview.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "halloy",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/deploy-pages@v5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pages.yml:69",
+      "has": "actions/deploy-pages@v5",
+      "what": "Publish the generated site to GitHub Pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "svenstaro/upload-release-action@29e53e917877a24fad85510ded594ab3c9ca12de",
+        "job": "deploy",
+        "step": 3
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/checksum.yml:29",
+      "has": "svenstaro/upload-release-action@29e53e917877a24fad85510ded594ab3c9ca12de",
+      "what": "Upload files to the GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3",
+        "job": "update-release",
+        "step": 3
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:142",
+      "has": "softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3",
+      "what": "Create or update a GitHub release (prerelease).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release upload",
+        "job": "add-assets",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:193",
+      "has": "gh release upload",
+      "what": "Upload assets to the GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3",
+        "job": "create-release",
+        "step": 1
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:201",
+      "has": "softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3",
+      "what": "Create or update a GitHub release as a draft.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release upload",
+        "job": "add-assets",
+        "step": 4
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:249",
+      "has": "gh release upload",
+      "what": "Upload assets to the GitHub release.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1571,6 +1684,11 @@
           "where": "ci",
           "at": ".github/workflows/nightly.yml:174",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/checksum.yml:31",
+          "how": "secret"
         }
       ],
       "what": "GitHub Actions token used to create releases and upload release assets."
@@ -1687,8 +1805,8 @@
     {
       "class": "other_kind",
       "unit": "docs",
-      "what": "lychee internal and external markdown link checks (.github/workflows/docs.yml:42,49) and GitHub Pages deployment (.github/workflows/pages.yml:69)",
-      "why": "link verification and static site deployment are outside the five command kinds"
+      "what": "lychee internal and external markdown link checks (.github/workflows/docs.yml:42,49)",
+      "why": "These validate documentation links."
     }
   ]
 }

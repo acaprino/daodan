@@ -142,6 +142,10 @@
     {
      "at": ".github/workflows/ci.yml:288",
      "has": "cargo xtask test-libs"
+    },
+    {
+      "at": ".github/workflows/ci.yml:7",
+      "has": "on:"
     }
    ],
    "members": [
@@ -295,7 +299,7 @@
    "name": "Run library tests in CI",
    "area": "esercizio",
    "types": [
-    "operativo"
+    "devops"
    ],
    "nodes": [
     "Github Actions",
@@ -304,8 +308,13 @@
    "entries": [
     {
      "node": "Github Actions",
-     "kind": "comando",
-     "what": "A repository event starts the library test job."
+     "kind": "evento del repository",
+     "what": "A push or pull request targets main."
+    },
+    {
+      "node": "Github Actions",
+      "kind": "comando",
+      "what": "A maintainer dispatches the workflow manually."
     }
    ],
    "arrows": [

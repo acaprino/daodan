@@ -212,7 +212,7 @@
       "what": "File-oriented gzip utilities and libraries: inflateBack decompressor (gun), in-place appender (gzappend), stream concatenator (gzjoin), crash-safe gzip log (gzlog), and stream normalizer (gznorm).",
       "proof": [
         {"at": "examples/gun.c:631", "has": "int main(int argc, char **argv)"},
-        {"at": "examples/gzlog.c:1", "has": "gzlog.c"}
+        {"at": "examples/gzlog.c:2", "has": "gzlog.c"}
       ]
     },
     {

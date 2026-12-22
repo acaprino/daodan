@@ -788,7 +788,7 @@
       "on": ["Github Actions"],
       "what": "Scheduled repository maintenance updating flake.lock and Nix hashes, pruning Actions caches, marking stale issues, and configuring Dependabot.",
       "proof": [
-        {"at": ".github/workflows/update-flake-lock.yml:1", "has": "name:"},
+        {"at": ".github/workflows/update-flake-lock.yml:2", "has": "name:"},
         {"at": ".github/dependabot.yml:1", "has": "version: 2"}
       ]
     },

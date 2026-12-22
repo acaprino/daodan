@@ -199,7 +199,7 @@
      "proof": [{"at": ".gitmodules:3", "has": "https://github.com/dialect-app/po"}, {"at": "meson.build:68", "has": "subdir('po')"}]}
   ],
   "flows": [
-    {"name": "Text translation", "area": "funzioni principali", "types": ["funzionale", "dati"],
+    {"name": "Text translation with Google", "area": "funzioni principali", "types": ["funzionale", "dati"],
      "nodes": ["User", "Translation window", "Active provider selection", "Google provider", "Google Translate"],
      "entries": [{"node": "Translation window", "kind": "controllo dell'interfaccia", "what": "the translate button or the translate shortcut"}],
      "effects": [{"node": "Translation window", "kind": "shown value", "what": "the translated text in the target view"}],
@@ -230,7 +230,7 @@
        {"from": "Provider Preferences", "to": "Provider framework", "data": "validated API key to save", "kind": "chiama", "cite": "dialect/widgets/provider_preferences.py:180", "has": "self.provider.api_key = self.new_api_key"},
        {"from": "Provider framework", "to": "Secret Service keyring", "data": "API key with the provider attribute", "kind": "scrive", "cite": "dialect/providers/settings.py:77", "has": "Secret.password_store_sync("},
        {"from": "Secret Service keyring", "to": "Provider framework", "data": "API key", "kind": "legge", "cite": "dialect/providers/settings.py:65", "has": "Secret.password_lookup_sync("},
-       {"from": "Provider settings", "to": "Secret Service keyring", "data": "legacy api-key value migrated and cleared", "kind": "trasferisce", "cite": "dialect/providers/settings.py:58", "has": "# Save to secret"}
+       {"from": "Provider settings", "to": "Secret Service keyring", "data": "legacy api-key value migrated and cleared", "kind": "trasferisce", "cite": "dialect/providers/settings.py:59", "has": "self.api_key = gsettings"}
      ]},
     {"name": "Self-hosted instance configuration", "area": "integrazioni esterne", "types": ["funzionale", "tecnico"],
      "nodes": ["User", "Provider Preferences", "LibreTranslate provider", "LibreTranslate", "Provider settings"],
@@ -243,17 +243,22 @@
        {"from": "Provider Preferences", "to": "Provider settings", "data": "instance URL", "kind": "scrive", "cite": "dialect/widgets/provider_preferences.py:117", "has": "self.provider.instance_url = self.new_instance_url"}
      ]},
     {"name": "Text-to-speech playback", "area": "funzioni principali", "types": ["funzionale", "hardware"],
-     "nodes": ["User", "Translation window", "Active provider selection", "Speech playback", "Google provider", "Google Translate", "Speech audio temporary files", "Linux desktop computer"],
+     "nodes": ["User", "Translation window", "Active provider selection", "Speech playback", "Google provider", "Google Translate", "Speech audio temporary files", "Linux desktop computer", "Lingva provider", "Lingva Translate"],
      "entries": [{"node": "Translation window", "kind": "controllo dell'interfaccia", "what": "a listen button"}],
      "effects": [{"node": "Linux desktop computer", "kind": "state change", "what": "the speech is played on the speakers"}],
      "arrows": [
        {"from": "User", "to": "Translation window", "data": "listen request", "kind": "attiva", "cite": "dialect/window.blp:391", "has": "win.listen-src"},
        {"from": "Active provider selection", "to": "Speech playback", "data": "active text-to-speech provider", "kind": "legge", "cite": "dialect/window.py:465", "has": "Settings.get().active_tts"},
-       {"from": "Speech playback", "to": "Google provider", "data": "text and language", "kind": "chiama", "cite": "dialect/window.py:889", "has": "await self.provider[\"tts\"].speech("},
+       {"from": "Speech playback", "to": "Google provider", "data": "Speech request when Google is selected", "kind": "chiama", "cite": "dialect/window.py:889", "has": "await self.provider[\"tts\"].speech("},
        {"from": "Google provider", "to": "Google Translate", "data": "speech request through gTTS", "kind": "chiama", "cite": "dialect/providers/modules/google.py:432", "has": "gTTS(text, lang=lang, lang_check=False)"},
        {"from": "Google provider", "to": "Speech audio temporary files", "data": "audio", "kind": "scrive", "cite": "dialect/providers/modules/google.py:433", "has": "tts.write_to_fp(file)"},
        {"from": "Speech audio temporary files", "to": "Speech playback", "data": "audio file URI", "kind": "legge", "cite": "dialect/window.py:890", "has": "uri = \"file://\" + file_.name"},
-       {"from": "Speech playback", "to": "Linux desktop computer", "data": "audio stream", "kind": "trasferisce", "cite": "dialect/window.py:892", "has": "Gst.State.PLAYING"}
+       {"from": "Speech playback", "to": "Linux desktop computer", "data": "audio stream", "kind": "trasferisce", "cite": "dialect/window.py:892", "has": "Gst.State.PLAYING"},
+       {"from": "Translation window", "to": "Speech playback", "kind": "chiama", "data": "Read the source text aloud", "cite": "dialect/window.py:856", "has": "self._on_speech(src_text"},
+       {"from": "Translation window", "to": "Speech playback", "kind": "chiama", "data": "Read the translation aloud", "cite": "dialect/window.py:865", "has": "self._on_speech(dest_text"},
+       {"from": "Speech playback", "to": "Lingva provider", "kind": "chiama", "data": "Speech request when Lingva is selected", "cite": "dialect/window.py:889", "has": "await self.provider[\"tts\"].speech("},
+       {"from": "Lingva provider", "to": "Lingva Translate", "kind": "chiama", "data": "Request audio for the selected language", "cite": "dialect/providers/modules/lingva.py:112", "has": "await self.get(url)"},
+       {"from": "Lingva provider", "to": "Speech audio temporary files", "kind": "scrive", "data": "Write the returned audio for playback", "cite": "dialect/providers/modules/lingva.py:117", "has": "file.write(audio)"}
      ]},
     {"name": "Translation suggestion", "area": "funzioni principali", "types": ["funzionale"],
      "nodes": ["User", "Translation window", "LibreTranslate provider", "LibreTranslate"],
@@ -282,7 +287,8 @@
        {"from": "DeepL provider", "to": "DeepL", "data": "source and target language list requests with the API key header", "kind": "chiama", "cite": "dialect/providers/modules/deepl.py:69", "has": "await self.get(self.source_lang_url, self.headers)"},
        {"from": "Secret Service keyring", "to": "Provider framework", "data": "stored API key", "kind": "legge", "cite": "dialect/providers/settings.py:65", "has": "Secret.password_lookup_sync("},
        {"from": "Translation window", "to": "DeepL provider", "data": "stored API key to validate", "kind": "chiama", "cite": "dialect/window.py:368", "has": "validate_api_key(self.provider[\"trans\"].api_key)"},
-       {"from": "DeepL provider", "to": "DeepL", "data": "languages request authorised with the stored key", "kind": "chiama", "cite": "dialect/providers/modules/deepl.py:84", "has": "await self.get(url, headers)"}
+       {"from": "DeepL provider", "to": "DeepL", "data": "languages request authorised with the stored key", "kind": "chiama", "cite": "dialect/providers/modules/deepl.py:84", "has": "await self.get(url, headers)"},
+       {"from": "DeepL provider", "to": "Provider framework", "kind": "chiama", "data": "Look up the configured API key through the shared provider settings", "cite": "dialect/providers/base.py:346", "has": "self.settings.api_key"}
      ]},
     {"name": "GNOME Shell search translation", "area": "integrazioni esterne", "types": ["funzionale", "tecnico"],
      "nodes": ["GNOME Shell", "Search provider", "Application preferences", "Active provider selection", "Provider settings", "Translation providers"],
@@ -385,6 +391,50 @@
      "effects": [{"node": "Developer environment", "kind": "state change", "what": "pyproject still says 2.6.0 while Meson says 2.6.1"}],
      "arrows": [
        {"from": "Build and packaging", "to": "Developer environment", "data": "application version", "kind": "stessa informazione", "cite": "meson.build:3", "has": "version: '2.6.1'"}
+     ]},
+    {"name": "Text translation with Bing", "area": "funzioni principali", "types": ["funzionale", "dati"],
+     "nodes": ["User", "Translation window", "Active provider selection", "Bing provider", "Bing Translator"],
+     "entries": [{"node": "Translation window", "kind": "controllo dell'interfaccia", "what": "Translate text with Bing selected as the active provider."}],
+     "effects": [{"node": "Translation window", "kind": "shown value", "what": "the translated text in the target view"}],
+     "arrows": [
+       {"from": "User", "to": "Translation window", "data": "source text and languages", "kind": "attiva", "cite": "dialect/window.blp:414", "has": "win.translation"},
+       {"from": "Active provider selection", "to": "Translation window", "data": "active translator name", "kind": "legge", "cite": "dialect/window.py:309", "has": "Settings.get().active_translator"},
+       {"from": "Translation window", "to": "Bing provider", "data": "translation request", "kind": "chiama", "cite": "dialect/window.py:1166", "has": "await self.provider[\"trans\"].translate(request)"},
+       {"from": "Bing provider", "to": "Bing Translator", "kind": "chiama", "data": "POST to the Bing translation endpoint", "cite": "dialect/providers/modules/bing.py:108", "has": "self.post(self.translate_url"},
+       {"from": "Bing provider", "to": "Translation window", "data": "translated text", "kind": "trasferisce", "cite": "dialect/window.py:1177", "has": "self.dest_buffer.props.text = translation.text"}
+     ]},
+    {"name": "Text translation with Yandex", "area": "funzioni principali", "types": ["funzionale", "dati"],
+     "nodes": ["User", "Translation window", "Active provider selection", "Yandex provider", "Yandex Translate"],
+     "entries": [{"node": "Translation window", "kind": "controllo dell'interfaccia", "what": "Translate text with Yandex selected as the active provider."}],
+     "effects": [{"node": "Translation window", "kind": "shown value", "what": "the translated text in the target view"}],
+     "arrows": [
+       {"from": "User", "to": "Translation window", "data": "source text and languages", "kind": "attiva", "cite": "dialect/window.blp:414", "has": "win.translation"},
+       {"from": "Active provider selection", "to": "Translation window", "data": "active translator name", "kind": "legge", "cite": "dialect/window.py:309", "has": "Settings.get().active_translator"},
+       {"from": "Translation window", "to": "Yandex provider", "data": "translation request", "kind": "chiama", "cite": "dialect/window.py:1166", "has": "await self.provider[\"trans\"].translate(request)"},
+       {"from": "Yandex provider", "to": "Yandex Translate", "kind": "chiama", "data": "POST with the text and language pair", "cite": "dialect/providers/modules/yandex.py:82", "has": "self.post(self.translate_url"},
+       {"from": "Yandex provider", "to": "Translation window", "data": "translated text", "kind": "trasferisce", "cite": "dialect/window.py:1177", "has": "self.dest_buffer.props.text = translation.text"}
+     ]},
+    {"name": "Text translation with Kagi", "area": "funzioni principali", "types": ["funzionale", "dati"],
+     "nodes": ["User", "Translation window", "Active provider selection", "Kagi provider", "Kagi Translate"],
+     "entries": [{"node": "Translation window", "kind": "controllo dell'interfaccia", "what": "Translate text with Kagi selected as the active provider."}],
+     "effects": [{"node": "Translation window", "kind": "shown value", "what": "the translated text in the target view"}],
+     "arrows": [
+       {"from": "User", "to": "Translation window", "data": "source text and languages", "kind": "attiva", "cite": "dialect/window.blp:414", "has": "win.translation"},
+       {"from": "Active provider selection", "to": "Translation window", "data": "active translator name", "kind": "legge", "cite": "dialect/window.py:309", "has": "Settings.get().active_translator"},
+       {"from": "Translation window", "to": "Kagi provider", "data": "translation request", "kind": "chiama", "cite": "dialect/window.py:1166", "has": "await self.provider[\"trans\"].translate(request)"},
+       {"from": "Kagi provider", "to": "Kagi Translate", "kind": "chiama", "data": "POST with the text and configured API credentials", "cite": "dialect/providers/modules/kagi.py:83", "has": "self.post(self.translate_url"},
+       {"from": "Kagi provider", "to": "Translation window", "data": "translated text", "kind": "trasferisce", "cite": "dialect/window.py:1177", "has": "self.dest_buffer.props.text = translation.text"}
+     ]},
+    {"name": "Text translation with Lingva", "area": "funzioni principali", "types": ["funzionale", "dati"],
+     "nodes": ["User", "Translation window", "Active provider selection", "Lingva provider", "Lingva Translate"],
+     "entries": [{"node": "Translation window", "kind": "controllo dell'interfaccia", "what": "Translate text with Lingva selected as the active provider."}],
+     "effects": [{"node": "Translation window", "kind": "shown value", "what": "the translated text in the target view"}],
+     "arrows": [
+       {"from": "User", "to": "Translation window", "data": "source text and languages", "kind": "attiva", "cite": "dialect/window.blp:414", "has": "win.translation"},
+       {"from": "Active provider selection", "to": "Translation window", "data": "active translator name", "kind": "legge", "cite": "dialect/window.py:309", "has": "Settings.get().active_translator"},
+       {"from": "Translation window", "to": "Lingva provider", "data": "translation request", "kind": "chiama", "cite": "dialect/window.py:1166", "has": "await self.provider[\"trans\"].translate(request)"},
+       {"from": "Lingva provider", "to": "Lingva Translate", "kind": "chiama", "data": "GET with the language pair and escaped text in the URL", "cite": "dialect/providers/modules/lingva.py:89", "has": "self.get(url)"},
+       {"from": "Lingva provider", "to": "Translation window", "data": "translated text", "kind": "trasferisce", "cite": "dialect/window.py:1177", "has": "self.dest_buffer.props.text = translation.text"}
      ]}
   ],
   "areas": [

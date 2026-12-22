@@ -535,7 +535,7 @@
    "what": "Keeps a runtime app's login item in line with its setting.",
    "proof": [
     {
-     "at": "src-tauri/src/lib.rs:307",
+     "at": "src-tauri/src/lib.rs:306",
      "has": "app::autostart::reconcile("
     }
    ]

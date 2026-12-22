@@ -189,7 +189,58 @@
       "evidence": "src-tauri/Cargo.toml"
     }
   ],
-  "services": [],
+  "services": [
+    {
+      "name": "Eudic",
+      "kind": "http",
+      "evidence": "src/services/collection/eudic/index.jsx#L13"
+    },
+    {
+      "name": "Bing Dictionary",
+      "kind": "http",
+      "evidence": "src/services/translate/bing_dict/index.jsx#L21"
+    },
+    {
+      "name": "ChatGLM",
+      "kind": "http",
+      "evidence": "src/services/translate/chatglm/index.jsx#L52"
+    },
+    {
+      "name": "Pot API",
+      "kind": "http",
+      "evidence": "src/services/translate/ecdict/index.jsx#L4"
+    },
+    {
+      "name": "Baidu Translate",
+      "kind": "http",
+      "evidence": "src/utils/lang_detect.js#L32"
+    },
+    {
+      "name": "Tencent Translate",
+      "kind": "http",
+      "evidence": "src/utils/lang_detect.js#L72"
+    },
+    {
+      "name": "Google Translate",
+      "kind": "http",
+      "evidence": "src/utils/lang_detect.js#L117"
+    },
+    {
+      "name": "NiuTrans",
+      "kind": "http",
+      "evidence": "src/utils/lang_detect.js#L173"
+    },
+    {
+      "name": "Yandex Translate",
+      "kind": "http",
+      "evidence": "src/utils/lang_detect.js#L215"
+    },
+    {
+      "name": "Aliyun Drive",
+      "kind": "http",
+      "evidence": "src/window/Config/pages/Backup/utils/aliyun.jsx#L16"
+    }
+  ],
   "needs": {
     "container": false,
     "reason": "The declared workflows use the native package toolchain."

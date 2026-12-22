@@ -798,7 +798,18 @@
    "evidence": "tests/Files.InteractionTests/Files.InteractionTests.csproj#L18"
   }
  ],
- "services": [],
+ "services": [
+  {
+   "name": "Files release notes",
+   "kind": "http",
+   "evidence": "src/Files.App.Server/Catalogs/UpdateCatalog.cs#L89"
+  },
+  {
+   "name": "GitHub OAuth device authorization",
+   "kind": "http",
+   "evidence": "src/Files.App/Utils/Git/GitHelpers.cs#L410"
+  }
+ ],
  "needs": {
   "container": false,
   "reason": "The app and Appium interaction tests require Windows, MSBuild desktop and native Windows tooling, and a desktop session."

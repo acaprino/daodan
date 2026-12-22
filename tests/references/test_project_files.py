@@ -74,8 +74,46 @@ def test_the_file_opens_and_follows_the_project_file_spec(tmp_path):
     assert [step["fields"]["label"] for step in steps] == ["order", "bill", "card"]
     # Both control step 0 (Shop -> Orders) and legge step 1 (Billing -> Orders) join into step 2 (Orders -> Stripe).
     assert [len(step["transitions"]) for step in steps] == [1, 1, 0]
-    assert of("record") == []
+    registers = {r["fields"]["payload"]["section"]: r["fields"]["payload"]["items"] for r in of("record")}
+    assert set(registers) == {"commands", "environment", "logins", "gaps", "areas", "packages",
+                              "entry_points", "config", "technologies", "externals"}
+    for source, names in ((SYSTEM, ("areas", "packages")), (COMMANDS, ("commands", "environment", "logins", "gaps")),
+                          (GRAPH, ("config", "externals", "entry_points"))):
+        for name in names:
+            assert registers[name] == source[name]
+    assert registers["technologies"][0]["technologies"] == root_attrs["technologies"]
+    attrs = of("flow")[0]["fields"]["attributes"]
+    assert attrs["entry_kind"] == "rotta" and attrs["effects"] == SYSTEM["flows"][0]["effects"]
     assert len(of("gap")) == 3
+
+
+def test_registers_round_trip_without_granting_execution_or_copying_values(tmp_path):
+    from daodan.core import project_records
+
+    command = {"unit": ".", "kind": "deploys", "argv": ["npm", "publish"], "declared_in": "package.json:7",
+               "has": "publish", "env": {"TOKEN": "omitted"}, "source": "project", "grade": "dichiarato"}
+    commands = {**COMMANDS, "commands": [command, {"kind": "debug", "argv": [], "launcher": {"tool": "IDE"}}],
+                "environment": [{"name": "TOKEN", "secret": True, "value": "omitted"}],
+                "logins": [{"method": "form", "account": {"user": "omitted", "from": "seed"}}]}
+    module = {**GRAPH["modules"][0], "category": "module", "kind": "app", "libraries": ["existing"]}
+    graph = {**GRAPH, "modules": [module], "config": [{"key": "TOKEN", "default": "omitted"}]}
+    rows = project_files.rows_of({}, SYSTEM, graph, commands)
+    path = tmp_path / "example.daodan"
+    project_file.create(path, name="Shop", author="reference", rows=project_rows.assign(rows, {}),
+                        source={"git_commit": "a" * 40}, analysis={"daodan_version": "reference", "config": {}})
+    with closing(project_file.open_project(path)) as db:
+        records = project_records.kept(db, kind="reference")
+        assert not project_file.command_log(db) and project_file.choice_kept(db) is None
+        assert project_records.EDITABLE["reference"] == ()
+        assert "omitted" not in str(records)
+        data = {r["key"]: r["payload"]["items"] for r in records}
+        assert data["reference:technologies"][0]["libraries"] == ["existing", "my-helper"]
+        assert data["reference:commands"][0]["env"] == ["TOKEN"]
+        assert data["reference:commands"][0]["argv"] == command["argv"]
+        assert data["reference:commands"][1]["launcher"] == {"tool": "IDE"}
+        assert data["reference:environment"] == [{"name": "TOKEN", "secret": True}]
+        assert data["reference:logins"][0]["account"] == {"from": "seed"}
+        assert data["reference:config"] == [{"key": "TOKEN"}]
 
 
 def test_technology_resolution_guards_ecosystems_and_avoids_redundant_manifest_edges():
@@ -308,6 +346,19 @@ def test_step_transitions_connects_terminal_reads_and_parallel_entries():
     assert rows["flow:FanOut#step:0"]["transitions"] == [{"to_step_id": "flow:FanOut#step:1"}]
 
 
+def test_chained_reads_and_independent_writers_do_not_imply_a_sequence():
+    flow = {**SYSTEM["flows"][0], "arrows": [
+        {"from": "Billing", "to": "Orders", "kind": "legge", "data": "cached", "cite": "app.py:3", "has": "x"},
+        {"from": "Orders", "to": "Shop", "kind": "legge", "data": "read", "cite": "app.py:4", "has": "y"},
+        {"from": "Stripe", "to": "Shop", "kind": "scrive", "data": "metric", "cite": "app.py:5", "has": "z"},
+    ]}
+    rows = {r["key"]: r for r in project_files.rows_of({}, {**SYSTEM, "flows": [flow]}, GRAPH, COMMANDS)}
+    assert rows["flow:Purchase#step:0"]["transitions"] == [{"to_step_id": "flow:Purchase#step:1"}]
+    assert not rows["flow:Purchase#step:1"]["transitions"]
+    assert rows["gap:flow:Purchase:trigger:2"]["fields"]["subject_id"] == "flow:Purchase"
+    assert rows["flow:Purchase"]["fields"]["attributes"]["entries"] == flow["entries"]
+
+
 def test_a_stessa_informazione_arrow_is_an_edge_and_never_a_step():
     same = {"from": "Billing", "to": "Orders", "data": "copy", "kind": "stessa informazione", "cite": "app.py:6",
             "has": "c"}
@@ -331,6 +382,9 @@ def test_flow_steps_match_view_edges_when_system_nodes_realize_modules_or_extern
                         analysis={"daodan_version": "reference", "config": {}})
     with closing(project_file.open_project(path)) as db:
         env = project_rows.to_envelope(db)
+    # Unseen host applications keep type external in the technical envelope.
+    host = next(item for item in env["entities"] if item["ref"] == "node:Billing")
+    host.update(species="applicazione", node_type="applicazione")
     view = app_view.view(env)
     view_edge_ids = {e["id"] for e in view["edges"]}
     fl = app_view.flow(env, "flow:Purchase")

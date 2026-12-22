@@ -1114,6 +1114,22 @@
       "why": "No debug script is declared for vip/; adding Node's standard --inspect flag to its start script attaches a debugger.",
       "what": "Starts the VIP Express server under the Node inspector.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "simplenote@.",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "deploy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:20",
+      "has": "./bin/deploy.sh",
+      "what": "Run the declared deploy script.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1826,8 +1842,8 @@
     {
       "class": "other_kind",
       "unit": "simplenote@.",
-      "what": "Linting (npm run lint, make lint, make lint-js, make lint-scss, Buildkite Lint step), formatting (npm run format, make format, .githooks/pre-commit pretty-quick), web deployment (npm run deploy, ./bin/deploy.sh), and config encryption (make encrypt_conf)",
-      "why": "Lint, format, deploy, and secret-encryption commands are outside the five command kinds."
+      "what": "Linting (npm run lint, make lint, make lint-js, make lint-scss, Buildkite Lint step), formatting (npm run format, make format, .githooks/pre-commit pretty-quick), and config encryption (make encrypt_conf)",
+      "why": "Lint, formatting and configuration encryption."
     },
     {
       "class": "other_kind",

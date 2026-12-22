@@ -1230,7 +1230,7 @@
           "to": "Login",
           "data": "click on Register when ACCOUNT_REGISTRATION is enabled",
           "kind": "attiva",
-          "cite": "src/pages/user.tsx:80",
+          "cite": "src/pages/user.tsx:81",
           "has": "href={`${WEBROOT}/register`}"
         },
         {
@@ -1558,7 +1558,7 @@
           "to": "User",
           "data": "updated email and/or hashed password",
           "kind": "scrive",
-          "cite": "src/pages/user.tsx:483",
+          "cite": "src/pages/user.tsx:484",
           "has": "UPDATE users SET"
         },
         {

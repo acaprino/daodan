@@ -297,6 +297,320 @@
       "what": "Runs the Vitest suite of @tailwind-merge/vite.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "tailwind-merge-monorepo",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:10",
+      "has": "\"test:watch\":",
+      "what": "Runs Vitest in watch mode for tailwind-merge-monorepo.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "@tailwind-merge/configurator",
+      "root": "packages/configurator",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/configurator/package.json:15",
+      "has": "\"test:watch\":",
+      "what": "Runs Vitest in watch mode for @tailwind-merge/configurator.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "@tailwind-merge/next",
+      "root": "packages/next",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/next/package.json:42",
+      "has": "\"test:watch\":",
+      "what": "Runs Vitest in watch mode for @tailwind-merge/next.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "unit"
+    },
+    {
+      "kind": "builds",
+      "unit": "@tailwind-merge/next",
+      "root": "packages/next",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/next/package.json:39",
+      "has": "\"build\":",
+      "what": "Builds @tailwind-merge/next with tsdown.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@tailwind-merge/next",
+      "root": "packages/next",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:exports"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/next/package.json:44",
+      "has": "\"test:exports\":",
+      "what": "Exercises the packed @tailwind-merge/next package.",
+      "in_daodan": "not measured",
+      "runner": "node",
+      "scope": "integration"
+    },
+    {
+      "kind": "tests",
+      "unit": "@tailwind-merge/plugin-core",
+      "root": "packages/plugin-core",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/plugin-core/package.json:15",
+      "has": "\"test:watch\":",
+      "what": "Runs Vitest in watch mode for @tailwind-merge/plugin-core.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "@tailwind-merge/vite",
+      "root": "packages/vite",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/vite/package.json:49",
+      "has": "\"test:watch\":",
+      "what": "Runs Vitest in watch mode for @tailwind-merge/vite.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "unit"
+    },
+    {
+      "kind": "builds",
+      "unit": "@tailwind-merge/vite",
+      "root": "packages/vite",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/vite/package.json:46",
+      "has": "\"build\":",
+      "what": "Builds @tailwind-merge/vite with tsdown.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@tailwind-merge/vite",
+      "root": "packages/vite",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:exports"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/vite/package.json:51",
+      "has": "\"test:exports\":",
+      "what": "Exercises the packed @tailwind-merge/vite package.",
+      "in_daodan": "not measured",
+      "runner": "node",
+      "scope": "integration"
+    },
+    {
+      "kind": "tests",
+      "unit": "tailwind-merge",
+      "root": "packages/tailwind-merge",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/tailwind-merge/package.json:63",
+      "has": "\"test:watch\":",
+      "what": "Runs Vitest in watch mode for tailwind-merge.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "unit"
+    },
+    {
+      "kind": "builds",
+      "unit": "tailwind-merge",
+      "root": "packages/tailwind-merge",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/tailwind-merge/package.json:60",
+      "has": "\"build\":",
+      "what": "Builds tailwind-merge with Rollup.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "tailwind-merge",
+      "root": "packages/tailwind-merge",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:exports"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/tailwind-merge/package.json:64",
+      "has": "\"test:exports\":",
+      "what": "Checks the CommonJS and ESM exports of tailwind-merge.",
+      "in_daodan": "not measured",
+      "runner": "node",
+      "scope": "integration"
+    },
+    {
+      "kind": "deploys",
+      "unit": "tailwind-merge",
+      "root": "packages/tailwind-merge",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "pnpm publish",
+        "job": "publish-dev",
+        "step": 9,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-publish.yml:89",
+      "has": "pnpm publish",
+      "what": "Publish the pnpm package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@tailwind-merge/vite",
+      "root": "packages/vite",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "pnpm publish",
+        "job": "publish-dev",
+        "step": 10,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-publish.yml:91",
+      "has": "pnpm publish",
+      "what": "Publish the pnpm package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@tailwind-merge/next",
+      "root": "packages/next",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "pnpm publish",
+        "job": "publish-dev",
+        "step": 11,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-publish.yml:93",
+      "has": "pnpm publish",
+      "what": "Publish the pnpm package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "pnpm publish",
+        "job": "publish-prod",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/npm-publish.yml:189",
+      "has": "pnpm publish",
+      "what": "Publish the pnpm package using the working directory selected by the workflow.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "publish",
+        "--tag",
+        "dev",
+        "--access",
+        "public",
+        "--no-git-checks",
+        "--ignore-scripts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "agents/release-workflow.md:73",
+      "has": "pnpm publish --tag dev --access public --no-git-checks --ignore-scripts",
+      "what": "Publish a development package under the dev tag.",
+      "in_daodan": "not measured",
+      "from_docs": true
     }
   ],
   "environment": [],

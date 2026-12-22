@@ -575,6 +575,10 @@
         {
           "at": ".github/workflows/release.yml:1",
           "has": "name: Publish to PyPI"
+        },
+        {
+          "at": ".github/workflows/release.yml:51",
+          "has": "github.event_name == 'release'"
         }
       ]
     },
@@ -1601,62 +1605,88 @@
       ]
     },
     {
-      "name": "Update bundled WebView2 binaries and publish PyPI releases",
+      "name": "Check for bundled WebView2 updates",
       "area": "esercizio",
       "types": [
         "devops",
         "operativo"
       ],
       "nodes": [
-        "Github Actions",
+                 "Github Actions",
+                 "CI and release automation",
+                 "NuGet",
+                 "Platform backends"
+               ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "orario",
+          "what": "The WebView2 version check runs every Monday at 03:00 UTC."
+        },
+        {
+          "node": "Github Actions",
+          "kind": "comando",
+          "what": "Manually trigger the bundled WebView2 update workflow."
+        }
+      ],
+      "effects": [
+                   {
+                     "node": "Platform backends",
+                     "what": "Bundled WebView2 DLLs in webview/lib/ are refreshed via PR."
+                   }
+                 ],
+      "arrows": [
+                  {
+                    "from": "Github Actions",
+                    "to": "CI and release automation",
+                    "data": "weekly Monday 03:00 UTC schedule",
+                    "kind": "attiva",
+                    "cite": ".github/workflows/update-webview2.yml:6",
+                    "has": "cron: \"0 3 * * 1\""
+                  },
+                  {
+                    "from": "NuGet",
+                    "to": "CI and release automation",
+                    "data": "latest stable Microsoft.Web.WebView2 version index and nupkg archive",
+                    "kind": "legge",
+                    "cite": ".github/workflows/update-webview2.yml:28",
+                    "has": "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/index.json"
+                  },
+                  {
+                    "from": "CI and release automation",
+                    "to": "Platform backends",
+                    "data": "extracted WebView2 .NET assemblies and native WebView2Loader.dll binaries",
+                    "kind": "scrive",
+                    "cite": ".github/workflows/update-webview2.yml:61",
+                    "has": "cp \"${extracted}/lib_manual/netcoreapp3.0/${filename}\" \"${lib}/${filename}\""
+                  }
+                ]
+    },
+    {
+      "name": "Publish a release to PyPI",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
         "Library maintainer",
         "CI and release automation",
-        "NuGet",
-        "Platform backends",
         "PyPI"
       ],
       "entries": [
         {
-          "node": "CI and release automation",
-          "kind": "orario",
-          "what": "Weekly cron checks NuGet for new Microsoft.Web.WebView2 releases; published GitHub release builds and uploads wheels to PyPI."
+          "node": "Library maintainer",
+          "kind": "evento del repository",
+          "what": "Publish a GitHub release to enable the PyPI job."
         }
       ],
       "effects": [
-        {
-          "node": "Platform backends",
-          "what": "Bundled WebView2 DLLs in webview/lib/ are refreshed via PR."
-        },
         {
           "node": "PyPI",
           "what": "sdist and wheel artifacts are published via OIDC trusted publisher."
         }
       ],
       "arrows": [
-        {
-          "from": "Github Actions",
-          "to": "CI and release automation",
-          "data": "weekly Monday 03:00 UTC schedule",
-          "kind": "attiva",
-          "cite": ".github/workflows/update-webview2.yml:6",
-          "has": "cron: \"0 3 * * 1\""
-        },
-        {
-          "from": "NuGet",
-          "to": "CI and release automation",
-          "data": "latest stable Microsoft.Web.WebView2 version index and nupkg archive",
-          "kind": "legge",
-          "cite": ".github/workflows/update-webview2.yml:28",
-          "has": "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/index.json"
-        },
-        {
-          "from": "CI and release automation",
-          "to": "Platform backends",
-          "data": "extracted WebView2 .NET assemblies and native WebView2Loader.dll binaries",
-          "kind": "scrive",
-          "cite": ".github/workflows/update-webview2.yml:61",
-          "has": "cp \"${extracted}/lib_manual/netcoreapp3.0/${filename}\" \"${lib}/${filename}\""
-        },
         {
           "from": "Library maintainer",
           "to": "CI and release automation",
@@ -1670,8 +1700,8 @@
           "to": "PyPI",
           "data": "built sdist and wheel distributions via trusted publisher",
           "kind": "scrive",
-          "cite": ".github/workflows/release.yml:59",
-          "has": "name: pypi"
+          "cite": ".github/workflows/release.yml:72",
+          "has": "pypa/gh-action-pypi-publish@release/v1"
         }
       ]
     }

@@ -100,7 +100,8 @@
     "locust",
     "codspeed",
     "docker",
-    "uv"
+    "uv",
+    "typer"
    ],
    "start": {
     "command": "uvicorn polar.app:app --reload --workers 1 --host 127.0.0.1 --port 8000",
@@ -142,7 +143,8 @@
     "typescript",
     "oxlint",
     "oxfmt",
-    "pnpm"
+    "pnpm",
+    "react-dom"
    ],
    "start": {
     "command": "email dev --dir src/emails",
@@ -289,7 +291,8 @@
     "oxlint",
     "oxfmt",
     "knip",
-    "typescript"
+    "typescript",
+    "esbuild"
    ],
    "start": {
     "command": "turbo watch dev",
@@ -340,7 +343,13 @@
     "vitest",
     "playwright",
     "turbopack",
-    "vercel"
+    "vercel",
+    "react-dom",
+    "react-hook-form",
+    "testinglibrary",
+    "jsdom",
+    "postcss",
+    "typescript"
    ],
    "start": {
     "command": "pnpm copy-aup && next dev --turbopack",
@@ -380,7 +389,11 @@
     "sentry",
     "jest",
     "oxlint",
-    "oxfmt"
+    "oxfmt",
+    "react-dom",
+    "react-hook-form",
+    "babel",
+    "typescript"
    ],
    "start": {
     "command": "expo start",
@@ -419,7 +432,8 @@
     "effect",
     "cloudflare-workers",
     "vite",
-    "vitest"
+    "vitest",
+    "typescript"
    ],
    "start": {
     "command": "pnpm generate && cf dev",
@@ -456,7 +470,9 @@
     "nextjs",
     "react",
     "stylex",
-    "tailwind"
+    "tailwind",
+    "react-dom",
+    "typescript"
    ],
    "start": {
     "command": "next dev --turbopack -p 3333",
@@ -484,7 +500,9 @@
    "technologies": [
     "nextjs",
     "react",
-    "zod"
+    "zod",
+    "react-dom",
+    "typescript"
    ],
    "start": {
     "command": "next dev -p 3001",
@@ -512,7 +530,11 @@
     "react",
     "stripe",
     "tsdown",
-    "vitest"
+    "vitest",
+    "testinglibrary",
+    "jsdom",
+    "typescript",
+    "react-hook-form"
    ],
    "start": null,
    "test": {
@@ -547,7 +569,8 @@
     "tsdown",
     "vitest",
     "oxlint",
-    "oxfmt"
+    "oxfmt",
+    "typescript"
    ],
    "start": null,
    "test": {
@@ -573,7 +596,8 @@
    "technologies": [
     "openapi-fetch",
     "openapi-typescript",
-    "tsdown"
+    "tsdown",
+    "typescript"
    ],
    "start": null,
    "test": null,
@@ -601,7 +625,8 @@
    "toolchains": [],
    "technologies": [
     "tsdown",
-    "vitest"
+    "vitest",
+    "typescript"
    ],
    "start": null,
    "test": {
@@ -629,7 +654,9 @@
     "anthropic-sdk",
     "tsx",
     "tsdown",
-    "vitest"
+    "vitest",
+    "dotenv",
+    "typescript"
    ],
    "start": null,
    "test": {
@@ -658,7 +685,11 @@
     "tanstack-table",
     "motion",
     "tsdown",
-    "vitest"
+    "vitest",
+    "muiicons",
+    "materialui",
+    "typescript",
+    "react-dom"
    ],
    "start": null,
    "test": {
@@ -710,7 +741,8 @@
     "effect",
     "zod",
     "tsdown",
-    "vitest"
+    "vitest",
+    "typescript"
    ],
    "start": null,
    "test": {
@@ -755,7 +787,10 @@
    "technologies": [
     "react",
     "radix-ui",
-    "tsdown"
+    "tsdown",
+    "react-hook-form",
+    "react-dom",
+    "typescript"
    ],
    "start": null,
    "test": null,
@@ -783,7 +818,9 @@
    ],
    "technologies": [
     "tsdown",
-    "vitest"
+    "vitest",
+    "zod",
+    "typescript"
    ],
    "start": null,
    "test": {
@@ -816,7 +853,8 @@
     "better-auth",
     "zod",
     "tsdown",
-    "vitest"
+    "vitest",
+    "typescript"
    ],
    "start": null,
    "test": {
@@ -845,7 +883,9 @@
     "react",
     "better-auth",
     "better-sqlite3",
-    "tailwind"
+    "tailwind",
+    "react-dom",
+    "typescript"
    ],
    "start": {
     "command": "next dev",
@@ -877,7 +917,8 @@
    "technologies": [
     "nextjs",
     "tsdown",
-    "vitest"
+    "vitest",
+    "typescript"
    ],
    "start": null,
    "test": {
@@ -910,7 +951,8 @@
     "nuxt",
     "zod",
     "vitest",
-    "vue-tsc"
+    "vue-tsc",
+    "typescript"
    ],
    "start": null,
    "test": {
@@ -966,7 +1008,8 @@
    "technologies": [
     "tanstack-start",
     "tsdown",
-    "vitest"
+    "vitest",
+    "typescript"
    ],
    "start": null,
    "test": {
@@ -990,7 +1033,8 @@
    ],
    "toolchains": [],
    "technologies": [
-    "tsx"
+    "tsx",
+    "typescript"
    ],
    "start": {
     "command": "tsx src/cli.ts",
@@ -1021,7 +1065,8 @@
    ],
    "technologies": [
     "mintlify",
-    "react"
+    "react",
+    "react-dom"
    ],
    "start": {
     "command": "mintlify dev",
@@ -1052,7 +1097,8 @@
    ],
    "technologies": [
     "mintlify",
-    "react"
+    "react",
+    "react-dom"
    ],
    "start": {
     "command": "mintlify dev",
@@ -1138,7 +1184,8 @@
     "codspeed",
     "oxlint",
     "oxfmt",
-    "just"
+    "just",
+    "typescript"
    ],
    "generated": true,
    "start": null,
@@ -3917,7 +3964,8 @@
     "server/polar/config.py:110"
    ],
    "used_by": [
-    "server/polar/integrations/slack/client.py:13"
+    "server/polar/integrations/slack/client.py:13",
+    "terraform/modules/inspector/notify.py:16"
    ]
   },
   {
@@ -4301,6 +4349,36 @@
     "terraform/modules/terraform_cloud_run_role"
    ],
    "used_by": []
+  },
+  {
+   "name": "Organization website",
+   "type": "servizio o API",
+   "declared_in": [
+    "server/polar/organization_review/collectors/website.py:403"
+   ],
+   "used_by": [
+    "server/polar/organization_review/collectors/website.py"
+   ]
+  },
+  {
+   "name": "DNS resolver",
+   "type": "servizio o API",
+   "declared_in": [
+    "server/polar/organization_domain/service.py:62"
+   ],
+   "used_by": [
+    "server/polar/organization_domain/service.py"
+   ]
+  },
+  {
+   "name": "Polar API",
+   "type": "servizio o API",
+   "declared_in": [
+    "server/polar/integrations/polar/client.py:157"
+   ],
+   "used_by": [
+    "server/polar/integrations/polar/client.py"
+   ]
   }
  ],
  "entry_points": {
@@ -13013,7 +13091,7 @@
   },
   {
    "caller": "server/polar/organization_review/collectors/website.py:403",
-   "to": "website of the organization",
+   "to": "Organization website",
    "method": "GET",
    "what": "pages read directly"
   },
@@ -13092,7 +13170,7 @@
   },
   {
    "caller": "server/polar/organization_domain/service.py:62",
-   "to": "DNS",
+   "to": "DNS resolver",
    "what": "TXT record of a domain to verify"
   },
   {
@@ -13190,6 +13268,12 @@
    "caller": "clients/packages/i18n/scripts/translate.ts:49",
    "to": "Pydantic AI Gateway",
    "what": "translations"
+  },
+  {
+   "caller": "terraform/modules/inspector/notify.py:16",
+   "to": "slack",
+   "kind": "http",
+   "what": "Post Inspector notifications to Slack from the Terraform notification handler"
   }
  ],
  "stores": {

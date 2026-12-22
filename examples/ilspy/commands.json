@@ -1942,6 +1942,282 @@
       "what": "Runs the ilspycmd command line from source.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "ICSharpCode.ILSpyCmd",
+      "root": "ICSharpCode.ILSpyCmd",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ICSharpCode.ILSpyCmd/Properties/launchSettings.json:3",
+      "has": "\"no args\"",
+      "what": "Starts ilspycmd without arguments.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "no args"
+      }
+    },
+    {
+      "kind": "debug",
+      "unit": "ICSharpCode.ILSpyCmd",
+      "root": "ICSharpCode.ILSpyCmd",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ICSharpCode.ILSpyCmd/Properties/launchSettings.json:11",
+      "has": "\"generate diagrammer\"",
+      "what": "Runs ilspycmd on ICSharpCode.Decompiler.dll to generate a filtered type diagram.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "generate diagrammer",
+        "commandLineArgs": "ICSharpCode.Decompiler.dll --generate-diagrammer --generate-diagrammer-include Decompiler\\.TypeSystem\\..+ --generate-diagrammer-exclude Decompiler\\.TypeSystem\\.Implementation\\..+"
+      }
+    },
+    {
+      "kind": "debug",
+      "unit": "ICSharpCode.ILSpyCmd",
+      "root": "ICSharpCode.ILSpyCmd",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ICSharpCode.ILSpyCmd/Properties/launchSettings.json:24",
+      "has": "\"generate diagrammer model.json\"",
+      "what": "Runs ilspycmd on ICSharpCode.Decompiler.dll to export only the diagram model.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Project",
+        "request": "generate diagrammer model.json",
+        "commandLineArgs": "ICSharpCode.Decompiler.dll --generate-diagrammer --generate-diagrammer-json-only"
+      }
+    },
+    {
+      "kind": "debug",
+      "unit": "ILSpy.AddIn.VS2022",
+      "root": "ILSpy.AddIn.VS2022",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ILSpy.AddIn.VS2022/Properties/launchSettings.json:3",
+      "has": "\"Visual Studio Extension\"",
+      "what": "Starts an experimental Visual Studio instance to debug the ILSpy extension.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Visual Studio Extension",
+        "request": "Visual Studio Extension",
+        "commandLineArgs": "/rootsuffix $(VSSDKTargetPlatformRegRootSuffix) /log"
+      }
+    },
+    {
+      "kind": "debug",
+      "unit": "ILSpy.ReadyToRun",
+      "root": "ILSpy.ReadyToRun",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ILSpy.ReadyToRun/Properties/launchSettings.json:3",
+      "has": "\"ILSpy.ReadyToRun\"",
+      "what": "Launches ILSpy with the ReadyToRun language selected.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Executable",
+        "request": "ILSpy.ReadyToRun",
+        "commandLineArgs": "/separate /language:ReadyToRun"
+      },
+      "note": "This profile references an absolute path on a developer machine and a net472 output directory."
+    },
+    {
+      "kind": "debug",
+      "unit": "TestPlugin",
+      "root": "TestPlugin",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "TestPlugin/Properties/launchSettings.json:3",
+      "has": "\"TestPlugin\"",
+      "what": "Starts a separate ILSpy process for the test plugin.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "launchSettings.json",
+        "type": "Executable",
+        "request": "TestPlugin",
+        "commandLineArgs": "/separate"
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ILSpy",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "/property:GenerateFullPaths=true",
+        "/t:build",
+        "/consoleloggerparameters:NoSummary",
+        "ILSpy/ILSpy.csproj"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/tasks.json:7",
+      "has": "\"build\"",
+      "what": "Builds ILSpy.csproj for the VS Code fallback launch profile.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "vscode",
+        "type": "task",
+        "name": "build"
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ICSharpCode.ILSpyX/MermaidDiagrammer/html",
+      "root": "ICSharpCode.ILSpyX/MermaidDiagrammer/html",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/.vscode/tasks.json:7",
+      "has": "Generate model.json",
+      "what": "Uses ilspycmd to export the diagram model for ICSharpCode.Decompiler.dll.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "vscode",
+        "type": "shell",
+        "name": "Generate model.json"
+      },
+      "note": "Requires the Debug build of ilspycmd.exe."
+    },
+    {
+      "kind": "builds",
+      "unit": "ICSharpCode.ILSpyX/MermaidDiagrammer/html",
+      "root": "ICSharpCode.ILSpyX/MermaidDiagrammer/html",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/.vscode/tasks.json:25",
+      "has": "Transpile .less",
+      "what": "Compiles the diagrammer LESS stylesheet with Gulp.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "vscode",
+        "type": "gulp",
+        "name": "Transpile .less",
+        "task": "transpileLess"
+      },
+      "also_in": [
+        "ICSharpCode.ILSpyX/MermaidDiagrammer/html/gulpfile.js:56"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "ICSharpCode.ILSpyX/MermaidDiagrammer/html",
+      "root": "ICSharpCode.ILSpyX/MermaidDiagrammer/html",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/.vscode/tasks.json:35",
+      "has": "Generate HTML diagrammer",
+      "what": "Generates the HTML diagrammer with Gulp.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "vscode",
+        "type": "gulp",
+        "name": "Generate HTML diagrammer",
+        "task": "generateHtmlDiagrammer"
+      },
+      "also_in": [
+        "ICSharpCode.ILSpyX/MermaidDiagrammer/html/gulpfile.js:57"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "ICSharpCode.ILSpyX/MermaidDiagrammer/html",
+      "root": "ICSharpCode.ILSpyX/MermaidDiagrammer/html",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/.vscode/tasks.json:45",
+      "has": "Auto-rebuild on change",
+      "what": "Rebuilds the diagrammer and watches its sources for changes.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "vscode",
+        "type": "gulp",
+        "name": "Auto-rebuild on change",
+        "task": "autoRebuildOnChange"
+      },
+      "also_in": [
+        "ICSharpCode.ILSpyX/MermaidDiagrammer/html/gulpfile.js:61"
+      ]
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "dotnet nuget push",
+        "job": "Build",
+        "step": 27,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:219",
+      "has": "dotnet nuget push",
+      "what": "Publish the NuGet package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "dotnet nuget push",
+        "job": "Build",
+        "step": 29,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:234",
+      "has": "dotnet nuget push",
+      "what": "Publish the NuGet package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "dotnet nuget push",
+        "job": "Build",
+        "step": 31,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:249",
+      "has": "dotnet nuget push",
+      "what": "Publish the NuGet package.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1997,6 +2273,35 @@
       ],
       "default_in": null,
       "what": "CI disables the persistent MSBuild server for the library pack steps."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/build-ilspy.yml:220",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ilspy.yml:220",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ilspy.yml:235",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-ilspy.yml:250",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [],

@@ -70,7 +70,10 @@
     "metro",
     "eas",
     "crowdin",
-    "pnpm"
+    "pnpm",
+    "react-dom",
+    "husky",
+    "lint-staged"
    ],
    "runnable": true,
    "description": "The Bluesky social client, one Expo React Native app for Android, iOS and the web.",
@@ -574,6 +577,13 @@
    "kind": "http",
    "via": "Maestro flows ask the mock-server manager on localhost:1986 for a fresh network",
    "at": "__e2e__/setupServer.js:2"
+  },
+  {
+   "from": "bsky.app",
+   "to": "bskylink",
+   "kind": "http",
+   "at": "src/features/profileLinks/safelink.ts:15",
+   "via": "go.bsky.app safelink check (own service)"
   }
  ],
  "externals": [
@@ -944,6 +954,16 @@
     ".github/workflows/lint.yml:1"
    ],
    "used_by": []
+  },
+  {
+   "name": "PLC Directory",
+   "type": "servizio o API",
+   "declared_in": [
+    "src/state/queries/pds-detection.ts:88"
+   ],
+   "used_by": [
+    "src/state/queries/pds-detection.ts:88"
+   ]
   }
  ],
  "entry_points": {
@@ -2401,52 +2421,52 @@
  "external_calls": [
   {
    "caller": "src/state/session/session-core.ts:369",
-   "to": "bluesky",
+   "to": "Bluesky PDS",
    "what": "PDS login (com.atproto.server.createSession)"
   },
   {
    "caller": "src/state/session/session-core.ts:307",
-   "to": "bluesky",
+   "to": "Bluesky PDS",
    "what": "PDS session resume"
   },
   {
    "caller": "src/state/session/create-account.ts:68",
-   "to": "bluesky",
+   "to": "Bluesky PDS",
    "what": "PDS createAccount"
   },
   {
    "caller": "src/lib/api/index.ts:183",
-   "to": "bluesky",
+   "to": "Bluesky PDS",
    "what": "PDS com.atproto.repo.applyWrites of the post records"
   },
   {
    "caller": "src/lib/api/index.ts:346",
-   "to": "bluesky",
+   "to": "Bluesky PDS",
    "what": "PDS uploadBlob of images"
   },
   {
    "caller": "src/features/followingV2/home/api/following.ts:14",
-   "to": "bluesky",
+   "to": "Bluesky AppView",
    "what": "AppView app.bsky.feed.getTimeline through the PDS proxy"
   },
   {
    "caller": "src/state/queries/search-posts-v2.ts:90",
-   "to": "bluesky",
+   "to": "Bluesky AppView",
    "what": "AppView searchPostsV2"
   },
   {
    "caller": "src/state/messages/convo/agent.ts:1311",
-   "to": "bluesky",
+   "to": "Bluesky Chat",
    "what": "Chat chat.bsky.convo.sendMessage"
   },
   {
    "caller": "src/lib/media/video/util.ts:38",
-   "to": "bluesky",
+   "to": "Bluesky video service",
    "what": "video service client (video.bsky.app)"
   },
   {
    "caller": "src/lib/notifications/notifications.ts:65",
-   "to": "bluesky",
+   "to": "Bluesky PDS",
    "what": "app.bsky.notification.registerPush"
   },
   {
@@ -2456,22 +2476,22 @@
   },
   {
    "caller": "src/components/moderation/ReportDialog/action.ts:160",
-   "to": "bluesky",
+   "to": "Bluesky PDS",
    "what": "com.atproto.moderation.createReport to a labeler"
   },
   {
    "caller": "src/screens/Settings/components/ExportCarDialog.tsx:37",
-   "to": "bluesky",
+   "to": "Bluesky PDS",
    "what": "com.atproto.sync.getRepo (CAR export)"
   },
   {
    "caller": "src/screens/Settings/components/DeleteAccountDialog.tsx:129",
-   "to": "bluesky",
+   "to": "Bluesky PDS",
    "what": "com.atproto.server.deleteAccount"
   },
   {
    "caller": "src/analytics/metrics/client.ts:103",
-   "to": "bluesky",
+   "to": "Bluesky metrics API",
    "what": "events.bsky.app/t metrics batch"
   },
   {
@@ -2491,77 +2511,72 @@
   },
   {
    "caller": "src/lib/link-meta/link-meta.ts:99",
-   "to": "bluesky",
+   "to": "Bluesky link metadata proxy",
    "what": "cardyb.bsky.app link metadata"
   },
   {
    "caller": "src/features/gifPicker/queries.ts:77",
-   "to": "bluesky",
+   "to": "Bluesky GIF proxy",
    "what": "gifs.bsky.app Klipy proxy search and featured"
   },
   {
    "caller": "src/geolocation/service.ts:32",
-   "to": "bluesky",
+   "to": "Bluesky workers",
    "what": "ip.bsky.app geolocation"
   },
   {
    "caller": "src/features/liveEvents/context.tsx:27",
-   "to": "bluesky",
+   "to": "Bluesky workers",
    "what": "live-events worker config"
   },
   {
    "caller": "src/state/appConfig.tsx:35",
-   "to": "bluesky",
+   "to": "Bluesky workers",
    "what": "app-config worker"
   },
   {
    "caller": "src/lib/react-query.tsx:38",
-   "to": "bluesky",
+   "to": "Bluesky AppView",
    "what": "public.api.bsky.app health check"
   },
   {
-   "caller": "src/features/profileLinks/safelink.ts:15",
-   "to": "bsky.link",
-   "what": "go.bsky.app safelink check (own service)"
-  },
-  {
    "caller": "bskyweb/cmd/bskyweb/server.go:674",
-   "to": "bluesky",
+   "to": "Bluesky AppView",
    "what": "AppView getPostThread"
   },
   {
    "caller": "bskyweb/cmd/bskyweb/server.go:753",
-   "to": "bluesky",
+   "to": "Bluesky AppView",
    "what": "AppView getPosts of the thread root"
   },
   {
    "caller": "bskyweb/cmd/bskyweb/server.go:794",
-   "to": "bluesky",
+   "to": "Bluesky AppView",
    "what": "AppView getStarterPack"
   },
   {
    "caller": "bskyweb/cmd/bskyweb/server.go:835",
-   "to": "bluesky",
+   "to": "Bluesky Chat",
    "what": "Chat group.getJoinLinkPreviews"
   },
   {
    "caller": "bskyweb/cmd/bskyweb/server.go:896",
-   "to": "bluesky",
+   "to": "Bluesky AppView",
    "what": "AppView getProfile"
   },
   {
    "caller": "bskyweb/cmd/bskyweb/server.go:924",
-   "to": "bluesky",
+   "to": "Bluesky AppView",
    "what": "AppView getAuthorFeed"
   },
   {
    "caller": "bskyweb/cmd/bskyweb/server.go:992",
-   "to": "bluesky",
+   "to": "Bluesky AppView",
    "what": "AppView getFeedGenerator"
   },
   {
    "caller": "bskyweb/cmd/bskyweb/server.go:1070",
-   "to": "bluesky",
+   "to": "Bluesky AppView",
    "what": "AppView sitemap pages"
   },
   {
@@ -2576,7 +2591,7 @@
   },
   {
    "caller": "bskyweb/cmd/embedr/handlers.go:25",
-   "to": "bluesky",
+   "to": "Bluesky AppView",
    "what": "AppView getPostThread for the embed"
   },
   {
@@ -2586,7 +2601,7 @@
   },
   {
    "caller": "bskylink/src/metrics.ts:118",
-   "to": "bluesky",
+   "to": "Bluesky metrics API",
    "what": "metrics batch to LINK_METRICS_API_HOST"
   },
   {
@@ -2596,17 +2611,17 @@
   },
   {
    "caller": "bskyogcard/src/routes/starter-pack.tsx:37",
-   "to": "bluesky",
+   "to": "Bluesky AppView",
    "what": "AppView getStarterPack"
   },
   {
    "caller": "bskyogcard/src/routes/avatar-bubbles.tsx:33",
-   "to": "bluesky",
+   "to": "Bluesky AppView",
    "what": "AppView getProfiles"
   },
   {
    "caller": "bskyogcard/src/routes/chat-invite.tsx:31",
-   "to": "bluesky",
+   "to": "Bluesky Chat",
    "what": "Chat group.getJoinLinkPreviews"
   },
   {
@@ -2621,13 +2636,19 @@
   },
   {
    "caller": "bskyembed/src/screens/post.tsx:45",
-   "to": "bluesky",
+   "to": "Bluesky AppView",
    "what": "public AppView getPosts"
   },
   {
    "caller": "bskyembed/src/screens/landing.tsx:94",
-   "to": "bluesky",
+   "to": "Bluesky AppView",
    "what": "public AppView getPosts"
+  },
+  {
+   "caller": "src/state/queries/pds-detection.ts:88",
+   "to": "PLC Directory",
+   "kind": "http",
+   "what": "Resolve a PLC identifier to its DID document during PDS detection"
   }
  ],
  "stores": {

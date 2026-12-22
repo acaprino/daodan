@@ -166,7 +166,10 @@
     "puppeteer",
     "babel",
     "mermaid",
-    "postcss"
+    "postcss",
+    "lodash",
+    "react-dom",
+    "handlebars"
    ],
    "start": {
     "command": "next dev",
@@ -826,6 +829,16 @@
    ],
    "used_by": [],
    "what": "SSH tunnel to a local server, for development"
+  },
+  {
+   "name": "Plugin sandboxed network host",
+   "type": "servizio o API",
+   "declared_in": [
+    "services/plugins/manager.go:1804"
+   ],
+   "used_by": [
+    "services/plugins/manager.go"
+   ]
   }
  ],
  "entry_points": {

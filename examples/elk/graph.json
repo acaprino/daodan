@@ -221,6 +221,12 @@
       "declared_in": [
         "pnpm-lock.yaml:389"
       ]
+    },
+    {
+      "from": "@elk-zone/elk",
+      "to": "elk-docs",
+      "kind": "workspace-member",
+      "at": "pnpm-workspace.yaml:82"
     }
   ],
   "externals": [

@@ -37,7 +37,9 @@
       ],
       "technologies": [
         "dotnet",
-        "nuget"
+        "nuget",
+        "avalonia",
+        "json-net"
       ],
       "target_framework": "net11.0-windows",
       "runnable": false,
@@ -81,7 +83,8 @@
       ],
       "technologies": [
         "dotnet",
-        "nuget"
+        "nuget",
+        "avalonia"
       ],
       "target_framework": "net11.0",
       "runnable": false,
@@ -126,7 +129,8 @@
         "dotnet",
         "nuget",
         "avalonia",
-        "skiasharp"
+        "skiasharp",
+        "json-net"
       ],
       "target_framework": "net11.0",
       "runnable": false,
@@ -147,7 +151,9 @@
       ],
       "technologies": [
         "dotnet",
-        "nuget"
+        "nuget",
+        "avalonia",
+        "json-net"
       ],
       "target_framework": "net11.0-windows",
       "runnable": false,
@@ -348,7 +354,8 @@
       ],
       "technologies": [
         "dotnet",
-        "nuget"
+        "nuget",
+        "avalonia"
       ],
       "target_framework": "net11.0-windows",
       "runnable": false,
@@ -372,7 +379,9 @@
         "nuget",
         "http",
         "fluentftp",
-        "ssh.net"
+        "ssh.net",
+        "avalonia",
+        "json-net"
       ],
       "target_framework": "net11.0-windows",
       "runnable": false,
@@ -396,7 +405,8 @@
         "nuget",
         "avalonia",
         "skiasharp",
-        "win32"
+        "win32",
+        "json-net"
       ],
       "target_framework": "net11.0-windows10.0.22621.0",
       "runnable": true,
@@ -643,6 +653,13 @@
       "name": "Imgur",
       "type": "servizio o API",
       "used_by": [
+        "ShareX.UploadersLib/ImageUploaders/Imgur.cs:309",
+        "ShareX.UploadersLib/ImageUploaders/Imgur.cs:111",
+        "ShareX.UploadersLib/ImageUploaders/Imgur.cs:139",
+        "ShareX.UploadersLib/ImageUploaders/Imgur.cs:219",
+        "ShareX.UploadersLib/ImageUploaders/Imgur.cs:244"
+      ],
+      "declared_in": [
         "ShareX.UploadersLib/ImageUploaders/Imgur.cs:309"
       ]
     },
@@ -653,6 +670,271 @@
       "used_by": [
         ".github/workflows/build.yml:1",
         ".github/workflows/pr.yml:1"
+      ]
+    },
+    {
+      "name": "Box",
+      "registry": "box",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/Box.cs:93"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/Box.cs:93",
+        "ShareX.UploadersLib/FileUploaders/Box.cs:121",
+        "ShareX.UploadersLib/FileUploaders/Box.cs:194",
+        "ShareX.UploadersLib/FileUploaders/Box.cs:226"
+      ]
+    },
+    {
+      "name": "Drop.io",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/DropIO.cs:70"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/DropIO.cs:70",
+        "ShareX.UploadersLib/FileUploaders/DropIO.cs:115"
+      ]
+    },
+    {
+      "name": "Filebin.ca",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/FileBin.cs:38"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/FileBin.cs:38"
+      ]
+    },
+    {
+      "name": "Google Cloud Storage",
+      "registry": "gcp.gcs",
+      "type": "database",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/GoogleCloudStorage.cs:123"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/GoogleCloudStorage.cs:123"
+      ]
+    },
+    {
+      "name": "Google Drive",
+      "registry": "google.drive",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/GoogleDrive.cs:195"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/GoogleDrive.cs:195",
+        "ShareX.UploadersLib/FileUploaders/GoogleDrive.cs:227",
+        "ShareX.UploadersLib/FileUploaders/GoogleDrive.cs:253"
+      ]
+    },
+    {
+      "name": "Hostr",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/Hostr.cs:69"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/Hostr.cs:69"
+      ]
+    },
+    {
+      "name": "LobFile",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/LobFile.cs:67"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/LobFile.cs:67",
+        "ShareX.UploadersLib/FileUploaders/LobFile.cs:93"
+      ]
+    },
+    {
+      "name": "OneDrive",
+      "registry": "microsoft.onedrive",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/OneDrive.cs:296"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/OneDrive.cs:296",
+        "ShareX.UploadersLib/FileUploaders/OneDrive.cs:319"
+      ]
+    },
+    {
+      "name": "Share.cx",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/ShareCX.cs:35"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/ShareCX.cs:35"
+      ]
+    },
+    {
+      "name": "transfer.sh",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/Transfersh.cs:46"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/Transfersh.cs:46"
+      ]
+    },
+    {
+      "name": "Uguu",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/Uguu.cs:46"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/Uguu.cs:46"
+      ]
+    },
+    {
+      "name": "YouTube",
+      "registry": "youtube",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/YouTube.cs:127"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/YouTube.cs:127"
+      ]
+    },
+    {
+      "name": "ImageBin",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/ImageUploaders/ImageBin.cs:45"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/ImageUploaders/ImageBin.cs:45"
+      ]
+    },
+    {
+      "name": "imm.io",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/ImageUploaders/ImmioUploader.cs:35"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/ImageUploaders/ImmioUploader.cs:35"
+      ]
+    },
+    {
+      "name": "UploadScreenshot",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/ImageUploaders/UploadScreenshot.cs:49"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/ImageUploaders/UploadScreenshot.cs:49"
+      ]
+    },
+    {
+      "name": "vgy.me",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/ImageUploaders/VgymeUploader.cs:56"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/ImageUploaders/VgymeUploader.cs:56"
+      ]
+    },
+    {
+      "name": "GitHub OAuth",
+      "registry": "github.oauth",
+      "type": "autenticazione",
+      "declared_in": [
+        "ShareX.UploadersLib/TextUploaders/GitHubGist.cs:90"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/TextUploaders/GitHubGist.cs:90"
+      ]
+    },
+    {
+      "name": "Paste2",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/TextUploaders/Paste2.cs:73"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/TextUploaders/Paste2.cs:73"
+      ]
+    },
+    {
+      "name": "Paste.ee",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/TextUploaders/Paste_ee.cs:100"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/TextUploaders/Paste_ee.cs:100"
+      ]
+    },
+    {
+      "name": "Pastebin",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/TextUploaders/Pastebin.cs:79"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/TextUploaders/Pastebin.cs:79",
+        "ShareX.UploadersLib/TextUploaders/Pastebin.cs:117"
+      ]
+    },
+    {
+      "name": "Pastie",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/TextUploaders/Pastie.cs:60"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/TextUploaders/Pastie.cs:60"
+      ]
+    },
+    {
+      "name": "Firebase Dynamic Links",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/URLShorteners/FirebaseDynamicLinksURLShortener.cs:109"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/URLShorteners/FirebaseDynamicLinksURLShortener.cs:109"
+      ]
+    },
+    {
+      "name": "nl.cm",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/URLShorteners/NlcmURLShortener.cs:41"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/URLShorteners/NlcmURLShortener.cs:41"
+      ]
+    },
+    {
+      "name": "TinyURL",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/URLShorteners/TinyURLShortener.cs:53"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/URLShorteners/TinyURLShortener.cs:53"
+      ]
+    },
+    {
+      "name": "turl.ca",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/URLShorteners/TurlURLShortener.cs:53"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/URLShorteners/TurlURLShortener.cs:53"
       ]
     }
   ],
@@ -692,6 +974,234 @@
       "to": "Imgur",
       "kind": "HTTPS upload",
       "operation": "Send a user-selected image to the configured Imgur destination"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Box.cs:93",
+      "to": "Box",
+      "kind": "HTTPS",
+      "what": "Request an access token"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Box.cs:121",
+      "to": "Box",
+      "kind": "HTTPS",
+      "what": "Refresh the access token"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Box.cs:194",
+      "to": "Box",
+      "kind": "HTTPS",
+      "what": "Create a shareable link"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Box.cs:226",
+      "to": "Box",
+      "kind": "HTTPS",
+      "what": "Upload the selected file"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/DropIO.cs:70",
+      "to": "Drop.io",
+      "kind": "HTTPS",
+      "what": "Upload the selected file"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/DropIO.cs:115",
+      "to": "Drop.io",
+      "kind": "HTTPS",
+      "what": "Create a drop for a file"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/FileBin.cs:38",
+      "to": "Filebin.ca",
+      "kind": "HTTPS",
+      "what": "Upload the selected file"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/GoogleCloudStorage.cs:123",
+      "to": "Google Cloud Storage",
+      "kind": "HTTPS",
+      "what": "Upload the selected file"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/GoogleDrive.cs:195",
+      "to": "Google Drive",
+      "kind": "HTTPS",
+      "what": "List folders"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/GoogleDrive.cs:227",
+      "to": "Google Drive",
+      "kind": "HTTPS",
+      "what": "List drives"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/GoogleDrive.cs:253",
+      "to": "Google Drive",
+      "kind": "HTTPS",
+      "what": "Upload the selected file"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Hostr.cs:69",
+      "to": "Hostr",
+      "kind": "HTTPS",
+      "what": "Upload the selected file"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/LobFile.cs:67",
+      "to": "LobFile",
+      "kind": "HTTPS",
+      "what": "Upload the selected file"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/LobFile.cs:93",
+      "to": "LobFile",
+      "kind": "HTTPS",
+      "what": "Request an API key"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/OneDrive.cs:296",
+      "to": "OneDrive",
+      "kind": "HTTPS",
+      "what": "Create a sharing link"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/OneDrive.cs:319",
+      "to": "OneDrive",
+      "kind": "HTTPS",
+      "what": "Read remote path information"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/ShareCX.cs:35",
+      "to": "Share.cx",
+      "kind": "HTTPS",
+      "what": "Upload the selected file"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Transfersh.cs:46",
+      "to": "transfer.sh",
+      "kind": "HTTPS",
+      "what": "Upload the selected file"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Uguu.cs:46",
+      "to": "Uguu",
+      "kind": "HTTPS",
+      "what": "Upload the selected file"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/YouTube.cs:127",
+      "to": "YouTube",
+      "kind": "HTTPS",
+      "what": "Upload the selected file"
+    },
+    {
+      "caller": "ShareX.UploadersLib/ImageUploaders/ImageBin.cs:45",
+      "to": "ImageBin",
+      "kind": "HTTPS",
+      "what": "Upload the selected file"
+    },
+    {
+      "caller": "ShareX.UploadersLib/ImageUploaders/Imgur.cs:111",
+      "to": "Imgur",
+      "kind": "HTTPS",
+      "what": "Request an access token"
+    },
+    {
+      "caller": "ShareX.UploadersLib/ImageUploaders/Imgur.cs:139",
+      "to": "Imgur",
+      "kind": "HTTPS",
+      "what": "Refresh the access token"
+    },
+    {
+      "caller": "ShareX.UploadersLib/ImageUploaders/Imgur.cs:219",
+      "to": "Imgur",
+      "kind": "HTTPS",
+      "what": "List albums"
+    },
+    {
+      "caller": "ShareX.UploadersLib/ImageUploaders/Imgur.cs:244",
+      "to": "Imgur",
+      "kind": "HTTPS",
+      "what": "List images in an album"
+    },
+    {
+      "caller": "ShareX.UploadersLib/ImageUploaders/ImmioUploader.cs:35",
+      "to": "imm.io",
+      "kind": "HTTPS",
+      "what": "Upload the selected file"
+    },
+    {
+      "caller": "ShareX.UploadersLib/ImageUploaders/UploadScreenshot.cs:49",
+      "to": "UploadScreenshot",
+      "kind": "HTTPS",
+      "what": "Upload the selected file"
+    },
+    {
+      "caller": "ShareX.UploadersLib/ImageUploaders/VgymeUploader.cs:56",
+      "to": "vgy.me",
+      "kind": "HTTPS",
+      "what": "Upload the selected file"
+    },
+    {
+      "caller": "ShareX.UploadersLib/TextUploaders/GitHubGist.cs:90",
+      "to": "GitHub OAuth",
+      "kind": "HTTPS",
+      "what": "Request an access token"
+    },
+    {
+      "caller": "ShareX.UploadersLib/TextUploaders/Paste2.cs:73",
+      "to": "Paste2",
+      "kind": "HTTPS",
+      "what": "Publish the selected text"
+    },
+    {
+      "caller": "ShareX.UploadersLib/TextUploaders/Paste_ee.cs:100",
+      "to": "Paste.ee",
+      "kind": "HTTPS",
+      "what": "Publish the selected text"
+    },
+    {
+      "caller": "ShareX.UploadersLib/TextUploaders/Pastebin.cs:79",
+      "to": "Pastebin",
+      "kind": "HTTPS",
+      "what": "Sign in before publishing"
+    },
+    {
+      "caller": "ShareX.UploadersLib/TextUploaders/Pastebin.cs:117",
+      "to": "Pastebin",
+      "kind": "HTTPS",
+      "what": "Publish the selected text"
+    },
+    {
+      "caller": "ShareX.UploadersLib/TextUploaders/Pastie.cs:60",
+      "to": "Pastie",
+      "kind": "HTTPS",
+      "what": "Publish the selected text"
+    },
+    {
+      "caller": "ShareX.UploadersLib/URLShorteners/FirebaseDynamicLinksURLShortener.cs:109",
+      "to": "Firebase Dynamic Links",
+      "kind": "HTTPS",
+      "what": "Shorten a URL"
+    },
+    {
+      "caller": "ShareX.UploadersLib/URLShorteners/NlcmURLShortener.cs:41",
+      "to": "nl.cm",
+      "kind": "HTTPS",
+      "what": "Shorten a URL"
+    },
+    {
+      "caller": "ShareX.UploadersLib/URLShorteners/TinyURLShortener.cs:53",
+      "to": "TinyURL",
+      "kind": "HTTPS",
+      "what": "Shorten a URL"
+    },
+    {
+      "caller": "ShareX.UploadersLib/URLShorteners/TurlURLShortener.cs:53",
+      "to": "turl.ca",
+      "kind": "HTTPS",
+      "what": "Shorten a URL"
     }
   ],
   "stores": {
@@ -747,12 +1257,30 @@
     {
       "name": "Optional upload confirmation",
       "at": "ShareX/WorkerTask.cs:395"
+    },
+    {
+      "name": "C#: ShareX",
+      "at": ".vscode/launch.json:8",
+      "keys": [
+        "projectPath"
+      ]
+    },
+    {
+      "name": "C#: ShareX.ImageEditor.App",
+      "at": ".vscode/launch.json:14",
+      "keys": [
+        "projectPath"
+      ]
     }
   ],
   "gaps": [
     {
       "what": "No public application HTTP routes",
       "why": "ShareX is a GUI capture client. Optional desktop IPC and outbound destination integrations are separate from an application server."
+    },
+    {
+      "what": "Availability of optional upload and URL shortening destinations",
+      "why": "The adapters declare the requests. A destination must be selected by the user, and the repository cannot establish which providers still accept the requests."
     }
   ]
 }

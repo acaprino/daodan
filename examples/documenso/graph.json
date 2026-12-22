@@ -69,7 +69,11 @@
         "docker-compose",
         "github.actions",
         "crowdin",
-        "dependabot"
+        "dependabot",
+        "dotenv",
+        "husky",
+        "lint-staged",
+        "pino"
       ],
       "start": {
         "command": "turbo run start --filter=@documenso/remix --filter=@documenso/docs --filter=@documenso/openpage-api",
@@ -108,7 +112,8 @@
         "tailwind",
         "typescript",
         "lucideicons",
-        "plausible"
+        "plausible",
+        "postcss"
       ],
       "start": {
         "command": "next dev",
@@ -187,7 +192,9 @@
         "lucideicons",
         "reacticons",
         "posthog",
-        "stripe"
+        "stripe",
+        "tanstackquery",
+        "react-hook-form"
       ],
       "start": {
         "command": "react-router dev",
@@ -378,7 +385,9 @@
         "aws.ses",
         "azure.blobstorage",
         "vercel.ai",
-        "gcp.vertex"
+        "gcp.vertex",
+        "pino",
+        "postcss"
       ],
       "start": null,
       "test": {
@@ -462,7 +471,8 @@
       "toolchains": [],
       "technologies": [
         "tailwind",
-        "typescript"
+        "typescript",
+        "postcss"
       ],
       "start": null,
       "test": null,
@@ -487,7 +497,8 @@
         "zod",
         "react",
         "openapi",
-        "typescript"
+        "typescript",
+        "tanstackquery"
       ],
       "start": null,
       "test": null,
@@ -543,7 +554,8 @@
         "lucideicons",
         "zod",
         "trpc",
-        "typescript"
+        "typescript",
+        "react-hook-form"
       ],
       "start": null,
       "test": null,
@@ -1009,6 +1021,102 @@
       "kind": "config",
       "at": "packages/trpc/tsconfig.json:2",
       "via": "tsconfig extends"
+    },
+    {
+      "from": "@documenso/root",
+      "to": "@documenso/docs",
+      "kind": "workspace-member",
+      "at": "package.json:5"
+    },
+    {
+      "from": "@documenso/root",
+      "to": "@documenso/openpage-api",
+      "kind": "workspace-member",
+      "at": "package.json:5"
+    },
+    {
+      "from": "@documenso/root",
+      "to": "@documenso/remix",
+      "kind": "workspace-member",
+      "at": "package.json:5"
+    },
+    {
+      "from": "@documenso/root",
+      "to": "@documenso/api",
+      "kind": "workspace-member",
+      "at": "package.json:6"
+    },
+    {
+      "from": "@documenso/root",
+      "to": "@documenso/app-tests",
+      "kind": "workspace-member",
+      "at": "package.json:6"
+    },
+    {
+      "from": "@documenso/root",
+      "to": "@documenso/assets",
+      "kind": "workspace-member",
+      "at": "package.json:6"
+    },
+    {
+      "from": "@documenso/root",
+      "to": "@documenso/auth",
+      "kind": "workspace-member",
+      "at": "package.json:6"
+    },
+    {
+      "from": "@documenso/root",
+      "to": "@documenso/ee",
+      "kind": "workspace-member",
+      "at": "package.json:6"
+    },
+    {
+      "from": "@documenso/root",
+      "to": "@documenso/email",
+      "kind": "workspace-member",
+      "at": "package.json:6"
+    },
+    {
+      "from": "@documenso/root",
+      "to": "@documenso/lib",
+      "kind": "workspace-member",
+      "at": "package.json:6"
+    },
+    {
+      "from": "@documenso/root",
+      "to": "@documenso/prisma",
+      "kind": "workspace-member",
+      "at": "package.json:6"
+    },
+    {
+      "from": "@documenso/root",
+      "to": "@documenso/signing",
+      "kind": "workspace-member",
+      "at": "package.json:6"
+    },
+    {
+      "from": "@documenso/root",
+      "to": "@documenso/tailwind-config",
+      "kind": "workspace-member",
+      "at": "package.json:6"
+    },
+    {
+      "from": "@documenso/root",
+      "to": "@documenso/trpc",
+      "kind": "workspace-member",
+      "at": "package.json:6"
+    },
+    {
+      "from": "@documenso/root",
+      "to": "@documenso/tsconfig",
+      "kind": "workspace-member",
+      "at": "package.json:6"
+    },
+    {
+      "from": "@documenso/root",
+      "to": "@documenso/ui",
+      "kind": "workspace-member",
+      "at": "package.json:6"
     }
   ],
   "externals": [

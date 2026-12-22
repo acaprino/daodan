@@ -58,7 +58,7 @@
       "what": "Formats state and draws on the selected terminal or in-memory target.",
       "proof": [
         {
-          "at": "src/state.rs:214",
+          "at": "src/state.rs:213",
           "has": "format_state"
         }
       ],
@@ -160,7 +160,7 @@
           "to": "Progress rendering",
           "kind": "trasferisce",
           "data": "Progress state and draw request",
-          "cite": "src/state.rs:199",
+          "cite": "src/state.rs:200",
           "has": "self.draw_target.drawable"
         },
         {
@@ -221,7 +221,7 @@
           "to": "Progress rendering",
           "kind": "trasferisce",
           "data": "Updated progress state",
-          "cite": "src/state.rs:214",
+          "cite": "src/state.rs:213",
           "has": "format_state"
         },
         {
@@ -229,7 +229,7 @@
           "to": "Terminal",
           "kind": "scrive",
           "data": "Completed draw call",
-          "cite": "src/state.rs:219",
+          "cite": "src/state.rs:218",
           "has": "drawable.draw()"
         }
       ],

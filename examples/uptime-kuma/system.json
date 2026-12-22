@@ -1252,6 +1252,25 @@
         { "at": "package.json:39", "has": "louislam/uptime-kuma:base3" }
       ],
       "what": "Docker Hub registry hosting louislam/uptime-kuma base, nightly, release, and push images."
+    },
+    {
+      "name": "Demo SSH host",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "Host the selected demo version",
+      "mode": "SSH via node-ssh",
+      "what": "The remote working directory and host are configured by the operator.",
+      "evidence": [
+        "extra/deploy-demo-server.js:15",
+        "extra/deploy-demo-server.js:22"
+      ],
+      "proof": [
+        {
+          "at": "extra/deploy-demo-server.js:15",
+          "has": "ssh.connect("
+        }
+      ]
     }
   ],
   "flows": [
@@ -1905,7 +1924,7 @@
           "to": "Monitor execution engine",
           "data": "monitor-bound notification provider configs",
           "kind": "legge",
-          "cite": "server/model/monitor.js:1612",
+          "cite": "server/model/monitor.js:1613",
           "has": "SELECT notification.* FROM notification, monitor_notification"
         },
         {
@@ -2649,6 +2668,73 @@
       ],
       "effects": [
         { "node": "Docker Hub", "kind": "external message", "what": "Published multi-arch louislam/uptime-kuma images" }
+      ]
+    },
+    {
+      "name": "Demo server deployment",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Operator",
+        "Uptime Kuma",
+        "Demo SSH host"
+      ],
+      "entries": [
+        {
+          "node": "Operator",
+          "kind": "comando",
+          "what": "Invoke the deploy-demo-server script."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Demo SSH host",
+          "what": "Version checked out, distribution downloaded and production dependencies installed. No restart is issued."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Operator",
+          "to": "Uptime Kuma",
+          "kind": "attiva",
+          "data": "Start the deployment script",
+          "cite": "package.json:63",
+          "has": "deploy-demo-server"
+        },
+        {
+          "from": "Uptime Kuma",
+          "to": "Demo SSH host",
+          "kind": "chiama",
+          "data": "Connect to the configured demo host",
+          "cite": "extra/deploy-demo-server.js:15",
+          "has": "ssh.connect("
+        },
+        {
+          "from": "Uptime Kuma",
+          "to": "Demo SSH host",
+          "kind": "chiama",
+          "data": "Check out the requested version",
+          "cite": "extra/deploy-demo-server.js:34",
+          "has": "git checkout"
+        },
+        {
+          "from": "Uptime Kuma",
+          "to": "Demo SSH host",
+          "kind": "chiama",
+          "data": "Download the distribution",
+          "cite": "extra/deploy-demo-server.js:39",
+          "has": "npm run download-dist"
+        },
+        {
+          "from": "Uptime Kuma",
+          "to": "Demo SSH host",
+          "kind": "chiama",
+          "data": "Install production dependencies",
+          "cite": "extra/deploy-demo-server.js:44",
+          "has": "npm install --production"
+        }
       ]
     }
   ],

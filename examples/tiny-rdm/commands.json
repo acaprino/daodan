@@ -907,6 +907,108 @@
       "what": "Starts the published image with docker run.",
       "note": "Lines 140-145 of the README; the password written there is replaced by $ADMIN_PASSWORD.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "tinyrdm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-linux.yaml:172",
+      "has": "softprops/action-gh-release@v1",
+      "what": "Attach the Linux packages to the versioned release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "tinyrdm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-macos.yaml:129",
+      "has": "softprops/action-gh-release@v1",
+      "what": "Attach the macOS disk image to the versioned release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "tinyrdm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-windows.yaml:122",
+      "has": "softprops/action-gh-release@v1",
+      "what": "Attach the Windows installer to the versioned release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "tinyrdm",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v6"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-publish.yml:62",
+      "has": "docker/build-push-action@v6",
+      "what": "Push amd64 and arm64 images.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v1",
+        "job": "release",
+        "step": 15
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-linux-webkit2-41.yaml:131",
+      "has": "softprops/action-gh-release@v1",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v1",
+        "job": "release",
+        "step": 12
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-windows.yaml:95",
+      "has": "softprops/action-gh-release@v1",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1338,6 +1440,31 @@
           "where": "ci",
           "at": ".github/workflows/docker-publish.yml:34",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-linux-webkit2-41.yaml:136",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-linux.yaml:178",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-macos.yaml:133",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-windows.yaml:126",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-windows.yaml:99",
+          "how": "secret"
         }
       ],
       "what": "Token of the workflow run, for the ghcr.io login and the release uploads."
@@ -1457,8 +1584,8 @@
     {
       "class": "other_kind",
       "unit": "tinyrdm",
-      "what": "release steps: docker/build-push-action (.github/workflows/docker-publish.yml:62), dpkg-deb (.github/workflows/release-linux.yaml:123), linuxdeploy AppImage (.github/workflows/release-linux.yaml:158), create-dmg (.github/workflows/release-macos.yaml:107), Compress-Archive (.github/workflows/release-windows.yaml:92), code signing (.github/workflows/release-windows.yaml:111) and softprops/action-gh-release uploads",
-      "why": "they package, sign or publish, none of the five kinds"
+      "what": "dpkg-deb (.github/workflows/release-linux.yaml:158), create-dmg (.github/workflows/release-macos.yaml:107), Compress-Archive and code signing (.github/workflows/release-windows.yaml:92,111).",
+      "why": "Packaging and signing precede publication."
     },
     {
       "class": "other_kind",

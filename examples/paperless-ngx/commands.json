@@ -2535,6 +2535,41 @@
       "has": "Debug: FullStack",
       "what": "Debugs web app, back end and consumer together.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "paperless-ngx",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci-docs.yml:115",
+      "has": "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346",
+      "what": "Publish the generated site to GitHub Pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "shogo82148/actions-upload-release-asset@73f83b114970a3485e1423ecc1fb93d887c9b096",
+        "job": "publish-release",
+        "step": 4
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci-release.yml:186",
+      "has": "shogo82148/actions-upload-release-asset@73f83b114970a3485e1423ecc1fb93d887c9b096",
+      "what": "Upload GitHub release assets.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -7012,6 +7047,11 @@
         {
           "where": "ci",
           "at": ".github/workflows/ci-docker.yml:116",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci-release.yml:188",
           "how": "secret"
         }
       ],

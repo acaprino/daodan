@@ -1569,6 +1569,108 @@
       },
       "what": "Builds and pushes the latest-release Docker image for linux/amd64 and linux/arm64.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker buildx build",
+        "job": "build",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-image-for-latest-release.yml:54",
+      "has": "docker buildx build",
+      "what": "Build and push the container image with Buildx.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker buildx build",
+        "job": "build",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-image-for-manual.yml:52",
+      "has": "docker buildx build",
+      "what": "Build and push the container image with Buildx.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker buildx build",
+        "job": "build",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-image-for-release.yml:55",
+      "has": "docker buildx build",
+      "what": "Build and push the container image with Buildx.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker buildx build",
+        "job": "build",
+        "step": 4,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-image-for-test.yml:44",
+      "has": "docker buildx build",
+      "what": "Build and push the container image with Buildx.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".gitlab-ci.yml:29",
+      "has": "extends: .deploy-helm",
+      "what": "Invoke the shared Helm template for the development cluster on the test branch.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "gitlab-ci",
+        "type": "job",
+        "job": "deploy-to-local-develop-environment"
+      }
     }
   ],
   "environment": [

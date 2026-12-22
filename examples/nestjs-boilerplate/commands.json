@@ -3191,6 +3191,22 @@
       "what": "Runs the unit tests under the Node inspector, stopped at the first line.",
       "note": "No unit test is in the checkout.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "nestjs-boilerplate",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:56",
+      "has": "\"release\"",
+      "what": "Start the release-it workflow.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

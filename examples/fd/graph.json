@@ -25,7 +25,8 @@
         "ignore",
         "crossbeam-channel",
         "regex",
-        "globset"
+        "globset",
+        "tempfile-rust"
       ],
       "runnable": true,
       "description": "fd, a simple, fast and user-friendly command-line alternative to find that searches the file system in parallel with ignore rules and regex or glob patterns.",

@@ -140,7 +140,7 @@
    "proof": [{"at": "src/view/com/composer/Composer.tsx:254", "has": "ComposePost"}]},
   {"name": "Feeds", "type": "schermata", "inside": "App", "on": ["Browser", "iPhone", "Android phone"],
    "members": ["src/screens/Feeds", "src/screens/CustomFeed", "src/screens/SavedFeeds.tsx", "src/view/screens/Feeds.tsx"],
-   "what": "Discovery and saved custom feeds.", "routes": ["GET /feeds", "GET /profile/:name/feed/:rkey"], "proof": [{"at": "src/routes.ts:13", "has": "'/feeds'"}]},
+   "what": "Discovery and saved custom feeds.", "routes": ["GET /feeds", "GET /profile/:name/feed/:rkey"], "proof": [{"at": "src/routes.ts:14", "has": "'/feeds'"}]},
   {"name": "Lists", "type": "schermata", "inside": "App", "on": ["Browser", "iPhone", "Android phone"],
    "members": ["src/screens/ProfileList", "src/screens/List", "src/view/screens/Lists.tsx"],
    "what": "Curation and moderation lists.", "routes": ["GET /lists", "GET /profile/:name/lists/:rkey"], "proof": [{"at": "src/routes.ts:19", "has": "'/lists'"}]},

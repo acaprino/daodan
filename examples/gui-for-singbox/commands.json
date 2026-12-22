@@ -643,6 +643,45 @@
         ]
       },
       "note": "The CI packaging function sets GOARCH for amd64 and arm64 native runners, downloads the Build-Frontend artifact and archives the resulting build."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "softprops/action-gh-release@v3",
+        "job": "Release",
+        "step": 2
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:179",
+      "has": "softprops/action-gh-release@v3",
+      "what": "Create or update a GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "svenstaro/upload-release-action@v2",
+        "job": "Build",
+        "step": 8,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rolling-release.yml:55",
+      "has": "svenstaro/upload-release-action@v2",
+      "what": "Upload files to the GitHub release (prerelease).",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -680,6 +719,25 @@
       ],
       "default_in": ".github/workflows/release.yml:42",
       "what": "Set by the native CI jobs to name their executable and archive artifacts."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/rolling-release.yml:57",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/rolling-release.yml:57",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [],

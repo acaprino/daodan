@@ -259,6 +259,13 @@ def test_l1_syncs_without_cache_catches_non_node_drift_and_rejects_commit_mismat
     # Clean without cache_dir
     assert verify_corpus.check_l1_sqlite("l1full", cache_dir=None, fixtures=tmp_path) == []
 
+    # A command-only change has no node or gap delta. The saved register must still be checked.
+    changed = json.loads(json.dumps(commands))
+    changed["commands"][0]["argv"] = ["different"]
+    (folder / "commands.json").write_text(json.dumps(changed), encoding="utf-8")
+    errs = verify_corpus.check_l1_sqlite("l1full", fixtures=tmp_path)
+    assert any("record:reference:commands" in error for error in errs)
+
     # Mutate gap description (non-node row) without regenerating -> L1 without cache must catch it
     commands_bad = json.loads(json.dumps(commands))
     commands_bad["gaps"] = [{"class": "no_debug", "what": "No debug.", "why": "none"}]

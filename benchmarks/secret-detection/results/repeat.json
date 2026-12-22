@@ -1,0 +1,865 @@
+{
+ "cases": {
+  "actual": {
+   "by_label": {
+    "not_secret": {
+     "missed": 6
+    },
+    "placeholder": {
+     "kept": 3,
+     "missed": 1
+    }
+   },
+   "files": 4580,
+   "findings": 24,
+   "ms": 5349.45,
+   "outside": 0
+  },
+  "antennapod": {
+   "by_label": {
+    "chosen_secret": {
+     "missed": 1
+    }
+   },
+   "files": 1275,
+   "findings": 0,
+   "ms": 978.99,
+   "outside": 0
+  },
+  "ardalis-cleanarchitecture": {
+   "by_label": {
+    "chosen_secret": {
+     "kept": 1
+    },
+    "placeholder": {
+     "kept": 2
+    }
+   },
+   "files": 574,
+   "findings": 4,
+   "ms": 1156.37,
+   "outside": 0
+  },
+  "atuin": {
+   "by_label": {
+    "chosen_secret": {
+     "kept": 8,
+     "missed": 1
+    },
+    "not_secret": {
+     "missed": 17
+    },
+    "placeholder": {
+     "kept": 11,
+     "missed": 20
+    },
+    "provider_token": {
+     "kept": 8
+    }
+   },
+   "files": 1153,
+   "findings": 66,
+   "ms": 1660.75,
+   "outside": 0
+  },
+  "axum": {
+   "by_label": {
+    "not_secret": {
+     "missed": 1
+    },
+    "placeholder": {
+     "kept": 3,
+     "missed": 1
+    },
+    "provider_token": {
+     "kept": 2
+    }
+   },
+   "files": 510,
+   "findings": 16,
+   "ms": 312.22,
+   "outside": 0
+  },
+  "bank-of-anthos": {
+   "by_label": {
+    "chosen_secret": {
+     "kept": 2
+    },
+    "not_secret": {
+     "missed": 7
+    },
+    "provider_token": {
+     "kept": 1,
+     "missed": 1
+    }
+   },
+   "files": 449,
+   "findings": 17,
+   "ms": 314.07,
+   "outside": 0
+  },
+  "betterdiscord-installer": {
+   "by_label": {},
+   "files": 132,
+   "findings": 0,
+   "ms": 74.47,
+   "outside": 0
+  },
+  "bluesky-social-app": {
+   "by_label": {
+    "chosen_secret": {
+     "kept": 2
+    },
+    "not_secret": {
+     "missed": 1
+    }
+   },
+   "files": 5370,
+   "findings": 2,
+   "ms": 6721.66,
+   "outside": 0
+  },
+  "bottom": {
+   "by_label": {},
+   "files": 392,
+   "findings": 0,
+   "ms": 264.18,
+   "outside": 0
+  },
+  "bubbletea-lib": {
+   "by_label": {},
+   "files": 245,
+   "findings": 0,
+   "ms": 97.55,
+   "outside": 0
+  },
+  "chalk": {
+   "by_label": {},
+   "files": 35,
+   "findings": 0,
+   "ms": 15.98,
+   "outside": 0
+  },
+  "clap": {
+   "by_label": {
+    "not_secret": {
+     "missed": 1
+    }
+   },
+   "files": 633,
+   "findings": 0,
+   "ms": 380.38,
+   "outside": 0
+  },
+  "codex-monitor": {
+   "by_label": {
+    "provider_token": {
+     "kept": 1
+    }
+   },
+   "files": 860,
+   "findings": 1,
+   "ms": 612.89,
+   "outside": 0
+  },
+  "ctk-theme-builder": {
+   "by_label": {},
+   "files": 215,
+   "findings": 0,
+   "ms": 722.22,
+   "outside": 0
+  },
+  "devtoys": {
+   "by_label": {},
+   "files": 2013,
+   "findings": 0,
+   "ms": 1301.17,
+   "outside": 0
+  },
+  "documenso": {
+   "by_label": {
+    "chosen_secret": {
+     "kept": 1
+    },
+    "placeholder": {
+     "kept": 17,
+     "missed": 7
+    },
+    "provider_token": {
+     "gained": 1
+    }
+   },
+   "files": 3111,
+   "findings": 111,
+   "ms": 3279.2,
+   "outside": 0
+  },
+  "eartrumpet": {
+   "by_label": {
+    "provider_token": {
+     "gained": 1
+    }
+   },
+   "files": 482,
+   "findings": 1,
+   "ms": 292.35,
+   "outside": 0
+  },
+  "electron-fiddle": {
+   "by_label": {
+    "chosen_secret": {
+     "kept": 2
+    },
+    "not_secret": {
+     "missed": 4
+    },
+    "placeholder": {
+     "kept": 3
+    },
+    "provider_token": {
+     "kept": 1
+    }
+   },
+   "files": 1142,
+   "findings": 11,
+   "ms": 1930.31,
+   "outside": 0
+  },
+  "epic-stack": {
+   "by_label": {},
+   "files": 377,
+   "findings": 0,
+   "ms": 270.29,
+   "outside": 0
+  },
+  "express": {
+   "by_label": {},
+   "files": 216,
+   "findings": 0,
+   "ms": 92.42,
+   "outside": 0
+  },
+  "fd": {
+   "by_label": {},
+   "files": 61,
+   "findings": 0,
+   "ms": 59.43,
+   "outside": 0
+  },
+  "flameshot": {
+   "by_label": {},
+   "files": 507,
+   "findings": 0,
+   "ms": 822.33,
+   "outside": 0
+  },
+  "fluent-m3u8": {
+   "by_label": {},
+   "files": 145,
+   "findings": 0,
+   "ms": 298.63,
+   "outside": 0
+  },
+  "full-stack-fastapi": {
+   "by_label": {
+    "not_secret": {
+     "missed": 1
+    }
+   },
+   "files": 248,
+   "findings": 0,
+   "ms": 170.66,
+   "outside": 0
+  },
+  "gh-dash": {
+   "by_label": {},
+   "files": 351,
+   "findings": 0,
+   "ms": 677.48,
+   "outside": 0
+  },
+  "git-tui": {
+   "by_label": {},
+   "files": 32,
+   "findings": 0,
+   "ms": 9.71,
+   "outside": 0
+  },
+  "glow": {
+   "by_label": {},
+   "files": 56,
+   "findings": 0,
+   "ms": 28.77,
+   "outside": 0
+  },
+  "gotify": {
+   "by_label": {
+    "chosen_secret": {
+     "missed": 1
+    },
+    "provider_token": {
+     "kept": 2
+    }
+   },
+   "files": 284,
+   "findings": 2,
+   "ms": 179.57,
+   "outside": 0
+  },
+  "gui-for-singbox": {
+   "by_label": {},
+   "files": 256,
+   "findings": 0,
+   "ms": 143.9,
+   "outside": 0
+  },
+  "harlequin": {
+   "by_label": {
+    "chosen_secret": {
+     "kept": 10
+    },
+    "placeholder": {
+     "missed": 2
+    }
+   },
+   "files": 451,
+   "findings": 21,
+   "ms": 1330.05,
+   "outside": 0
+  },
+  "hexapod-simulator": {
+   "by_label": {},
+   "files": 67,
+   "findings": 0,
+   "ms": 26.79,
+   "outside": 0
+  },
+  "hoppscotch": {
+   "by_label": {
+    "chosen_secret": {
+     "kept": 5,
+     "missed": 1
+    },
+    "not_secret": {
+     "missed": 2
+    },
+    "placeholder": {
+     "kept": 11,
+     "missed": 15
+    },
+    "provider_token": {
+     "kept": 2
+    }
+   },
+   "files": 2523,
+   "findings": 54,
+   "ms": 2222.35,
+   "outside": 0
+  },
+  "ice-macos": {
+   "by_label": {},
+   "files": 173,
+   "findings": 0,
+   "ms": 92.88,
+   "outside": 0
+  },
+  "ilspy": {
+   "by_label": {},
+   "files": 2434,
+   "findings": 0,
+   "ms": 1801.34,
+   "outside": 0
+  },
+  "ionic-conference": {
+   "by_label": {},
+   "files": 260,
+   "findings": 0,
+   "ms": 137.58,
+   "outside": 0
+  },
+  "javapoet": {
+   "by_label": {},
+   "files": 50,
+   "findings": 0,
+   "ms": 48.78,
+   "outside": 0
+  },
+  "jhipster-sample": {
+   "by_label": {
+    "chosen_secret": {
+     "missed": 1
+    },
+    "not_secret": {
+     "missed": 2
+    },
+    "placeholder": {
+     "kept": 1,
+     "missed": 1
+    },
+    "provider_token": {
+     "gained": 1
+    }
+   },
+   "files": 618,
+   "findings": 4,
+   "ms": 286.07,
+   "outside": 0
+  },
+  "karakeep": {
+   "by_label": {
+    "chosen_secret": {
+     "missed": 1
+    },
+    "not_secret": {
+     "missed": 63
+    },
+    "placeholder": {
+     "missed": 3
+    },
+    "provider_token": {
+     "kept": 1
+    }
+   },
+   "files": 2472,
+   "findings": 1,
+   "ms": 2511.95,
+   "outside": 0
+  },
+  "koa": {
+   "by_label": {},
+   "files": 126,
+   "findings": 0,
+   "ms": 75.46,
+   "outside": 0
+  },
+  "kotlinconf": {
+   "by_label": {
+    "not_secret": {
+     "missed": 2
+    },
+    "provider_token": {
+     "kept": 2
+    }
+   },
+   "files": 772,
+   "findings": 2,
+   "ms": 406.38,
+   "outside": 0
+  },
+  "lapce": {
+   "by_label": {
+    "not_secret": {
+     "missed": 3
+    }
+   },
+   "files": 383,
+   "findings": 0,
+   "ms": 336.85,
+   "outside": 0
+  },
+  "leptos-start-axum": {
+   "by_label": {},
+   "files": 17,
+   "findings": 0,
+   "ms": 5.7,
+   "outside": 0
+  },
+  "lipgloss-lib": {
+   "by_label": {},
+   "files": 309,
+   "findings": 0,
+   "ms": 96.33,
+   "outside": 0
+  },
+  "lively": {
+   "by_label": {},
+   "files": 794,
+   "findings": 0,
+   "ms": 931.02,
+   "outside": 0
+  },
+  "localsend": {
+   "by_label": {
+    "not_secret": {
+     "missed": 1
+    }
+   },
+   "files": 1033,
+   "findings": 0,
+   "ms": 919.27,
+   "outside": 0
+  },
+  "mantine": {
+   "by_label": {
+    "not_secret": {
+     "missed": 4
+    }
+   },
+   "files": 7220,
+   "findings": 0,
+   "ms": 2690.8,
+   "outside": 0
+  },
+  "mediamtx": {
+   "by_label": {
+    "chosen_secret": {
+     "kept": 2
+    },
+    "not_secret": {
+     "missed": 1
+    },
+    "placeholder": {
+     "kept": 5
+    },
+    "provider_token": {
+     "kept": 4
+    }
+   },
+   "files": 697,
+   "findings": 104,
+   "ms": 403.92,
+   "outside": 0
+  },
+  "microblog": {
+   "by_label": {},
+   "files": 73,
+   "findings": 0,
+   "ms": 21.52,
+   "outside": 0
+  },
+  "mremoteng": {
+   "by_label": {
+    "chosen_secret": {
+     "missed": 44
+    },
+    "not_secret": {
+     "missed": 3
+    }
+   },
+   "files": 1465,
+   "findings": 0,
+   "ms": 2644.89,
+   "outside": 0
+  },
+  "nestjs-boilerplate": {
+   "by_label": {},
+   "files": 489,
+   "findings": 0,
+   "ms": 281.2,
+   "outside": 0
+  },
+  "next-subscriptions": {
+   "by_label": {
+    "placeholder": {
+     "kept": 1
+    }
+   },
+   "files": 90,
+   "findings": 1,
+   "ms": 62.28,
+   "outside": 0
+  },
+  "notepad-next": {
+   "by_label": {},
+   "files": 1931,
+   "findings": 0,
+   "ms": 1791.15,
+   "outside": 0
+  },
+  "openbudgeteer": {
+   "by_label": {},
+   "files": 403,
+   "findings": 0,
+   "ms": 207.2,
+   "outside": 0
+  },
+  "opengym": {
+   "by_label": {
+    "not_secret": {
+     "missed": 2
+    },
+    "placeholder": {
+     "kept": 2,
+     "missed": 4
+    }
+   },
+   "files": 22793,
+   "findings": 17,
+   "ms": 10751.77,
+   "outside": 0
+  },
+  "owncast": {
+   "by_label": {
+    "chosen_secret": {
+     "kept": 3,
+     "missed": 1
+    },
+    "not_secret": {
+     "missed": 1
+    }
+   },
+   "files": 2234,
+   "findings": 19,
+   "ms": 7709.02,
+   "outside": 0
+  },
+  "pdfsam": {
+   "by_label": {},
+   "files": 959,
+   "findings": 0,
+   "ms": 709.37,
+   "outside": 0
+  },
+  "plausible": {
+   "by_label": {
+    "chosen_secret": {
+     "kept": 3,
+     "missed": 9
+    },
+    "not_secret": {
+     "missed": 4
+    },
+    "placeholder": {
+     "kept": 4,
+     "missed": 1
+    },
+    "provider_token": {
+     "kept": 1
+    }
+   },
+   "files": 2153,
+   "findings": 51,
+   "ms": 2739.48,
+   "outside": 0
+  },
+  "postal": {
+   "by_label": {
+    "chosen_secret": {
+     "missed": 1
+    },
+    "provider_token": {
+     "kept": 6
+    }
+   },
+   "files": 602,
+   "findings": 6,
+   "ms": 236.3,
+   "outside": 0
+  },
+  "pot-desktop": {
+   "by_label": {},
+   "files": 350,
+   "findings": 0,
+   "ms": 1410.09,
+   "outside": 0
+  },
+  "python-semver": {
+   "by_label": {},
+   "files": 115,
+   "findings": 0,
+   "ms": 70.96,
+   "outside": 0
+  },
+  "quarkus-super-heroes": {
+   "by_label": {
+    "chosen_secret": {
+     "missed": 2
+    },
+    "not_secret": {
+     "missed": 14
+    }
+   },
+   "files": 1287,
+   "findings": 0,
+   "ms": 1423.91,
+   "outside": 0
+  },
+  "radix-themes": {
+   "by_label": {},
+   "files": 668,
+   "findings": 0,
+   "ms": 231.91,
+   "outside": 0
+  },
+  "reflex-chat": {
+   "by_label": {},
+   "files": 14,
+   "findings": 0,
+   "ms": 4.1,
+   "outside": 0
+  },
+  "responsively-app": {
+   "by_label": {},
+   "files": 452,
+   "findings": 0,
+   "ms": 505.85,
+   "outside": 0
+  },
+  "rn-template-obytes": {
+   "by_label": {},
+   "files": 218,
+   "findings": 0,
+   "ms": 182.19,
+   "outside": 0
+  },
+  "screentogif": {
+   "by_label": {
+    "chosen_secret": {
+     "missed": 1
+    },
+    "not_secret": {
+     "missed": 2
+    }
+   },
+   "files": 810,
+   "findings": 0,
+   "ms": 1278.28,
+   "outside": 0
+  },
+  "sharex": {
+   "by_label": {},
+   "files": 3115,
+   "findings": 0,
+   "ms": 4759.48,
+   "outside": 0
+  },
+  "spotify-player": {
+   "by_label": {},
+   "files": 80,
+   "findings": 0,
+   "ms": 115.11,
+   "outside": 0
+  },
+  "sqlmodel": {
+   "by_label": {
+    "chosen_secret": {
+     "kept": 1
+    }
+   },
+   "files": 531,
+   "findings": 5,
+   "ms": 1551.21,
+   "outside": 0
+  },
+  "subtitleedit": {
+   "by_label": {
+    "not_secret": {
+     "missed": 17
+    },
+    "placeholder": {
+     "kept": 2
+    },
+    "provider_token": {
+     "kept": 1
+    }
+   },
+   "files": 5531,
+   "findings": 6,
+   "ms": 7889.68,
+   "outside": 0
+  },
+  "sveltekit-realworld": {
+   "by_label": {},
+   "files": 62,
+   "findings": 0,
+   "ms": 21.82,
+   "outside": 0
+  },
+  "teslamate": {
+   "by_label": {
+    "chosen_secret": {
+     "missed": 1
+    },
+    "placeholder": {
+     "kept": 1
+    }
+   },
+   "files": 992,
+   "findings": 9,
+   "ms": 1099.41,
+   "outside": 0
+  },
+  "tinyxml2": {
+   "by_label": {},
+   "files": 273,
+   "findings": 0,
+   "ms": 267.52,
+   "outside": 0
+  },
+  "tududi": {
+   "by_label": {
+    "chosen_secret": {
+     "kept": 2,
+     "missed": 1
+    },
+    "placeholder": {
+     "kept": 7,
+     "missed": 5
+    }
+   },
+   "files": 2028,
+   "findings": 32,
+   "ms": 2294.03,
+   "outside": 0
+  },
+  "uptime-kuma": {
+   "by_label": {
+    "chosen_secret": {
+     "kept": 1,
+     "missed": 5
+    },
+    "placeholder": {
+     "kept": 2,
+     "missed": 2
+    },
+    "provider_token": {
+     "kept": 4
+    }
+   },
+   "files": 958,
+   "findings": 8,
+   "ms": 1485.94,
+   "outside": 0
+  },
+  "voting-app": {
+   "by_label": {
+    "chosen_secret": {
+     "kept": 1,
+     "missed": 1
+    }
+   },
+   "files": 51,
+   "findings": 2,
+   "ms": 42.86,
+   "outside": 0
+  },
+  "whisper-webui": {
+   "by_label": {},
+   "files": 111,
+   "findings": 0,
+   "ms": 49.95,
+   "outside": 0
+  },
+  "workbench-gtk": {
+   "by_label": {},
+   "files": 990,
+   "findings": 0,
+   "ms": 8835.74,
+   "outside": 0
+  },
+  "youtube-downloader": {
+   "by_label": {},
+   "files": 102,
+   "findings": 0,
+   "ms": 44.47,
+   "outside": 0
+  },
+  "zustand": {
+   "by_label": {},
+   "files": 144,
+   "findings": 0,
+   "ms": 107.24,
+   "outside": 0
+  }
+ }
+}

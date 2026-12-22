@@ -18,13 +18,17 @@ A case is one folder, `examples/<case>/`. A folder counts as a case when it hold
 | `source.json` | Where the project is: `repo`, `commit` (40 characters), `licence`, `why` (what the case proves) | exactly these four fields |
 | `system.json` | The system map with its flows: `case`, `root`, `commit`, `scope`, `made`, `nodes`, `flows`, `areas`, `packages`, `gaps` | the fields of `daodan/system-map/v1` plus `inside`, `what`, `proof`, `routes`, `registry`, `family`, `role` and `mode` on a node, `entries` and `effects` on a flow, and `has` on a proof and on an arrow |
 | `graph.json` | What the steps should give below the map: `modules`, `module_edges`, `externals`, `entry_points`, `routes`, `external_calls`, `stores`, `config`, `gaps` | `daodan/real-graph-expected/v1`, exactly these fields with `schema` and `case` |
-| `commands.json` | What tests, starts, builds, prepares or debugs each module: `commands`, `environment`, `logins`, `gaps` | `daodan/real-commands-expected/v1`, exactly these fields with `schema`, `case`, `commit` and `made` |
+| `commands.json` | What tests, starts, builds, prepares, debugs or deploys each module: `commands`, `environment`, `logins`, `gaps` | `daodan/real-commands-expected/v1`, exactly these fields with `schema`, `case`, `commit` and `made` |
 | `expected.json` | The expectation for the pre-map. Every case has `units`, `frameworks`, `services` and `traps`; a case may also have `languages`, `excluded`, `workspace`, `toolchains`, `dependencies`, `needs`, `cases`, `unknown` and `connections` | no schema field; the checkers require the file and its `units` |
 | `secrets.json` | Optional locations of credentials or lookalikes, with `secrets` and `gaps`. See [secret detection benchmarks](../../benchmarks/secret-detection/README.md). | `daodan/real-secrets-expected/v1`, exactly these fields with `schema`, `case`, `commit` and `made` |
 | `<case>.daodan` | The project file of the case, generated from `source.json`, `system.json`, `graph.json` and `commands.json` | [Project file](../specs/project-file.md) |
 
 The JSON files are the source. `<case>.daodan` is generated and never edited by hand. It is written from the four
 files its row names: `secrets.json` never enters it, since a project file is what a model is given.
+
+The App reads the [reference registers](../specs/project-file.md#the-apps-file-and-a-corpus-cases-file) with
+`/api/app/project/records?kind=reference`. The command register retains variants, working directories,
+launchers, prerequisites and source sites. Deployment and debug declarations carry no permission to run.
 
 ## Tools
 
@@ -100,11 +104,13 @@ the status `dedotto` (deduced), or `incompleto` (incomplete) for an unseen node,
 ### The commands (`real_references.strict_commands_shape`)
 
 - The schema, the case name and the exact set of fields.
-- A command has a kind among `tests`, `starts`, `builds`, `prepares`, `debug`; a `source` among `ci`, `project`,
+- A command has a kind among `tests`, `starts`, `builds`, `prepares`, `debug`, `deploys` and a `source` among `ci`, `project`,
   `convention` (grade `dichiarato`, declared) and `proposal` (grade `proposto`, proposed); an `argv`, empty only
   beside a `launcher`; a `unit` that is a module of the graph, or null with `whole_system`; a `what`; and `in_daodan`
   equal to `not measured`.
 - A declared command has `declared_in` and `has`. A proposal has `rests_on` and `why`, and no `declared_in`.
+- `deploys` records only declared deployments and publications, including workflows that use an action instead of an
+  executable. It never satisfies a missing start, build or test. Release credentials still use `used_for: ["release"]`.
 - A test names its `runner`; its `scope`, where given, is `unit`, `integration` or `ui`.
 - An `interface` is a node of `system.json`. A `surface` is one of `registry_build.SURFACES`.
 - A unit or target written by a name that two modules share is refused: the `unit_key` is required. A workspace unit

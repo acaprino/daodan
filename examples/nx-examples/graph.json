@@ -60,7 +60,12 @@
         "netlify",
         "circleci",
         "mise",
-        "dotnet"
+        "dotnet",
+        "react-dom",
+        "reactrouterdom",
+        "testinglibrary",
+        "dotenv",
+        "stylus"
       ],
       "start": {
         "command": "nx serve",

@@ -739,7 +739,7 @@
     {"from": "Main window", "to": "Update checker", "data": "asynchronous hasNewVersion check on thread pool", "kind": "chiama", "cite": "app/view/main_window.py:162", "has": "TaskExecutor.runTask(self.versionManager.hasNewVersion)"},
     {"from": "Update checker", "to": "GitHub", "data": "GET request for latest Fluent-M3U8 release metadata using system proxy", "kind": "chiama", "cite": "app/service/version_service.py:34", "has": "requests.get(url, headers=headers"},
     {"from": "Update checker", "to": "Main window", "data": "boolean indicating whether a newer release tag exists", "kind": "trasferisce", "cite": "app/view/main_window.py:163", "has": "self.onVersionInfoFetched(success, ignore)"},
-    {"from": "Main window", "to": "User", "data": "update availability message box", "kind": "trasferisce", "cite": "app/view/main_window.py:167", "has": "self.tr('Updates available')"},
+    {"from": "Main window", "to": "User", "data": "update availability message box", "kind": "trasferisce", "cite": "app/view/main_window.py:168", "has": "self.tr('Updates available')"},
     {"from": "Main window", "to": "GitHub", "data": "browser launch to releases page when user confirms download", "kind": "chiama", "cite": "app/view/main_window.py:171", "has": "openUrl(RELEASE_URL)"}
    ],
    "entries": [
@@ -808,7 +808,7 @@
    "nodes": ["Main window", "Application and task logs", "User", "GitHub"],
    "arrows": [
     {"from": "Main window", "to": "Application and task logs", "data": "unhandled exception traceback logged by sys.excepthook", "kind": "scrive", "cite": "app/common/application.py:76", "has": "SingletonApplication.logger.error(\"Unhandled exception\""},
-    {"from": "Main window", "to": "User", "data": "traceback copied to clipboard and error reporting MessageBox shown", "kind": "trasferisce", "cite": "app/view/main_window.py:123", "has": "Unhandled exception occurred"},
+    {"from": "Main window", "to": "User", "data": "traceback copied to clipboard and error reporting MessageBox shown", "kind": "trasferisce", "cite": "app/view/main_window.py:124", "has": "Unhandled exception occurred"},
     {"from": "User", "to": "Main window", "data": "confirmation to report the error", "kind": "attiva", "cite": "app/view/main_window.py:151", "has": "if w.exec() and yesSlot is not None:"},
     {"from": "Main window", "to": "GitHub", "data": "issue tracker opened in browser for bug reporting", "kind": "chiama", "cite": "app/view/main_window.py:127", "has": "openUrl(FEEDBACK_URL)"}
    ],

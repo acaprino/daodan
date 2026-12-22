@@ -1117,6 +1117,40 @@
       "surface": "web",
       "what": "The command inside make serve that serves developer docs on port 8080 and watches ../../src.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "docs/dev",
+      "root": "website",
+      "argv": [
+        "git",
+        "push",
+        "destination",
+        "gh-pages"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy-dev-docs.yml:74",
+      "has": "git push destination gh-pages",
+      "what": "Publish developer documentation from the website checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": "appveyor.yml:34",
+      "has": "provider: Webhook",
+      "what": "Delegate delivery through the AppVeyor Webhook provider under the configured release conditions.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "appveyor",
+        "type": "Webhook"
+      }
     }
   ],
   "environment": [
@@ -1588,8 +1622,8 @@
     {
       "class": "other_kind",
       "unit": "docs/dev",
-      "what": "make clean (docs/dev/Makefile:8) and GitHub Pages git push deployment steps (.github/workflows/deploy-dev-docs.yml:41-74)",
-      "why": "Artifact cleanup and website publishing are outside the five command kinds."
+      "what": "make clean (docs/dev/Makefile:8) and the separate dev-docs-staging update (.github/workflows/deploy-dev-docs.yml:73).",
+      "why": "Cleanup and force-updating the staging branch are separate from publishing gh-pages."
     },
     {
       "class": "outside_repository",

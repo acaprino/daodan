@@ -32,7 +32,9 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "tokio",
+    "serde"
    ],
    "runnable": false,
    "description": "Client/server protocol used to monitor and supervise iced applications.",
@@ -51,7 +53,8 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "serde"
    ],
    "runnable": false,
    "description": "Core types and ideas of iced shared by every other crate (layout, widgets, events, colors).",
@@ -146,7 +149,9 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "tokio",
+    "serde"
    ],
    "runnable": false,
    "description": "Iced example application demonstrating changelog.",
@@ -374,7 +379,8 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "tokio"
    ],
    "runnable": false,
    "description": "Iced example application demonstrating editor.",
@@ -450,7 +456,8 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "tokio"
    ],
    "runnable": false,
    "description": "Iced example application demonstrating gallery.",
@@ -469,7 +476,8 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "tokio"
    ],
    "runnable": false,
    "description": "Iced example: An interactive version of the Game of Life, invented by John Horton Conway.",
@@ -621,7 +629,8 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "tokio"
    ],
    "runnable": false,
    "description": "Iced example application demonstrating markdown.",
@@ -735,7 +744,8 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "serde-json"
    ],
    "runnable": false,
    "description": "Iced example: An application that loads a random Pokédex entry using the PokéAPI.",
@@ -811,7 +821,8 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "tokio"
    ],
    "runnable": false,
    "description": "Iced example application demonstrating screenshot.",
@@ -1039,7 +1050,8 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "tokio"
    ],
    "runnable": false,
    "description": "Iced example application demonstrating toast.",
@@ -1058,7 +1070,10 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "serde",
+    "serde-json",
+    "tokio"
    ],
    "runnable": false,
    "description": "Iced example: A todos tracker inspired by TodoMVC.",
@@ -1153,7 +1168,8 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "tokio"
    ],
    "runnable": false,
    "description": "Commands, subscriptions and future executors used by the iced runtime.",
@@ -1383,7 +1399,8 @@
    "technologies": [
     "cargo",
     "rust",
-    "winit"
+    "winit",
+    "tracing"
    ],
    "runnable": false,
    "description": "Native windowing runtime for iced built on winit.",
@@ -2272,6 +2289,438 @@
    "from": "iced_winit",
    "to": "iced_runtime",
    "via": "cargo-path-dependency"
+  },
+  {
+   "from": "iced",
+   "to": "iced_beacon",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:149"
+  },
+  {
+   "from": "iced",
+   "to": "iced_core",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:150"
+  },
+  {
+   "from": "iced",
+   "to": "iced_debug",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:151"
+  },
+  {
+   "from": "iced",
+   "to": "iced_devtools",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:152"
+  },
+  {
+   "from": "iced",
+   "to": "iced_futures",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:153"
+  },
+  {
+   "from": "iced",
+   "to": "iced_graphics",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:154"
+  },
+  {
+   "from": "iced",
+   "to": "iced_highlighter",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:155"
+  },
+  {
+   "from": "iced",
+   "to": "iced_program",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:156"
+  },
+  {
+   "from": "iced",
+   "to": "iced_renderer",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:157"
+  },
+  {
+   "from": "iced",
+   "to": "iced_runtime",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:158"
+  },
+  {
+   "from": "iced",
+   "to": "iced_selector",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:159"
+  },
+  {
+   "from": "iced",
+   "to": "iced_test",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:160"
+  },
+  {
+   "from": "iced",
+   "to": "iced_tester",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:161"
+  },
+  {
+   "from": "iced",
+   "to": "iced_vello_cpu",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:162"
+  },
+  {
+   "from": "iced",
+   "to": "iced_wgpu",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:163"
+  },
+  {
+   "from": "iced",
+   "to": "iced_widget",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:164"
+  },
+  {
+   "from": "iced",
+   "to": "iced_winit",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:165"
+  },
+  {
+   "from": "iced",
+   "to": "arc",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "bezier_tool",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "changelog",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "checkbox",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "clock",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "color_palette",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "combo_box",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "component",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "counter",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "custom_quad",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "custom_shader",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "custom_widget",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "delineate",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "download_progress",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "editor",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "events",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "exit",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "ferris",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "gallery",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "game_of_life",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "geometry",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "gradient",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "integration",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "layout",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "lazy",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "loading_spinners",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "loupe",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "markdown",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "modal",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "multi_window",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "multitouch",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "pane_grid",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "pick_list",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "pokedex",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "progress_bar",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "qr_code",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "sandpiles",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "screenshot",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "scrollable",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "sierpinski_triangle",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "slider",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "solar_system",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "stopwatch",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "styling",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "svg",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "system_information",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "table",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "text",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "the_matrix",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "toast",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "todos",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "tour",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "url_handler",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "vectorial_text",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
+  },
+  {
+   "from": "iced",
+   "to": "websocket",
+   "kind": "workspace-member",
+   "at": "Cargo.toml:166"
   }
  ],
  "externals": [

@@ -509,5 +509,25 @@
    ],
    "depends_on": []
   }
- ]
+ ],
+ "workspace": {
+  "tool": "cargo",
+  "root": ".",
+  "manifest": "Cargo.toml",
+  "members": [
+   "crates/atuin",
+   "crates/atuin-ai",
+   "crates/atuin-client",
+   "crates/atuin-common",
+   "crates/atuin-daemon",
+   "crates/atuin-domain",
+   "crates/atuin-dotfiles",
+   "crates/atuin-history",
+   "crates/atuin-kv",
+   "crates/atuin-octavo",
+   "crates/atuin-pty-proxy",
+   "crates/atuin-scripts",
+   "crates/atuin-server"
+  ]
+ }
 }

@@ -28,7 +28,8 @@
         "Go",
         "tcell",
         "Git",
-        "just"
+        "just",
+        "testify"
       ],
       "runnable": true,
       "description": "Terminal user interface for Git, which runs local git commands for staging, committing, branching and rebasing.",

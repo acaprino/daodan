@@ -251,6 +251,41 @@
       },
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "/bin/lazydocker"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:47",
+      "has": "ENTRYPOINT",
+      "what": "Starts the terminal Docker client. The container needs access to a Docker daemon.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "port": null
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "goreleaser/goreleaser-action@v1",
+        "job": "goreleaser",
+        "step": 4
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:21",
+      "has": "goreleaser/goreleaser-action@v1",
+      "what": "Publish the GoReleaser distribution.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -504,6 +539,25 @@
           "at": ".goreleaser.yml:4"
         }
       ]
+    },
+    {
+      "name": "TOKEN_GITHUB",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/cd.yml:27",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd.yml:27",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The GitHub Actions publication step reads this name from the secrets context."
     }
   ],
   "logins": [],

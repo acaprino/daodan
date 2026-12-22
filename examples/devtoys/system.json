@@ -279,7 +279,7 @@
           "has": "CustomBlazorWebView"
         },
         {
-          "at": "src/app/dev/platforms/desktop/DevToys.Windows/MainWindow.xaml.cs:64",
+          "at": "src/app/dev/platforms/desktop/DevToys.Windows/MainWindow.xaml.cs:65",
           "has": "new MefComposer("
         }
       ]
@@ -344,7 +344,7 @@
       "what": "NSApplicationDelegate, AppMenuBar, NSWindow MainWindow, and custom BlazorWkWebView/BlazorWebViewManager mounting DevToys.Blazor.Main.",
       "proof": [
         {
-          "at": "src/app/dev/platforms/desktop/DevToys.MacOS/AppDelegate.cs:65",
+          "at": "src/app/dev/platforms/desktop/DevToys.MacOS/AppDelegate.cs:66",
           "has": "new MefComposer("
         },
         {
@@ -393,7 +393,7 @@
       "what": "GTK4 ApplicationWindow and custom WebKitGTK BlazorWebView/BlazorWebViewManager mounting DevToys.Blazor.Main.",
       "proof": [
         {
-          "at": "src/app/dev/platforms/desktop/DevToys.Linux/LinuxProgram.cs:68",
+          "at": "src/app/dev/platforms/desktop/DevToys.Linux/LinuxProgram.cs:69",
           "has": "new MefComposer("
         },
         {

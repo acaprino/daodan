@@ -718,6 +718,45 @@
       "why": "The project declares no debug configuration: the backend starts with the task run of Gradle's application plugin, a JavaExec, and for the JVM the documented convention is JDWP, which Gradle opens with --debug-jvm.",
       "what": "Starts the backend suspended, waiting for a JDWP debugger.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": ":app:webApp",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "actions/deploy-pages@v5"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/web-deploy.yml:56",
+      "has": "actions/deploy-pages@v5",
+      "what": "Publish the generated site to GitHub Pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "iosApp",
+      "root": "app/iosApp",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/iosApp/KotlinConf.xcodeproj/xcshareddata/xcschemes/KotlinConfAppScheme.xcscheme:33",
+      "has": "Xcode.DebuggerFoundation.Debugger.LLDB",
+      "what": "Launches iosApp for iOS under LLDB with the KotlinConfAppScheme scheme and Debug configuration.",
+      "in_daodan": "not measured",
+      "interface": "App",
+      "surface": "ios",
+      "launcher": {
+        "tool": "Xcode",
+        "type": "LaunchAction",
+        "request": "launch",
+        "project": "KotlinConf.xcodeproj",
+        "scheme": "KotlinConfAppScheme",
+        "configuration": "Debug",
+        "debugger": "Xcode.DebuggerFoundation.Debugger.LLDB"
+      }
     }
   ],
   "environment": [
@@ -1042,12 +1081,6 @@
       "unit": ":app:webApp",
       "what": "No debug configuration for the web app.",
       "why": "The project declares none and the runtime is the browser: no convention of attaching from a command line."
-    },
-    {
-      "class": "no_debug",
-      "unit": "iosApp",
-      "what": "No debug configuration for the iOS app beyond the scheme.",
-      "why": "The scheme's LaunchAction starts in Debug inside Xcode; no command."
     },
     {
       "class": "port_not_declared",

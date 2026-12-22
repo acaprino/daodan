@@ -288,18 +288,16 @@ def two_modules(pre):
             seen = app.observe(pre["project"], planned, out)
         finally:
             print("network_decisions", egress.answered(str(pre["project"])), flush=True)
-    return {"planned": planned, "seen": seen, "prepare_log": tail(out / "prepare.log")}
+    return seen
 
 
 @NEEDS_KIRI
 def test_real_kiri_one_module_s_ci_package_does_not_stop_another_module(two_modules):
-    """`app.plan` and `app.observe` of `api` and `web` in one run. Correct: the failed install is an outcome of the
-    step of `api` (`ci_step_failed`), the run is `ran`, and `web` is `ready`."""
-    seen = two_modules["seen"]
-    state = {**{k: seen.get(k) for k in ("state", "cause", "apps", "gaps")},
-             "beside_steps": two_modules["planned"]["beside"]["steps"], "prepare_log": two_modules["prepare_log"]}
-    assert seen.get("state") == "ran", state
-    assert [one["state"] for one in seen["apps"] if one["root"] == "web"] == ["ready"], state
+    """The API's package setup must leave the independent web server running and responsive."""
+    assert two_modules["state"] == "ran", two_modules.get("cause")
+    [web] = [one for one in two_modules["apps"] if one["root"] == "web"]
+    assert web["state"] == "ready", (web, two_modules["gaps"])
+    assert web["probe"] == {"path": "/", "status": 200}
 
 
 @NEEDS_KIRI

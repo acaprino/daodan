@@ -2313,6 +2313,47 @@
     ".github/workflows/openapi-merge.yml:44"
    ],
    "used_by": []
+  },
+  {
+   "name": "Remote metadata image URL",
+   "type": "servizio o API",
+   "declared_in": [
+    "MediaBrowser.Providers/Manager/ProviderManager.cs:213"
+   ],
+   "used_by": [
+    "MediaBrowser.Providers/Manager/ProviderManager.cs"
+   ]
+  },
+  {
+   "name": "Remote media source URL",
+   "type": "servizio o API",
+   "declared_in": [
+    "Jellyfin.Api/Helpers/FileStreamResponseHelpers.cs:57"
+   ],
+   "used_by": [
+    "Jellyfin.Api/Helpers/FileStreamResponseHelpers.cs"
+   ]
+  },
+  {
+   "name": "Remote subtitle URL",
+   "type": "servizio o API",
+   "declared_in": [
+    "MediaBrowser.MediaEncoding/Subtitles/SubtitleEncoder.cs:176",
+    "MediaBrowser.MediaEncoding/Subtitles/SubtitleEncoder.cs:1023"
+   ],
+   "used_by": [
+    "MediaBrowser.MediaEncoding/Subtitles/SubtitleEncoder.cs"
+   ]
+  },
+  {
+   "name": "Configured post-processing command",
+   "type": "altro",
+   "declared_in": [
+    "src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:828"
+   ],
+   "used_by": [
+    "src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs"
+   ]
   }
  ],
  "entry_points": {
