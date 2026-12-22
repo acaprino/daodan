@@ -6,7 +6,9 @@ and `poetry show --format json --all --top-level` (those the project requires it
 lock and writes nothing in the project: `POETRY_VIRTUALENVS_CREATE=false` creates no environment (Poetry's own stands
 in; its installed packages are not read). `read` gives one `package_graphs` entry per folder (`ecosystem` `pypi`, the
 path its `poetry.lock`): the project's node (its `pyproject.toml` as `manifest`, its name and version as declared),
-a node per locked package, an edge from each to what it requires. A command that fails is a `model_failed` gap.
+a node per locked package, an edge from each to what it requires. `poetry show` does not say where a package comes
+from: the lock's `source` table does, for each package PyPI does not give (`package_origins`). A command that fails is
+a `model_failed` gap.
 """
 from __future__ import annotations
 
@@ -19,8 +21,10 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 
 from daodan.core import preparation
 from daodan.core.build_units import normalize_pypi_name as canonicalize_name
+from daodan.core.premap.origins import EVERY, LOCAL, PYPI, disk_text, origin, stated
 
 NAME, VERSION, RANK = "poetry", preparation.POETRY_VERSION, "model"
+CACHE_KEYS = ("poetry-package-origins-v1",)
 ENV = {"POETRY_VIRTUALENVS_CREATE": "false", "POETRY_NO_INTERACTION": "1", "NO_COLOR": "1"}
 SHOW = ["poetry", "show", "--format", "json", "--all"]
 WHY, TOP = "--why", "--top-level"  # the last word of each command: its answer's key
@@ -49,9 +53,16 @@ def _declared(context, manifest: str) -> tuple[str, str | None]:
     return posixpath.basename(posixpath.dirname(manifest)) or ".", None
 
 
+def _origins(text: str) -> dict:
+    """The packages of a lock that a source other than PyPI gives: an index, a repository, an archive or a path."""
+    given = stated("pypi", [(canonicalize_name(p["name"]), origin(source.get("url")) or LOCAL)
+                            for p in tomllib.loads(text).get("package", ()) if (source := p.get("source"))])
+    return {**given, "package_origins": {**given.get("package_origins", {}), EVERY: PYPI}}
+
+
 def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     answers = {(c["cwd"], c["argv"][-1]): r for c, r in zip(commands, results)}
-    graphs, gaps = [], []
+    graphs, gaps, units = [], [], []
     for folder in sorted({c["cwd"] for c in commands}, key=lambda f: (f.count("/"), f)):
         failed = [f"poetry show {last}: {quoted(answers[(folder, last)]['stderr'])[-300:]}"
                   for last in (WHY, TOP) if answers[(folder, last)]["returncode"] != 0]
@@ -80,4 +91,5 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             node["dependencies"] = [{"to": to} for to in sorted({edge["to"] for edge in node["dependencies"]})]
         graphs.append({"ecosystem": "pypi", "path": posixpath.join(folder, "poetry.lock").removeprefix("./"),
                        "nodes": nodes})
-    return {"facts": {"package_graphs": graphs} if graphs else {}, "gaps": gaps}
+        units.append({"root": folder, "kind": "python-project", **_origins(disk_text(context, graphs[-1]["path"]))})
+    return {"facts": {"package_graphs": graphs, "units": units} if graphs else {}, "gaps": gaps}

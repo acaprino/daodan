@@ -137,7 +137,7 @@ differences. W2 requires all inventory expectations to match. The `w1-readers` a
 | [D01.1, D02.1](https://github.com/acaprino/daodan/actions/runs/50759480082) at `2e3005453` | 14/14 inventory expectations and 23/23 readings matched | Reuse the same cases for repeatability and incremental scans |
 | [D05.1](results/native.jsonl) | 9/10 direct calls confirmed and [10/10 omission pairs](https://github.com/acaprino/daodan/actions/runs/50768329243) distinguished | One ambiguous direct call. Eight dispatch sites lack alternatives and two require review in D05.2 |
 | [D06.1](results/native.jsonl) | 5/5 routes, 0/3 pages and [0/3 listeners](https://github.com/acaprino/daodan/actions/runs/50759992311) found. No false fusions or extras at labelled sites | D06.2 needs to address the six missing sites |
-| [D09.1](https://github.com/acaprino/daodan/actions/runs/50758576221) | 9/12 verdicts correct | Three public advisories on private selections confirmed by [Verify on `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942). D09.2 owns the fix |
+| [D09.1](https://github.com/acaprino/daodan/actions/runs/50758576221) | 9/12 verdicts correct | Three public advisories on private selections confirmed by [Verify on `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942). [D09.2](#d091--recorded-component-versions) corrects them: 12/12 |
 | [D16.1](https://github.com/acaprino/daodan/actions/runs/50758576046) | 2/2 text controls passed, 0/3 binary archives blocked | Three expected failures for D16.2 |
 
 The Step 3 and Step 4 measurements below predate W1. Join by case and exact project commit in
@@ -570,13 +570,15 @@ A private registry alone cannot establish the identity of a public package.
 Each ecosystem matched the affected version, cleared the fixed version and reported missing coverage
 without a catalog. All three private-source controls produced the public advisory in the table.
 A declared registry applies to the unit or workspace. Its presence does not identify a package's origin
-with certainty. D09.2 needs to preserve this uncertainty when the inventory lacks that proof.
+with certainty, and D09.2 keeps this uncertainty where the inventory lacks that proof.
 
-Only that exact false match is an expected failure. A different finding, missing component, unexpected
-exception or unexpected pass fails Verify. [The rerun](https://github.com/acaprino/daodan/actions/runs/50759039583) reported three expected failures.
+Until D09.2 only that exact false match was an expected failure. [The rerun](https://github.com/acaprino/daodan/actions/runs/50759039583) reported three expected failures.
 [Verify on `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942) at `82dcf0e05` passed on Linux
 and Windows. The Linux group including these cases reported 234 passed, 23 deselected and 3 expected
-failures. This closes the D09.1 measurement at 9/12. D09.2 must pass all 12 without expected failures.
+failures. This closes the D09.1 measurement at 9/12.
+
+D09.2 passes all 12 without expected failures. The three private selections stay in the inventory as
+`unsupported_source`, with their registry, and get no public advisory. The other nine verdicts are the same.
 
 ### DR-D17 · Offline comparison
 
@@ -598,6 +600,7 @@ sites, and join results back to the correct modules.
 Keep the [shared matcher and catalog](../../docs/adr/2026-12-13-check-dependencies-against-one-verified-local-edition.md).
 For D09.2, test the same public and private coordinate in different modules together.
 Withhold the public verdict where the recorded origin is insufficient and keep the reason.
+`test_one_release_from_two_sources_is_checked_only_where_it_is_the_public_one` does it for the three ecosystems.
 Revisit the alternative if it can use the same edition and comparison rules while preserving
 site evidence. The twelve baseline verdicts remain unchanged by this decision.
 

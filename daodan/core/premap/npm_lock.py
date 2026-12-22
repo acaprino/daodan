@@ -14,13 +14,13 @@ from daodan.core.analysis_services import FactContext, FactResult
 from daodan.core.build_units import _described, _table, _yaml, _yaml_loader, jsonc
 from daodan.core.module_inventory import _join
 from daodan.core.premap import command_nodes
-from daodan.core.premap.origins import origin
+from daodan.core.premap.origins import EVERY, LOCAL as PATH, origin, public, stated
 
-NAME, VERSION, RANK = "npm-files", "daodan/premap/v11", "reader"
-PUBLIC_REGISTRY = {"https://registry.npmjs.org", "https://registry.npmjs.org:443"}
+NAME, VERSION, RANK = "npm-files", "daodan/premap/v12", "reader"
 INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")
 DECLARED = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
 LOCAL = (".", "/", "~", "file:", "link:", "workspace:", "portal:")
+PATHS = ("./", "../", "/", "~/", "file:", "link:", "portal:")  # `~1.2` is a range, not a folder
 
 
 def _document(inventory, path: str, gaps: list[dict], parse=json.loads) -> dict:
@@ -114,22 +114,34 @@ def pnpm_importers(inventory, root: str) -> dict:
     return cache[root]
 
 
-def _registries(inventory, root: str, packages: dict, gaps: list[dict]) -> set:
-    urls = [_table(entry).get("resolved") for entry in packages.values()]
+def _identity(key) -> str | None:
+    """The name in pnpm's and Bun's `name@what was selected`, which pnpm wrote after a slash until its lockfile 9."""
+    key = key.removeprefix("/") if isinstance(key, str) else ""
+    name = key[:at] if (at := key.find("@", 1)) > 0 else ""
+    return name if name.count("/") == name.startswith("@") else None
+
+
+def _origins(inventory, root: str, packages: dict, gaps: list[dict]) -> list[tuple[str | None, str | None]]:
+    """The packages the lockfiles and Yarn's configuration of a folder name, each with the origin they give for it."""
+    urls = [(_table(entry).get("name") or location.rsplit("node_modules/", 1)[-1], _table(entry).get("resolved"))
+            for location, entry in packages.items()]
     pnpm = _document(inventory, _join(root, "pnpm-lock.yaml"), gaps, _pnpm_lock)
     if pnpm:
         if not hasattr(inventory, "_pnpm_importers"):
             inventory._pnpm_importers = {}
         inventory._pnpm_importers[root] = _table(pnpm.get("importers"))
-    for entry in _table(pnpm.get("packages")).values():
-        resolution = _table(_table(entry).get("resolution"))
-        urls.extend((resolution.get("tarball"), resolution.get("repo")))
+    for key, entry in _table(pnpm.get("packages")).items():
+        name, resolution = _table(entry).get("name") or _identity(key), _table(_table(entry).get("resolution"))
+        urls.extend((name, resolution.get(field)) for field in ("tarball", "repo"))
     yarn = _document(inventory, _join(root, ".yarnrc.yml"), gaps, _yaml)
-    urls.extend(_table(scope).get("npmRegistryServer") for scope in [yarn, *_table(yarn.get("npmScopes")).values()])
+    urls.append((EVERY, yarn.get("npmRegistryServer")))
+    urls.extend((f"@{scope}/", _table(entry).get("npmRegistryServer"))
+                for scope, entry in _table(yarn.get("npmScopes")).items())
     bun = _document(inventory, _join(root, "bun.lock"), gaps, jsonc)
     # Bun's package tuple holds the package identifier then the resolved URL.
-    urls.extend(entry[1] for entry in _table(bun.get("packages")).values() if isinstance(entry, list) and len(entry) > 1)
-    return {address for url in urls if isinstance(url, str) and (address := origin(url))}
+    urls.extend((_identity(entry[0]), entry[1]) for entry in _table(bun.get("packages")).values()
+                if isinstance(entry, list) and len(entry) > 1)
+    return [(name, origin(url)) for name, url in urls if isinstance(url, str)]
 
 
 def effective_locks(files):
@@ -160,7 +172,7 @@ def locked(packages, path, *, public_only=False):
         name = entry.get("name") or location.rsplit("node_modules/", 1)[-1]
         version = entry.get("version")
         reason = None
-        if entry.get("resolved") and origin(entry["resolved"]) not in PUBLIC_REGISTRY:
+        if entry.get("resolved") and not public("npm", origin(entry["resolved"]) or ""):
             reason = "non_public_source"
         elif not isinstance(name, str) or not name or not isinstance(version, str) or not version:
             reason = "missing_identity_or_version"
@@ -235,7 +247,7 @@ def run(context: FactContext) -> FactResult | None:
             named = ", ".join([*own, *theirs[:10]]) + (f" and {len(theirs) - 10} more" if len(theirs) > 10 else "")
             gaps.append({"kind": "not_executed", "path": rel,
                          "detail": f"Install scripts are not run ({named}). Check generated files after container setup."})
-        origins = _registries(inventory, root, packages, gaps)
+        origins = _origins(inventory, root, packages, gaps)
         declaration = {}
         _described(declaration, manifest)
         declaration.update(locked(packages, lock_path))
@@ -252,8 +264,7 @@ def run(context: FactContext) -> FactResult | None:
             if spec.startswith(("file:", "link:")):
                 declaration.setdefault("path_dependencies", []).append(
                     {"name": name, "path": _join(root, spec.partition(":")[2])})
-            if address := origin(spec):
-                origins.add(address)
+            origins.append((name, PATH if spec.startswith(PATHS) else origin(spec)))
             line = lines.get((field, name))
             sign = {"ecosystem": "npm", "name": name, "group": field,
                     "declared_in": f"{rel}#L{line}" if line else rel}
@@ -266,8 +277,7 @@ def run(context: FactContext) -> FactResult | None:
             elif spec and ":" not in spec and "/" not in spec:
                 sign["version"] = spec
             signs.append(sign)
-        if origins:
-            declaration["registries"] = sorted(origins)
+        declaration.update(stated("npm", origins))
         if declaration:
             declarations.append({"root": root, **declaration})
     if pending:
@@ -289,7 +299,7 @@ def attach(record: dict) -> None:
         if unit["kind"] != "npm-package" or unit["root"] not in by_root:
             continue
         row = by_root[unit["root"]]
-        for field in ("description", "path_dependencies"):
+        for field in ("description", "path_dependencies", "package_origins"):
             if field in row:
                 unit.setdefault(field, row[field])
         if "registries" in row:

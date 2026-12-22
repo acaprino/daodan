@@ -113,21 +113,23 @@ def test_only_the_container_can_supply_the_package_name_or_a_hosted_git_origin(t
     assert any(g["kind"] == "model_not_run" and g["source"].startswith("npm@") for g in fast["gaps"])
 
     def replay(queries):
-        assert any(q["argv"] == premap.npm.HOSTS and q["cwd"] == "app" for q in queries)
-        output = {"--version": "11.6.0", "node": '["https://github.com", "https://gitlab.com"]'}
+        assert any(q["argv"] == premap.npm.ORIGINS and q["cwd"] == "app" for q in queries)
+        output = {"--version": "11.6.0",
+                  "node": '[["tool", "https://github.com"], ["other", "https://gitlab.com"]]'}
         return [{"returncode": 0, "stderr": "",
                  "stdout": output["--version"] if q["argv"][-1] == "--version" else output["node"]
-                 if q["argv"] == premap.npm.HOSTS else _model(q, [{"name": "reported", "location": ""}])}
+                 if q["argv"] == premap.npm.ORIGINS else _model(q, [{"name": "reported", "location": ""}])}
                 for q in queries]
 
     full = premap.write(manifest, sources=sources, runner=replay)
     [unit] = full["units"]
     assert unit["name"] == "reported" and unit["sources"] == ["npm@11.6.0"]
     assert unit["registries"] == ["https://github.com", "https://gitlab.com"]
+    assert unit["package_origins"] == {"other": "https://gitlab.com", "path": "file:", "tool": "https://github.com"}
     assert unit["description"] == "A package" and unit["path_dependencies"] == row["path_dependencies"]
 
     def failed(queries):
-        return [{"returncode": 1 if q["argv"] == premap.npm.HOSTS else 0, "stderr": "",
+        return [{"returncode": 1 if q["argv"] == premap.npm.ORIGINS else 0, "stderr": "",
                  "stdout": _model(q, []) if q["argv"][:len(premap.npm.MODEL)] == premap.npm.MODEL else "[]"}
                 for q in queries]
 
@@ -171,6 +173,28 @@ def test_npm_model_gives_a_query_the_code_the_runner_s_shell_gives_a_command(tmp
                               timeout=60, check=True)
         codes = {query: answer["returncode"] for query, answer in json.loads(done.stdout)["."].items()}
         assert codes == dict.fromkeys(premap.npm.QUERIES, code)
+
+
+def test_npm_s_own_config_gives_the_registries_of_a_project_s_npmrc_to_its_members_too(tmp_path):
+    """`npm.ORIGINS` with the image's npm: the registry of every package, a scope's, and the hosted Git names."""
+    if not shutil.which("npm"):
+        pytest.skip("needs Node and npm in Modal")
+    manifest = _project(tmp_path, {
+        "package.json": '{"name": "root", "workspaces": ["packages/*"]}',
+        "packages/a/package.json": '{"name": "a", "dependencies": {"tool": "acme/tool"}}',
+        ".npmrc": "registry=https://user:token@npm.corp.example/npm/\n@acme:registry=https://acme.example/npm/\n"
+                  "//npm.corp.example/npm/:_authToken=token\n"})
+    asked = []
+    premap.write(manifest, sources=(premap.npm,), runner=lambda queries, **_: asked.extend(queries) or [
+        {"returncode": 1, "stdout": "", "stderr": ""} for _ in queries])
+    assert {q["cwd"] for q in asked if q["argv"] == premap.npm.ORIGINS} == {".", "packages/a"}
+    bundled = str(Path(shutil.which("npm")).resolve().parents[1])
+    script = [shutil.which("node"), *(word.replace(premap.npm.NPM, bundled) for word in premap.npm.ORIGINS[1:])]
+    said = {folder: json.loads(subprocess.run(script, cwd=tmp_path / "project" / folder, capture_output=True, text=True,
+                                              timeout=60, check=True).stdout) for folder in (".", "packages/a")}
+    registries = [["*", "https://npm.corp.example"], ["@acme/", "https://acme.example"]]
+    assert sorted(said["."]) == registries
+    assert sorted(said["packages/a"]) == [*registries, ["tool", "https://github.com"]]
 
 
 def test_deno_jsonc_retains_nested_workspace_imports_and_has_a_specifier_gap(tmp_path):
@@ -243,13 +267,14 @@ def test_yarn_origins_are_joined_with_configuration_only_from_the_parser_answer(
     })
     def replay(queries):
         assert any(q["argv"][3:4] == [premap.renovate.YARN_NAME] for q in queries)
-        parsed = {"yarn.lock": {"descriptors": [], "origins": ["https://parsed.example"]}}
+        parsed = {"yarn.lock": {"descriptors": [], "origins": [["p", "https://parsed.example"]]}}
         return [{"returncode": 0, "stderr": "", "stdout": json.dumps(parsed)
                  if q["argv"][3:4] == [premap.renovate.YARN_NAME] else "{}"} for q in queries]
 
     record = premap.write(manifest, sources=(premap.npm_lock, premap.renovate), runner=replay)
     [row] = record["node_declarations"]
     assert row["registries"] == ["https://corp.example", "https://parsed.example"]
+    assert row["package_origins"] == {"*": "https://corp.example", "p": "https://parsed.example"}
     assert "token" not in json.dumps(row) and record["units"] == []
 
 

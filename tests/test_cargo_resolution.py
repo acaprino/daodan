@@ -67,6 +67,21 @@ def test_each_member_has_the_gaps_of_its_root_s_answer():
     assert "package_graphs" not in result["facts"]
 
 
+def test_a_crate_from_another_registry_or_a_repository_is_named_with_its_origin():
+    runs = workspace_answers()
+    given = {"cfg-if": "git+https://user:token@git.example.org/cfg-if?rev=1#0123", "itoa": "registry+file:///vendored"}
+    for run in runs:
+        if run["command"]["cwd"] == "." and run["result"]["stdout"].startswith("{"):
+            data = json.loads(run["result"]["stdout"])
+            for package in data["packages"]:
+                package["source"] = given.get(package["name"], package["source"])
+            run["result"]["stdout"] = json.dumps(data)
+    units = {unit["root"]: unit for unit in read(runs)["facts"]["units"]}
+    assert units["crates/core"]["package_origins"] == {"cfg-if": "https://git.example.org", "itoa": "file:"}
+    assert "token" not in json.dumps(units)
+    assert not any("package_origins" in unit for unit in read(workspace_answers())["facts"]["units"])  # crates.io
+
+
 def test_a_changed_cargo_graph_invalidates_rust_without_invalidating_python(tmp_path, monkeypatch):
     from daodan.core import engine_pass, premap
     from daodan.core.indexers import python, rust

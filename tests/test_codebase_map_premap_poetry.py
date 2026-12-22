@@ -67,6 +67,19 @@ def test_poetry_s_show_of_the_lock_is_the_package_graph_of_the_project(tmp_path)
     assert graph["nodes"][0]["manifest"] == "api/pyproject.toml"
 
 
+def test_the_lock_names_the_packages_pypi_does_not_give_and_pypi_for_the_others(tmp_path):
+    lock = LOCK + ('\n[[package]]\nname = "Corp_Lib"\nversion = "1.0"\n[package.source]\ntype = "legacy"\n'
+                   'url = "https://user:token@pypi.corp.example/simple"\nreference = "corp"\n'
+                   '\n[[package]]\nname = "near"\nversion = "1.0"\n[package.source]\ntype = "directory"\nurl = "../near"\n')
+    manifest = project(tmp_path, {"pyproject.toml": PYPROJECT, "poetry.lock": lock})
+    record = premap.write(manifest, sources=(poetry,), runner=lambda commands, **_: [
+        {"returncode": 0, "stdout": json.dumps(SHOWN[c["argv"][-1]]), "stderr": "", "root": "/work"} for c in commands])
+    [unit] = record["units"]
+    assert unit["registries"] == ["https://example.org", "https://pypi.corp.example"]
+    assert unit["package_origins"] == {"*": "https://pypi.org", "corp-lib": "https://pypi.corp.example",
+                                       "near": "file:", "tool": "https://example.org"}
+
+
 def test_a_show_that_fails_is_a_model_failed_gap_naming_poetry_s_words(tmp_path):
     manifest = project(tmp_path, {"pyproject.toml": PYPROJECT, "poetry.lock": LOCK})
     record = premap.write(manifest, sources=(poetry,), runner=lambda commands, **_: [

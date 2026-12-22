@@ -95,7 +95,7 @@ CACHE_KEYS = (
     "npm-registry-aliases-v3",
     "ci-prerequisites-v8",
     "workflow-triggers-v4",
-    "yarn-origins-v1",
+    "yarn-origins-v2",
     "package-roles-v1",
     "package-tables-v1",
     "renovate-ended-v1",
@@ -170,7 +170,7 @@ EACH = (f"cat > {VISITOR} <<'EOF'\n{REFERENCE}\nEOF\n"
         'else node "$DAODAN_WORKFLOW/workflow_linux.mjs" < /tmp/daodan-workflow.json; fi; } 2> /tmp/daodan-yaml.err'
         ' || { echo null; sed "s|^|$f: |" /tmp/daodan-yaml.err >&2; }; done')
 # Yarn's lockfile parser beside the Renovate on the path, the version Renovate 44.239.1 pins: each `yarn.lock` given, as
-# JSON per lock: the folder descriptors and the origins of Yarn Classic's resolved and Berry's resolution URLs.
+# JSON per lock: the folder descriptors and, by package, the origins of Yarn Classic's resolved and Berry's resolution URLs.
 # Yarn's structUtils is not in the image. Compare the protocol in each parsed descriptor with the folder protocols.
 YARN_PARSERS = "3.1.0"
 YARN_SCRIPT = "/tmp/daodan-yarn-locks.cjs"
@@ -179,19 +179,20 @@ YARN_READ = ("const [dir, ...locks] = process.argv.slice(2); const fs = require(
              f"if (version !== '{YARN_PARSERS}') {{ console.error(`@yarnpkg/parsers ${{version}}, not {YARN_PARSERS}`);"
              " process.exit(2); }\n"
              "const { parseSyml } = require(dir); const out = {};\n"
-             "const range = d => d.slice(d.indexOf('@', 1) + 1);\n"
+             "const range = d => d.slice(d.indexOf('@', 1) + 1), name = d => d.slice(0, d.indexOf('@', 1));\n"
              "for (const lock of locks) {\n"
              "  const entries = parseSyml(fs.readFileSync(lock, 'utf8'));\n"
              "  const descriptors = Object.keys(entries).flatMap(key => key.split(', '))"
              ".filter(d => ['file:', 'link:', 'portal:'].some(p => range(d).startsWith(p)));\n"
-             "  const origins = new Set();\n"
-             "  for (const entry of Object.values(entries)) {\n"
+             "  const origins = new Map();\n"
+             "  for (const [key, entry] of Object.entries(entries)) {\n"
              "    const value = entry?.resolved || (entry?.resolution && range(entry.resolution));\n"
              "    if (!value || !URL.canParse(value)) continue;\n"
              "    const url = new URL(value);\n"
-             "    if (url.host) origins.add(url.protocol + '//' + url.host);\n"
+             "    const pair = [name(key), url.protocol + '//' + url.host];\n"
+             "    if (url.host) origins.set(pair.join(' '), pair);\n"
              "  }\n"
-             "  out[lock] = {descriptors, origins: [...origins]};\n"
+             "  out[lock] = {descriptors, origins: [...origins.values()]};\n"
              "}\n"
              "process.stdout.write(JSON.stringify(out));")
 YARN_LOCKS = (f"cat > {YARN_SCRIPT} <<'EOF'\n{YARN_READ}\nEOF\n"
@@ -293,7 +294,7 @@ def _yarn_refused(result: dict, declarations: list[dict] | None = None) -> list[
     parameter names (a query string, Yarn's `structUtils.makeRange`); a failed read is a `model_failed` gap."""
     from urllib.parse import parse_qs
     from daodan.core import preparation
-    from daodan.core.premap.origins import origin
+    from daodan.core.premap.origins import origin, stated
     if result["returncode"] != 0:
         return [{"kind": "model_failed", "path": ".",
                  "detail": "Yarn could not parse yarn.lock. Check its syntax and retry in the container."}]
@@ -301,9 +302,7 @@ def _yarn_refused(result: dict, declarations: list[dict] | None = None) -> list[
     for lock, answer in json.loads(result["stdout"]).items():
         folder = posixpath.dirname(lock) or "."
         if declarations is not None and answer["origins"]:
-            registries = sorted({url for item in answer["origins"] if (url := origin(item))})
-            if registries:
-                declarations.append({"root": folder, "registries": registries})
+            declarations.append({"root": folder, **stated("npm", [(name, origin(url)) for name, url in answer["origins"]])})
         for descriptor in answer["descriptors"]:
             path, _, params = descriptor[descriptor.index("@", 1) + 1:].partition(":")[2].partition("::")
             locator = (parse_qs(params).get("locator") or [""])[0]

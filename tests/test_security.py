@@ -73,22 +73,13 @@ def local(tmp_path, monkeypatch):
     return path
 
 
-class _PublicAdvisoryForPrivateSource(AssertionError):
-    """D09.2. The recorded registry was ignored when matching a resolved package."""
-
-
 # D09.1: one recorded selection, without a checkout, package manager or live feed.
 @pytest.mark.parametrize("eco,name,affected,fixed,advisory,kind,manifest", [
     ("npm", "@scope/example", "2.1.0", "2.1.1", "MAL-a", "npm-package", "package.json"),
     ("pypi", "our_lib", "1.9", "1.10", "CVE-2000-0001", "python-project", "pyproject.toml"),
     ("crates", "widget", "1.9.9", "2.0.0", "RUSTSEC-test", "cargo-crate", "Cargo.toml"),
 ], ids=["npm", "pypi", "crates"])
-@pytest.mark.parametrize("case", [
-    "affected", "fixed", "no-catalog",
-    pytest.param("private", marks=pytest.mark.xfail(
-        strict=True, raises=_PublicAdvisoryForPrivateSource,
-        reason="D09.2: a private registry is ignored when matching the public package of the same name and version")),
-])
+@pytest.mark.parametrize("case", ["affected", "fixed", "no-catalog", "private"])
 def test_minimum_product_recorded_selection(local, eco, name, affected, fixed, advisory, kind, manifest, case):
     selected = {"ecosystem": eco, "name": name, "version": fixed if case == "fixed" else affected,
                 "path": manifest, "direct": True}
@@ -110,18 +101,82 @@ def test_minimum_product_recorded_selection(local, eco, name, affected, fixed, a
         assert report["state"] == "unavailable" and not report["findings"]
         assert component["state"] == "missing_feed" and report["coverage"]["incomplete"] == 1
     elif case == "private":
-        if report["findings"]:
-            finding, = report["findings"]
-            assert (finding["ecosystem"], finding["id"], finding["version"]) == (eco, advisory, affected)
-            assert finding["name"] == catalog.key(eco, name)
-            assert component["state"] == "checked" and report["checked"] == 1
-            raise _PublicAdvisoryForPrivateSource(f"{eco}: {advisory} for a private selection")
-        assert report["state"] != "ready" and report["checked"] == 0
-        assert report["coverage"]["uncertain"] + report["coverage"]["incomplete"] == 1
+        assert not report["findings"] and report["state"] != "ready" and report["checked"] == 0
+        assert (component["state"], component["origin"]) == ("unsupported_source", origins[0])
+        assert report["coverage"]["incomplete"] == 1
     else:
         assert component["state"] == "checked" and report["coverage"]["checked"] == 1
         assert [row["id"] for row in report["findings"]] == ([advisory] if case == "affected" else [])
         assert report["coverage"]["affected"] == int(case == "affected")
+
+
+PRIVATE = "https://packages.example.invalid"
+
+
+# D09.2, DR-D17: the module's own folder states where it takes the package from.
+@pytest.mark.parametrize("eco,name,version,kind", [
+    ("npm", "@scope/example", "2.1.0", "npm-package"), ("pypi", "our_lib", "1.9", "python-project"),
+    ("crates", "widget", "1.9.9", "cargo-crate")], ids=["npm", "pypi", "crates"])
+@pytest.mark.parametrize("order", [("web", "tool"), ("tool", "web")])
+def test_one_release_from_two_sources_is_checked_only_where_it_is_the_public_one(local, eco, name, version, kind, order):
+    stack = {"modules": [{"id": module, "resolved_libraries": [
+        {"ecosystem": eco, "name": name, "version": version, "path": f"{module}/lock"}]} for module in order]}
+    unit = {"kind": kind, "root": "tool", "registries": [PRIVATE], "package_origins": {name: PRIVATE}}
+    report = scan.report(local, stack, {"units": [unit]})
+    public, private = sorted(report["components"], key=lambda row: "origin" in row)
+    assert (public["state"], public["affected"], "origin" in public) == ("checked", True, False)
+    assert (private["state"], private["origin"], "affected" in private) == ("unsupported_source", PRIVATE, False)
+    assert [[site["module"] for site in row["evidence"]] for row in (public, private)] == [["web"], ["tool"]]
+    [finding] = report["findings"]
+    assert [site["module"] for site in finding["evidence"]] == ["web"]
+    assert not any("tool" in json.dumps(row) for row in report["releases"])
+    [gap] = [row for row in report["coverage_gaps"] if row["kind"] == "unsupported_source"]
+    assert (gap["module"], gap["name"], gap["version"], gap["origin"]) == (
+        "tool", catalog.key(eco, name), version, PRIVATE)
+    assert report["state"] == "partial" and report["gaps"]["unsupported_source"] == 1
+    assert (report["checked"], report["coverage"]["checked"], report["coverage"]["incomplete"]) == (1, 1, 1)
+
+
+@pytest.mark.parametrize("stated,origin", [
+    ({"web": {"package_origins": {"other": PRIVATE}, "registries": [PRIVATE]}}, None),  # another package's
+    ({"web": {"package_origins": {"@scope/example": PRIVATE}}}, PRIVATE),
+    ({"web": {"package_origins": {"@scope/": PRIVATE}}}, PRIVATE),
+    ({"web": {"package_origins": {"@else/": PRIVATE}}}, None),
+    ({"web": {"package_origins": {"*": PRIVATE}}}, PRIVATE),
+    ({"web": {"package_origins": {"*": PRIVATE, "@scope/example": "https://registry.npmjs.org"}}}, None),
+    ({"web": {"package_origins": {"@scope/example": "file:"}}}, "file:"),
+    ({"web": {"registries": ["https://registry.npmjs.org", "https://registry.yarnpkg.com"]}}, None),
+    ({"web": {"registries": ["https://registry.npmjs.org", "https://user:token@npm.example.invalid/x"]}},
+     "https://npm.example.invalid"),  # a source it does not attribute: any package can come from it
+    ({".": {"package_origins": {"*": PRIVATE}}}, PRIVATE),  # the workspace's
+    ({".": {"registries": [PRIVATE]}, "web": {"package_origins": {"*": "https://registry.npmjs.org"}}}, None),
+    ({"tool": {"package_origins": {"*": PRIVATE}}}, None),  # a folder beside it
+])
+def test_the_nearest_folder_that_states_a_source_decides(local, stated, origin):
+    stack = {"modules": [{"id": "web", "resolved_libraries": [
+        {"ecosystem": "npm", "name": "@scope/example", "version": "2.1.0", "path": "web/package.json"}]}]}
+    report = scan.report(local, stack, {"node_declarations": [{"root": root, **row} for root, row in stated.items()]})
+    [component] = report["components"]
+    assert component.get("origin") == origin
+    assert component["state"] == ("unsupported_source" if origin else "checked")
+    assert len(report["findings"]) == (origin is None)
+    assert "token" not in json.dumps(report)
+
+
+def test_a_request_or_a_tag_for_another_registry_gets_no_public_candidate(local):
+    request = {"ecosystem": "npm", "name": "pretty", "package_name": "@scope/example"}
+    tree = {"root": "web", "observed_at": 1, "installed": [
+        {"name": "@scope/example", "alias": "pretty", "version": "2.1.0", "tag": "latest", "direct": True,
+         "location": "node_modules/pretty"}]}
+    facts = {"packages": [{**request, "version": "^2", "declared_in": "api/package.json"}],
+             "node_declarations": [{"root": root, "package_origins": {"pretty": PRIVATE}} for root in ("api", "web")],
+             "node_installations": [tree]}
+    report = scan.report(local, {"modules": []}, facts)
+    assert not (report["findings"] or report["unresolved"] or report["tags"] or report["releases"])
+    assert [(row["state"], row["origin"]) for row in report["components"]] == [("unsupported_source", PRIVATE)] * 2
+    facts["node_declarations"] = []
+    report = scan.report(local, {"modules": []}, facts)
+    assert report["findings"] and report["unresolved"][0]["candidates"] and report["tags"]
 
 
 def test_resolutions_and_installations_are_distinct_and_grouped_by_cve(local):
@@ -387,6 +442,50 @@ def test_bound_service_uses_active_project_and_offline_catalog(local, tmp_path):
     assert found["run_id"] == "example" and found["findings"][0]["id"] == "MAL-a"
     with pytest.raises(ValueError):
         service.security("../another")
+
+
+def test_the_app_the_cli_and_the_mcp_server_give_one_report_with_every_excluded_component(local, tmp_path, capsys):
+    """D09.2: one inventory and one catalogue, asked from the three surfaces."""
+    import importlib.util
+    from daodan.core import app, mcp_service
+    from test_codebase_map_reactive_server import _load_mcp_server, _run_mcp_check  # a stub of `mcp` without it
+    project = tmp_path / "workspace"
+    files = {
+        "src/main.py": "value = 1\n",
+        "src/web/package.json": json.dumps({"name": "web", "dependencies": {"@scope/example": "2.1.0"}}),
+        "src/web/package-lock.json": json.dumps({"lockfileVersion": 3, "packages": {"node_modules/@scope/example": {
+            "version": "2.1.0", "resolved": "https://registry.npmjs.org/@scope/example/-/example-2.1.0.tgz"}}}),
+        "src/tool/package.json": json.dumps({"name": "tool", "dependencies": {"@scope/example": "2.1.0"}}),
+        "src/tool/.yarnrc.yml": f"npmScopes:\n  scope:\n    npmRegistryServer: {PRIVATE}\n",
+        "src/compose.yaml": "services:\n  cache:\n    image: redis:7.2\n",
+    }
+    for rel, text in files.items():
+        (project / rel).parent.mkdir(parents=True, exist_ok=True)
+        (project / rel).write_text(text, encoding="utf-8")
+    service = mcp_service.MapService(project)
+    service.create_run("src", "one", engine=False)
+    launcher = app.App(tmp_path / "app", environment={})
+    launcher.service, launcher.context = service, {"run_id": "one"}
+    report = json.loads(json.dumps(launcher.security({})))
+    assert cli.main(["scan", str(service.root / "runs/one/snapshot/manifest.sqlite")]) == 1
+    assert {"run_id": "one", **json.loads(capsys.readouterr().out)} == report
+
+    async def check():
+        server, call = _load_mcp_server().create_server(project), ("codebase_map_security", {"run_id": "one"})
+        if importlib.util.find_spec("mcp") is None:
+            answer = await server.call_tool(*call)
+        else:
+            from mcp import Client
+            async with Client(server) as client:
+                answer = json.loads((await client.call_tool(*call)).content[0].text)
+        assert json.loads(json.dumps(answer)) == report
+
+    _run_mcp_check(check())
+    assert {(row["name"], row.get("origin")): row["state"] for row in report["components"]} == {
+        ("@scope/example", None): "checked", ("@scope/example", PRIVATE): "unsupported_source",
+        ("redis", None): "unsupported_ecosystem"}
+    assert report["findings"][0]["id"] == "MAL-a"
+    assert {row["kind"] for row in report["coverage_gaps"]} >= {"unsupported_source", "unsupported_ecosystem"}
 
 
 def _mirror(client, key, files, *, inspect=None):

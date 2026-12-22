@@ -18,6 +18,9 @@ the analysis, the App, the CLI and MCP. Only the pipeline writes the report for 
 - `daodan/security/inventory.py` preserves declarations, resolutions, locks, installations and referenced
   packages with their sites. `engine_pass.indexed_dependencies` checks the snapshot binding, producer
   and model options. An ambiguous reference cannot establish a package version.
+- A public advisory is matched only where the recorded origin can be the public registry. Step 4 records the origins,
+  and the inventory keeps a package from [another source](../architecture/services/security.md#packages-from-another-source)
+  with its cause. The same coordinate from two origins is two components.
 - `daodan/core/versions.py` owns comparisons. A declaration can yield a possible match. A release
   selected by a tool or identified by the index can yield a finding. A registry tag has a separate target
   and observation time. Kiri resolves named runtimes and checks their constraints before a restore.
