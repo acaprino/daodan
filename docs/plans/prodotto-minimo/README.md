@@ -7,8 +7,8 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**22 dicembre 2026 · giro 73.** Delle 60 attività principali del prodotto minimo, 53 sono chiuse.
-Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0, una in W3 e 2 in W5.
+**22 dicembre 2026 · giro 74.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
+Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0 e 2 in W5.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
 [D03.2b](../../../benchmarks/stack-coverage/ownership.md) confronta quattro modelli Kiri e corregge due difetti nella [PR #145](https://github.com/acaprino/daodan/pull/145).
@@ -77,12 +77,14 @@ D15.1 prepara [tre compiti](../../../benchmarks/map-tasks/README.md) per confron
 D16.2 segue i [tre formati di segreti mancati](../../../benchmarks/secret-detection/README.md#each-format-at-each-channel-21-december-2026) in ogni canale.
 D19.1 e D21.1 anticipano W7 con due misure sui dati salvati. D21.1 trova che [un solo errore su 132](../../../benchmarks/stack-review/README.md#which-errors-reach-the-model) arriva al modello, quindi D21.2 va ripensata prima di partire.
 
-**W3 · 22 dicembre.** Dodici attività su 13. D10.2 è completata con le [prove su Windows](../../../benchmarks/minimum-product/isolation.md#d102-results-on-windows).
-D07.4 resta aperta. Il [confronto delle quattro prove](../../../benchmarks/minimum-product/pilot.md#d074--independent-comparison-of-the-saved-starts)
+**W3 · 22 dicembre · 13 attività su 13, cancello aperto.** D10.2 è completata con le [prove su Windows](../../../benchmarks/minimum-product/isolation.md#d102-results-on-windows).
+D07.4 si chiude con un [avvio recuperato ma non verificato](../../../benchmarks/minimum-product/pilot.md#the-recovered-start), l’interfaccia di Paperless, per decisione del proprietario. Il [confronto delle quattro prove](../../../benchmarks/minimum-product/pilot.md#d074--independent-comparison-of-the-saved-starts)
 conserva le suite e i moduli pronti. Paperless risponde con HTTP 200 su Modal e WSL 2, ma fallisce il test del browser.
 Rispondono due avvii su sei. Solo Healthchecks ha sia risposta sia stato `ready`.
 Nella [prova desktop separata](../../../benchmarks/minimum-product/pilot.md#supplementary-desktop-check) NormCap registra una pressione con chiamate collegate.
 Alacritty supera 267 test e apre la finestra, ma manca la prova di interazione.
+Paperless e Healthchecks partono anche nel [`Daodan.exe` su Windows](../../../benchmarks/minimum-product/pilot.md#two-of-the-projects-in-daodanexe-on-windows).
+Il cancello di W3 resta aperto: a ogni progetto del pilota [manca almeno un obiettivo](../../../benchmarks/minimum-product/pilot.md#still-open-for-d074).
 I [52 test di W3](../../../benchmarks/minimum-product/w3.md#two-modules-with-separate-ci-setup) hanno un esito positivo dopo la correzione di un controllo.
 Il [fix JavaScript](../../../benchmarks/module-runtime/README.md#standalone-javascript-suites) ha fatto partire i test
 di altri tre progetti con il loro gestore. Restano fuori dai cinque del pilota.

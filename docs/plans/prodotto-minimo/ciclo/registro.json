@@ -2804,14 +2804,14 @@
    ],
    "decisioni": [],
    "corsa": "si",
-   "stato": "in-corso",
+   "stato": "fatta",
    "attende": null,
-   "nota": "Il confronto su Modal e WSL 2 conserva tutte le suite e i moduli pronti. Paperless recupera la risposta HTTP, ma resta non verificato per la suite browser. Dei due avvii con risposta su sei, solo Healthchecks è anche pronto. A esplorazione attiva NormCap registra una pressione, Alacritty nessuna. Questa prova separata non modifica la base.",
+   "nota": "22 dicembre 2026. Il proprietario conta l’interfaccia di Paperless come avvio recuperato: nella base non partiva, ora risponde con HTTP 200 su Modal e su WSL 2, senza suite o moduli pronti persi. Resta non verificata, perché la sua suite browser chiede `uv`. Rispondono 2 avvii su 6 e ne resta verificato 1. Paperless e Healthchecks partono anche nel `Daodan.exe` su Windows, fuori dal conteggio. Gli obiettivi di D07.1 ancora mancanti restano al cancello di W3.",
    "criteri": [
     {
      "testo": "Il confronto con la base mostra avvii recuperati e nessuna suite o modulo pronto perso",
-     "stato": "aperto",
-     "prova": "D07.1 distingue l’avvio verificato dalla sola risposta. Due confronti su cinque progetti senza perdite. Restano 2 suite su 15 e un solo avvio con evidenza e stato ready su 6. Serve un avvio verificato in più. La prova desktop con esplorazione attiva non sostituisce la ripetizione a parità di impostazioni."
+     "stato": "provato",
+     "prova": "Decisione del proprietario del 22 dicembre 2026: l’interfaccia di Paperless, da avvio fallito a HTTP 200 sulla porta 4200, è l’avvio recuperato, anche se non verificato. Due confronti con la base senza suite o moduli pronti persi. benchmarks/minimum-product/pilot.md#the-recovered-start"
     },
     {
      "testo": "Ogni obiettivo di D07.1 ha esito o causa",
@@ -2860,7 +2860,14 @@
     "https://modal.com/apps/alfio-caprino/main/ap-0Ojns12csiZRJOJcT1jE08",
     "https://modal.com/apps/alfio-caprino/main/ap-L1k5CofneQr2x7QW4w5nnN",
     "https://modal.com/apps/alfio-caprino/main/ap-GQhtIUh7wlfLVtWFv4DZTu",
-    "https://modal.com/apps/alfio-caprino/main/ap-MRX4PjtVfL3FYpVf5q5Fzk"
+    "https://modal.com/apps/alfio-caprino/main/ap-MRX4PjtVfL3FYpVf5q5Fzk",
+    "benchmarks/minimum-product/pilot.md#the-recovered-start",
+    "benchmarks/minimum-product/pilot.md#two-of-the-projects-in-daodanexe-on-windows",
+    "https://github.com/acaprino/daodan/actions/runs/51100994878",
+    "https://github.com/acaprino/daodan/actions/runs/51110896817",
+    "https://github.com/acaprino/daodan/pull/177",
+    "https://github.com/acaprino/daodan/pull/179",
+    "https://github.com/acaprino/daodan/pull/181"
    ],
    "madre": null,
    "storia": [
@@ -2923,6 +2930,12 @@
      "data": "2026-12-22",
      "stato": "in-corso",
      "riga": "Il confronto su Modal e WSL 2 conserva tutte le suite e i moduli pronti. Paperless recupera la risposta HTTP, ma resta non verificato per la suite browser. Dei due avvii con risposta su sei, solo Healthchecks è anche pronto. A esplorazione attiva NormCap registra una pressione, Alacritty nessuna. Questa prova separata non modifica la base."
+    },
+    {
+     "giro": 74,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "22 dicembre 2026. Il proprietario conta l’interfaccia di Paperless come avvio recuperato: nella base non partiva, ora risponde con HTTP 200 su Modal e su WSL 2, senza suite o moduli pronti persi. Resta non verificata, perché la sua suite browser chiede `uv`. Rispondono 2 avvii su 6 e ne resta verificato 1. Paperless e Healthchecks partono anche nel `Daodan.exe` su Windows, fuori dal conteggio. Gli obiettivi di D07.1 ancora mancanti restano al cancello di W3."
     }
    ]
   },
@@ -6810,6 +6823,17 @@
    "n": 73,
    "data": "2026-12-22",
    "testa": "2f243bd52dd0c12ae3286300e474bfd233fc5fde",
+   "eseguite": [
+    "D07.4"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 74,
+   "data": "2026-12-22",
+   "testa": "f8c347c616344f389549bbfab4302c75d7bef9e7",
    "eseguite": [
     "D07.4"
    ],

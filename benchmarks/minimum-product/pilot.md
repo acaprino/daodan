@@ -286,9 +286,12 @@ seconds including 675.0 in Kiri.
 
 **Correction, 22 December 2026.** This section first counted Alacritty as a second successful launch. Its record says
 `ready`, Daodan's own state for a window that opened with no failed test, while D07.1 also asks for a successful
-interaction. The recovered launch criterion stays open and D07.4 with it.
+interaction. That left the recovered launch criterion open until the [decision below](#the-recovered-start).
 
 ### Still open for D07.4
+
+D07.4 closed on 22 December 2026 with the [recovered start](#the-recovered-start). The objectives below are still missing.
+They keep the W3 gate open.
 
 | Project | Missing objectives | Cause or missing evidence |
 | --- | --- | --- |
@@ -480,9 +483,15 @@ The [desktop driver](../../daodan/core/dynamic/app.py) only presses controls und
 window recorder. Turning on exploration cannot supply Rust interaction evidence by itself.
 The two VMs took 744.7 seconds in total, including 667.6 seconds in Kiri. No model was called.
 
-**Decision.** Leave D07.4 open. The extra response is a recovered start. The comparable
-runs still lack an additional launch that has both its surface evidence and a verified
-module. The supplementary run shows why a window alone would overstate coverage.
+The comparable runs still lack an additional launch that has both its surface evidence and a
+verified module. The supplementary run shows why a window alone would overstate coverage.
+
+### The recovered start
+
+**Decision, 22 December 2026.** The owner counts the Paperless UI as the recovered start, and D07.4 closes with it. The UI
+did not start at the baseline and answers HTTP 200 on both platforms, with no suite or ready module lost. It stays
+`not_verified`, and the starts Daodan also verifies stay 1/6. The [missing objectives](#still-open-for-d074) stay with the
+W3 gate.
 
 ### Reference refresh in PR #180
 
@@ -490,3 +499,29 @@ The [replay after the refresh](https://modal.com/apps/alfio-caprino/main/ap-L1k5
 kept all 101 numbered target rows, including the proposal. Each number still refers to the same
 case, commit, module, root, kind, program, source and grade. The same run checked the saved W4
 flows against the reference routes and the D16.3 sample against its original totals.
+
+## Two of the projects in `Daodan.exe` on Windows
+
+[Healthchecks](https://github.com/acaprino/daodan/actions/runs/51100994878) ·
+[Paperless](https://github.com/acaprino/daodan/actions/runs/51110896817) ·
+[The workflow that drove the window](https://github.com/acaprino/daodan/blob/75ef5b86/.github/workflows/windows-app.yml), which
+does not stay in the repository
+
+The owner asked for this check on 22 December 2026. The published Windows zip was used through its own window, on a hosted
+`windows-2025` runner (4 CPUs, 16 GB) with WSL 2 and without a model. A script pressed what a person would: the analysis
+with tests and apps on, and “allow once” for each host Kiri asked for. The projects are at the head of their `main` and
+exploration is on, so nothing here enters the counts above.
+
+| Project | Build | Start | Explored | Whole analysis |
+| --- | --- | --- | --- | ---: |
+| Healthchecks at `54c16e92` | `dev-63131ad` | `ready`. HTTP 400 on port 8000 | 25 pages, 300 of 1,125 controls pressed | 21 min |
+| Paperless UI at `37537671` | `dev-8288571` | `not_verified`. HTTP 200 on port 4200, after 1,990 passing tests. The browser suite still needs `uv` | 4 pages, 20 of 66 controls pressed, 22 presses failed | 60 min |
+
+In a [first run](https://github.com/acaprino/daodan/actions/runs/51092497742) the Paperless UI did not start. These runs led to
+three corrections:
+
+- Stack Analyzer failed on a temporary path of Windows ([PR #177](https://github.com/acaprino/daodan/pull/177)).
+- The files WSL keeps in memory counted as used memory, so the UI got 1 CPU and 2.5 GB and was killed
+  ([PR #179](https://github.com/acaprino/daodan/pull/179), [measure](../module-runtime/README.md#result)).
+- `scip-python` had a fixed heap of 1.5 GB and aborted, so Paperless had no Python graph in either run
+  ([PR #181](https://github.com/acaprino/daodan/pull/181)). The effect on Paperless is not measured here.
