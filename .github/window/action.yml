@@ -1,0 +1,9 @@
+name: The analysis through the window
+description: Runs start.ps1 and saves the records of the run while it goes on, since a lost runner leaves nothing.
+inputs:
+  name:
+    description: The first part of the names of the artifacts.
+    required: true
+runs:
+  using: node24
+  main: run.mjs
