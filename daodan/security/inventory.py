@@ -175,12 +175,13 @@ class Origins:
             ecosystems.key(row["ecosystem"], name): url for name, url in row["origins"].items()}
             for row in facts.get("package_origins", ())}
         # The (path, declared_in, alias) of the declarations, resolutions and lock entries of a package, by folder and by
-        # the root of the installation they are part of: a Python environment, or a Node tree.
+        # the root of the installation they are part of: a Python environment, or a Node tree. Under None, all of them.
         self.selections, self.installed = defaultdict(lambda: defaultdict(set)), defaultdict(set)
         self.files = defaultdict(set)  # by root, the files a Python environment installs
         # By the folder of a package.json, the root of its npm project: the one that a manager stated, else the topmost
         # folder whose `node_modules` it takes packages from, else itself when it has a lockfile. Folders above come first.
-        self.trees = {row["root"]: row["root"] for row in facts.get("node_declarations", ()) if row.get("manager")}
+        self.managers = {row["root"]: row["manager"] for row in facts.get("node_declarations", ()) if row.get("manager")}
+        self.trees = {root: root for root in self.managers}
         for tree in sorted(facts.get("node_installations", ()), key=lambda tree: tree["root"]):
             owners = {row["location"].partition("node_modules")[0].rstrip("/") or "." for row in tree["installed"]}
             if owners:  # an installation that failed, or gave only private packages, says nothing of the root
@@ -189,10 +190,13 @@ class Origins:
         for space in facts.get("workspace", ()):
             if space["tool"] in ("npm", *node_workspaces.PROBES):
                 self.trees.update(dict.fromkeys((space["root"], *space.get("members", ())), space["root"]))
-        # The npm projects whose packages are known: one that is not among them is not in the project.
-        self.known = {self._root(row["root"]) for row in facts.get("node_installations", ()) if row["installed"]} | {
-            self._root(row["root"]) for row in facts.get("node_declarations", ())
-            if row.get("manager") == "npm" and row.get("locked")}
+        # The npm projects whose packages are known: one that is not among them is not in the project. `listed`: not even
+        # as a package that the reader of the installed ones left out.
+        locked = {self._root(row["root"]) for row in facts.get("node_declarations", ())
+                  if row.get("manager") == "npm" and row.get("locked")}
+        rows = [(self._root(row["root"]), row) for row in facts.get("node_installations", ())]
+        self.known = locked | {root for root, row in rows if row["installed"]}
+        self.listed = locked | self.known - {root for root, row in rows if row.get("partial")}
         self.answers = {}
         if not self.stated:
             return
@@ -212,6 +216,7 @@ class Origins:
                     folder = PurePosixPath(path).parent.as_posix()
                     self.selections[package][folder].add(row)
                     self.installed[*package, self._root(folder) if eco == "npm" else environments.get(path)].add(row)
+                    self.installed[*package, None].add(row)
             elif manager == "npm" and site["kind"] == "installed":  # its tree holds it, even if no file selects it
                 self.installed.setdefault(("npm", ecosystems.key("npm", name), self._root(site["root"])), set())
 
@@ -225,7 +230,8 @@ class Origins:
     def _said(self, eco, name, *paths, alias=None):
         """(origin, does a lockfile say it is the public registry?). The nearest place that names the package, or whose
         lockfile holds it, decides, unless a nearer one sets a registry that is not public for its scope or for all.
-        Above the root of an npm project only the settings hold, which Yarn reads there."""
+        Above the root of an npm project only the settings hold, and not for one that npm or Bun locked: Yarn reads them
+        there, and pnpm in the folder of its workspace."""
         scope = every = None
         for path in [path for path in paths if path] or ["."]:
             root, own = self._root(path) if eco == "npm" else None, True
@@ -240,6 +246,8 @@ class Origins:
                 if (url := scope or every) and not origins.public(eco, url):
                     return url, False
                 own = own and place != root
+                if not own and self.managers.get(root) in ("npm", "bun"):
+                    break
         return None, False
 
     def of(self, eco, name, site):
@@ -250,15 +258,18 @@ class Origins:
         # Installed and imported packages do not say which file selects them. A Python environment's: one of its files.
         # Else the nearest folder where one does, else any of the same installation: no npm package manager reads what
         # another project says. A dependency of another package: what holds for all. Node finds a package that the
-        # nearest project is known not to have in the `node_modules` of one above.
+        # nearest project is known not to have in the `node_modules` of one above. When they are all known not to have
+        # it, the code comes to it through a file of another project (a link, a relative import): any that has it.
         here = site.get("root") or PurePosixPath(site.get("path") or ".").parent.as_posix()
         root, files, folders = None, (), self.selections.get((eco, name), {})
         if eco == "npm":
             root = near = self._root(here)
             if near in self.known:
-                root = next((root for root in self._roots(here) if (eco, name, root) in self.installed
-                             or name in self.stated.get((eco, root), ())), near)  # its lockfile names one that no row has
-            here = here if root == near else root
+                around = list(self._roots(here))
+                root = next((root for root in around if (eco, name, root) in self.installed
+                             or name in self.stated.get((eco, root), ())),  # its lockfile names one that no row has
+                            None if self.listed.issuperset(around) else near)
+            here = here if root in (near, None) else root
         elif eco == "pypi":
             root = next((place for place in _places(here) if place in self.files), None)
             files = self.files.get(root, ())

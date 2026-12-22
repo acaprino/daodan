@@ -14,7 +14,7 @@ registries. The `package_origins` are each requirements file's: pip reads a file
 in one run and takes any package from any index of the run, so an index holds for every file of the run it installs, and
 a named URL is its package's. The folder of the unit has the named URLs alone, and a URL without a name says no package.
 A file that pip-compile or `uv pip compile` wrote names in its header the `.in` files it compiled, from the folder where
-the command ran: its own or one above. It has the indexes of those files, and belongs to a unit even when it is a
+the command ran: the one that its output says, else its own or one above. It has the indexes of those files, and belongs to a unit even when it is a
 constraint. A `.in` that only a header names gives its indexes and nothing else. Every requirements file of a unit is in
 its `config.requirements`. Its named requirements are package signs.
 """
@@ -35,7 +35,7 @@ from daodan.core.premap import shell
 from daodan.core.premap.origins import EVERY, LOCAL, disk_text, origin, registries, source, stated
 from daodan.core.paths import inside
 
-NAME, VERSION, RANK = "requirements", "daodan/premap/v12", "reader"
+NAME, VERSION, RANK = "requirements", "daodan/premap/v13", "reader"
 PREFERRED = ("requirements.in", "requirements.txt")
 INDEXES = ("index_url", "extra_index_urls", "find_links")  # pip's option names (`dest`) for where packages come from
 
@@ -171,31 +171,38 @@ def _join(folder: str, name: str) -> str:
     return "." if value in ("", ".") else value
 
 
-def _compiled(comment: str) -> list[str]:
-    """The `.in` files of the command in the header of a compiled file: a comment, text without grammar."""
+def _compiled(comment: str) -> tuple[list[str], str | None]:
+    """The `.in` files and the output of the command in the header of a compiled file: a comment, text without grammar."""
     words = comment.lstrip("#").split()
     if words[:1] == ["pip-compile"]:
         try:
             words = shell.argv(comment.lstrip("#"))  # pip-tools quotes for the shell, uv writes each word as typed
         except ValueError:
-            return []
+            return [], None
     elif words[:3] != ["uv", "pip", "compile"]:
-        return []
-    names = [word.partition("=")[2] if word.startswith("-") else word for word in words]
-    return [name.replace("\\", "/") for name in names if name.endswith(".in")]
+        return [], None
+    words = [part.replace("\\", "/") for word in words for part in (word.split("=", 1) if word.startswith("-") else [word])]
+    return [word for word in words if word.endswith(".in")], next(
+        (value for word, value in zip(words, words[1:]) if word in ("-o", "--output-file")), None)
 
 
 def _absolute(name: str) -> bool:
     return preparation.escapes("", name) == "an absolute path"
 
 
-def _places(rel: str, name: str) -> list[str]:
-    """Where a `.in` file that the header of `rel` names can be, the likeliest first. The command ran in the folder of
-    `rel` or in one above. An absolute path is of the machine that ran it: the project can have the end of it."""
+def _places(rel: str, name: str, output: str | None) -> list[str]:
+    """Where a `.in` file that the header of `rel` names can be, the likeliest first. `output`, what the command calls
+    `rel`, says from where. Without it the command ran in the folder of `rel` or in one above, and an absolute path is
+    of the machine that ran it: the project can have the end of it. An output under another top folder, such as `/tmp`,
+    was moved later, or is of another mount: it does not say from where."""
     if _absolute(name):
         parts = PurePosixPath(name).parts
+        if output and _absolute(output) and PurePosixPath(output).parts[:2] == parts[:2]:
+            return [_join(_parent(rel), posixpath.relpath(name, _parent(output)))]
         return ["/".join(parts[i:]) for i in range(1, len(parts))]
-    return [_join(str(folder), name) for folder in PurePosixPath(rel).parents]
+    folders = [str(folder) for folder in PurePosixPath(rel).parents]
+    ran = [folder for folder in folders if output and _join(folder, output) == rel]
+    return [_join(folder, name) for folder in ran or folders]
 
 
 def _parse(text: str) -> dict:
@@ -204,8 +211,9 @@ def _parse(text: str) -> dict:
            "invalid": [item.line_number for item in found.invalid_lines]}
     first = min((item.line_number for item in [*found.options, *found.requirements, *found.invalid_lines]),
                 default=None)
-    out["compiled"] = [name for comment in found.comments if first is None or comment.line_number < first
-                       for name in _compiled(comment.line)]
+    commands = [_compiled(comment.line) for comment in found.comments if first is None or comment.line_number < first]
+    out["compiled"] = [name for names, _ in commands for name in names]
+    out["output"] = next((output for _, output in commands if output), None)
     for line in found.options:
         out["includes"] += line.options.get("requirements") or []
         out["constraints"] += line.options.get("constraints") or []
@@ -310,7 +318,7 @@ def run(context: FactContext) -> FactResult | None:
         """By the name in its header, the `.in` files that `rel` was compiled from. None for one that is not read.
         The same command in a `.in` file is a note on how to compile it."""
         return {} if rel.endswith(".in") else {
-            name: next(filter(held, _places(rel, name)), None) for name in parsed[rel]["compiled"]}
+            name: next(filter(held, _places(rel, name, parsed[rel]["output"])), None) for name in parsed[rel]["compiled"]}
     files = sorted(graph_algorithms.reachable(files, includes))
     known = sorted(graph_algorithms.reachable(files, lambda rel: [  # with the `.in` files that only a header names
         *includes(rel), *filter(None, sources(rel).values())]))

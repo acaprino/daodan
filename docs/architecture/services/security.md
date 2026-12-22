@@ -223,9 +223,12 @@ it is public. Otherwise an origin that is not public wins.
 Two npm projects in one repository do not answer for each other. The members of a workspace share one project, as the
 package manager lists them (`workspace`). Where it lists none, the place of the installed packages says which project
 installed them, and a folder with a lockfile is a project of its own even when nothing is installed. From the folders
-above a project only the settings hold, because Yarn reads `.yarnrc.yml` there. When the installed packages or an npm
+above a project only the settings hold, and not when its own lockfile is of npm or Bun: Yarn reads them there, and pnpm
+in the folder of its workspace, where each member can have its own lockfile. When the installed packages or an npm
 lockfile show that a project does not have a package its code imports, the package is the one of the nearest project
-above that has it, where Node finds it.
+above that has it, where Node finds it. If none of them has it, the code reaches it through a file of another project,
+such as a linked folder, and the files of any project that select it decide. A list of installed packages that is not
+complete does not show this.
 
 With another origin the component has the state `unsupported_source` and the `origin`, without credentials or path.
 It has no finding, candidate or support cycle, and each site is in `coverage_gaps`. The same release taken from the
@@ -236,12 +239,13 @@ The rule prefers a gap to a wrong verdict, so it also withholds these:
 
 - a package from a private mirror of the public registry, whose content nothing recorded can prove;
 - every package that a pip run selects beside a second index or a local one (`--find-links`), when uv did not resolve
-  the file: pip does not record which source answered. A file that two services include has the indexes of both;
+  the file: pip does not record which source answered. A file that two services include has the indexes of both, and one
+  that includes a compiled file, or takes it as a constraint, has the indexes of the `.in` files it was compiled from;
 - an installed Python package that no file declares, when a file of its environment sets another index and no lockfile
   answers for it;
 - every release of a package name that one lockfile takes from two origins;
-- the packages of an npm, pnpm or Bun project below a folder whose `.npmrc` sets a registry, when it is no member of
-  that folder's workspace and its own lockfile does not answer: only a workspace has the settings of its root;
+- the packages of an npm project without a lockfile, or of a pnpm project, below a folder whose `.npmrc` sets a registry:
+  nothing says that it is no member of that folder's workspace;
 - a package that a requirements file asks without an index, when the uv or Poetry project of a folder above takes that
   name from another source and uv did not resolve the file.
 
@@ -322,8 +326,9 @@ that analysis environment. A production deployment may have different platform c
 For direct registry tags such as `latest`, `next` or `beta`, npm-package-arg identifies the request, including
 aliases. Kiri asks for dist-tags only for a package with a recorded public npm tarball, through the existing
 proxy. It shares a lookup between workspaces, with up to four concurrent requests. A missing reply keeps
-the installed evidence and reports a gap. Local links, private registries and layouts without readable
-`node_modules` such as Yarn Plug’n’Play can leave coverage incomplete.
+the installed evidence and reports a gap. A package that Git, an archive or a pnpm catalog gives is not listed, nor is
+what only it brings: the list is reported as incomplete. Local links, private registries and layouts without readable
+`node_modules` such as Yarn Plug’n’Play can leave coverage incomplete too.
 
 A new full analysis refreshes Node observations after 15 minutes. Fast scans, viewing a saved stack and
 `security scan --watch` use the recorded evidence offline. The watcher can see new advisories between

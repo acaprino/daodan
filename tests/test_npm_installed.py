@@ -77,6 +77,19 @@ def test_public_dist_tag_is_independent_of_installed_version(tmp_path):
     assert not (fresh / "executed").exists()
 
 
+def test_a_package_that_no_registry_request_selects_is_counted_as_missing_with_what_it_brings(tmp_path):
+    """npm's parser refuses pnpm's `catalog:`, and a Git package is no release. A linked folder is no package."""
+    write(tmp_path, ".", name="project", dependencies={
+        "kit": "catalog:", "fork": "git+https://git.example/fork.git", "local": "file:lib", "plain": "^1"})
+    write(tmp_path, "lib", name="local", version="1.0.0")
+    for name in ("kit", "fork", "plain"):
+        write(tmp_path, f"node_modules/{name}", name=name, version="1.0.0", dependencies={"helper": "^2"} if name == "kit" else {})
+    write(tmp_path, "node_modules/helper", name="helper", version="2.1.0")
+    (tmp_path / "node_modules/local").symlink_to(tmp_path / "lib", target_is_directory=True)
+    result = observe(tmp_path, ["."])["."]
+    assert [item["name"] for item in result["installed"]] == ["plain"] and result["missing"] == 2
+
+
 def test_reader_rejects_bad_rows_and_keeps_actual_when_registry_fails():
     commands = [{"inputs": {source.ROOTS: '[".", "web"]'}}]
     row = {"name": "lib-ciao", "version": "20.1.7", "location": "node_modules/lib-ciao",
