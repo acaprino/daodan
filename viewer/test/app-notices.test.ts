@@ -54,6 +54,10 @@ test('a phase of the modules’ run is said in the App’s words from the data t
   assert.equal(words({ phase: 'plan', root: 'api', technologies: ['python'], toolchains: [], services: [], dependency_manager: null }), 'api · Tecnologie: python');
   assert.equal(words({ phase: 'result', root: 'api', state: 'ready', versions: { node: '22.1.0', npm: '10.9.0' } }), 'api · Modulo disponibile · node 22.1.0, npm 10.9.0');
   assert.equal(words({ phase: 'result', root: 'api', state: 'not_ready', versions: {} }), 'api · Avvio non riuscito');
+  // Every state of `module_runtime.STARTED` is a start that worked: a module whose tests failed is not a failed start.
+  assert.deepEqual(['not_verified', 'completed', 'running', 'not_started', undefined].map(state => words({ phase: 'result', root: 'ui', state })), [
+    'ui · Avviato, ma i suoi test non lo confermano', 'ui · Comando terminato senza errori', 'ui · Avviato e ancora in corso alla fine della prova',
+    'ui · Avvio non riuscito', 'ui · Avvio non riuscito']);
   assert.equal(words({ phase: 'altro', root: 'api' }), undefined);
   const event = { kind: 'log', step: 'run_and_observe', analyzer: 'app', at: '2026-12-10T09:00:04Z' };
   const details = logItems({ events: [
