@@ -316,7 +316,7 @@ def test_repository_preparation_keeps_the_workspace_lock_at_the_workspace_root(t
         assert '"manager":"npm","root":"apps/web"' not in text
 
 
-def test_output_comparison_closes_discovery_before_sending_only_the_named_unit(monkeypatch, capsys):
+def test_output_comparison_closes_discovery_before_sending_only_the_named_unit(tmp_path, monkeypatch, capsys):
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "benchmarks/module-runtime"))
     import modal_corpus as corpus
 
@@ -325,15 +325,23 @@ def test_output_comparison_closes_discovery_before_sending_only_the_named_unit(m
     monkeypatch.setattr(corpus, "modal", SimpleNamespace(App=SimpleNamespace(lookup=lambda *a, **kw: None),
                                                          Sandbox=SimpleNamespace(create=lambda **kw: sandbox)))
     monkeypatch.setattr(corpus, "compare_output", True)
+    monkeypatch.setattr(corpus, "output_order", "reverse")
+    monkeypatch.setattr(corpus, "catalogue", lambda root: {"shop": tmp_path})
+    catalog = {"root": ".", "kind": "tests", "argv": ["pytest", "-q"]}
+    suite = {"id": "p", "root": ".", "type": "test", "argv": catalog["argv"]}
+    (tmp_path / "commands.json").write_text(json.dumps({"commands": [{**catalog, "has": "private"}]}))
     monkeypatch.setattr(corpus, "cases", lambda *args: [("shop", {"commit": "pin"})])
     given = {"modules": {"web": {"text": "web"}, "api": {"text": "api"}}, "services": [{"name": "db"}]}
 
     def discover(box, source, phase):
         assert box is sandbox and phase == "discovery"
-        return {"state": "prepared", "given": given, "network_decisions": [{"host": "private"}]}
+        return {"state": "prepared", "given": given, "network_decisions": [{"host": "private"}],
+                "base": {"plan": [{"type": "env"}, {**suite, "why": "private"}]}, "found": [catalog]}
 
     def infer(source, selected, **options):
-        assert closed == [True] and source == {"commit": "pin"} and options == {"compare_output": True}
+        assert closed == [True] and source == {"commit": "pin"}
+        assert options == {"output_trial": {"reverse": True, "inventory": {
+            "found": [catalog], "base": [suite], "references": [catalog]}}}
         assert selected == {"modules": {"web": given["modules"]["web"]}, "services": given["services"]}
         return {"lost": 0}
 

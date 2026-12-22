@@ -316,7 +316,11 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                         base = dynamic.base_for(manifest, record)
                         with module_commands.prepared(manifest, graph=graph, premap_record=record, base=base,
                                                       skills=skills()) as (given, _):
-                            return {"state": "prepared", "network_decisions": network,
+                            inventory = {}
+                            if os.environ.get("KIRI_COMPARE_OUTPUT") == "1":
+                                inventory["found"] = [{"kind": item["kind"], "root": item.get("root"), "argv": item["argv"]}
+                                                      for item in module_commands._found(record).values()]
+                            return {"state": "prepared", "network_decisions": network, **inventory,
                                     "starts": record.get("starts", []), "premap_gaps": record.get("gaps", []),
                                     "declared_toolchains": record.get("toolchains", []), "base": base,
                                     "runnable": runnable.given(manifest, graph=graph, premap_record=record),
@@ -419,7 +423,10 @@ else:
              .add_local_file(Path(__file__).with_name("observer_suites.py"),
                              "/repo/benchmarks/module-runtime/observer_suites.py", copy=True)
              .add_local_file(Path(__file__), DRIVER, copy=True))
-    compare_output = os.environ.get("KIRI_COMPARE_OUTPUT") == "1"
+    output_order = os.environ.get("KIRI_COMPARE_OUTPUT") or "0"
+    if output_order not in ("0", "1", "reverse"):
+        raise ValueError("use 1 for the usual cap first, reverse for twice the cap first, or 0 to disable the comparison")
+    compare_output = output_order != "0"
     compare_effort = os.environ.get("KIRI_COMPARE_EFFORT") == "1"
     if compare_output and compare_effort:
         raise ValueError("compare either output or effort at a time")
@@ -444,7 +451,7 @@ else:
         process = box.exec("env", "PYTHONPATH=/repo", f"{MARKER}=1",
                            f"KIRI_AUTO_APPROVE={int(automatic_approvals())}", f"KIRI_VERIFY={int(verify())}",
                            f"KIRI_EXPLORE={int(explore())}", f"KIRI_PLANNER={int(planner())}",
-                           f"KIRI_SKILLS={skills()}",
+                           f"KIRI_SKILLS={skills()}", f"KIRI_COMPARE_OUTPUT={int(compare_output)}",
                            *([f"KIRI_MEMORY_GB={memory_gb()}"] if memory_gb() else []),
                            "python", "-B", DRIVER,
                            json.dumps(source), mode, workdir="/repo", timeout=LIMIT)
@@ -579,7 +586,17 @@ else:
                 if selection not in given["modules"]:
                     raise ValueError(f"{name}: no planning unit {selection!r}")
                 unit = given["modules"][selection]
-                measured = infer_commands.remote(source, {**given, "modules": {selection: unit}}, compare_output=True)
+                # Neither reference labels nor the full native inventory belong in the model's input.
+                path = catalogue(REPO)[name] / "commands.json"
+                references = json.loads(path.read_bytes())["commands"] if path.is_file() else []
+                inventory = {
+                    "base": [{k: item[k] for k in ("id", "type", "root", "argv")}
+                             for item in prepared["base"]["plan"] if item["type"] in ("command", "test", "start")],
+                    "found": prepared["found"],
+                    "references": [{k: entry.get(k) for k in ("kind", "root", "argv")} for entry in references],
+                }
+                measured = infer_commands.remote(source, {**given, "modules": {selection: unit}},
+                                                 output_trial={"reverse": output_order == "reverse", "inventory": inventory})
             else:
                 measured = infer_commands.remote(source, given, compare_call=int(selection))
             row = {"project": name, **measured}

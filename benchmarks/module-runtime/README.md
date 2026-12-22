@@ -963,6 +963,40 @@ for `lost` have no control commands behind them. Even Alacritty and LLDAP, which
 One pair per unit, always smaller first, cannot isolate variation between requests. The next check needs
 a control that returns checked commands and both orders of the two caps before judging retention.
 
+#### Reverse order and contribution of checked commands
+
+**Example.** Cedar runs `pytest -q` by default. Its tools also found `make preview` without selecting
+it. The reader repeats both and adds `make preview` in the API folder. The report shows a base command,
+a known alternative and one new invocation. A second suggestion for the same preview with another port
+counts as a repeat of that invocation.
+
+Run the same five pairs once with `KIRI_COMPARE_OUTPUT=reverse` in the command above. The larger cap
+goes first. Keep request order in the file. In either order `lost` counts the smaller cap's item IDs
+absent at the larger cap. Apply the same timeout, loss and recovery rules. Require at least two real
+projects with checked commands at the smaller cap to assess retention. Record the date of each run.
+
+For each retained declaration, compare kind, normalized folder and complete argument list with the
+preselected plan (`base`), then all native findings (`found`). Mark the first unmatched invocation
+`new`. Later occurrences are `repeat`. An image or convention without arguments keeps its plan ID.
+Report any exact matches by one-based position in the pinned `commands.json`. These positions help
+look up an observation in Kiri. They grant no permission to run a command. The reader never gets the
+reference answers in its prompt. The earlier comparison retained counts alone and cannot be reclassified.
+
+The positive control checks whether both caps keep the same declared suite from a small synthetic project.
+It does not count towards either threshold.
+
+```sh
+uv run --no-project --with 'modal[api-proxy-support]' python -m modal run tests/modal_live_llm.py \
+  --args 'tests/live_pilot.py::test_output_control_keeps_the_same_declared_suite_at_both_caps -s -q'
+```
+
+On 22 December 2026 the [live control](https://modal.com/apps/alfio-caprino/main/ap-TJeCAWoU9QJ67yub4Sc00Z)
+kept `pytest -q` as a base command at both caps with no gaps or retries. The larger cap needed one
+reply (32.40 s), the smaller two (21.20 and 4.80 s). Both first inputs had 6,136 characters.
+The [client check](https://modal.com/apps/alfio-caprino/main/ap-SwAnTdzKByTiYBZt9jKzuv) passed.
+The [four suites below](https://modal.com/apps/alfio-caprino/main/ap-HuBQXxkyTz1H6vu6bOAiHc) passed
+128 tests with 11 skips and 8 live tests excluded.
+
 #### Reproducing the client checks
 
 [Regression checks on Modal](https://modal.com/apps/alfio-caprino/main/ap-n3dMYvCKhy14p0huk5gYxs)
