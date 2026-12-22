@@ -17,6 +17,7 @@ host for that one analysis, with no approval (`egress.analysis`).
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os  # noqa: F401  callers patch these three through this module
 import shutil  # noqa: F401
@@ -85,12 +86,15 @@ def _arguments(argv: list[str] | None) -> argparse.Namespace:
                              "and benchmarks, never for a repository that is not trusted. Private, loopback, "
                              "link-local and cloud-metadata addresses stay refused, and nothing is kept after the "
                              "analysis")
+    parser.add_argument("--egress-analysis", default="", help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     if args.manifest is None:
         parser.error("a manifest is required")
     if not args.whole_pass and args.engine is None:
         parser.error("--engine or --pass is required")
     from daodan.core import node_preparation
+    if args.egress_analysis and (not args.engine or not _stage_of_a_running_pass()):
+        parser.error("only a stage of a running pass can join its network analysis")
     if args.allow_all_hosts and not args.whole_pass and not _stage_of_a_running_pass():
         # A stage alone is no analysis: nothing would end the answers the flag gives (`egress.end`).
         parser.error(f"{engine_pass.ALLOW_ALL_HOSTS} goes with --pass")
@@ -118,10 +122,10 @@ def _stage(args: argparse.Namespace, manifest: Path) -> dict:
     if project_root.is_file():
         project_root = project_root.parent
     spec = next(spec for spec in engine_pass.ENGINES if spec.name == args.engine)
-    if not args.allow_all_hosts:
-        return index_stage(spec, manifest, project_root, out=args.out)
     from daodan.core import egress
-    with egress.allowing_all(egress.project_of(manifest)):  # a stage of an analysis started with the flag
+    project = egress.project_of(manifest)
+    with egress.scope(project, args.egress_analysis), (
+            egress.allowing_all(project) if args.allow_all_hosts else contextlib.nullcontext()):
         return index_stage(spec, manifest, project_root, out=args.out)
 
 

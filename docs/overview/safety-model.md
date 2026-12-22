@@ -117,9 +117,9 @@ are not in the catalogue. They ask like any other host.
 
 | Surface | Who answers | An unanswered host |
 |---|---|---|
-| The App | The person, in the App. The proxy holds the connection, with no time limit, until the answer arrives ([ADR](../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)) | Waits |
+| The App | The person, in the App. The proxy waits up to ten minutes for this analysis. An unanswered request grants no access ([ADR](../adr/2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)) | Waits |
 | The MCP server and the command line | Nobody | Refused at once. The step records an `approval_required` gap and the request stays pending for the App |
-| The command line with `--dangerously-allow-all-hosts` | The flag, for that one analysis: `once` for every public host, `no` for a literal private, loopback, link-local or cloud-metadata address, and the proxy refuses a name that resolves to one ([ADR](../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)) | Does not occur: each request is answered at once |
+| The command line with `--dangerously-allow-all-hosts` | The flag, for that one analysis: `once` for every public host, `no` for a literal private, loopback, link-local or cloud-metadata address, and the proxy refuses a name that resolves to one ([ADR](../adr/2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)) | Does not occur: each request is answered at once |
 
 The flag exists on `daodan snapshot write` and `daodan resolve_edges MANIFEST --pass` only. No App setting, MCP tool
 argument or environment variable sets it. It writes nothing to the kept answers or to the open list, its answers end
@@ -259,7 +259,7 @@ container is a gap, recorded with its smallest fix and reopened on a concrete ca
 - **The flag opens every public host.** The proxy is what stops analysed code from sending data out. With
   `--dangerously-allow-all-hosts` a malicious install script, build or test reaches any public host for that analysis.
   The flag is for corpora and benchmarks of known projects, not for a repository that is not trusted
-  ([ADR](../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)).
+  ([ADR](../adr/2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)).
 - **Approvals are plain files** writable by any process of the same user. The author of a kept answer is a label,
   not a signature.
 - **MCP callers start runs without a prompt.** The MCP tools start container runs on request, and a caller can ask for

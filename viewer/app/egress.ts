@@ -27,9 +27,9 @@ export const REPLIES: readonly { reply: Reply; label: string; said: string }[] =
 // Whether the group asks for something.
 export const waits = (group: HostGroup) => group.requests.length > 0;
 
-// A group is the same while its tool, its project and its hosts are: one that grows is asked about again.
+// Concurrent analyses of the same project can ask for the same host independently.
 export const groupKey = (group: HostGroup) =>
-  JSON.stringify([group.tool, group.project, group.requests.map(request => [request.host, request.port])]);
+  JSON.stringify([group.tool, group.project, group.analysis, group.requests.map(request => [request.host, request.port])]);
 
 // The hosts that wait for an answer, each once.
 export const waitingHosts = (groups: readonly HostGroup[] | undefined): string[] => [...new Set((groups ?? []).flatMap(group =>
@@ -38,7 +38,8 @@ export const waitingHosts = (groups: readonly HostGroup[] | undefined): string[]
 // The hosts an answer is for, each once: the server takes hosts, not ports.
 export const hostsOf = (group: HostGroup) => [...new Set(group.requests.map(request => request.host))];
 
-export const replyBody = (group: HostGroup, reply: Reply) => ({ hosts: hostsOf(group), reply });
+export const replyBody = (group: HostGroup, reply: Reply) =>
+  ({ hosts: hostsOf(group), reply, ...(group.analysis ? { analysis: group.analysis } : {}) });
 
 export const repliedWords = (reply: Reply, hosts: readonly string[]) =>
   `${REPLIES.find(item => item.reply === reply)!.said}: ${hosts.join(', ')}.`;

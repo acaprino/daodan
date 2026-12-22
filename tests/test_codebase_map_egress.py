@@ -605,3 +605,101 @@ def test_a_missing_or_corrupt_shared_file_is_an_empty_one(shared):
         PROJECT: {"allow": ["x.example.com"], "deny": []}}
     (shared / egress.PENDING_FILE).write_text(json.dumps({PROJECT: "no"}), encoding="utf-8")
     assert egress.pending(PROJECT) == []
+
+def test_nested_analysis_has_its_own_flag_and_does_not_end_its_parent(monkeypatch):
+    monkeypatch.delenv(egress.ANSWERS, raising=False)
+    host = "one.example.org"
+    with egress.analysis(PROJECT, allow_all_hosts=True):
+        assert egress.preflight(PROJECT, (host,)) == ([], [])
+        with egress.analysis(PROJECT):
+            assert not egress.answerable()
+            assert egress.session(PROJECT) == egress.new_session()
+            asked, _ = egress.preflight(PROJECT, (host,))
+            assert [row["host"] for row in asked] == [host]
+        assert egress.session(PROJECT)["allow"] == [host]
+        assert egress.answerable() and not egress.pending(PROJECT)
+    assert egress.session(PROJECT) == egress.new_session()
+
+
+def test_simultaneous_requests_for_the_same_project_and_host_are_independent(checkout):
+    from concurrent.futures import ThreadPoolExecutor
+    import threading
+
+    ready = threading.Barrier(3, timeout=20)
+    host = "fetch.example.org"
+
+    def worker(tool):
+        with egress.analysis(checkout), egress.asking(tool):
+            egress.preflight(checkout, (host,))
+            ready.wait()
+            ready.wait()
+            return egress.session(checkout)["allow"], [request["host"] for request in egress.pending(checkout)]
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first, second = [pool.submit(worker, tool) for tool in ("first", "second")]
+        ready.wait()
+        try:
+            by_tool = {group["tool"]: group for group in egress.groups([checkout])}
+            assert by_tool.keys() == {"first", "second"}
+            identity = by_tool["first"]["analysis"]
+            assert identity != by_tool["second"]["analysis"]
+            with pytest.raises(ValueError):
+                egress.reply(checkout, [host], "once")
+            egress.reply(checkout, [host], "once", analysis=identity)
+        finally:
+            ready.wait()
+        assert first.result() == ([host], [])
+        assert second.result() == ([], [host])
+    assert [row["host"] for row in egress.pending(checkout)] == [host]
+    with pytest.raises(ValueError):
+        egress.reply(checkout, [host], "once", analysis=identity)
+    with egress.analysis(checkout):
+        assert egress.session(checkout) == egress.new_session()
+
+
+def test_only_one_analysis_receives_a_reply_given_between_runs(checkout):
+    egress.respond("once.example.org", checkout, "once")
+    egress.respond("kept.example.org", checkout, "always")
+    with egress.analysis(checkout):
+        assert "once.example.org" in egress.session(checkout)["allow"]
+        with egress.analysis(checkout):
+            assert "once.example.org" not in egress.session(checkout)["allow"]
+            assert "kept.example.org" in egress.load(checkout)["always"]
+
+def test_a_child_stage_shares_only_the_owning_analysis(shared):
+    with egress.analysis(PROJECT):
+        identity = egress.analysis_id(PROJECT)
+        _process(f"with egress.scope({PROJECT!r}, {identity!r}): egress.respond('child.example.org', {PROJECT!r}, 'once')",
+                 shared)
+        assert egress.session(PROJECT)["allow"] == ["child.example.org"]
+        assert egress.session(PROJECT + "-other") == egress.new_session()
+        with pytest.raises(ValueError):
+            with egress.scope(PROJECT, "fake"):
+                pytest.fail("an invalid identifier reached a shared file")
+    assert json.loads((shared / egress.SESSION_FILE).read_text(encoding="utf-8")) == {}
+
+def test_network_answer_deadline_leaves_the_host_pending_and_denies_no_future_run(monkeypatch):
+    monkeypatch.setattr(egress, "ANSWER_TIMEOUT", 0)
+    monkeypatch.setenv(egress.ANSWERS, "app")
+    host = "unanswered.example.org"
+    with egress.analysis(PROJECT):
+        asked, gaps = egress.preflight(PROJECT, (host,))
+        assert [request["host"] for request in asked] == [host]
+        assert gaps[0]["kind"] == "approval_required"
+        assert not egress.wait(PROJECT, [host])
+        assert egress.session(PROJECT) == egress.new_session()
+        egress.reply(PROJECT, [host], "once")
+        assert egress.wait(PROJECT, [host])
+
+
+def test_a_closed_app_cannot_keep_the_proxy_or_its_cleanup_waiting(monkeypatch):
+    import time
+
+    monkeypatch.setattr(egress, "ANSWER_TIMEOUT", 0)
+    waiting = container.Asked(None, "unused", PROJECT)
+    row = {"host": "fetch.example.org", "port": "443"}
+    waiting.rows[row["host"]] = row
+    waiting.deadline = time.monotonic()
+    assert not waiting.waiting()
+    assert waiting.settle() == ([row], False)
+    assert not egress.session(PROJECT)["deny"]

@@ -410,7 +410,7 @@ class App:
     def hosts(self, body: dict) -> dict:
         """The person's answer to a group of the host requests the state shows: `{"hosts": [...], "reply": "always"
         | "once" | "no" | "block"}` (`egress.reply`). Only this action answers: MCP and the command line only read."""
-        egress.reply(self._project(), body.get("hosts"), body.get("reply"))
+        egress.reply(self._project(), body.get("hosts"), body.get("reply"), analysis=body.get("analysis"))
         return self.state({})
 
     def dialogue(self, query: dict) -> dict:

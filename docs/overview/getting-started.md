@@ -110,7 +110,7 @@ the same server as a stdio command: `daodan mcp --project <folder>`.
    the switch and clones one commit without submodules.
 4. When a container step asks for a host that is not a package registry or a toolchain download host, the App holds
    the connection and asks you. `once` and `no` apply to this analysis. `always` and `block` are kept for the project
-   ([ADR](../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)).
+   ([ADR](../adr/2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)).
 5. Explore the graph and follow a flow to its source. Open the [project history](surfaces.md#read-a-projects-history)
    to see which steps ran for that revision. Check the [observed steps and gaps](../concepts/gaps.md#reading-a-trace-in-the-app-or-mcp)
    before concluding that a request completed.

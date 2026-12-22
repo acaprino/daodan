@@ -2363,9 +2363,9 @@
     "DR-D4"
    ],
    "corsa": "su-richiesta",
-   "stato": "da-fare",
+   "stato": "in-corso",
    "attende": null,
-   "nota": null,
+   "nota": "Ogni analisi ha richieste separate anche sullo stesso progetto. Le autorizzazioni temporanee sono isolate anche nei processi figli. Dieci minuti di attesa per gruppo di richieste, nessun accesso alla scadenza. Verificato un processo terminato per memoria nei test. Restano servizi per modulo e verifica delle altre fasi.",
    "criteri": [
     {
      "testo": "Un processo chiuso per memoria arriva alla persona come causa",
@@ -2374,8 +2374,8 @@
     },
     {
      "testo": "Due analisi insieme non si scambiano permessi di rete",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Prove su analisi annidate e sovrapposte nella stessa cartella, processi figli e risposte tardive. Nessuna condivisione temporanea."
     },
     {
      "testo": "I test nuovi sono verdi",
@@ -2383,8 +2383,23 @@
      "prova": null
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "benchmarks/minimum-product/w3.md",
+    "docs/adr/2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md",
+    "https://modal.com/apps/alfio-caprino/main/ap-Rp0Nc5PRAg1cOAPUy0cCM9",
+    "https://modal.com/apps/alfio-caprino/main/ap-JdN5mvUANQs0UN60e4bhmQ",
+    "https://modal.com/apps/alfio-caprino/main/ap-actHASJifOAw8xEYYJzWgp",
+    "https://modal.com/apps/alfio-caprino/main/ap-9oxNrGvX86kJAy81XVVac1"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 42,
+     "data": "2026-12-22",
+     "stato": "in-corso",
+     "riga": "Ogni analisi ha richieste separate anche sullo stesso progetto. Le autorizzazioni temporanee sono isolate anche nei processi figli. Dieci minuti di attesa per gruppo di richieste, nessun accesso alla scadenza. Verificato un processo terminato per memoria nei test. Restano servizi per modulo e verifica delle altre fasi."
+    }
+   ]
   },
   {
    "codice": "D07.3",
@@ -5838,6 +5853,17 @@
    "testa": "b4b8214976187f16a7371f7eb321878ef04a7ac6",
    "eseguite": [
     "D07.8"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 42,
+   "data": "2026-12-22",
+   "testa": "c67e4a23cca399ed664875b781efea1ba225232f",
+   "eseguite": [
+    "D10.3"
    ],
    "chiuse": [],
    "riparazione": false,
