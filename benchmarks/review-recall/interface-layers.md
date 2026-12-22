@@ -117,6 +117,11 @@ consequence. A finding that decides a rule and can be shown in a browser is show
 
 The figures are also given for each project. They are too few there to decide anything.
 
+**Added after the count, before the run it describes.** The reviewers of this trial are a lighter model than users
+often run, and they found few defects. A larger model therefore reads the fourteen defects once with each version of the
+job. It decides none of the rules. It tells whether the model explains the low count. In both runs a judge also marks
+the open checks (`gaps`) that name the known defect.
+
 ## Result
 
 Rules 1 and 2 hold.
