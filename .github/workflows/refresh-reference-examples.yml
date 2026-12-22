@@ -1,11 +1,11 @@
-name: Check the reference examples at their pinned commits
+name: Build the App with read-only example registers
 on:
   push:
     branches: [codex/reference-corpus-d82ba3c8]
 permissions:
   contents: read
 jobs:
-  citations:
+  generate:
     if: github.repository == 'acaprino/daodan'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -13,81 +13,36 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
-          python-version: '3.13'
-      - run: python -m pip install -q pytest tree-sitter-python==0.25.0 -r daodan/core/requirements.txt
-      - name: Read only the cited paths from each public project
-        env:
-          GIT_CONFIG_NOSYSTEM: '1'
-          GIT_CONFIG_GLOBAL: /dev/null
-          GIT_TERMINAL_PROMPT: '0'
-          GIT_LFS_SKIP_SMUDGE: '1'
+          node-version: 24
+      - run: cd viewer && npm ci
+      - run: cd viewer && npm run typecheck
+      - run: cd viewer && node --test test/project.test.ts
+      - run: cd viewer && npx --no sigrid-check app
+      - run: cd viewer && npx --no vite build --mode app
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: daodan-app
+          path: daodan/assets/app
+          if-no-files-found: error
+          retention-days: 7
+  save:
+    needs: generate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - run: mv daodan/assets/app "$RUNNER_TEMP/previous-app"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: daodan-app
+          path: daodan/assets/app
+      - name: Save only the App built for this working branch
         run: |
-          PYTHONPATH=tests/references python -u - <<'PY'
-          import json, tempfile, subprocess, re, concurrent.futures
-          from pathlib import Path
-          import reference, real_references as r, verify_corpus as v
-          def check(case):
-              folder, source, system, graph, commands, expected = v._case_files(case)
-              repo, rev = source['repo'], source['commit']
-              assert re.fullmatch(r"https://github.com/[\w.-]+/[\w.-]+/?",repo) and re.fullmatch(r"[a-f0-9]{40}",rev)
-              assert rev == system['commit']
-              with tempfile.TemporaryDirectory() as work:
-                  root = Path(work)
-                  def git(*args, data=None):
-                      return subprocess.run(['git','-c','core.hooksPath=/dev/null','-c','core.symlinks=false','-C',work,*args],input=data,check=True,capture_output=True,timeout=100).stdout
-                  git('init','-q')
-                  git('remote','add','origin',repo)
-                  git('config','remote.origin.promisor','true')
-                  git('config','remote.origin.partialclonefilter','blob:none')
-                  git('fetch','-q','--no-tags','--depth=1','--filter=blob:none','origin',rev)
-                  files, dirs = set(), set()
-                  for row in git('ls-tree','-r','-t','-z',rev).decode().split('\0'):
-                      if row:
-                          label, path = row.split('\t',1)
-                          if label.split()[1]=='blob': files.add(path)
-                          if label.split()[1]=='tree': dirs.add(path)
-                  # Sparse checkout of cited files only, plus the directories in the reference checks.
-                  places = [a[1] for a in v._collect_veracity_checks(system,graph,commands)[0]]
-                  places.extend(r._places(graph))
-                  places.extend(a['at'] for a in (r._secrets(case) or {}).get('secrets',[]))
-                  selected = set()
-                  for p in places:
-                      parsed = r.parse_place(p)
-                      if not parsed: continue
-                      path = parsed[0].rstrip('/')
-                      if path in files: selected.add(path)
-                      if path in dirs: (root/path).mkdir(exist_ok=True,parents=True)
-                  if selected:
-                      git('--literal-pathspecs','checkout','-q',rev,'--pathspec-from-file=-','--pathspec-file-nul',data='\0'.join(sorted(selected)).encode()+b'\0')
-                  class Source:
-                      def tree(self,repo,rev): return files, dirs, ''
-                      def raw_blob(self,repo,rev,path): return (root/path).read_text(encoding="utf-8",errors="replace")
-                      def blobs(self,repo,rev,paths): return {path:(self.raw_blob(repo,rev,path),None) for path in paths}
-                  groups = {
-                      'L3':v.check_l3_completeness(case,files,dirs),
-                      'L4':v.check_l4_veracity(case,Source()),
-                      'SYSTEM':reference.check(system,root)['problems'],
-                      'SHAPE':r.shape(case)+r.commands_shape(case)+r.secrets_shape(case),
-                      'GRAPH':r.cited(case,root), 'COMMAND':r.commands_cited(case,root), 'SECRET':r.secrets_cited(case,root)
-                  }
-                  print("CHECK",case,*[k+'='+str(len(vv)) for k,vv in groups.items()])
-                  for name, errors in groups.items():
-                      for e in errors[:5]:
-                          detail = str(e).split(' does not hold')[0].split(' has=')[0].split('does not contain')[0][:130]
-                          print("ISSUE",case,name,detail if name!='SECRET' else 'secret citation')
-                  return sum(map(len,groups.values()))
-          def safe(case):
-              try:
-                  return check(case)
-              except Exception as e:
-                  print('UNREAD',case,type(e).__name__,e.cmd[7] if isinstance(e,subprocess.CalledProcessError) else '')
-                  return 1
-          first = ["zustand","javapoet","saaskit-deno","flutter-wonderous","fluent-m3u8","notepad-next","bottom","qwik-city-movies","epic-stack","full-stack-fastapi","nx-examples","graphiql","chakra-ui","uptime-kuma","linkwarden","beekeeper-studio","actual","mantine","bruno","ionic-react-conference","yaak","sharex","eshop-support","jasontaylor-cleanarchitecture","winui-gallery","files-winui","ardalis-cleanarchitecture","asynqmon","bandwhich","geolibre","glances","gotify","halloy","harlequin","htop","jjui","kotlinconf","litestar-fullstack","locust","mealie","netbox","opengym","paperless-ngx","pdfsam","qbitwebui","quarkus-super-heroes","rn-template-obytes","wallabag","kuvasz","posting","mitmproxy","eshop","express","hono","spring-boot-admin","simplenote-electron","bluesky-social-app","bookstack","caprine","clap","got","ice-macos","jellyfin","lapce","localsend","mattermost-mobile","mremoteng","owncast","plausible","polar","rich","spotify-player","symfony-demo","tiny-rdm","vaultwarden","whisper-webui","yazi"]
-          cases = first + [c for c in r.cases() if c not in first]
-          with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:
-              count = sum(ex.map(safe,cases))
-          print('Checked', len(cases), 'projects with',count,'findings')
-          if count: raise SystemExit(1)
-          PY
+          test -f daodan/assets/app/index.html
+          git add -A -- daodan/assets/app
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Rebuild the bundled App for the example registers'
+          git push origin HEAD:refs/heads/codex/reference-corpus-d82ba3c8

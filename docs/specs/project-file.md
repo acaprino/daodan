@@ -855,7 +855,8 @@ analysis.
 Each [reference register](../adr/2026-12-22-keep-reference-registers-separate-from-execution.md) is a read-only
 `technical_records` object of kind `reference` with key `reference:<section>`. Its payload holds
 `section`, `items` and the object identity. Use `project_records.kept(db, kind="reference")` or
-`/api/app/project/records?kind=reference`. The ten sections are `technologies` by unit, `externals`,
+`/api/app/project/records?kind=reference`. In the App, open **Schede del file di progetto → Registri degli esempi**
+to search the entries by command, path or service. The ten sections are `technologies` by unit, `externals`,
 `entry_points` by kind, `config`, `areas`, `packages`, `commands`, `environment`, `logins` and command `gaps`.
 The flow attributes preserve typed entries and effects alongside the variant endpoints.
 The stated-command and execution-choice logs stay empty.

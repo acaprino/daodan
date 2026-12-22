@@ -13,7 +13,7 @@ import type { Detail } from './frame.tsx';
 import {
   analysisNameOf, answerLogRow, canReleaseName, commandLogRow, confirmable, fieldKey, fieldRow, FIELDS, fieldLabel, historyOf, isListField, KEEPS, objectRow, openConflicts,
   provenanceText,
-  RECORD_KINDS, recordDraft, recordedText, recordFacts, recordFields, recordMatches, recordName, recordPointer, revisionRow, sentValue, valueText,
+  RECORD_KINDS, recordDraft, recordedText, recordFacts, recordFields, recordMatches, recordName, recordPointer, referenceFacts, referenceSection, revisionRow, sentValue, valueText,
 } from './project.ts';
 import type { Conflict, Field, ProjectLogs, ProjectRecord, RecordKind } from './project.ts';
 import { recordedStep } from './plan.ts';
@@ -316,6 +316,20 @@ function RecordDetails({ record, editable, choices }: {
 }
 
 const PAGE = 20;
+
+// A register can contain thousands of source locations. Only draw the requested rows of an open section.
+function ReferenceRows({ section }: { section: ReturnType<typeof referenceSection> }) {
+  const [shown, setShown] = useState(PAGE);
+  const { label, rows } = section;
+  return rows.length ? <Column gap="md">
+    <List ordered label={label} items={rows.slice(0, shown).map((row, i) =>
+      <DescriptionList key={i} aria-label={`${label} ${i + 1}`} items={referenceFacts(row)} />)} />
+    {rows.length > shown && <Cluster>
+      <Button size="sm" variant="ghost" onClick={() => setShown(shown + PAGE)}>{`Mostra altre ${Math.min(PAGE, rows.length - shown)}`}</Button>
+    </Cluster>}
+  </Column> : muted('Nessuna voce registrata per questo progetto.');
+}
+
 // The records of the file at the head, of the kind chosen, read when they are shown: a search over their texts, one row per record,
 // opened in place, the first ones and then more on request. The choice of the kind and the search stay in place while they are read.
 function Records() {
@@ -327,9 +341,13 @@ function Records() {
   useEffect(() => { setShown(PAGE); }, [search, s.recordKind]);
   if (!project) return muted(s.projectError || recordedText(s.server?.project));
   const kind = RECORD_KINDS.find(item => item.value === s.recordKind) ?? RECORD_KINDS[0];
-  const found = records ? records.records.filter(record => recordMatches(record, search)) : [];
+  const reference = kind.value === 'reference';
+  const sections = reference && records ? records.records.map(record => referenceSection(record, search))
+    .filter(section => !search.trim() || section.rows.length) : [];
+  const found = records && !reference ? records.records.filter(record => recordMatches(record, search)) : [];
   return <Column gap="md">
-    <Text as="p" variant="muted">Ogni voce dice chi l’ha scritta. Confermare un campo tiene il suo valore e chi l’ha scritto; modificarlo lo scrive a tuo nome.</Text>
+    {muted(reference ? 'Registri in sola lettura. I comandi dichiarati e le proposte non autorizzano alcuna esecuzione.'
+      : 'Ogni voce dice chi l’ha scritta. Confermare un campo tiene il suo valore e chi l’ha scritto. Modificarlo lo scrive a tuo nome.')}
     <FormField label="Che cosa">
       <Select size="sm" value={kind.value} options={[...RECORD_KINDS]} onValueChange={value => model.pickRecordKind(value as RecordKind)} />
     </FormField>
@@ -337,6 +355,12 @@ function Records() {
     {s.recordsError && <Note tone="warning" announce={false} title="Il file non si rilegge"
       actions={<Button size="sm" variant="outline" onClick={() => { model.loadRecords(); }}>Rileggi</Button>}>{s.recordsError}</Note>}
     {!records ? (!s.recordsError && muted('Leggo il file…'))
+      : reference && !records.records.length ? muted('Questo file non contiene i registri degli esempi.')
+      : reference && sections.length ? <List label={kind.label} items={sections.map(section =>
+        <Fold key={section.key} label={section.label} summary={section.rows.length === section.total
+          ? plural(section.total, 'voce', 'voci') : `${section.rows.length} di ${section.total}`}>
+          <ReferenceRows key={search} section={section} />
+        </Fold>)} />
       : !records.records.length ? muted(`Il file non ha ${kind.label.toLowerCase()}. Le scrive un assistente con gli strumenti di Daodan. Entrano nel file alla prossima analisi dall’App o alla pubblicazione da MCP o da riga di comando.`)
       : !found.length ? muted(`Nessuna voce contiene «${search.trim()}».`)
       : <>
