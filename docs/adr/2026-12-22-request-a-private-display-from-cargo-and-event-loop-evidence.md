@@ -22,7 +22,10 @@ override this hint.
 
 Reuse the isolated desktop launch and window probe. The Cargo desktop
 runtime supplies the X11, keyboard and software rendering libraries
-that can be opened dynamically. Only a visible window establishes
+that can be opened dynamically. Include the libraries that winit loads
+when creating its X11 connection, including Xcursor and XInput2.
+The linker cannot list these as required imports of the binary.
+Only a visible window establishes
 that the application opened. Interaction and test results remain separate.
 
 ## Alternatives considered

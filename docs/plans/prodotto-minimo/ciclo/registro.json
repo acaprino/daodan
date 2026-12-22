@@ -2755,7 +2755,9 @@
     "benchmarks/minimum-product/pilot.md",
     "benchmarks/minimum-product/results/pilot-repeat.jsonl",
     "docs/adr/2026-12-22-request-a-private-display-from-cargo-and-event-loop-evidence.md",
-    "https://modal.com/apps/alfio-caprino/main/ap-VxYPwKn3lVp5RR4PJcFydq"
+    "https://modal.com/apps/alfio-caprino/main/ap-VxYPwKn3lVp5RR4PJcFydq",
+    "https://modal.com/apps/alfio-caprino/main/ap-MlZJPKAydEJvjes4c0XcE0",
+    "https://modal.com/apps/alfio-caprino/main/ap-rmNt4n883IG6uVkgUFdf0H"
    ],
    "madre": null,
    "storia": [
@@ -2764,6 +2766,12 @@
      "data": "2026-12-22",
      "stato": "in-corso",
      "riga": "Prima ripetizione sui cinque progetti. Due obiettivi di test superati su 15 invece di uno. Sempre un avvio su sei, invariati quelli già riusciti. L’ingresso Rust e Cargo motivano lo schermo privato per due applicazioni e lo escludono per una dipendenza condizionale. In corso la verifica degli avvii e il confronto delle 20 chiamate."
+    },
+    {
+     "giro": 52,
+     "data": "2026-12-22",
+     "stato": "in-corso",
+     "riga": "Alacritty e Neovide selezionano il display privato ma entrambi si fermano sul caricamento di Xcursor. Completo le dipendenze dinamiche X11 documentate da winit per il solo desktop Cargo. 385 test verdi, 11 saltati, nuova misura necessaria."
     }
    ]
   },
@@ -6166,6 +6174,17 @@
    "eseguite": [
     "D11.1",
     "D07.7"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 52,
+   "data": "2026-12-22",
+   "testa": "3035be9ec31a1a867f4bde0cfbcef8c0bb8becd5",
+   "eseguite": [
+    "D07.4"
    ],
    "chiuse": [],
    "riparazione": false,

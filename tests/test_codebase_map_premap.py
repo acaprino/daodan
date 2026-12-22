@@ -855,6 +855,11 @@ def test_cargo_desktop_requires_a_runtime_dependency_and_the_binarys_own_event_l
     assert window["declared_in"] == "main.rs" and window["reaches"] == {
         "chain": ["main.rs"], "tech": "winit", "import": "screen::event_loop::EventLoop", "line": 1}
     assert app.stated(window, {}) is None
+    from daodan.core.preparation import display
+    desktop = {"root": ".", "family": "cargo", "surface": "desktop"}
+    prepare = " ".join(display.after_prepare([desktop]))
+    assert all(pkg in prepare for pkg in ("xvfb", "libx11-xcb1", "libxcursor1", "libxi6", "libegl1"))
+    assert not display.after_prepare([{**desktop, "surface": "web"}])
     sources["main.rs"] = "// entry\nuse screen::event_loop::EventLoopProxy;\nfn main() {}"
     [proxy] = [one for one in launches(dep)["starts"] if one.get("surface")]
     assert proxy["reaches"]["line"] == 2 and proxy["reaches"]["import"] == "screen::event_loop::EventLoopProxy"

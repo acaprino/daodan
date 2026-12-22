@@ -161,6 +161,16 @@ The [reader and runtime checks](https://modal.com/apps/alfio-caprino/main/ap-VxY
 passed 430 tests with 31 skips. Checked cases include renamed imports,
 other binaries, conditional dependencies and a malformed source.
 
+At 041fab95c the [two launches](https://modal.com/apps/alfio-caprino/main/ap-rmNt4n883IG6uVkgUFdf0H)
+both selected the private display. Both stopped loading `libXcursor.so.1`
+in winit's X11 backend, before a window appeared. Alacritty used
+241.7 VM seconds (210.2 in Kiri) and Neovide 590.0 (558.5 in Kiri).
+Both lockfiles pin [winit 0.30.13](https://static.crates.io/crates/winit/winit-0.30.13.crate).
+Its `XConnection::new` loads Xlib, Xcursor, Xlib-xcb and XInput2.
+Supply the missing Xcursor and XInput2 runtimes on the private Cargo
+desktop. [Preparation checks](https://modal.com/apps/alfio-caprino/main/ap-MlZJPKAydEJvjes4c0XcE0)
+passed 385 tests with 11 skips, including a Cargo web negative control.
+
 ## Node restore controls
 
 On [the same revision](https://modal.com/apps/alfio-caprino/main/ap-EcZ2GDptsTedJRuT1oBKLw),

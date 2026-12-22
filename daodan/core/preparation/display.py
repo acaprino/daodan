@@ -51,7 +51,7 @@ WINDOW = ("xauth", "python3-xlib", "dbus-daemon", "at-spi2-core", "python3-gi", 
 DESKTOP = {
     "python": ("python3-tk", "python-is-python3"),
     # Native window runtimes load X11, keyboard and software rendering libraries dynamically.
-    "cargo": ("libx11-xcb1", "libxkbcommon-x11-0", "libegl1", "libgl1", "libgl1-mesa-dri"),
+    "cargo": ("libx11-xcb1", "libxcursor1", "libxi6", "libxkbcommon-x11-0", "libegl1", "libgl1", "libgl1-mesa-dri"),
 }
 # Where a desktop start's shared objects are: the project, the Python environments its restores made (uv's and pip's in
 # `VENVS`, Poetry's under `HOME`), and the interpreters uv downloads (under `HOME`).
