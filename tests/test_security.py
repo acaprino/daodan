@@ -808,7 +808,7 @@ def test_check_runs_once_after_assembly_without_http_links(local, tmp_path, monk
     def unavailable(*args):
         raise ValueError("routes unavailable")
 
-    monkeypatch.setattr(pipeline.LinkCalls, "run", lambda ctx: {"languages": {}})
+    monkeypatch.setattr(pipeline.LinkCalls, "run", lambda ctx: {"available": True, "languages": {}})
     monkeypatch.setattr(pipeline.RunAndObserve, "run", observe)
     monkeypatch.setattr(flows, "cached_links", unavailable)
     monkeypatch.setattr(engine_pass, "indexed_dependencies",
@@ -909,7 +909,7 @@ def test_a_failed_security_write_leaves_the_graph_usable(tmp_path, monkeypatch):
     def fail(*args):
         raise OSError("no space left")
     monkeypatch.setattr(run_store, "_write_json_atomic", fail)
-    monkeypatch.setattr(pipeline.AssembleGraph, "run", lambda context: {"assembly": {"state": "ready"}})
+    monkeypatch.setattr(pipeline.AssembleGraph, "run", lambda context: {"assembly": {"state": "ready", "gaps": []}})
     result = pipeline.run(manifest, start="assemble_graph")
     assert result["assemble_graph"]["assembly"]["state"] == "ready"
     assert result["check_dependencies"] == {"state": "unavailable", "reason": "no space left"}

@@ -3589,19 +3589,19 @@
     "DR-D22"
    ],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "in-corso",
    "attende": null,
-   "nota": null,
+   "nota": "Daodan esegue il controllo delle dipendenze una sola volta se selezionato anche dopo un errore dei passi 5–8. Il passo 6 resta indipendente dal 5. Stop e interruzioni rispettati. Contratto v1 mantenuto e ADR unificato. Verifica Modal su 299 test, uno saltato, 3 xfail fuori da F16. Restano l’applicazione di DR-D22, la revisione delle approvazioni e il registro del riconoscitore.",
    "criteri": [
     {
      "testo": "I test di F16 passano senza xfail",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "F16 passa senza xfail con errore previsto e imprevisto. tests/test_analysis_contracts.py copre la sessione passo per passo, la modalità completa e due passi falliti in sequenza."
     },
     {
      "testo": "Un test di concorrenza mostra due analisi dello stesso progetto con sessioni di egress distinte",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "test_simultaneous_requests_for_the_same_project_and_host_are_independent in tests/test_codebase_map_egress.py supera il controllo concorrente, eseguito nuovamente con i contratti."
     },
     {
      "testo": "Gli ADR non si contraddicono",
@@ -3614,8 +3614,22 @@
      "prova": null
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "docs/adr/2026-12-22-run-independent-checks-within-the-selected-analysis-steps.md",
+    "tests/test_findings_pipeline.py",
+    "tests/test_analysis_contracts.py",
+    "tests/test_codebase_map_egress.py",
+    "https://modal.com/apps/alfio-caprino/main/ap-2WWBhfwan0qxeWh2SkVWSL"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 57,
+     "data": "2026-12-22",
+     "stato": "in-corso",
+     "riga": "Daodan esegue il controllo delle dipendenze una sola volta se selezionato anche dopo un errore dei passi 5–8. Il passo 6 resta indipendente dal 5. Stop e interruzioni rispettati. Contratto v1 mantenuto e ADR unificato. Verifica Modal su 299 test, uno saltato, 3 xfail fuori da F16. Restano l’applicazione di DR-D22, la revisione delle approvazioni e il registro del riconoscitore."
+    }
+   ]
   },
   {
    "codice": "D28.5",
@@ -5615,8 +5629,8 @@
     "D28.3",
     "D28.4"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Eliminare da docker_build la seconda implementazione HTTP e la gestione autonoma dei token dei registri. Conservare la validazione degli indirizzi e delegare la risoluzione del digest alla stessa container.pin del motore con l’istanza di Kiri disponibile. Un fallimento resta una lacuna senza ripiego sull’host. L’accesso del motore ai registri resta distinto dalla rete del codice del progetto. (Decisione tecnica su delega esplicita del proprietario, 22 dicembre 2026)"
   },
   {
    "sigla": "DR-D23",
@@ -6273,6 +6287,17 @@
    "testa": "0b7d2813c7eeb3ae6211bbdd6f7c8a3f2d2fa600",
    "eseguite": [
     "D07.4"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 57,
+   "data": "2026-12-22",
+   "testa": "b06e57b4d313a5dd44a00a5d29512d4e2413bee0",
+   "eseguite": [
+    "D28.4"
    ],
    "chiuse": [],
    "riparazione": false,

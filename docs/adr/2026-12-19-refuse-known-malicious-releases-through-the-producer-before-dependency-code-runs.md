@@ -89,7 +89,7 @@ on the local catalog.
 
 ## Related
 
-- [Run the analysis as nine steps with one owner per fact](2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)
+- [Run independent checks within the selected analysis steps](2026-12-22-run-independent-checks-within-the-selected-analysis-steps.md)
 - [Evolve the dependency check with each technology Daodan recognizes](2026-12-13-evolve-the-dependency-check-with-each-technology-daodan-recognizes.md)
 - [Check dependencies against one verified local edition](2026-12-13-check-dependencies-against-one-verified-local-edition.md)
 - [Install Node packages without their lifecycle scripts, then run the scripts in a phase of their own](2026-11-28-install-node-packages-without-lifecycle-scripts-then-rebuild.md)

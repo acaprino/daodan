@@ -13,7 +13,7 @@ is known, what the plan holds and how the App follows it. It states what the cod
 An analysis has many parts: listing files, reading code, recognizing technologies, finding modules and entry points,
 resolving calls, running tests, assembling a graph and checking dependencies. When two parts establish the same fact, their answers diverge
 and nobody knows which one holds. The contract gives each fact one owner and a fixed order
-([Run the analysis as nine steps with one owner per fact](../adr/2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)).
+([Run independent checks within the selected analysis steps](../adr/2026-12-22-run-independent-checks-within-the-selected-analysis-steps.md)).
 
 ## Principles
 
@@ -104,7 +104,8 @@ is generated from the code's declarations (`daodan/core/pipeline_tree.py`).
 - Every input of a step other than the snapshot is the output of a step before it.
 - `link_calls` is the first step that needs the files read: a store that holds only its inventory stops it.
 - `find_entry_points` uses current edges for desktop handlers. Routes need no edges. When `link_calls` fails,
-  `find_entry_points` still runs if it is in the slice, and the run then stops.
+  `find_entry_points` and `check_dependencies` still run if selected. A blocking failure in
+  steps 6–8 also preserves the selected dependency check. An interruption stops all work.
 
 ### Failure
 
@@ -113,7 +114,7 @@ is generated from the code's declarations (`daodan/core/pipeline_tree.py`).
 | `list_files`, `read_code` | Yes | A snapshot that cannot be read stops the run at the first step that opens it, and the plan shows `list_files` `failed`. A store that holds only its inventory shows `read_code` `pending` and stops the run at `link_calls` |
 | `recognize_stack` | No | The run goes on; every source of steps 4 and 6 runs |
 | `find_modules` | Yes | The run stops |
-| `link_calls` | Yes | `find_entry_points` runs if selected, then the run stops |
+| `link_calls` | Yes | Run the selected entry point and dependency checks. Skip observation and assembly. Propagate unexpected errors after the checks. |
 | `find_entry_points` | No | The run goes on without routes |
 | `run_and_observe` | No | The run goes on; the graph is the static one |
 | `assemble_graph` | No | Record the assembly failure and run step 9 if selected. Propagate unexpected assembly errors after the check. |

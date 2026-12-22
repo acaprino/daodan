@@ -130,7 +130,7 @@ class Session:
                 self._context.results[step.NAME] = report
             if response["state"] == "failed" and (
                     step.WITHOUT is None or self._context is None or self._context.stopped):
-                self._steps = [s for s in self._steps if s.NAME == step.AFTER_FAILURE]
+                self._steps = [s for s in self._steps if s.NAME in step.AFTER_FAILURE]
             self._inputs.update(deepcopy(response["outputs"]))
             return response
         finally:

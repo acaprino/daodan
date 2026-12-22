@@ -42,4 +42,4 @@ None recorded.
 ## Related
 
 - [Size project containers like a CI runner: four CPUs, memory from what is free](2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md)
-- [Run the analysis as nine steps with one owner per fact](2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)
+- [Run independent checks within the selected analysis steps](2026-12-22-run-independent-checks-within-the-selected-analysis-steps.md)

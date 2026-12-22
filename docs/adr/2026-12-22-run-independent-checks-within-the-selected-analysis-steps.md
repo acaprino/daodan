@@ -1,7 +1,7 @@
-# Run the analysis as nine steps with one owner per fact
+# Run independent checks within the selected analysis steps
 
 - **Status:** Accepted
-- **Date:** 2026-12-13
+- **Date:** 2026-12-22
 
 ## Context
 
@@ -34,11 +34,16 @@ workspace. Advisories can also change while all project inputs remain identical.
   as the remedy and continues.
   One orchestrator, `pipeline.run`, runs the steps in order. It skips steps 3, 4 and 6 when their
   records are fresh (`pipeline._fresh`, `step.skipped`); steps 5 and 7 skip per analyzer.
-  After a failure only the step the failed one names in `AFTER_FAILURE` still runs, when selected
-  (`pipeline._continue_after_failure`): `find_entry_points` after `link_calls`
-  ([Link calls before finding entry points](2026-12-15-link-calls-before-finding-entry-points.md)), and the
-  independent final check after `assemble_graph`. The runner reports the original failure and propagates an
-  unexpected assembly exception after the check. An explicit stop at assembly or an interruption ends the run there.
+  After a blocking failure, the runner keeps the independent services listed in
+  `AFTER_FAILURE` in their original order within the selected steps. In the v1 catalog,
+  `after_failure` names the first successor and `continuations` lists them all.
+  Both the batch runner and the stepwise session use the same policy.
+- Link calls before finding entry points so that a desktop handler can use the current index.
+  A route reader needs no edge. If step 5 fails, continue with step 6 and step 9 when selected.
+  After a blocking failure at step 6, 7 or 8, run step 9 when selected.
+  A failed prerequisite never enables a new command. The original error remains visible,
+  including an unexpected exception propagated after those checks. An interruption
+  stops the run immediately. A slice ending before the check never starts it.
 - Nothing left undone is silent. Every `warning` or `error` event carries a `cause` and a `remedy`: `events.Bus.emit`
   raises without them. Everything a step could not do is a gap with its cause, and its remedy where the code knows
   one.
@@ -85,6 +90,8 @@ workspace. Advisories can also change while all project inputs remain identical.
 - Run the check inside module discovery. The Python indexer may still add installed distributions.
 - Run the check inside HTTP linking or the optional observer. Either can leave a complete inventory unchecked.
 - Wait for a complete inventory before reporting. A failed restore would hide the packages already known.
+- Find entry points before the index. This prevents the binder from using the current edges.
+- Stop every step on an unavailable graph. The last security record could then describe another pass.
 - Keep the six steps: rejected; `scan` mixed the build model with entry points, and the stack came after the step
   that needed it.
 - Make `list_files` and `read_code` steps of the orchestrator: not done; their callers keep `snapshot.read_project`,
@@ -119,6 +126,8 @@ workspace. Advisories can also change while all project inputs remain identical.
 
 ## Evidence
 
+- [Failure handling in both execution modes](../../tests/test_analysis_contracts.py)
+  and [the security check after a failed index](../../tests/test_findings_pipeline.py)
 - [Step 09 · `check_dependencies`](../architecture/steps/09-check-dependencies.md) and
   [security integration tests](../../tests/test_security.py)
 
@@ -137,7 +146,6 @@ workspace. Advisories can also change while all project inputs remain identical.
 
 - [Check dependencies against one verified local edition](2026-12-13-check-dependencies-against-one-verified-local-edition.md)
 - [Refuse known malicious releases through the producer, before dependency code runs](2026-12-19-refuse-known-malicious-releases-through-the-producer-before-dependency-code-runs.md)
-- [Link calls before finding entry points](2026-12-15-link-calls-before-finding-entry-points.md)
 - [Compute the plan on each call and share it across the App, MCP and the CLI](2026-11-25-compute-the-plan-on-each-call-and-share-it-across-surfaces.md)
 - [Recognize the stack from the inventory with Daodan's internal package](2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md)
 - [Collect dependencies during module discovery and indexing](2026-12-13-collect-dependencies-during-module-discovery-and-indexing.md)

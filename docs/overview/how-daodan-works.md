@@ -24,7 +24,7 @@ For a closer look at the analysis, use the diagram below or [follow the shop fil
 
 ## The nine steps in detail
 
-The [nine steps](../adr/2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md) describe a full pass.
+The [nine steps](../adr/2026-12-22-run-independent-checks-within-the-selected-analysis-steps.md) describe a full pass.
 Discovery can check dependencies before the full pass, and a later pass can reuse fresh results.
 Each step answers one question and writes its answer where later steps read it, instead of finding the same facts
 again. Between steps 3 and 4 a plan picks the adapters that steps 4–7 run for this project.
@@ -423,7 +423,7 @@ In `shop/`:
 
 The snapshot, modules, routes, compiler edges and any observed edges are on disk. One last pass on the host joins
 module and HTTP edges, records every blind spot and marks the graph ready. The step keeps no record of its own
-([ADR](../adr/2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)).
+([ADR](../adr/2026-12-22-run-independent-checks-within-the-selected-analysis-steps.md)).
 
 - **Input:** the snapshot, `modules.json`, `entry-points.json`, `engine-edges.sqlite` and step 7's results.
 - **Where:** host only.

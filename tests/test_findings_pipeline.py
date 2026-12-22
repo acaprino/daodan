@@ -46,9 +46,6 @@ def test_observed_rows_of_an_earlier_run_are_not_presented_as_this_run(tmp_path,
     assert reason in historical["detail"]
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "When `link_calls` fails, `check_dependencies` (step 9) does not start, although step 9 runs whenever selected, "
-    "independent of the graph's completeness (F16, R3-33)"))
 @pytest.mark.parametrize("failure", [OSError("No space left on device"),
                                      pipeline.StepFailed("the analyzers' pass could not start", "analyze again")],
                          ids=["unforeseen-error", "step-failed"])
@@ -75,4 +72,7 @@ def test_check_dependencies_runs_when_link_calls_fails(tmp_path, monkeypatch, fa
     steps = [(e["step"], e["kind"]) for e in seen if e["kind"].startswith("step.")]
     if ("link_calls", "step.failed") not in steps:
         pytest.fail(f"setup: link_calls did not fail: {steps} {raised}")
-    assert any(step == "check_dependencies" for step, _ in steps), {"steps": steps, "raised": raised}
+    assert steps.count(("check_dependencies", "step.started")) == 1, {"steps": steps, "raised": raised}
+    assert steps[-1] == ("check_dependencies", "step.finished")
+    assert not any(step in ("run_and_observe", "assemble_graph") for step, _ in steps)
+    assert bool(raised) == isinstance(failure, OSError)

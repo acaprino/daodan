@@ -58,7 +58,7 @@ file on disk. A matching advisory establishes neither execution nor exploitation
   runner returns or raises the assembly error. An interruption or explicit stop at step 8 ends the pass there.
 - [Catalog operations](../services/security.md) explains the preventive npm check, coverage by ecosystem,
   updating the catalog and watching a saved snapshot. A watcher can detect a new advisory without rerunning Kiri.
-- [Pipeline decision](../../adr/2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md) and
+- [Pipeline decision](../../adr/2026-12-22-run-independent-checks-within-the-selected-analysis-steps.md) and
   [tests](../../../tests/test_security.py).
 
 ---

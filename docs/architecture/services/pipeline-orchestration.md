@@ -28,7 +28,7 @@ command line show.
 
 The step contract, the order, the failure table, the freshness rules, the event fields and the keys of the plan are
 normative in the [pipeline contract](../../specs/pipeline-contract.md)
-([ADR](../../adr/2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)); this page describes how
+([ADR](../../adr/2026-12-22-run-independent-checks-within-the-selected-analysis-steps.md)); this page describes how
 the code meets it.
 
 - **Reads:** the snapshot `manifest.sqlite` that `list_files` and `read_code` wrote before the pipeline
@@ -87,9 +87,10 @@ A missing, stale or corrupt record causes `step.failed` with the remedy to
 requested bounds. Step 8 can assemble a graph that never used a pre-map. If an existing graph depends on
 a missing or invalid record, assembly reports the gap and preserves the graph. Step 9 reports `unavailable`.
 
-`link_calls` and `assemble_graph` each have one independent successor: when `link_calls` fails, `_run_steps` runs a
-selected `find_entry_points` once before stopping or re-raising; when `assemble_graph` fails, `_run_steps` runs a
-selected `check_dependencies` once and preserves the assembly failure. Cancellation skips both finalizations.
+After a blocking failure at steps 5–8, `_run_steps` keeps `check_dependencies` when selected.
+After a failure of `link_calls` it also keeps a selected `find_entry_points` before that check.
+Each independent service runs at most once. The stepwise session uses the same ordered
+`AFTER_FAILURE` list. Cancellation ends the run without starting any further checks.
 
 Snapshot writes, refreshes and `mcp_service` pass `discovery_only=True`. This selects steps 3, 4, 6 and 9.
 The detached pass (`resolve_edges --pass`) runs every step. Both finish with the same

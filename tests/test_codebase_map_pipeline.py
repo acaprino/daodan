@@ -216,7 +216,7 @@ def test_a_run_can_start_and_stop_at_a_step_and_a_failed_step_stops_the_rest(tmp
     with mock.patch.object(pipeline.LinkCalls, "run", side_effect=pipeline.StepFailed("no store", "write it")), \
             mock.patch.object(pipeline.FindEntryPoints, "fresh", return_value=None), \
             mock.patch.object(pipeline.FindEntryPoints, "run", return_value={"gaps": 0}):
-        result = pipeline.run(manifest, listeners=[seen.append], start="link_calls")
+        result = pipeline.run(manifest, listeners=[seen.append], start="link_calls", stop="find_entry_points")
     assert result == {"link_calls": {"failed": "no store", "remedy": "write it"}, "find_entry_points": {"gaps": 0}}
     failed = [e for e in seen if e["kind"] == "step.failed"]
     assert failed[-1]["step"] == "link_calls" and failed[-1]["data"]["remedy"] == "write it"
@@ -619,7 +619,7 @@ def test_a_stage_whose_program_does_not_start_or_reports_no_report_fails_alone(t
 def test_an_error_a_step_the_others_need_does_not_foresee_is_said_before_it_leaves(tmp_path):
     """A step the pipeline cannot do without (`WITHOUT` is None) that raises anything else than `StepFailed` still
     says `step.failed` with the cause, and the error reaches the caller as before; `find_entry_points`, which needs
-    no edge, runs first."""
+    no edge, and the dependency check run first."""
     manifest = _scanned_snapshot(tmp_path)
     seen = []
     with mock.patch.object(pipeline.LinkCalls, "run", side_effect=RuntimeError("the index is gone")), \
@@ -629,7 +629,7 @@ def test_an_error_a_step_the_others_need_does_not_foresee_is_said_before_it_leav
         pipeline.run(manifest, listeners=[seen.append], start="link_calls")
     failed = [e for e in seen if e["kind"] == "step.failed"]
     assert failed[-1]["step"] == "link_calls" and failed[-1]["data"]["cause"] == "RuntimeError: the index is gone"
-    assert (seen[-1]["kind"], seen[-1]["step"]) == ("step.finished", "find_entry_points")
+    assert [e["step"] for e in seen if e["kind"] == "step.finished"] == ["find_entry_points", "check_dependencies"]
 
 
 def test_the_pipeline_declares_its_steps_in_one_place():

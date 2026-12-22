@@ -53,7 +53,7 @@ follows the same split: the Node preparation reads the lock and passes exact rel
 
 ## Related
 
-- [Run the analysis as nine steps with one owner per fact](2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)
+- [Run independent checks within the selected analysis steps](2026-12-22-run-independent-checks-within-the-selected-analysis-steps.md)
 - [Collect dependencies during module discovery and indexing](2026-12-13-collect-dependencies-during-module-discovery-and-indexing.md)
 - [Check dependencies against one verified local edition](2026-12-13-check-dependencies-against-one-verified-local-edition.md)
 - [Separate component identity from advisory coverage](2026-12-13-separate-component-identity-from-advisory-coverage.md)

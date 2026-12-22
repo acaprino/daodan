@@ -167,8 +167,8 @@ may run the pre-map sources or replace `premap.json`, including during a partial
   cache entry triggers a new run. Only the session assigns references to the validated outputs.
 - `EXECUTES` declares whether project code can run in Daodan's container. `DISCOVERY` selects the reduced
   plan, including both snapshot services. `TASKS` lists optional delegated tasks by name. `WITHOUT` gives
-  a remedy for a recoverable failure. `AFTER_FAILURE` identifies an
-  independent successor for a blocking failure. See the [failure rules](../specs/pipeline-contract.md).
+  a remedy for a recoverable failure. `AFTER_FAILURE` lists the independent successors
+  in pipeline order for a blocking failure. See the [failure rules](../specs/pipeline-contract.md).
 - To replace one implementation, derive from the current service and pass a scoped registry. Keep the same
   data and policy. The registry rejects conflicting producers, missing predecessors and incompatible swaps.
 

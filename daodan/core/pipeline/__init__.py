@@ -281,6 +281,7 @@ class FindModules(Step[Context]):
 
 
 class FindEntryPoints(Step[Context]):
+    AFTER_FAILURE = ("check_dependencies",)
     NAME, INPUTS = "find_entry_points", ("inventory", "stack", "premap", "snapshot", "edges")
     OPTIONAL = ("stack", "snapshot", "edges")
     PRODUCTS = {"entry_points": Product({"gaps": COUNT}, lambda r: {"gaps": r["gaps"]})}
@@ -393,7 +394,7 @@ class LinkCalls(Step[Context]):
     NAME, INPUTS = "link_calls", ("snapshot", "premap")
     PRODUCTS = {"edges": Product({"languages": COUNT, "available": FLAG},
                                  lambda r: {"languages": len(r["languages"]), "available": r["available"]})}
-    AFTER_FAILURE = "find_entry_points"
+    AFTER_FAILURE = ("find_entry_points", "check_dependencies")
     EXECUTES = "container"  # an analyzer that builds the project builds it there (`EngineSpec.needs_container`)
 
     @staticmethod
@@ -425,6 +426,7 @@ class LinkCalls(Step[Context]):
 
 
 class RunAndObserve(Step[Context]):
+    AFTER_FAILURE = ("check_dependencies",)
     TASKS = ("commands",)
     NAME, EXECUTES = "run_and_observe", "container"  # the project's tests and its app
     INPUTS = ("snapshot", "premap", "technologies", "modules", "entry_points", "edges")
@@ -481,7 +483,7 @@ class AssembleGraph(Step[Context]):
     OPTIONAL = ("entry_points", "edges", "observed")
     PRODUCTS = {"graph": Product({"verdict": {"enum": ["ready", "partial", "failed"]}, "gaps": COUNT},
                                  lambda r: {"verdict": r["assembly"]["state"], "gaps": len(r["assembly"]["gaps"])})}
-    AFTER_FAILURE = "check_dependencies"
+    AFTER_FAILURE = ("check_dependencies",)
     WITHOUT, EXECUTES = None, "no"
 
     @staticmethod
@@ -891,8 +893,8 @@ def _run_steps(context: Context, chosen: tuple) -> None:
 
 
 def _continue_after_failure(step, context, chosen):
-    # Only the independent service selected by this run can survive a fatal step.
-    following = tuple(other for other in chosen if other.NAME == step.AFTER_FAILURE)
+    # Keep the user's bounds. A continuation can itself fail before the final check.
+    following = tuple(other for other in chosen if other.NAME in step.AFTER_FAILURE)
     if following:
         _run_steps(context, following)
 

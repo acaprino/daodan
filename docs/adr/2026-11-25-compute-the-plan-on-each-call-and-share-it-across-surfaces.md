@@ -48,6 +48,6 @@ exposed its own per-step keys, so each surface showed its own version of the sta
 
 ## Related
 
-- [Run the analysis as nine steps with one owner per fact](2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)
+- [Run independent checks within the selected analysis steps](2026-12-22-run-independent-checks-within-the-selected-analysis-steps.md)
 - [Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag](2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)
 - [Verify only selected suites before application starts](2026-12-21-verify-only-selected-suites-before-application-starts.md)
