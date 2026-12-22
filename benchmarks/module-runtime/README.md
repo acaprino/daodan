@@ -15,7 +15,7 @@ On that run the folder also measures the parameters of the containers the module
 | Python desktop apps | Do the system packages and the window probe make real Python desktop apps of three toolkits ready? |
 | System libraries | Does the scan of the shared objects after the restores install the system libraries a desktop start lacks? |
 | Command citations | Does version 6 of the `commands` task halve the commands discarded because the cited line does not hold `has`? |
-| Model-planned environment and start | Does the model's plan of each module's environment and start, corrected from Kiri's report, beat the base plan without the model? |
+| Model-planned environment and start | Which additional objectives can the model and Kiri reach together, and which previously verified outcomes are lost? |
 | Planner answers without a machine | Does every id planner v16 offers resolve or drop with a cause, and do the native commands stay when the answer has nothing to use? |
 | Environment files | Can the app connect to its database when the URL comes from Kiri's copy of `.env`? |
 | Readiness | Does a start become ready more often when any HTTP answer but 502, 503 and 504 counts? |
@@ -754,6 +754,33 @@ Finding fewer build, test or start commands without AI is expected. Investigate 
 if the model recovers it. A useful suggestion based on the README alone gives no reason to add a parser.
 Count each objective once per variant and repetition, only with the evidence below. A proposed command,
 its selection and its execution are distinct events.
+
+### D19.2 · Paired diagnostic with Janura
+
+Run the [base group](#d071--base-pilot-targets-before-execution) and the assisted group from the same
+Daodan checkout. Use the same five pins and one repetition for this diagnostic. The assisted group
+uses the Janura benchmark profile, one reader, both types of guidance and at most three corrections
+on the modules that failed. The benchmark flag selects the proposals for this run only. The product
+keeps its normal selection rules. This single pair cannot establish a median or qualify a rollout.
+
+```sh
+export KIRI_PILOT_REPEAT=1 KIRI_VERIFY=1 KIRI_AUTO_APPROVE=1 KIRI_EXPLORE=0 KIRI_READERS=1
+KIRI_CORPUS_ENDPOINT=janura-bench KIRI_CORPUS_LLM=1 KIRI_PLANNER=1 KIRI_SKILLS=both KIRI_CORRECT=3 \
+  uv run --no-project --with 'modal[api-proxy-support]' python -m modal run benchmarks/module-runtime/modal_corpus.py \
+  --only normcap,healthchecks,paperless-ngx,alacritty,lldap --parallel 3 --out runs/janura-1/kiri-corpus-0.json
+python -I -B benchmarks/module-runtime/pilot_evidence.py runs/d07-base/base-1/kiri-corpus-0.json
+python -I -B benchmarks/module-runtime/pilot_evidence.py --janura runs/janura-1/kiri-corpus-0.json
+```
+
+When corrections are attempted, `planner.rounds[0]` holds the first observations and `apps` the final ones.
+The other test observers run once. A correction without `apps` contributes only its recorded model usage.
+Keep a native fallback separate from any plan the model supplied.
+Count the first request batch once in `planner.usage` and add only later rounds' usage. Input characters
+include module selection, follow-up reads and retries. Missing metering stays unknown.
+The total `kiri_seconds` includes discovery and all executions in the VM, excluding waits for Janura.
+Keep the raw reports private. Review the projected records before sharing them.
+[Report and correction tests](https://modal.com/apps/alfio-caprino/main/ap-JsAg5tvATQMSXvguy75cnw)
+passed 49 cases on 22 December 2026.
 
 ## D07.1 · Base pilot targets before execution
 
