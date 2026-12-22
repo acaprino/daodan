@@ -3242,34 +3242,43 @@
     "DR-D17"
    ],
    "corsa": "no",
-   "stato": "in-corso",
+   "stato": "fatta",
    "attende": null,
-   "nota": "Confrontate le interfacce di OSV-Scanner offline con i dodici casi. Tre coppie hanno le stesse coordinate pubbliche e private. Restano da provare l’origine per modulo, i dodici verdetti e la parità tra le interfacce.",
+   "nota": "22 dicembre 2026. PR #164, #165 e #167. Un pacchetto che non viene dal registro pubblico resta nell’inventario come «Fonte non pubblica o non provata», con la sua origine, e non riceve avvisi pubblici. I dodici casi sono corretti, prima erano nove. La PR #167 corregge 18 casi trovati da una seconda revisione: la fonte è quella del file che sceglie il pacchetto o del suo lockfile. Con un mirror privato davanti al registro pubblico i pacchetti restano senza avvisi, perché niente prova che siano quelli pubblici.",
    "criteri": [
     {
      "testo": "Sullo stesso inventario e catalogo App, CLI e MCP restituiscono lo stesso esito, provato da un test",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "tests/test_security.py::test_the_app_the_cli_and_the_mcp_server_give_one_report_with_every_excluded_component confronta i tre rapporti sullo stesso inventario e catalogo."
     },
     {
      "testo": "Ogni componente escluso conserva la causa",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Lo stesso test controlla causa e sito di ogni componente escluso. tests/test_security_sources.py prova la fonte su 70 progetti sintetici, dai file al rapporto."
     },
     {
      "testo": "Un componente unsupported_ecosystem resta visibile",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Lo stesso test contiene un componente unsupported_ecosystem, che resta nell’inventario e nelle lacune."
     },
     {
      "testo": "Verify è verde",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Verify verde sulla PR #167, commit bc7e9869."
     }
    ],
    "prove": [
     "benchmarks/minimum-product/README.md#dr-d17--offline-comparison",
-    "docs/adr/2026-12-13-check-dependencies-against-one-verified-local-edition.md"
+    "docs/adr/2026-12-13-check-dependencies-against-one-verified-local-edition.md",
+    "https://github.com/acaprino/daodan/pull/164",
+    "https://github.com/acaprino/daodan/pull/165",
+    "https://github.com/acaprino/daodan/pull/167",
+    "daodan/core/premap/origins.py",
+    "daodan/security/inventory.py",
+    "tests/test_security.py",
+    "tests/test_security_sources.py",
+    "docs/architecture/services/security.md#packages-from-another-source",
+    "benchmarks/minimum-product/README.md#d091--recorded-component-versions"
    ],
    "madre": null,
    "storia": [
@@ -3278,6 +3287,12 @@
      "data": "2026-12-22",
      "stato": "in-corso",
      "riga": "Confrontate le interfacce di OSV-Scanner offline con i dodici casi. Tre coppie hanno le stesse coordinate pubbliche e private. Restano da provare l’origine per modulo, i dodici verdetti e la parità tra le interfacce."
+    },
+    {
+     "giro": 69,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "22 dicembre 2026. PR #164, #165 e #167. Un pacchetto che non viene dal registro pubblico resta nell’inventario come «Fonte non pubblica o non provata», con la sua origine, e non riceve avvisi pubblici. I dodici casi sono corretti, prima erano nove. La PR #167 corregge 18 casi trovati da una seconda revisione: la fonte è quella del file che sceglie il pacchetto o del suo lockfile. Con un mirror privato davanti al registro pubblico i pacchetti restano senza avvisi, perché niente prova che siano quelli pubblici."
     }
    ]
   },
@@ -3615,14 +3630,14 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "in-corso",
+   "stato": "fatta",
    "attende": null,
-   "nota": "22 dicembre 2026. PR #163. Quando la disposizione supera i 5 secondi, la mappa e l’App offrono «Mostra una parte del grafo»: al massimo 150 oggetti e 350 archi, i più vicini a quello scelto. Sui cinque grafi critici ELK dispone ogni parte in meno di 0,9 secondi. Manca la prova nel browser, che aspetta le pagine ricostruite su develop.",
+   "nota": "22 dicembre 2026. PR #163 e #167. Quando la disposizione supera i 5 secondi, la mappa e l’App offrono «Mostra una parte del grafo»: al massimo 150 oggetti e 350 archi, i più vicini a quello scelto. Provato in Chromium sulle pagine di develop: sui cinque grafi critici 55 parti su 55 sono disegnate entro 1,6 secondi, nello stesso documento e senza errori.",
    "criteri": [
     {
      "testo": "Sui casi critici di D13.1 si prosegue senza ricaricare",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/codebase-explorer/results/part-page.json: sui cinque grafi critici la prima parte e dieci passi da oggetto a oggetto, un solo documento caricato e nessun errore della pagina."
     },
     {
      "testo": "Espandendo un gruppo le prove conservano i riferimenti originari",
@@ -3637,7 +3652,7 @@
     {
      "testo": "Verify è verde",
      "stato": "provato",
-     "prova": "Verify verde sulla PR #163, commit fd341f29."
+     "prova": "Verify verde sulla PR #167, commit bc7e9869."
     }
    ],
    "prove": [
@@ -3645,7 +3660,9 @@
     "viewer/src/part.ts",
     "viewer/test/part.test.ts",
     "benchmarks/codebase-explorer/results/part.json",
-    "benchmarks/codebase-explorer/README.md"
+    "benchmarks/codebase-explorer/README.md",
+    "https://github.com/acaprino/daodan/pull/167",
+    "benchmarks/codebase-explorer/results/part-page.json"
    ],
    "madre": null,
    "storia": [
@@ -3654,6 +3671,12 @@
      "data": "2026-12-22",
      "stato": "in-corso",
      "riga": "22 dicembre 2026. PR #163. Quando la disposizione supera i 5 secondi, la mappa e l’App offrono «Mostra una parte del grafo»: al massimo 150 oggetti e 350 archi, i più vicini a quello scelto. Sui cinque grafi critici ELK dispone ogni parte in meno di 0,9 secondi. Manca la prova nel browser, che aspetta le pagine ricostruite su develop."
+    },
+    {
+     "giro": 69,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "22 dicembre 2026. PR #163 e #167. Quando la disposizione supera i 5 secondi, la mappa e l’App offrono «Mostra una parte del grafo»: al massimo 150 oggetti e 350 archi, i più vicini a quello scelto. Provato in Chromium sulle pagine di develop: sui cinque grafi critici 55 parti su 55 sono disegnate entro 1,6 secondi, nello stesso documento e senza errori."
     }
    ]
   },
@@ -6623,6 +6646,18 @@
    "eseguite": [
     "D07.4",
     "D19.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 69,
+   "data": "2026-12-22",
+   "testa": "7c1df4cbee625ca3d347389773447262149b07f6",
+   "eseguite": [
+    "D09.2",
+    "D13.2"
    ],
    "chiuse": [],
    "riparazione": false,

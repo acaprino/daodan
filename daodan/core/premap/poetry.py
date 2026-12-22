@@ -6,9 +6,9 @@ and `poetry show --format json --all --top-level` (those the project requires it
 lock and writes nothing in the project: `POETRY_VIRTUALENVS_CREATE=false` creates no environment (Poetry's own stands
 in; its installed packages are not read). `read` gives one `package_graphs` entry per folder (`ecosystem` `pypi`, the
 path its `poetry.lock`): the project's node (its `pyproject.toml` as `manifest`, its name and version as declared),
-a node per locked package, an edge from each to what it requires. `poetry show` does not say where a package comes
-from: the lock's `source` table does, for each package PyPI does not give (`package_origins`). A lock that is a link is
-not read on the host: a `model_partial` gap. A command that fails is a `model_failed` gap.
+a node per locked package, an edge from each to what it requires. A command that fails is a `model_failed` gap.
+`poetry show` does not say where a package comes from: the lock's `source` table does, for each package PyPI does not
+give. `origins` reads it for `python_build`, which states it without a container.
 """
 from __future__ import annotations
 
@@ -19,12 +19,12 @@ import tomllib
 
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
-from daodan.core import confinement, preparation
+from daodan.core import preparation, python_manifests
 from daodan.core.build_units import normalize_pypi_name as canonicalize_name
-from daodan.core.premap.origins import PYPI, disk_text, registries, source, stated, whole
+from daodan.core.premap.origins import PYPI, source, whole
 
 NAME, VERSION, RANK = "poetry", preparation.POETRY_VERSION, "model"
-CACHE_KEYS = ("poetry-package-origins-v3",)
+CACHE_KEYS = ("poetry-package-origins-v4",)
 ENV = {"POETRY_VIRTUALENVS_CREATE": "false", "POETRY_NO_INTERACTION": "1", "NO_COLOR": "1"}
 SHOW = ["poetry", "show", "--format", "json", "--all"]
 WHY, TOP = "--why", "--top-level"  # the last word of each command: its answer's key
@@ -53,15 +53,18 @@ def _declared(context, manifest: str) -> tuple[str, str | None]:
     return posixpath.basename(posixpath.dirname(manifest)) or ".", None
 
 
-def _origins(text: str) -> list:
-    """The packages of a lock that a source other than PyPI gives: an index, a repository, an archive or a path."""
-    return whole("pypi", [(canonicalize_name(p["name"]), source(p["source"].get("url")))
-                          for p in tomllib.loads(text).get("package", ()) if p.get("source")], PYPI)
+def origins(text: str) -> list:
+    """The packages of a `poetry.lock` that a source other than PyPI gives: an index, a repository, an archive or a path."""
+    pairs, packages = [], tomllib.loads(text).get("package")
+    for package in map(python_manifests.table, packages if isinstance(packages, list) else ()):
+        if isinstance(package.get("name"), str):
+            pairs.append((canonicalize_name(package["name"]), source(python_manifests.table(package.get("source")).get("url"))))
+    return whole("pypi", pairs, PYPI)
 
 
 def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     answers = {(c["cwd"], c["argv"][-1]): r for c, r in zip(commands, results)}
-    graphs, gaps, units, statements = [], [], [], []
+    graphs, gaps = [], []
     for folder in sorted({c["cwd"] for c in commands}, key=lambda f: (f.count("/"), f)):
         failed = [f"poetry show {last}: {quoted(answers[(folder, last)]['stderr'])[-300:]}"
                   for last in (WHY, TOP) if answers[(folder, last)]["returncode"] != 0]
@@ -90,13 +93,4 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             node["dependencies"] = [{"to": to} for to in sorted({edge["to"] for edge in node["dependencies"]})]
         graphs.append({"ecosystem": "pypi", "path": posixpath.join(folder, "poetry.lock").removeprefix("./"),
                        "nodes": nodes})
-        try:
-            pairs = _origins(disk_text(context, graphs[-1]["path"]))
-            units.append({"root": folder, "kind": "python-project", **registries(pairs)})
-            statements += stated("pypi", folder, pairs)
-        except confinement.ConfinementError:
-            gaps.append({"kind": "model_partial", "path": graphs[-1]["path"], "cause": "poetry.lock is a link",
-                         "detail": "The packages that do not come from PyPI are not known.",
-                         "remedy": "Keep the lockfile itself in the project, not a link, and scan again."})
-    return {"facts": {key: rows for key, rows in (("package_graphs", graphs), ("units", units),
-                                              ("package_origins", statements)) if rows}, "gaps": gaps}
+    return {"facts": {"package_graphs": graphs} if graphs else {}, "gaps": gaps}

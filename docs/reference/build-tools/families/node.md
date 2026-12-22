@@ -43,7 +43,7 @@ source reads files and runs nothing of the project.
 
 **Fast scan.** The map opens with package declarations and scripts. Package units, npm links, Lerna membership,
 Nx workspace projects and Angular projects wait for their tools in the container. A `model_not_run` gap identifies
-each pending source. The `node_declarations` facet stores descriptions, local dependency paths and registry
+each pending source. The `node_declarations` facet stores descriptions, local dependency paths, the manager of the lockfile and registry
 origins by folder. When a model supplies the package, its unit receives the folder's metadata.
 
 **Workspace evidence.** The model asks each root's manager once. [Yarn](../yarn.md),

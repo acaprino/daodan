@@ -95,7 +95,7 @@ CACHE_KEYS = (
     "npm-registry-aliases-v3",
     "ci-prerequisites-v9",
     "workflow-triggers-v4",
-    "yarn-origins-v4",
+    "yarn-origins-v5",
     "cargo-renamed-crates-v1",
     "package-roles-v1",
     "package-tables-v1",
@@ -172,7 +172,8 @@ EACH = (f"cat > {VISITOR} <<'EOF'\n{REFERENCE}\nEOF\n"
         ' || { echo null; sed "s|^|$f: |" /tmp/daodan-yaml.err >&2; }; done')
 # Yarn's lockfile parser beside the Renovate on the path, the version Renovate 44.239.1 pins: each `yarn.lock` given, as
 # JSON per lock: the folder descriptors and, by package, the origins of Yarn Classic's resolved and Berry's resolution
-# URLs. null for a lock Yarn cannot read, and the others are still read.
+# URLs. null for a lock Yarn cannot read, and the others are still read. Berry (`berry`) writes the address of a package
+# only where it is not its registry's usual one: its other packages come from the registry of `.yarnrc.yml`.
 # Yarn's structUtils is not in the image. Compare the protocol in each parsed descriptor with the folder protocols.
 YARN_PARSERS = "3.1.0"
 YARN_SCRIPT = "/tmp/daodan-yarn-locks.cjs"
@@ -190,12 +191,12 @@ YARN_READ = ("const [dir, ...locks] = process.argv.slice(2); const fs = require(
              "  for (const [key, entry] of Object.entries(entries)) {\n"
              "    const said = entry?.resolved || (entry?.resolution && range(entry.resolution)) || '';\n"
              "    const value = new URLSearchParams(said.split('::')[1]).get('__archiveUrl') || said;\n"
-             "    const url = URL.canParse(value) ? new URL(value) :"
-             " {protocol: 'ssh:', host: value.match(/^[^@/]+@([^:/]+):/)?.[1]}; // Git's user@host:path\n"
+             "    const url = URL.canParse(value) ? new URL(value) : // Git's user@host:path, also after git+ssh://\n"
+             "      {protocol: 'ssh:', host: value.match(/^(?:[^@/]+:\\/\\/)?[^@/]+@([^:/]+):/)?.[1]};\n"
              "    const pair = [name(key), url.protocol + '//' + url.host];\n"
              "    if (url.host) origins.set(pair.join(' '), pair);\n"
              "  }\n"
-             "  out[lock] = {descriptors, origins: [...origins.values()]};\n"
+             "  out[lock] = {descriptors, origins: [...origins.values()], ...(entries.__metadata && {berry: true})};\n"
              "} catch { out[lock] = null; }\n"
              "process.stdout.write(JSON.stringify(out));")
 YARN_LOCKS = (f"cat > {YARN_SCRIPT} <<'EOF'\n{YARN_READ}\nEOF\n"
@@ -308,8 +309,9 @@ def _yarn_refused(result: dict, declared: dict | None = None) -> list[dict]:
             gaps.append({"kind": "model_failed", "path": lock, "detail": unread})
             continue
         if declared is not None:
-            pairs = whole("npm", [*((name, origin(url)) for name, url in answer["origins"]),
-                                  *((folded[:folded.index("@", 1)], LOCAL) for folded in answer["descriptors"])])
+            pairs = [*((name, origin(url)) for name, url in answer["origins"]),
+                     *((folded[:folded.index("@", 1)], LOCAL) for folded in answer["descriptors"])]
+            pairs = pairs if answer.get("berry") else whole("npm", pairs)
             if urls := registries(pairs):
                 declared.setdefault("node_declarations", []).append({"root": folder, **urls})
             for row in stated("npm", folder, pairs):

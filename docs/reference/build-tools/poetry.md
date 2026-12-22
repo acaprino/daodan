@@ -21,6 +21,7 @@ Poetry is a Python build tool and package manager (`pyproject.toml` with `[tool.
 | --- | --- | --- | --- |
 | 3 `recognize_stack` | Host | As the [family](families/python.md#recognition-step-3) | The `poetry` source is enabled |
 | 4 `find_modules` | Host | The family's readers read `[tool.poetry]`: `packages[].from`, `source`, `scripts`, the dependency tables | `source_roots`, `registries`, `starts`, `tests`; command nodes for `[tool.poetry.scripts]` |
+| 4 `find_modules` | Host | Reads from `poetry.lock` where each package comes from, and the `priority` of each `source` | `package_origins` |
 | 4 `find_modules` | Container | In each folder with a `poetry.lock`, Poetry prints its own resolution of the lock, creating no environment | One `package_graphs` entry (`pypi`) per folder |
 | 5 `link_calls` | Container | The wheel-only environment uses the lock's registry pins and markers, skipping Git, directory, file and URL sources. The rest follows the [family](families/python.md#the-index-step-5) | The environment `scip-python` reads |
 | 7 `run_and_observe` | Container | `poetry install` restores the folder; Poetry names the interpreter | Poetry's own virtual environment |
