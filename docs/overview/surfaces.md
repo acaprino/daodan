@@ -59,10 +59,10 @@ one of four answers: `once` and `no` last for the analysis, `always` and `block`
   link-local or cloud-metadata address is answered `no`. Nothing is kept after the analysis, a warning goes to stderr
   and each answer is recorded in the journal with the author `flag`. The project's code can then send data to any
   public host: the flag is for corpora and benchmarks, not for a repository that is not trusted
-  ([ADR](../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)).
+  ([ADR](../adr/2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)).
 
 Only the App takes a person's answer
-([ADR](../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)). The flag is not available
+([ADR](../adr/2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)). The flag is not available
 from the App, from MCP or through an environment variable.
 
 ## Desktop window

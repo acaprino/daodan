@@ -13,6 +13,9 @@ const npm: HostGroup = { tool: 'npm', project: '/p', requests: [request('npm.loc
 test('an answer is for every host of the group, each once, and says what was answered', () => {
   assert.deepEqual(hostsOf(gradle), ['repo.example.com']);
   assert.deepEqual(replyBody(npm, 'block'), { hosts: ['npm.local'], reply: 'block' });
+  const first = { ...npm, analysis: 'a'.repeat(32) };
+  assert.notEqual(groupKey(first), groupKey({ ...npm, analysis: 'b'.repeat(32) }));
+  assert.deepEqual(replyBody(first, 'once'), { hosts: ['npm.local'], reply: 'once', analysis: first.analysis });
   assert.deepEqual(REPLIES.map(item => item.reply).sort(), ['always', 'block', 'no', 'once']);
   assert.equal(repliedWords('always', ['a.example', 'b.example']), 'Host approvati per questo progetto: a.example, b.example.');
   assert.equal(repliedWords('once', ['a.example']), 'Host approvati per questa analisi: a.example.');

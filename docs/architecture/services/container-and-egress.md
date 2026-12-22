@@ -84,7 +84,7 @@ Symbols are in `container.py` unless another module is named.
 
 1. **Preflight** (`egress.preflight`, before any engine is acquired). Called by `container_runner` for steps 4 and 6,
    by each analyzer stage (`engine_pass`, `SandboxSession.preflight`) and by `dynamic` for step 7. A declared host
-   nobody decided gives `approval_required`; in the App the call waits for the answer instead.
+   nobody decided gives `approval_required`. In the App, wait up to ten minutes for an answer first.
 2. **Size and engine.** `_sized` sets the memory limit from the host's free memory (`granted`, `shape`: up to 4 CPUs
    and 16 GiB, never under the tool's least;
    [ADR](../../adr/2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md)). Less free memory than
@@ -152,7 +152,7 @@ Symbols are in `container.py` unless another module is named.
     No request for that destination enters the pending list.
 15. **Cleanup** (`finally`). Reads the proxy's refusals, removes what the registry names (`clean_run`), stops the
     engine unless the caller keeps it, and turns refusals into pending requests and gaps (`egress.collect`). In the
-    App, `Asked.settle` waits for answers the tool did not wait for. A late approval
+    App, `Asked.settle` uses what remains of the proxy’s ten-minute answer window. A late approval
     normally permits one more run. With `replay_execution=False` only a run that
     ended before entering `execute` can be repeated. Otherwise Daodan keeps the first
     output and reports `execution_not_repeated`.
@@ -174,11 +174,13 @@ image with a rootless BuildKit daemon and `buildctl`, both on the internal netwo
   ([ADR](../../adr/2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md)).
 - **Four answers** (`egress.REPLIES`). `always` and `block` hold for the project, in the table `network_answers` of
   its `.daodan` file, never in the analysed project. `once` and `no` hold for the analysis (`egress-session.json`):
-  `egress.analysis` empties the pending requests when it starts and the session answers when it ends.
+  `egress.analysis` scopes requests and answers to a random identifier and the project. Each child stage joins that
+  identifier. The App returns it with the answer. Concurrent runs cannot consume each other’s temporary permissions.
+  Unanswered hosts stay visible after the analysis. A temporary answer between runs goes to the next run.
 - **Only the App takes a person's answer** (`egress.reply`). MCP and the command line list the pending requests
   (`egress.groups`) and take no answer. `egress.answerable` is true in processes the App starts
   (`DAODAN_ANSWERS=app`) and in an analysis started with the flag below
-  ([ADR](../../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)).
+  ([ADR](../../adr/2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)).
 - **Every public host for one analysis** (`--dangerously-allow-all-hosts`, on `daodan snapshot write` and
   `daodan resolve_edges MANIFEST --pass`). The flag sets `allow_all_hosts` on `pipeline.run`, which enters
   `egress.analysis(project, allow_all_hosts=True)`; the detached pass and each analyzer stage receive the flag in
@@ -191,7 +193,7 @@ image with a rootless BuildKit daemon and `buildctl`, both on the internal netwo
   carries a `warning` event when the analysis starts and one when it ends, with the answers (`pipeline._flagged`). No
   App setting, MCP tool argument or environment variable sets it. `benchmarks/module-runtime/modal_corpus.py`, which
   calls Python and no command, enters the same `egress.analysis`
-  ([ADR](../../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)).
+  ([ADR](../../adr/2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)).
 - **Held connections** (`Asked`). Where a person answers, the proxy holds a `CONNECT` to an undecided host. A thread
   reads the proxy's log every `egress.POLL` seconds, makes the request pending, and copies the answer into the proxy's
   container with `cp`. Elsewhere the proxy refuses at once and the request stays pending.
@@ -299,14 +301,14 @@ Each case ends every container run in `container.Gap` with its cause and remedy,
 | Execution, a preparation that is not a restore as `65532` (with its `generate` and `steps`), `own`, `tools`, `clone-node` and services run as the image's default user | medium | `ROOT_PREPARE`, `OWN`, `SERVICE`, `run_once` | Pass `--user` on execution where the image allows | Yes ([ADR][perimeter]) |
 | Tools installed inside the container are pinned by version, not by SHA-256: the npm packages of the indexers and observers (`scip-typescript`, `scip-python` with `pyright`, `@vue/language-core`), and `conan`, `poetry` and `tox` from `uv pip`. The `vcpkg` repository is cloned at its default branch (its tool binary is hash-checked), and `passt` comes from Alpine's `apk` | medium | `indexers/typescript.py`, `python.py`, `components.py`; `preparation/cmake.py`, `python.py`, `tox.py`; `INSTALL_PASTA` | Install from a lockfile with integrity hashes; clone `vcpkg` at a commit | Yes ([ADR][perimeter]) |
 | The MCP tools `codebase_map_create_run` and `codebase_map_index` start container runs on request and accept `run_commands="preselected"`; nothing checks that a person was asked | medium | `mcp_server.py`, `mcp_service.py` | Ask for a confirmation in the App before a run an MCP caller starts | No |
-| With `--dangerously-allow-all-hosts` the project's code reaches every public host for that analysis: an install script, a build or a test can send out what the container holds | high | `egress.analysis`, `collect` | Run a repository that is not trusted without the flag | Yes ([ADR](../../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)) |
+| With `--dangerously-allow-all-hosts` the project's code reaches every public host for that analysis: an install script, a build or a test can send out what the container holds | high | `egress.analysis`, `collect` | Run a repository that is not trusted without the flag | Yes ([ADR](../../adr/2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)) |
 | Pending requests and session answers are plain files any process of the same user can write; `begin` does not clear session answers, so `once` and `no` outlive a killed analysis | medium | `egress.begin`, `end` | Clear the session rows in `begin` | Yes ([ADR][perimeter]) |
 | `project_file_of` accepts any `repositories/<a>/<b>/<c>/source` layout, and the author label is not a signature | medium | `egress.person`, `project_file_of` | Accept project files only under the App's work folder | No |
 | Model endpoints are outside the egress policy: `http` and local addresses are accepted | medium | `engines.py` (`validate_url(allow_http=True, allow_local=True)`) | Refuse plain `http` off loopback | Yes ([ADR][perimeter]) |
 | The BuildKit daemon runs with seccomp and AppArmor unconfined, `SETUID` and `SETGID`, without `no-new-privileges` | low | `BUILDKIT_FLAGS`, `BUILDKIT_ARGS` | None | Yes ([ADR][buildkit]) |
 | The pod, `own`, `clone-node` and services not marked `proxied` are created without the explicit proxy variables | low | `start_pod`, `start_services`, `own` | Pass empty proxy variables to every `create` | No |
 | Gradle, Maven, uv, Poetry, pip and dotnet restores execute build logic; only Node restores turn scripts off | low | `preparation.RESTORES` | None | Yes ([ADR][perimeter]) |
-| Time a connection waits for the person has no upper bound; the proxy's log is uncapped | low | `attached`, `start_proxy` | Cap the paused time; cap the log | Yes ([ADR][perimeter]) |
+| The proxy's log is uncapped | low | `attached`, `start_proxy` | Cap the log | Yes ([ADR][perimeter]) |
 | A killed Daodan leaves its containers and proxy until the next run's `sweep`; a started service has no time limit | low | `sweep`, `start_services` | Run `sweep` at App start | No |
 | An allowed host refused on 443 for a non-public address gives no gap; an unresolved host gives `502` with no log line; literal loopback archives are allowed | low | `egress.requests`; `egress_proxy` | Emit `host_denied` for those refusals | No |
 | Client headers other than hop-by-hop ones and `Host` are forwarded to an `apt` archive | low | `EgressProxy.fetch_archive` | Forward a fixed set of headers | Yes ([ADR][perimeter]) |

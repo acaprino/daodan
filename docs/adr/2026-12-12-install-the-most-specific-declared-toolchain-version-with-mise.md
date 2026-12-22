@@ -107,5 +107,5 @@ starts with it (`node@24`), and its aliases (`latest`, `lts`); it does not accep
 ## Related
 
 - [Collect dependencies during module discovery and indexing](2026-12-13-collect-dependencies-during-module-discovery-and-indexing.md)
-- [Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag](2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)
+- [Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag](2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md)
 - [Restore dependencies in the preparation and run from what it restored](2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)

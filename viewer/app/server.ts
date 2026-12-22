@@ -41,7 +41,7 @@ export type Mapped = {
 // not), whether that address is in the user's own network, and the files of the project that declare it.
 export type HostRequest = { host: string; port: number; address: string | null; network: boolean; declared_in: string[] };
 // The requests of one tool, answered together.
-export type HostGroup = { tool: string; project: string; requests: HostRequest[] };
+export type HostGroup = { tool: string; project: string; analysis?: string; requests: HostRequest[] };
 // A command the person or the assistant stated for a folder of the project (`commands.py`): what runs its tests, starts or builds
 // it, as its words, with its `author` and the instant it was stated, kept in the project file. `by` `user` is `confermato`,
 // `assistant` `proposto`, and so is one of another author than the person until the person confirms it; one the person confirmed

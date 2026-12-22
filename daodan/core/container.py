@@ -1807,6 +1807,7 @@ class Asked:
         self.engine, self.box, self.project = engine, box, project
         self.rows: dict[str, dict] = {}  # host -> its request, as the proxy asked it
         self.said: dict[str, str] = {}  # host -> "allow" or "deny", copied into the proxy
+        self.deadline: float | None = None  # shared by the live proxy and its final cleanup
         self.gone: set[str] = set()  # the hosts a client stopped waiting for
         self.lock, self.stop = threading.Lock(), threading.Event()
         # the context of the run: the tool its requests are asked under (`egress.asking`)
@@ -1832,6 +1833,8 @@ class Asked:
             if row not in fresh:
                 self.answer(row["host"], "deny")
         with self.lock:
+            if fresh and self.deadline is None:
+                self.deadline = time.monotonic() + egress.ANSWER_TIMEOUT
             self.rows.update((row["host"], row) for row in fresh)
             self.gone |= {row["host"] for row in egress.refused(log, egress.GONE)}
         if fresh:  # the requests, at once: the app shows them while the connection waits
@@ -1841,6 +1844,8 @@ class Asked:
             now = egress.decide(host, self.project, state, answers)
             if now != "ask":
                 self.answer(host, now)
+            elif self.deadline is not None and time.monotonic() >= self.deadline:
+                self.answer(host, "deny")  # this proxy only. Never write a decision for the person.
 
     def answer(self, host: str, now: str) -> None:
         """`now` ("allow" or "deny") for `host`, into the proxy's container: a tar with the one file, through `cp -`;
@@ -1858,6 +1863,8 @@ class Asked:
 
     def waiting(self) -> bool:
         with self.lock:
+            if self.deadline is not None and time.monotonic() >= self.deadline:
+                return False
             return any(host not in self.said and host not in self.gone for host in self.rows)
 
     def start(self) -> None:
@@ -1873,15 +1880,15 @@ class Asked:
             pass
 
     def settle(self) -> tuple[list[dict], bool]:
-        """Once the run ended: the answers it had not got, waited for (`egress.wait`, no time limit); then the hosts
+        """Once the run ended: use the rest of the answer budget (`egress.wait`), then report the hosts
         whose client did not get its answer (it gave up, or its run ended first) that the user refused, which the proxy
         never said it refused, and whether one of them was allowed."""
         left = [host for host in self.rows if host not in self.said]
-        egress.wait(self.project, left)
+        egress.wait(self.project, left, deadline=self.deadline)
         state, answers = egress.load(self.project), egress.session(self.project)
         unanswered = [host for host in self.rows if host in self.gone or host in left]
         final = {host: self.said.get(host) or egress.decide(host, self.project, state, answers) for host in unanswered}
-        return ([self.rows[host] for host in unanswered if final[host] == "deny"],
+        return ([self.rows[host] for host in unanswered if final[host] != "allow"],
                 any(now == "allow" for now in final.values()))
 
 

@@ -635,7 +635,10 @@ def _launch(spec: EngineSpec, wanted: list[str], manifest: Path) -> tuple[str | 
     if command is None:
         return "unavailable", f"{spec.module} is not available to {sys.executable}", spec.install, None
     from daodan.core import egress
-    if egress.PROJECT.get() in egress.ALLOWS_ALL:  # a stage of an analysis started with the flag answers as it does
+    project = egress.PROJECT.get()
+    if identity := egress.analysis_id(project):
+        command = [*command, "--egress-analysis", identity]
+    if egress.flagged(project):  # a stage of an analysis started with the flag answers as it does
         command = [*command, ALLOW_ALL_HOSTS]
     print(f"engine pass: {spec.name} for {', '.join(wanted)}", flush=True)
     from daodan.core import node_preparation

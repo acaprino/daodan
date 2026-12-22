@@ -1,7 +1,7 @@
-# Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag
+# Scope host decisions and waiting to one analysis
 
 - **Status:** Accepted
-- **Date:** 2026-12-12
+- **Date:** 2026-12-22
 
 ## Context
 
@@ -16,7 +16,18 @@ answered «allow once» for that analysis and recorded, without adding a host to
 callable (`on_request` of `egress.analysis`) answered in the person's place: no surface named it, no record said who
 had answered, and nothing bound what it could answer.
 
+Two concurrent analyses can run the same checkout and ask for the same host.
+The project path alone cannot identify which run the person answered.
+A detached analysis must also finish its cleanup when the App closes.
+
 ## Decision
+
+- Each analysis gets a random identifier. Use it together with the canonical project path for pending requests,
+  transient answers, automatic decisions, lookup budgets and the sites that declare hosts. The proxy thread inherits
+  the context. An analyzer process takes the identifier from its running pass. Only the App routes a person's reply
+  to a waiting group, under the shared file lock. A stale reply for a finished analysis cannot approve another.
+  Unanswered requests remain visible after completion. A temporary answer given between runs goes to the next
+  analysis that takes it. Persistent choices still apply to the project.
 
 - **Boundary:** no direct way out of a container that runs project code. Every phase (preparation, lifecycle scripts,
   execution, the CI service pod) is on the run's internal network (`container.internal_network`, `INTERNAL_NETWORK`,
@@ -29,12 +40,13 @@ had answered, and nothing bound what it could answer.
 - **Any other host**, declared by the project or assigned by Daodan to a tool included, asks.
 - **In the App** (`DAODAN_ANSWERS=app`, set by `app.main`; `egress.answerable`) the proxy holds the `CONNECT` before
   TLS (`DAODAN_ASK`, `container.Asked`), the request is pending at once, and the requests drawer
-  (`viewer/app/requests-drawer.tsx`) opens without taking focus. The connection waits with no time limit, and the wait
+  (`viewer/app/requests-drawer.tsx`) opens without taking focus. The proxy waits up to ten minutes from its first request. The wait
   does not count against the command's limit (`container.attached`). `always` and `once` let it pass, `no` and `block`
-  refuse it (`egress.REPLIES`, `egress.reply`, `/api/app/egress`). If the tool gave up on its own timeout, the run goes
-  again once after a yes (`Asked.settle`, `container.run_in_container`).
+  refuse it (`egress.REPLIES`, `egress.reply`, `/api/app/egress`). Cleanup uses the remaining time.
+  Expiry closes the route for this run without creating a user decision. When a tool gives up before approval,
+  only replayable phases can run again (`Asked.settle`, `container.run_in_container`).
 - **Declared hosts** are asked before the step starts (`egress.preflight`): in the App the step waits for the answers
-  (`egress.wait`).
+  (`egress.wait`). A preflight still unanswered after ten minutes leaves the step unstarted with `approval_required`.
 - **Where nobody answers** (MCP, the command line without the flag) the proxy refuses at once and the request stays
   (`approval_required`). MCP and the command line list pending requests (`egress.groups`, through
   `codebase_map_status` and `daodan egress`) and never answer: the model reads the analysed project, and an MCP client
@@ -71,7 +83,7 @@ had answered, and nothing bound what it could answer.
 - Refusing at once and re-running the step after a yes: kept only where nobody can answer (MCP, the command line
   without the flag), where the request waits for the App and a new analysis.
 - Execution without network: replaced; every phase runs behind the same proxy.
-- A time limit after which the run goes on without the answer: rejected; the run stops for the person.
+- Waiting indefinitely can strand a detached process. Continuing with implicit access would bypass the person.
 - Approving from MCP, by an answer or a tool argument: rejected, since an agent can approve its own request.
 - Keeping the in-process callable: rejected; a capability that answers for the person must be declared, bounded and
   recorded.
@@ -98,10 +110,9 @@ had answered, and nothing bound what it could answer.
   is for corpora and benchmarks of known projects, not for a repository that is not trusted. The container's other
   limits hold: the code still runs only in Daodan's container, behind the proxy, without the host's files or secrets
   beyond what the run is given.
-- Open gaps: the wait has no upper bound; image pulls leave outside the proxy; DNS isolation inside a run has no test
-  (no `--dns` is set). Pending requests and session answers are plain files of the user, and `egress.begin` clears
-  only the requests, so the answers of an analysis killed before its end, the flag's as a person's `once`, last until
-  the next analysis of the project ends. After a flagged analysis only the journal's event and a benchmark's own result
+- Image pulls occur outside the proxy. Pending requests and session answers are plain files outside the project.
+  An abrupt termination can leave an orphaned register. A new analysis gets a new identifier and never inherits
+  that register. After a flagged analysis only the journal's event and a benchmark's own result
   (`network_decisions`) keep the flag's answers; the App shows the journal's warning as any other event and has no
   view of its own for them.
 
