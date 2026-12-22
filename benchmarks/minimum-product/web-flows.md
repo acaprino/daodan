@@ -84,6 +84,17 @@ its response. Both returned 200. This independent measurement never fills in the
 missing journal status. The overlapping service events establish the race for the
 pair. They cannot say which of the identical writes won.
 
+## Repeat after the example refresh
+
+At `828857169`, after [the example refresh](https://github.com/acaprino/daodan/pull/178),
+both guided visits and their negative controls passed on the first attempt in fresh Kiri VMs.
+[Linkding](https://modal.com/apps/alfio-caprino/main/ap-ZNG1R7A7hbV2zbQiPqHM9S) returned 302 on
+both visits. Only the normal save left a bookmark. [Robot Shop](https://modal.com/apps/alfio-caprino/main/ap-w1nLycw7jX9xnfeX5VjFCz)
+stored two items worth €134 on the normal visit and one worth €67 after the overlapping clicks.
+The journal again left the first overlapping request unanswered. The two drivers took 62 and
+96 seconds. The [replay](test_flow_probe.py) requires a complete set of trials per Daodan revision
+and retains the original failed setup separately.
+
 ## Reproduction and resource use
 
 Run from the root with a Modal account. Each command starts one disposable VM with
@@ -99,7 +110,7 @@ modal run tests/modal_engine_pytest.py --command 'env W4_FLOW=robot-shop python 
 
 For just the cart control add `W4_CONTROL_ONLY=1` after `env`. Require two lookups before
 the first cart read. A failed setup cannot supply a successful control. The recorded
-driver times include checkout, preparation and execution. They total 265 seconds
+driver times include checkout, preparation and execution. The original runs total 265 seconds
 (59 + 122 + 84). The three initial setup and instrumentation diagnostics,
 VM startup, shutdown and separate test suites are outside that total. The runs
 did not return a monetary invoice.
