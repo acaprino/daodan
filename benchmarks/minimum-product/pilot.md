@@ -227,3 +227,32 @@ are 30 project destinations and no unsupported project target in
 the reviewed traces. Eleven sites have no confirmed project target
 in this panel. Four of those have no receipt at all. The separate
 graph comparison retains the static evidence for unexercised paths.
+
+## Five-project comparison at f1031d31b
+
+[Linux repeat](https://modal.com/apps/alfio-caprino/main/ap-GavfvXsE4UfU97x1XPPCfv) · [Five records](results/pilot-final.jsonl) · [Neovide control](https://modal.com/apps/alfio-caprino/main/ap-sEOMoW4d0d2aEVN3UVeFwZ)
+
+Same pinned commits and base-1 profile. The five VMs took 2,593.5 seconds,
+including 2,467.8 in Kiri. This is 301.4 VM seconds above the baseline
+and 153.3 below the first repeat. One run per project cannot establish a
+speed trend. No model was requested and no invoice was available.
+
+| Project | Suite objectives | Launch objectives |
+| --- | --- | --- |
+| NormCap | 10 or 5 failed, missing desktop portal. Pytest reported 398 passed, 3 failed and 13 skipped in 21.15 s. | 2 or 4 still opened a Qt window in 2 s with five elements and two controls. No successful interaction. Failed tests leave it unverified. |
+| Healthchecks | 1 or 2 absent from the plan. | 6–9 via Compose 4 still responded locally in 1 s. HTTP 400 proves a response and leaves page health unknown. |
+| Paperless | Backend 3 or 4 exited 1 in 332 s, 3,995 passed, 142 failed, 13 skipped, one error. Frontend 16 or 28 passed all 189 suites and 1,785 tests in 53.536 s. The pnpm alternative and e2e 17 or 29 stopped at a second install. | No backend 40, consumer 41 or worker observation. Frontend 21 stopped at the second pnpm install with EPERM changing ownership of the temporary lockfile. |
+| Alacritty | Workspace 2 passed 267 tests in 67 s. Separate terminal 4 and Linux features 5 and 6 absent. | **7 or 33 recovered**. The window probe saw the terminal in 11 s. No control or successful interaction was recorded. |
+| LLDAP | Workspace 3 with 4–11 exited 101 in 387 s, 170 passed and 5 failed. No separate server check 12–16 passed. | 17 or 18 still missing the subcommand. The alternative image failed at Dockerfile line 48. The administrative tools gave no server evidence. |
+
+**2/15 suite objectives and 2/6 ready launches** compared with 1/15 and
+1/6 at the baseline. Both successes of the first repeat remain. All
+29 unlabelled module/kind pairs stay outside the score. The unknown
+duration of an absent command remains unknown.
+
+Outside the denominator, Neovide opened a window in 11 s, with no
+readable controls. A failing Cargo test (101) kept the start unverified.
+The graphics development packages reported by pkg-config remain
+unavailable. The separate builder image has no declared port and
+was never launched. This run took 699.6 VM
+seconds including 675.0 in Kiri.

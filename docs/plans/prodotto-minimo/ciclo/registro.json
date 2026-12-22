@@ -2732,18 +2732,18 @@
    "criteri": [
     {
      "testo": "Il confronto con la base mostra avvii recuperati e nessuna suite o modulo pronto perso",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Confronto pilot-base.jsonl e pilot-final.jsonl. Rimangono Angular e la risposta di Healthchecks. Si aggiungono la suite del workspace e la finestra di Alacritty."
     },
     {
      "testo": "Ogni obiettivo di D07.1 ha esito o causa",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "pilot.md, tabella del confronto a f1031d31b con tutti i comandi obbligatori, esiti e lacune. Separati i 29 casi privi di etichetta."
     },
     {
      "testo": "I risultati sono committati",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/results/pilot-final.jsonl, cinque righe. Le prime dieci righe del confronto di chiamate sono nel commit 0b7d2813c."
     },
     {
      "testo": "Per le 20 chiamate sono pubblicati copertura, recuperi rispetto a W2 e cause delle mancate osservazioni. Zero false certezze nelle tracce",
@@ -2759,7 +2759,10 @@
     "https://modal.com/apps/alfio-caprino/main/ap-MlZJPKAydEJvjes4c0XcE0",
     "https://modal.com/apps/alfio-caprino/main/ap-rmNt4n883IG6uVkgUFdf0H",
     "https://modal.com/apps/alfio-caprino/main/ap-jU6IS427vobQ6U2C2krR6T",
-    "benchmarks/minimum-product/results/observed-calls.jsonl"
+    "benchmarks/minimum-product/results/observed-calls.jsonl",
+    "benchmarks/minimum-product/results/pilot-final.jsonl",
+    "https://modal.com/apps/alfio-caprino/main/ap-GavfvXsE4UfU97x1XPPCfv",
+    "https://modal.com/apps/alfio-caprino/main/ap-sEOMoW4d0d2aEVN3UVeFwZ"
    ],
    "madre": null,
    "storia": [
@@ -2786,6 +2789,12 @@
      "data": "2026-12-22",
      "stato": "in-corso",
      "riga": "Prime 10 VM, 7.168 secondi inclusi i due flussi interrotti. Pubblicati i venti esiti con identificativi di corsa. Cinque chiamate dirette e quattro dispatch osservati, cinque recuperi su undici. Ricontrollate le tredici destinazioni di canConvert. In corso il recupero delle due sole ricevute perse."
+    },
+    {
+     "giro": 56,
+     "data": "2026-12-22",
+     "stato": "in-corso",
+     "riga": "Ripetuto il pilota base-1 alle stesse cinque revisioni. Rispetto alla base si passa da 1 a 2 suite su 15 e da 1 a 2 avvii pronti su 6. Nessuna perdita. Alacritty ha aperto la finestra. Neovide esterno al campione apre la finestra ma non supera i test. Attendo il recupero delle due misure sulle chiamate."
     }
    ]
   },
@@ -6253,6 +6262,17 @@
    "eseguite": [
     "D07.4",
     "D08.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 56,
+   "data": "2026-12-22",
+   "testa": "0b7d2813c7eeb3ae6211bbdd6f7c8a3f2d2fa600",
+   "eseguite": [
+    "D07.4"
    ],
    "chiuse": [],
    "riparazione": false,
