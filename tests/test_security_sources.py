@@ -221,21 +221,24 @@ def deep_lock(depth=1200):
     # The entry of a catalog says where the package comes from, also without a lockfile that can be read.
     ({"package.json": {}, "pnpm-workspace.yaml": f"packages: [web]\ncatalog:\n  '{NAME}': github:o/fork\n",
       "web/package.json": FROM_CATALOG}, {}, "https://github.com"),
-    ({"package.json": {}, "pnpm-workspace.yaml": f"packages: [web]\ncatalogs:\n  old:\n    '{NAME}': '{CORP}/x.tgz'\n",
-      "web/package.json": {"dependencies": {NAME: "catalog:old"}}}, {}, CORP),
+    ({"package.json": {}, "pnpm-workspace.yaml": f"packages: [web]\ncatalogs:\n  18:\n    '{NAME}': '{CORP}/x.tgz'\n",
+      "web/package.json": {"dependencies": {NAME: "catalog:18"}}}, {}, CORP),
     ({"package.json": {"workspaces": ["web"]}, "web/package.json": FROM_CATALOG, ".yarnrc.yml":
       f"catalog:\n  '{NAME}': 'git@git.example:o/fork.git'\n"}, {}, "ssh://git.example"),
     ({"package.json": {"workspaces": {"packages": ["web"], "catalog": {NAME: "git+https://git.example/fork.git"}}},
       "web/package.json": FROM_CATALOG, "bun.lockb": "x"}, {}, "https://git.example"),
     ({"package.json": {"workspaces": ["web"], "catalog": {NAME: "./vendor/x.tgz"}}, "web/package.json": FROM_CATALOG,
       "bun.lockb": "x"}, {}, "file:"),
-    ({"package.json": {}, "pnpm-workspace.yaml": f"packages: [web]\ncatalog:\n  '{NAME}': ^2.1.0\n",
-      "web/package.json": FROM_CATALOG}, {}, None),
+    # Only the entry that the project asks for says it.
+    ({"package.json": {}, "pnpm-workspace.yaml": f"packages: [web]\ncatalog:\n  '{NAME}': ^2.1.0\ncatalogs:\n  next:\n"
+      f"    '{NAME}': github:o/fork\n", "web/package.json": FROM_CATALOG}, {}, None),
+    ({"package.json": {}, "pnpm-workspace.yaml": f"packages: [web]\ncatalog:\n  '{NAME}': github:o/fork\n",
+      "web/package.json": PACKAGE, "pnpm-lock.yaml": PNPM}, {}, None),
 ], ids=["member", "yarn beside npmrc", "yarn variable", "yarn private variable", "pnpm workspace", "pnpm default",
         "pnpm folder", "bun git", "bun github", "bun folder", "fork", "npm 6 github", "npm 6 no address",
         "npm 6 alias", "no address", "bundled", "npm 6 bundled", "yarn above", "pnpm root", "pnpm 7 address", "lock name", "deep lock",
         "npmrc above pnpm", "npmrc above Bun", "npmrc above npm", "npmrc above a member", "npmrc above yarn",
-        "pnpm catalog", "pnpm named catalog", "yarn catalog", "bun catalog", "bun top catalog", "public catalog"])
+        "pnpm catalog", "pnpm named catalog", "yarn catalog", "bun catalog", "bun top catalog", "another catalog", "unused catalog"])
 def test_an_npm_package_comes_from_where_its_lock_or_its_settings_take_it(database, tmp_path, files, npmrc, origin):
     def replay(commands, **_):
         return [{"returncode": 0, "stderr": "", "stdout": json.dumps(npmrc[command["cwd"]])}

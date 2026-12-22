@@ -7,6 +7,7 @@ in the container (premap.npm). Yarn's parser reads yarn.lock beside Renovate (pr
 from __future__ import annotations
 
 import json
+from functools import cache
 from pathlib import PurePosixPath
 
 from daodan.core.analysis_services import FactContext, FactResult
@@ -161,9 +162,18 @@ def _first_format(dependencies):
             tables.append(_table(entry.get("dependencies")))
 
 
-def _origins(inventory, root: str, manifest: dict, lock: dict, gaps: list[dict]) -> list[tuple[str, str | None]]:
-    """The packages the lockfiles, `.yarnrc.yml`, `pnpm-workspace.yaml` and the catalogs of a folder name, each with the
-    origin they give for it."""
+def _catalogs(inventory, root: str, manifest: dict) -> dict[str, dict]:
+    """The catalogs of a folder by name: pnpm's, Yarn's, and Bun's in package.json, beside `workspaces` or in it."""
+    holders = (*(_document(inventory, _join(root, name), [], _yaml) for name in ("pnpm-workspace.yaml", ".yarnrc.yml")),
+               manifest, _table(manifest.get("workspaces")))
+    return {name: table for holder in holders
+            for name, table in (("default", holder.get("catalog")), *_table(holder.get("catalogs")).items())
+            if isinstance(table, dict)}
+
+
+def _origins(inventory, root: str, lock: dict, gaps: list[dict]) -> list[tuple[str, str | None]]:
+    """The packages the lockfiles, `.yarnrc.yml` and `pnpm-workspace.yaml` of a folder name, each with the origin they
+    give for it."""
     packages = _table(lock.get("packages"))
     npm = whole("npm", [(None if entry.get("inBundle") or "node_modules/" not in location
                          else entry.get("name") or location.rsplit("node_modules/", 1)[-1], _written(entry.get("resolved")))
@@ -189,18 +199,12 @@ def _origins(inventory, root: str, manifest: dict, lock: dict, gaps: list[dict])
             urls.append((name, said if isinstance(said, str) else
                          entry[0].removeprefix(f"{name}@")))
     yarn = _document(inventory, _join(root, ".yarnrc.yml"), gaps, _yaml)
-    workspace = _document(inventory, _join(root, "pnpm-workspace.yaml"), gaps, _yaml)
-    # Bun's catalogs are in the root's package.json, beside `workspaces` or in it.
-    catalogs = [table for holder in (workspace, yarn, manifest, _table(manifest.get("workspaces")))
-                for table in (holder.get("catalog"), *_table(holder.get("catalogs")).values())]
+    pnpm = _table(_document(inventory, _join(root, "pnpm-workspace.yaml"), gaps, _yaml).get("registries"))
     settings = [(EVERY, yarn.get("npmRegistryServer")),
                 *((f"@{scope}/", _table(entry).get("npmRegistryServer"))
                   for scope, entry in _table(yarn.get("npmScopes")).items()),
-                *((EVERY if scope == "default" else f"{scope}/", url)
-                  for scope, url in _table(workspace.get("registries")).items())]
+                *((EVERY if scope == "default" else f"{scope}/", url) for scope, url in pnpm.items())]
     return [*npm, *((name, _written(url)) for name, url in urls if isinstance(url, str)),
-            *((name, _requested(spec.strip())) for table in catalogs for name, spec in _table(table).items()
-              if isinstance(spec, str)),
             *((name, origin(_fallback(url)))
               for name, url in settings if isinstance(url, str))]
 
@@ -297,6 +301,17 @@ def run(context: FactContext) -> FactResult | None:
                if row["ecosystem"] == "npm" and row.get("package_name")}
     pending = {}
     declarations, signs, statements, gaps = [], [], [], list(unread)
+
+    @cache
+    def catalogs(folder: PurePosixPath) -> dict[str, dict]:
+        return _catalogs(inventory, str(folder), documents.get(str(folder), {}))
+
+    def of_catalog(root: str, name: str, spec: str) -> str | None:
+        """The origin of the entry that a `catalog:` request takes, from the nearest folder that has that catalog."""
+        asked, folder = spec.partition(":")[2].strip() or "default", PurePosixPath(root)
+        table = next((held[asked] for held in map(catalogs, (folder, *folder.parents)) if asked in held), {})
+        return _requested(str(table.get(name, "")).strip())
+
     for root, manifest in documents.items():
         rel = _join(root, "package.json")
         scripts = _table(manifest.get("scripts"))
@@ -310,7 +325,7 @@ def run(context: FactContext) -> FactResult | None:
             named = ", ".join([*own, *theirs[:10]]) + (f" and {len(theirs) - 10} more" if len(theirs) > 10 else "")
             gaps.append({"kind": "not_executed", "path": rel,
                          "detail": f"Install scripts are not run ({named}). Check generated files after container setup."})
-        origins = _origins(inventory, root, manifest, lock, gaps)
+        origins = _origins(inventory, root, lock, gaps)
         declaration = {}
         _described(declaration, manifest)
         declaration.update(locked(packages, lock_path))
@@ -329,7 +344,8 @@ def run(context: FactContext) -> FactResult | None:
             if spec.startswith(("file:", "link:")):
                 declaration.setdefault("path_dependencies", []).append(
                     {"name": name, "path": _join(root, spec.partition(":")[2])})
-            origins.append((name, PATH if spec.startswith(PATHS) else origin(spec)))
+            origins.append((name, of_catalog(root, name, spec) if spec.startswith("catalog:") else
+                            PATH if spec.startswith(PATHS) else origin(spec)))
             line = lines.get((field, name))
             sign = {"ecosystem": "npm", "name": name, "group": field,
                     "declared_in": f"{rel}#L{line}" if line else rel}
@@ -350,7 +366,7 @@ def run(context: FactContext) -> FactResult | None:
     held = {str(path.parent) for path in map(PurePosixPath, inventory.headers) if path.name in SOURCES}
     for root in sorted(held - documents.keys()):
         lock = _document(inventory, locks[root], gaps) if root in locks else {}
-        statements += stated("npm", root, _origins(inventory, root, {}, lock, gaps))
+        statements += stated("npm", root, _origins(inventory, root, lock, gaps))
     if pending:
         read_aliases(pending, signs, gaps)
     return {"facts": {key: items for key, items in (("packages", signs), ("node_declarations", declarations),

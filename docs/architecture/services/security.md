@@ -205,7 +205,7 @@ A private package can have the name and the version of a public one, and an advi
 The scanner takes the origin from step 4's `package_origins`. It looks in the file of each evidence site, in its folder
 and in the folders above it, nearest first. In each place, the first of these that is there answers:
 
-1. the origin of the package itself;
+1. the origin of the package itself. For a `catalog:` request, the one that the entry of that catalog asks for;
 2. the word of a lockfile that writes where its packages come from: the public registry gives every one it does not name
    (`==`). For a package that an npm lockfile holds without an address (`?`) the settings answer;
 3. the registry of the package's npm scope, then the one of every package (`*`), if it is not public. A public one only
