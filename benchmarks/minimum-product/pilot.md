@@ -367,3 +367,6 @@ no speed estimate or median for D19.3.
 of output on realistic inputs. Compare completion and retention of declared commands at a fixed
 input, and record any extra time. An unanswered request provides no evidence about the quality
 of a proposed command.
+
+The [same-day comparison of two effort settings](../module-runtime/README.md#janura-output-limits-on-two-planning-requests)
+recovered a reply matching the schema on Healthchecks alone. Changing effort did not resolve both failures.

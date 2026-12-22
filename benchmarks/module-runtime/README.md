@@ -838,6 +838,29 @@ Keep the raw reports private. Review the projected records before sharing them.
 [Report and correction tests](https://modal.com/apps/alfio-caprino/main/ap-JsAg5tvATQMSXvguy75cnw)
 passed 49 cases on 22 December 2026.
 
+### Janura output limits on two planning requests
+
+On 22 December 2026, the [comparison at `1a74db846`](https://modal.com/apps/alfio-caprino/main/ap-4Mg65KmJTnSKJX2AZg4bAF)
+used the first masked planning request of each project, without the module selection step.
+For each project the reader sent the same input and schema twice, first with the default effort,
+then with low effort. Consider low effort for a larger test only if both replies match the schema,
+at least one failure is recovered and no usable answer is lost.
+
+```sh
+KIRI_COMPARE_EFFORT=1 KIRI_CORPUS_LLM=1 KIRI_PLANNER=1 KIRI_SKILLS=both KIRI_READERS=1 \
+  uv run --no-project --with 'modal[api-proxy-support]' python -m modal run benchmarks/module-runtime/modal_corpus.py \
+  --only normcap:1,healthchecks:1 --out runs/effort.json
+```
+
+| Project | Default effort | Low effort |
+| --- | --- | --- |
+| NormCap | Output limit at 143.43 s | Output limit at 143.69 s |
+| Healthchecks | Output limit at 143.92 s | Schema accepted at 136.48 s |
+
+Keep the current setting. One pair recovered a complete reply. NormCap still hit the output limit.
+This comparison checked structure only. It skipped citation checks, test execution and app starts.
+Its four requests are separate from the 20 in D19.2.
+
 ## D07.1 · Base pilot targets before execution
 
 Freeze the five [W1 revisions](../minimum-product/cases.tsv) and the [module targets](pilot-targets.tsv)
