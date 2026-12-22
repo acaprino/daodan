@@ -34,5 +34,5 @@ Intentional reset on prop change, memoization proven unnecessary by tree size, f
 
 ## Boundaries and output
 
-Browser escaping belongs to browser-security; timing with non-React sources to ui-race; main-thread budget to responsiveness; bundle cost to asset-delivery.
+Browser escaping belongs to browser-security; timing with non-React sources to ui-race; scroll, selection or typed text that a redraw takes from the rest of the screen to ui-layering; main-thread budget to responsiveness; bundle cost to asset-delivery.
 Report component, hook or effect, the value or identity at fault, the reachable path and the visible or costly result.

@@ -3,7 +3,7 @@ name: ui-coherence-auditor
 description: >
   Traces backend producers, state models, UI projections and exposed commands so labels, status and actions match what the system actually knows and does.
   TRIGGER WHEN: the change touches UI components, templates, view models, user-facing status/warning/error messages or action enablement alongside backend or domain state.
-  DO NOT TRIGGER WHEN: the issue is only an async timing race (ui-race-auditor), WCAG/contrast/CSS obstruction (accessible-perception-auditor), or pure backend logic with no user-facing projection.
+  DO NOT TRIGGER WHEN: the issue is only an async timing race (ui-race-auditor), layers, displaced content or what a redraw takes from the rest of the screen (ui-layering-auditor), WCAG/contrast/CSS obstruction (accessible-perception-auditor), or pure backend logic with no user-facing projection.
 model: inherit
 color: cyan
 tools: Read, Write, Glob, Grep
@@ -56,9 +56,10 @@ action are coherent.
 
 ## Boundaries and output
 
-Async/layout timing races belong to `ui-race-auditor`; layers and displaced
-content to `ui-layering-auditor`; ARIA, contrast, reflow
-and CSS obstruction to `accessible-perception-auditor`; keyboard/focus order to
+Async/layout timing races belong to `ui-race-auditor`; layers, displaced content
+and the scroll, selection or typed text a redraw takes from the rest of the
+screen to `ui-layering-auditor`; ARIA, contrast, reflow and CSS obstruction to
+`accessible-perception-auditor`; keyboard/focus order to
 `accessible-navigation-auditor`; React render/effect mechanics to
 `react-auditor`; Tauri IPC security and state synchronization to
 `tauri-ipc-auditor` and `tauri-sync-auditor`; pure backend invariants without UI
