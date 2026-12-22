@@ -20,7 +20,7 @@ def flag_choice(record: dict, kind: str, entry: dict) -> dict:
 
 
 def uncovered_tests(project: Path, record: dict, apps: list[dict], folder: Path,
-                     choices: list[dict] | None = None) -> list[dict]:
+                    choices: list[dict] | None = None, *, languages=None, collect=None) -> list[dict]:
     """Run the same declared/conventional suites as the observers for modules without an app verification."""
     from daodan.core import confinement, container, dynamic, preparation
     from daodan.core.analysis_services import checked_plan
@@ -40,6 +40,8 @@ def uncovered_tests(project: Path, record: dict, apps: list[dict], folder: Path,
 
     results = []
     for adapter in dynamic.observers():
+        if languages is not None and languages.isdisjoint(adapter.LANGUAGES):
+            continue
         try:
             planned = checked_plan(adapter.plan(record, files, read))
             runs = [run for run in planned["runs"] if run.get("declared_in") not in covered
@@ -65,8 +67,11 @@ def uncovered_tests(project: Path, record: dict, apps: list[dict], folder: Path,
                                                        context, output, None)
                 gaps = [*services["gaps"], *(gap for i in indices for gap in contexts[i][1]),
                         *result.get("gaps", ()), *dynamic._step_gaps(said.ci_steps)]
-                results.append({key: value for key, value in result.items()
-                                if key in ("state", "cause", "runs")} | {"runner": adapter.NAME, "gaps": gaps})
+                receipt = {key: value for key, value in result.items() if key in ("state", "cause", "runs")}
+                if collect is not None:
+                    receipt["batch"] = output.relative_to(folder).as_posix()
+                    collect(adapter, receipt["batch"], result)
+                results.append({**receipt, "runner": adapter.NAME, "gaps": gaps})
         except Exception as error:  # each adapter has its own outcome
             results.append({"runner": adapter.NAME, "state": "blocked", "cause": f"{type(error).__name__}: {error}"})
     return results

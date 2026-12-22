@@ -1860,3 +1860,24 @@ def test_of_the_person_s_and_the_project_s_pytest_for_one_folder_only_the_picked
         [("project.daodan", ["-m", "pytest", "-k", "one"])],
         [("pyproject.toml", ["-m", "pytest", "tests", observer.KEEP_GOING])]]
 
+
+def test_the_call_panel_needs_the_recorded_column_and_a_resolved_implementation(case, monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "benchmarks/minimum-product"))
+    import observed_calls
+
+    _, manifest, sites = case
+    label = {"language": "python", "scenario": "direct", "file": "tests/test_lib.py", "line": "10",
+             "call": "build", "admissible_or_examples": "scripts/lib.py:28"}
+    with code_graph.Snapshot(manifest) as graph:
+        seen = observed_calls.match(graph, label, observer, "batch-0", sites)
+        assert seen["targets"] == ["scripts/lib.py:28"] and seen["line"] == 10
+        moved = [{**site, "column": site["column"] + 1} for site in sites]
+        assert observed_calls.match(graph, label, observer, "batch-1", moved) is None
+        mocked = [{**site, "callees": [{**end, "mock": True} for end in site["callees"]]} for site in sites]
+        fake = observed_calls.match(graph, label, observer, "batch-2", mocked)
+    summary = observed_calls.summarize
+    assert summary(label, [seen], [])["result"] == "confirmed"
+    assert summary(label, [fake], [])["result"] == "no-project-target"
+    assert summary({**label, "admissible_or_examples": "other.py:4"}, [seen], [])["result"] == "review-target"
+    assert summary(label, [], [])["result"] == "no-suite"
+    assert summary(label, [], [{"sites": 2}])["result"] == "site-not-observed"
