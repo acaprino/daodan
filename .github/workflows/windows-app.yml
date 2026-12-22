@@ -1,0 +1,427 @@
+name: Daodan.exe on Windows
+
+# The published Windows zip used through its own window on a hosted Windows with WSL 2, for one public project. The owner
+# asked for it on 22 December 2026, as an exception to AGENTS.md. This file and .github/window do not stay.
+# The runner of 51126674376 stopped answering after 46 minutes and left nothing: the records now leave it every 5 minutes.
+
+on:
+  push:
+    branches: [claude/project-thread-von36l]
+    paths: [.github/workflows/windows-app.yml, .github/window/**]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-app-again
+  cancel-in-progress: true
+
+jobs:
+  window:
+    runs-on: windows-2025
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        copy: [1, 2]
+    env:
+      WSL_UTF8: '1'
+      RELEASE: https://github.com/acaprino/daodan/releases/download/dev-35bcc0a/Daodan-0.0.7-windows-x64.zip
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: WSL 2 without a distribution, as the README says
+        run: |
+          wsl --install --no-distribution
+          wsl --version
+          Get-PSDrive C, D | Format-Table Name, Used, Free
+      - name: The published zip
+        run: |
+          Invoke-WebRequest $env:RELEASE -OutFile "$env:RUNNER_TEMP\daodan.zip"
+          Expand-Archive "$env:RUNNER_TEMP\daodan.zip" "$env:RUNNER_TEMP\app"
+          Get-ChildItem "$env:RUNNER_TEMP\app\Daodan"
+      - name: What drives the window
+        working-directory: .github/window
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.63.0
+      # A person's environment: none of the runner's variables, and only Windows and Git on the PATH.
+      - name: The analysis through the window
+        run: |
+          $node = (Get-Command node).Source
+          $app = "$env:RUNNER_TEMP\app\Daodan\Daodan.exe"
+          $out = "$env:GITHUB_WORKSPACE\result"
+          New-Item -ItemType Directory -Force $out | Out-Null
+          Start-Process powershell.exe -WindowStyle Hidden -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', '.github\window\watch.ps1', $out
+          Get-ChildItem env: | Where-Object Name -Match '^(CI|GITHUB_|RUNNER_|ACTIONS_|NODE_|npm_|RELEASE)' | ForEach-Object { Remove-Item "env:$($_.Name)" }
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0;$env:ProgramFiles\Git\cmd"
+          # The runner is an administrator, and WebView2 takes the port only from the policy there, not from the variable.
+          $key = 'HKLM:\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+          New-Item $key -Force | Out-Null
+          New-ItemProperty $key -Name 'Daodan.exe' -Value '--remote-debugging-port=9222' -PropertyType String | Out-Null
+          Start-Process $app
+          Start-Process $node -ArgumentList '.github\window\drive.mjs', 'https://github.com/paperless-ngx/paperless-ngx', $out, '290' -RedirectStandardOutput "$out\drive.log" -RedirectStandardError "$out\drive-errors.log" -WindowStyle Hidden
+      - name: Up to minute 5
+        run: |
+          for ($n = 0; $n -lt 30 -and (Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object CommandLine -Like '*drive.mjs*'); $n++) { Start-Sleep 10 }
+          Get-Content result\drive.log -Tail 3
+          Get-Content result\memoria.txt -Tail 6
+          .github\window\collect.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: window-${{ matrix.copy }}
+          path: result
+          retention-days: 7
+          overwrite: true
+      - name: Up to minute 10
+        run: |
+          for ($n = 0; $n -lt 30 -and (Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object CommandLine -Like '*drive.mjs*'); $n++) { Start-Sleep 10 }
+          Get-Content result\drive.log -Tail 3
+          Get-Content result\memoria.txt -Tail 6
+          .github\window\collect.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: window-${{ matrix.copy }}
+          path: result
+          retention-days: 7
+          overwrite: true
+      - name: Up to minute 15
+        run: |
+          for ($n = 0; $n -lt 30 -and (Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object CommandLine -Like '*drive.mjs*'); $n++) { Start-Sleep 10 }
+          Get-Content result\drive.log -Tail 3
+          Get-Content result\memoria.txt -Tail 6
+          .github\window\collect.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: window-${{ matrix.copy }}
+          path: result
+          retention-days: 7
+          overwrite: true
+      - name: Up to minute 20
+        run: |
+          for ($n = 0; $n -lt 30 -and (Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object CommandLine -Like '*drive.mjs*'); $n++) { Start-Sleep 10 }
+          Get-Content result\drive.log -Tail 3
+          Get-Content result\memoria.txt -Tail 6
+          .github\window\collect.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: window-${{ matrix.copy }}
+          path: result
+          retention-days: 7
+          overwrite: true
+      - name: Up to minute 25
+        run: |
+          for ($n = 0; $n -lt 30 -and (Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object CommandLine -Like '*drive.mjs*'); $n++) { Start-Sleep 10 }
+          Get-Content result\drive.log -Tail 3
+          Get-Content result\memoria.txt -Tail 6
+          .github\window\collect.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: window-${{ matrix.copy }}
+          path: result
+          retention-days: 7
+          overwrite: true
+      - name: Up to minute 30
+        run: |
+          for ($n = 0; $n -lt 30 -and (Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object CommandLine -Like '*drive.mjs*'); $n++) { Start-Sleep 10 }
+          Get-Content result\drive.log -Tail 3
+          Get-Content result\memoria.txt -Tail 6
+          .github\window\collect.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: window-${{ matrix.copy }}
+          path: result
+          retention-days: 7
+          overwrite: true
+      - name: Up to minute 35
+        run: |
+          for ($n = 0; $n -lt 30 -and (Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object CommandLine -Like '*drive.mjs*'); $n++) { Start-Sleep 10 }
+          Get-Content result\drive.log -Tail 3
+          Get-Content result\memoria.txt -Tail 6
+          .github\window\collect.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: window-${{ matrix.copy }}
+          path: result
+          retention-days: 7
+          overwrite: true
+      - name: Up to minute 40
+        run: |
+          for ($n = 0; $n -lt 30 -and (Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object CommandLine -Like '*drive.mjs*'); $n++) { Start-Sleep 10 }
+          Get-Content result\drive.log -Tail 3
+          Get-Content result\memoria.txt -Tail 6
+          .github\window\collect.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: window-${{ matrix.copy }}
+          path: result
+          retention-days: 7
+          overwrite: true
+      - name: Up to minute 45
+        run: |
+          for ($n = 0; $n -lt 30 -and (Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object CommandLine -Like '*drive.mjs*'); $n++) { Start-Sleep 10 }
+          Get-Content result\drive.log -Tail 3
+          Get-Content result\memoria.txt -Tail 6
+          .github\window\collect.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: window-${{ matrix.copy }}
+          path: result
+          retention-days: 7
+          overwrite: true
+      - name: Up to minute 50
+        run: |
+          for ($n = 0; $n -lt 30 -and (Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object CommandLine -Like '*drive.mjs*'); $n++) { Start-Sleep 10 }
+          Get-Content result\drive.log -Tail 3
+          Get-Content result\memoria.txt -Tail 6
+          .github\window\collect.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: window-${{ matrix.copy }}
+          path: result
+          retention-days: 7
+          overwrite: true
+      - name: Up to minute 55
+        run: |
+          for ($n = 0; $n -lt 30 -and (Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object CommandLine -Like '*drive.mjs*'); $n++) { Start-Sleep 10 }
+          Get-Content result\drive.log -Tail 3
+          Get-Content result\memoria.txt -Tail 6
+          .github\window\collect.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: window-${{ matrix.copy }}
+          path: result
+          retention-days: 7
+          overwrite: true
+      - name: Up to minute 60
+        run: |
+          for ($n = 0; $n -lt 30 -and (Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object CommandLine -Like '*drive.mjs*'); $n++) { Start-Sleep 10 }
+          Get-Content result\drive.log -Tail 3
+          Get-Content result\memoria.txt -Tail 6
+          .github\window\collect.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: window-${{ matrix.copy }}
+          path: result
+          retention-days: 7
+          overwrite: true
+      - name: Up to minute 65
+        run: |
+          for ($n = 0; $n -lt 30 -and (Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object CommandLine -Like '*drive.mjs*'); $n++) { Start-Sleep 10 }
+          Get-Content result\drive.log -Tail 3
+          Get-Content result\memoria.txt -Tail 6
+          .github\window\collect.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: window-${{ matrix.copy }}
+          path: result
+          retention-days: 7
+          overwrite: true
+      - name: Up to minute 70
+        run: |
+          for ($n = 0; $n -lt 30 -and (Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object CommandLine -Like '*drive.mjs*'); $n++) { Start-Sleep 10 }
+          Get-Content result\drive.log -Tail 3
+          Get-Content result\memoria.txt -Tail 6
+          .github\window\collect.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: window-${{ matrix.copy }}
+          path: result
+          retention-days: 7
+          overwrite: true
+      - name: Up to minute 75
+        run: |
+          for ($n = 0; $n -lt 30 -and (Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object CommandLine -Like '*drive.mjs*'); $n++) { Start-Sleep 10 }
+          Get-Content result\drive.log -Tail 3
+          Get-Content result\memoria.txt -Tail 6
+          .github\window\collect.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: window-${{ matrix.copy }}
+          path: result
+          retention-days: 7
+          overwrite: true
+      - name: Up to minute 80
+        run: |
+          for ($n = 0; $n -lt 30 -and (Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object CommandLine -Like '*drive.mjs*'); $n++) { Start-Sleep 10 }
+          Get-Content result\drive.log -Tail 3
+          Get-Content result\memoria.txt -Tail 6
+          .github\window\collect.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: window-${{ matrix.copy }}
+          path: result
+          retention-days: 7
+          overwrite: true
+      - name: Up to minute 85
+        run: |
+          for ($n = 0; $n -lt 30 -and (Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object CommandLine -Like '*drive.mjs*'); $n++) { Start-Sleep 10 }
+          Get-Content result\drive.log -Tail 3
+          Get-Content result\memoria.txt -Tail 6
+          .github\window\collect.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: window-${{ matrix.copy }}
+          path: result
+          retention-days: 7
+          overwrite: true
+      - name: Up to minute 90
+        run: |
+          for ($n = 0; $n -lt 30 -and (Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object CommandLine -Like '*drive.mjs*'); $n++) { Start-Sleep 10 }
+          Get-Content result\drive.log -Tail 3
+          Get-Content result\memoria.txt -Tail 6
+          .github\window\collect.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: window-${{ matrix.copy }}
+          path: result
+          retention-days: 7
+          overwrite: true
+      - name: Up to minute 105
+        run: |
+          for ($n = 0; $n -lt 90 -and (Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object CommandLine -Like '*drive.mjs*'); $n++) { Start-Sleep 10 }
+          Get-Content result\drive.log -Tail 3
+          Get-Content result\memoria.txt -Tail 6
+          .github\window\collect.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: window-${{ matrix.copy }}
+          path: result
+          retention-days: 7
+          overwrite: true
+      - name: Up to minute 120
+        run: |
+          for ($n = 0; $n -lt 90 -and (Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object CommandLine -Like '*drive.mjs*'); $n++) { Start-Sleep 10 }
+          Get-Content result\drive.log -Tail 3
+          Get-Content result\memoria.txt -Tail 6
+          .github\window\collect.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: window-${{ matrix.copy }}
+          path: result
+          retention-days: 7
+          overwrite: true
+      - name: Up to minute 135
+        run: |
+          for ($n = 0; $n -lt 90 -and (Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object CommandLine -Like '*drive.mjs*'); $n++) { Start-Sleep 10 }
+          Get-Content result\drive.log -Tail 3
+          Get-Content result\memoria.txt -Tail 6
+          .github\window\collect.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: window-${{ matrix.copy }}
+          path: result
+          retention-days: 7
+          overwrite: true
+      - name: Up to minute 150
+        run: |
+          for ($n = 0; $n -lt 90 -and (Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object CommandLine -Like '*drive.mjs*'); $n++) { Start-Sleep 10 }
+          Get-Content result\drive.log -Tail 3
+          Get-Content result\memoria.txt -Tail 6
+          .github\window\collect.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: window-${{ matrix.copy }}
+          path: result
+          retention-days: 7
+          overwrite: true
+      - name: Up to minute 165
+        run: |
+          for ($n = 0; $n -lt 90 -and (Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object CommandLine -Like '*drive.mjs*'); $n++) { Start-Sleep 10 }
+          Get-Content result\drive.log -Tail 3
+          Get-Content result\memoria.txt -Tail 6
+          .github\window\collect.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: window-${{ matrix.copy }}
+          path: result
+          retention-days: 7
+          overwrite: true
+      - name: Up to minute 180
+        run: |
+          for ($n = 0; $n -lt 90 -and (Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object CommandLine -Like '*drive.mjs*'); $n++) { Start-Sleep 10 }
+          Get-Content result\drive.log -Tail 3
+          Get-Content result\memoria.txt -Tail 6
+          .github\window\collect.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: window-${{ matrix.copy }}
+          path: result
+          retention-days: 7
+          overwrite: true
+      - name: Up to minute 195
+        run: |
+          for ($n = 0; $n -lt 90 -and (Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object CommandLine -Like '*drive.mjs*'); $n++) { Start-Sleep 10 }
+          Get-Content result\drive.log -Tail 3
+          Get-Content result\memoria.txt -Tail 6
+          .github\window\collect.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: window-${{ matrix.copy }}
+          path: result
+          retention-days: 7
+          overwrite: true
+      - name: Up to minute 210
+        run: |
+          for ($n = 0; $n -lt 90 -and (Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object CommandLine -Like '*drive.mjs*'); $n++) { Start-Sleep 10 }
+          Get-Content result\drive.log -Tail 3
+          Get-Content result\memoria.txt -Tail 6
+          .github\window\collect.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: window-${{ matrix.copy }}
+          path: result
+          retention-days: 7
+          overwrite: true
+      - name: Up to minute 225
+        run: |
+          for ($n = 0; $n -lt 90 -and (Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object CommandLine -Like '*drive.mjs*'); $n++) { Start-Sleep 10 }
+          Get-Content result\drive.log -Tail 3
+          Get-Content result\memoria.txt -Tail 6
+          .github\window\collect.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: window-${{ matrix.copy }}
+          path: result
+          retention-days: 7
+          overwrite: true
+      - name: Up to minute 240
+        run: |
+          for ($n = 0; $n -lt 90 -and (Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object CommandLine -Like '*drive.mjs*'); $n++) { Start-Sleep 10 }
+          Get-Content result\drive.log -Tail 3
+          Get-Content result\memoria.txt -Tail 6
+          .github\window\collect.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: window-${{ matrix.copy }}
+          path: result
+          retention-days: 7
+          overwrite: true
+      - name: Up to minute 255
+        run: |
+          for ($n = 0; $n -lt 90 -and (Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object CommandLine -Like '*drive.mjs*'); $n++) { Start-Sleep 10 }
+          Get-Content result\drive.log -Tail 3
+          Get-Content result\memoria.txt -Tail 6
+          .github\window\collect.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: window-${{ matrix.copy }}
+          path: result
+          retention-days: 7
+          overwrite: true
+      - name: Up to minute 270
+        run: |
+          for ($n = 0; $n -lt 90 -and (Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object CommandLine -Like '*drive.mjs*'); $n++) { Start-Sleep 10 }
+          Get-Content result\drive.log -Tail 3
+          Get-Content result\memoria.txt -Tail 6
+          .github\window\collect.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: window-${{ matrix.copy }}
+          path: result
+          retention-days: 7
+          overwrite: true
