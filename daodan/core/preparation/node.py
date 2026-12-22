@@ -202,9 +202,8 @@ RESTORES = {
         "before": COREPACK,
         "hosts": (),
         "rebuild": "corepack pnpm rebuild --config.strict-dep-builds=false",
-        # The observers run the project's commands with CI=true, where pnpm turns `enableGlobalVirtualStore` off. From 11 it
-        # installs again before `pnpm run` or `exec` when that setting is not the one the restore recorded
-        # (`verifyDepsBeforeRun`, https://pnpm.io/settings/build), and the run cannot give a file its owner: EPERM.
+        # CI=true as in the runs that follow: pnpm 11.5.3 to 11.28.0 takes a different `CI` for a changed setting and
+        # installs again before `pnpm run`, where a file cannot get its owner back: EPERM (docs/upstream-gaps.md).
         "line": "CI=true corepack pnpm install --frozen-lockfile --ignore-scripts --config.strict-dep-builds=false",
         "unlocked": "CI=true corepack pnpm install --no-frozen-lockfile --ignore-scripts --config.strict-dep-builds=false",
     },

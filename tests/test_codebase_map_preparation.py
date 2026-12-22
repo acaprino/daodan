@@ -335,11 +335,12 @@ def test_pnpm_s_restore_of_a_dependency_with_a_build_script_left_unrun_is_no_gap
 
 
 @pytest.mark.skipif(not os.environ.get("MODAL_TASK_ID"), reason="a real pnpm, on Modal (tests/modal_pytest.py)")
-@pytest.mark.parametrize("pnpm", ["11.15.1", "12.23.0"])
+@pytest.mark.parametrize("pnpm", ["11.15.1", "11.28.0"])
 def test_pnpm_runs_a_script_on_what_the_restore_installed_without_installing_again(tmp_path, monkeypatch, pnpm):
-    """paperless-ngx: from pnpm 11 `pnpm run` installs again when a setting is not the one the restore recorded, and
-    `CI` changes one. The Node restore an analysis shares runs without `CI` (`node_preparation._seed`), the project's
-    commands with it (`runner.run_processes`): `verifyDepsBeforeRun: error` makes that second install a failure."""
+    """paperless-ngx: from pnpm 11.5.3 to 11.28.0 `pnpm run` installs again when `CI` is not the restore's, because it
+    changes a setting the restore recorded (`docs/upstream-gaps.md`). The Node restore an analysis shares runs without
+    `CI` (`node_preparation._seed`), the project's commands with it (`runner.run_processes`): `verifyDepsBeforeRun:
+    error` makes that second install a failure."""
     import subprocess
     monkeypatch.setattr(preparation, "LOG", str(tmp_path / "restore.log"))
     node = Path(shutil.which("node")).resolve().parent

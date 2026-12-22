@@ -48,9 +48,10 @@ CI=true corepack pnpm install --no-frozen-lockfile --ignore-scripts --config.str
 timeout 600 sh -c 'corepack pnpm rebuild --config.strict-dep-builds=false'
 ```
 
-The restore carries the `CI=true` of the runs that follow. With `CI`, pnpm records `enableGlobalVirtualStore: false`
-in `node_modules/.pnpm-workspace-state-v1.json`. From pnpm 11, `pnpm run` and `pnpm exec` compare the settings in that
-file with their own and install again when they differ ([`verifyDepsBeforeRun`](https://pnpm.io/settings/build#verifydepsbeforerun)).
+The restore carries the `CI=true` of the runs that follow. Before `pnpm run` and `pnpm exec`, pnpm 11 compares the
+settings recorded in `node_modules/.pnpm-workspace-state-v1.json` with its own and installs again when they differ
+([`verifyDepsBeforeRun`](https://pnpm.io/settings/build#verifydepsbeforerun)). From 11.5.3 to 11.28.0 a restore without
+`CI` differs from a run with it, a regression in the [register](../../upstream-gaps.md#register-of-forks-and-gaps).
 
 Step 7, after the family's [Corepack](families/node.md#corepack) lines:
 
