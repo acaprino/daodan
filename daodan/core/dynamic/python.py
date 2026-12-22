@@ -13,8 +13,9 @@ below 3.12) is a `python_too_old` gap and its tests do not run. In a folder uv r
 as `uv sync` does (a version file, else requires-python; downloaded when none installed has it), and a run whose
 request excludes the image's Python says it (`python_request`: a version file's, else the pyproject's) beside the
 version it ran on; elsewhere the preparation installs the stated Python the image does not hold (mise,
-`preparation.toolchains`): the version a file names, else the newest release the stated ranges admit. A version one
-file names outside the range another states is a `python_unavailable` gap.
+`preparation.toolchains`): the newest release that is the version a file names and lies in every stated range. One
+Python serves the container run (`_shared`): statements no release satisfies together, of one suite or of two, are a
+`python_unavailable` gap. A suite whose Python was not installed (`toolchain_unavailable`) does not start on the image's.
 
 `observe` is one container run (`container.run_in_container`, `IMAGE`). The preparation, with the registries and
 the hosts the project declares (the plan's `declared`, which `dynamic.run` adds): the toolchain, uv, where the
@@ -114,10 +115,10 @@ def _given(test: dict) -> list[str]:
     return [posixpath.normpath(f"{test['root']}/{arg}") for arg in test.get("args", ())] or [test["root"]]
 
 
-def _python(stated: list[dict], picked: bool = False) -> tuple[dict | None, dict | None]:
-    """`(gap, toolchain)` of the Pythons a run's folders state: the gap that keeps the run from starting, else
-    the statement the preparation installs when the image's Python is not one of it, a named version before a range.
-    `picked`: uv picks the interpreter, and only a Python older than the recorder's is a gap."""
+def _python(stated: list[dict], picked: bool = False) -> tuple[dict | None, list[dict]]:
+    """`(gap, statements)` of the Pythons a run's folders state: the gap that keeps the run from starting, else what
+    the run's Python must satisfy, the version a file names in every range (one the image does not hold before one it
+    does), then the ranges. `picked`: uv picks the interpreter, and only a Python older than the recorder's is a gap."""
     named, ranges = [], []
     for item in stated:
         version, where = str(item["version"]), item.get("declared_in")
@@ -129,23 +130,54 @@ def _python(stated: list[dict], picked: bool = False) -> tuple[dict | None, dict
             if numbers is None or numbers[:2] >= MONITORING[:len(numbers[:2])]:
                 named.append({**item, "version": bare})
                 continue
-        elif admitted is not False:
+        elif admitted is None:
             continue
         if bare or versions.python_at_least(version, MONITORING) is False:
             return {"kind": "python_too_old", "path": where,
                     "detail": f"the project states Python {version} ({where}): the recorder needs sys.monitoring, "
                               "Python 3.12 or later, and the tests are not run on a Python the project does not "
-                              "state"}, None
+                              "state"}, []
         ranges.append(item)
     if picked:
-        return None, None
-    for item in ranges:
-        for one in named:
-            if versions.constrain_tool("python", one["version"], str(item["version"])) == "conflict":
-                return {"kind": "python_unavailable", "path": item["declared_in"],
-                        "detail": f"the project states Python {item['version']} ({item['declared_in']}) and "
-                                  f"{one['version']} ({one['declared_in']}): no Python satisfies both"}, None
-    return None, next((one for one in named if not admits(one["version"], PYTHON)), ranges[0] if ranges else None)
+        return None, []
+    fits = [one for one in named if _clash([one], ranges) is None]
+    clash = _clash(ranges, ranges) or (None if fits else _clash(ranges, named))
+    if clash:
+        return _unavailable(*clash), []
+    chosen = next((one for one in fits if not admits(one["version"], PYTHON)), fits[0] if fits else None)
+    return None, [*([chosen] if chosen else []), *ranges]
+
+
+def _clash(some: list[dict], others: list[dict]) -> tuple[dict, dict] | None:
+    """The first two statements, one of each list, that no Python satisfies together."""
+    return next(((one, other) for one in some for other in others
+                 if versions.python_disjoint(str(one["version"]), str(other["version"]))), None)
+
+
+def _unavailable(one: dict, other: dict, why: str = "no Python satisfies both") -> dict:
+    return {"kind": "python_unavailable", "path": one["declared_in"],
+            "detail": f"the project states Python {one['version']} ({one['declared_in']}) and "
+                      f"{other['version']} ({other['declared_in']}): {why}"}
+
+
+def _shared(runs: list[dict], asks: list[list[dict]]) -> tuple[list[dict], list[dict], list[dict]]:
+    """`(runs, gaps, toolchains)`: the runs one Python can serve (`asks`, what each asks of it), a gap for each of the
+    others, and what the preparation installs, every statement kept, when the image's Python is outside one. The runs
+    on the image's Python come first: a suite another folder's statement would move to another Python keeps its own.
+    A run on the installed one is `installed`: it does not start on the image's where the installation failed.
+    shortcut: one Python per container run; install one per environment when a project's suites need two."""
+    def held(asked):
+        return all(admits(str(item["version"]), PYTHON) for item in asked)
+    kept, left, gaps = [], set(), []
+    for number in sorted(range(len(runs)), key=lambda number: not held(asks[number])):
+        if clash := _clash(asks[number], kept):
+            left.add(number)
+            gaps.append({**_unavailable(*clash, "one Python runs all of a project's tests"),
+                         "root": runs[number]["root"]})
+            continue
+        kept += [item for item in asks[number] if item not in kept]
+    return ([run if held(asks[number]) else {**run, "installed": True} for number, run in enumerate(runs)
+             if number not in left], gaps, [] if held(kept) else kept)
 
 
 def stated_python(stated: list[dict], env: str) -> dict | None:
@@ -210,7 +242,7 @@ def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> Obse
     # The snapshot keeps no lockfile: the ones the checkout holds beside a manifest name the folder's manager.
     files = [*files, *preparation.python_locks(files, read)]
     held = preparation.python_environments(files)
-    files, runs, gaps, toolchains = set(files), [], [], []
+    files, runs, gaps, asks = set(files), [], [], []
     for test in tests:
         root = test["root"]
         # A parent can collect a nested suite, but its testpaths and ignore rules may also exclude it.
@@ -231,15 +263,11 @@ def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> Obse
                   and item.get("version") and item.get("declared_in")
                   and (_above(root, item["declared_in"]) or (env is not None and _above(env, item["declared_in"])))]
         picked = held.get(env) == "uv"
-        gap, install = _python(stated, picked)
+        gap, asked = _python(stated, picked)
         if gap and recorder:
             gaps.append(gap)
             continue
-        if install:  # one release for the run: a named version, else one in every range its folders state
-            asked = [install] if versions.python_series(install["version"]) else [
-                item for item in stated if not versions.python_series(str(item["version"]))
-                and admits(str(item["version"]), PYTHON) is not None]
-            toolchains += [item for item in asked if item not in toolchains]
+        asks.append(asked)
         request = _request(stated, env) if picked else None
         deps = test.get("deps")
         if test["runner"] == "tox":
@@ -265,11 +293,12 @@ def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> Obse
                              [KEEP_GOING] if test["runner"] == "pytest" else [])]}),
                      "env": env, "manager": held.get(env), "install": bool(packaged),
                      **({"deps": deps} if deps else {}), **({"python_request": request} if request else {})})
+    runs, unserved, toolchains = _shared(runs, asks)
     # an environment whose restore would install a local dependency outside the copy is not made: its runs do not run
     local = preparation.local_dependencies(sorted(files), read, "python")
     blocked = preparation.refused({run["env"] for run in runs if run["env"] is not None}, local)
     runs = [run for run in runs if run["env"] not in blocked]
-    return {"runs": runs, "gaps": gaps + local, "toolchains": toolchains,
+    return {"runs": runs, "gaps": gaps + unserved + local, "toolchains": toolchains,
             "vcs": preparation.python_vcs(sorted(files), read)}
 
 
@@ -333,6 +362,11 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
                   f' > {OUT}/tests-$n.log 2>&1',
                   '  echo "DAODAN-DYNAMIC $n exit $? $(( $(date +%s) - start ))"', "}"]
                  if has_tox else ())]
+
+    def started(number: int, run: dict, line: str) -> str:
+        return line if not run.get("installed") else (
+            f"if [ -x {preparation.T}/bin/python3 ]; then {line}; else echo 'DAODAN-DYNAMIC {number} no-python'; fi")
+
     for number, run in enumerate(runs):
         if run["runner"] == "tox":
             work = f"{preparation.tox.WORK}-{number}"  # one per run: `--notest` in prepare, offline in execute
@@ -341,8 +375,8 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
                            f" {shlex.join([*env_flags, '--notest'])} ) > /tmp/daodan-tox-{number}.log 2>&1 || {{"
                            f" echo 'DAODAN-DYNAMIC {number} deps-failed'; tail -n 12 /tmp/daodan-tox-{number}.log;"
                            " echo DAODAN-DYNAMIC-END; } >&2")
-            execute.append(f"toxrun {number} {shlex.quote(run['root'])} {shlex.quote(work)}"
-                           + (f" {shlex.join(env_flags)}" if env_flags else ""))
+            execute.append(started(number, run, f"toxrun {number} {shlex.quote(run['root'])} {shlex.quote(work)}"
+                                   + (f" {shlex.join(env_flags)}" if env_flags else "")))
             continue
         python = _interpreter(number, run)
         if run["env"] is None:
@@ -359,8 +393,8 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
         if run["runner"] == "pytest":
             prepare.append(f"{python} -c 'import pytest' 2>/dev/null || {{ uv pip install -q --python {python}"
                            f" pytest=={PYTEST} >&2 && echo 'DAODAN-DYNAMIC {number} brought pytest {PYTEST}' >&2; }}")
-        execute.append(f"{'script' if run.get('script') else 'run'} {number} {shlex.quote(run['root'])} {python}"
-                       f" {shlex.join(run['argv'])}")
+        execute.append(started(number, run, f"{'script' if run.get('script') else 'run'} {number}"
+                                            f" {shlex.quote(run['root'])} {python} {shlex.join(run['argv'])}"))
     declared = (planned.get("declared") or {}).get("hosts", ())
     return ("\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "exit 0"]) + "\n",
             {"files": [*chains["files"], *needs["files"]], "gaps": chains["gaps"],
@@ -455,7 +489,8 @@ def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str, memor
     command = f"{'' if run.get('script') or run['runner'] == 'tox' else 'python '}{' '.join(run['argv'])} in {run['root']}"
     if "no-python" in marks:
         return entry, [gap("tests_not_started", f"{command}: no Python environment to run it in (its restore "
-                                                "failed, or the manager made none)")]
+                                                "failed, the manager made none, or the stated Python was not "
+                                                "installed)")]
     if monitored == "0":
         return entry, [gap("python_too_old", f"{command}: its environment's Python is {version}, and the "
                                              "recorder needs sys.monitoring, Python 3.12 or later")]

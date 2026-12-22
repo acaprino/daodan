@@ -123,11 +123,14 @@ def test_an_exact_python_the_image_does_not_hold_is_installed_at_that_version():
 
 
 @pytest.mark.parametrize("stated, installed", [
-    ([">=3.13"], [">=3.13"]), ([">=3.9", ">=3.13", "<3.15"], [">=3.9", ">=3.13", "<3.15"]), ([">=3.13", "3.14"], ["3.14"]),
-    (["3.13", ">=3.12"], ["3.13"]), (["3.12", ">=3.12"], []), (["3.12", ">=3.13"], None), ([">=3.14", "3.13"], None)])
+    ([">=3.13"], [">=3.13"]), ([">=3.9", ">=3.13", "<3.15"], [">=3.9", ">=3.13", "<3.15"]), ([">=3.13", "3.14"], ["3.14", ">=3.13"]),
+    (["3.13", ">=3.12"], ["3.13", ">=3.12"]), (["3.12", ">=3.12"], []), (["3.12", ">=3.13"], None),
+    ([">=3.14", "3.13"], None), (["3.12", ">=3.12.4"], ["3.12", ">=3.12.4"]), (["3.12", "^3.12.4"], ["3.12", "^3.12.4"]),
+    (["3.13", "==3.13.2"], ["3.13", "==3.13.2"]), (["3.13", ">=3.10,<3.13"], None), ([">=3.13", "<3.13"], None),
+    (["3.13", "whatever"], ["3.13"])])
 def test_the_python_installed_is_one_every_statement_of_the_run_admits(stated, installed):
-    """A range the image's Python is outside of is installed at a release in all the run's ranges, or at the version a
-    file names in it. A named version outside the range is a contradiction of the project's: no run on either."""
+    """A range the image's Python is outside of is installed at a release in all the run's ranges, and in the version a
+    file names. Statements no release satisfies together are a contradiction of the project's: no run on either."""
     chains = [{"tool": "python", "version": version, "declared_in": f"{number}.toml"}
               for number, version in enumerate(stated)]
     found = plan([PYTEST], ["pyproject.toml"], chains)
@@ -139,6 +142,42 @@ def test_the_python_installed_is_one_every_statement_of_the_run_admits(stated, i
         assert found["gaps"] == [] and len(found["runs"]) == 1
         assert [item["version"] for item in found["toolchains"]] == installed
         assert preparation.toolchains(found["toolchains"])["gaps"] == []
+
+
+def two_suites(first: str, second: str) -> dict:
+    """Two pip folders, `a` and `b`, each with its own suite and its own statement of a Python."""
+    return plan([{**PYTEST, "root": root, "declared_in": f"{root}/pyproject.toml"} for root in ("a", "b")],
+                ["a/pyproject.toml", "b/pyproject.toml"],
+                [{"tool": "python", "version": version, "declared_in": f"{root}/pyproject.toml"}
+                 for root, version in (("a", first), ("b", second))])
+
+
+@pytest.mark.parametrize("first, second, ran, installed", [
+    (">=3.13", ">=3.10,<3.13", ["b"], []),  # the suite on the image's Python keeps it, in either order
+    (">=3.10,<3.13", ">=3.13", ["a"], []), (">=3.14", "3.13", ["a"], [">=3.14"]),
+    (">=3.13", ">=3.10", ["a", "b"], [">=3.10", ">=3.13"]), (">=3.9", ">=3.10,<3.13", ["a", "b"], [])])
+def test_a_folder_never_moves_another_folders_suite_out_of_its_python(first, second, ran, installed):
+    """One Python runs every suite of the container. A suite it is not a stated one of has a gap and does not run."""
+    found = two_suites(first, second)
+    assert [run["root"] for run in found["runs"]] == ran
+    assert [item["version"] for item in found["toolchains"]] == installed
+    assert [(gap["kind"], gap["root"]) for gap in found["gaps"]] == [
+        ("python_unavailable", root) for root in ("a", "b") if root not in ran]
+    assert all(version in gap["detail"] for gap in found["gaps"] for version in (first, second))
+
+
+def test_a_suite_whose_python_was_not_installed_does_not_run_on_the_images(tmp_path):
+    """No release is in `>=3.15`: its suite is not started, and the one beside it, of the image's Python, is."""
+    planned = two_suites(">=3.15", ">=3.9")
+    _prepare, execute, _needs = observer.scripts(planned)
+    [a, b] = [line for line in execute.splitlines() if " -m pytest" in line]
+    assert a.startswith("if [ -x ") and b.startswith("run 1 b ")
+    played = Played(prepare="DAODAN-MISSING python@>=3.15,>=3.9 uv lists no CPython release\n",
+                    execute="DAODAN-DYNAMIC 0 no-python\nDAODAN-DYNAMIC 1 python 3.12.3 1\nDAODAN-DYNAMIC 1 exit 0 3\n")
+    with mock.patch.object(container, "run_in_container", side_effect=played):
+        found = observer.observe(tmp_path / "project", planned, tmp_path / "out")
+    assert [run["state"] for run in found["runs"]] == ["not_started", "ran"]
+    assert {"toolchain_unavailable", "tests_not_started"} <= set(kinds(found))
 
 
 def test_a_folder_uv_restores_runs_on_the_python_uv_chooses_for_it(tmp_path):

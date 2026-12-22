@@ -133,8 +133,8 @@ PYTHON_LOCAL = ("pyproject.toml", "uv.lock", "poetry.lock")
 # What a folder's pip environment is restored from: `$r`, the first of these it holds, then every other requirements file.
 PIP_FILES = (
     'for r in requirements.txt pyproject.toml setup.py *requirements*.txt requirements/*.txt; do [ ! -f "$r" ] || break;'
-    ' done; a="-r $r"; for x in *requirements*.txt requirements/*.txt; do [ -f "$x" ] && [ "$x" != "$r" ]'
-    ' && a="$a -r $x"; done'
+    ' done; set -- -r "$r"; for x in *requirements*.txt requirements/*.txt; do [ -f "$x" ] && [ "$x" != "$r" ]'
+    ' && set -- "$@" -r "$x"; done'
 )
 
 
@@ -154,11 +154,15 @@ POETRY_PYTHON = (
 )
 
 
+ALONE = "DAODAN-ALONE"  # led by it, the line of a restore's log that says which requirements files are left out
+
+
 def _pip_restore(make: str) -> str:
     return (
         f'{PIP_FILES}; {make} "$v"'
-        ' && { uv pip install -q --python "$v" $a || { [ "$a" != "-r $r" ]'
-        ' && uv pip install -q --python "$v" -r "$r"; }; }'
+        ' && { uv pip install -q --python "$v" "$@" || { [ $# -gt 2 ]'
+        f' && uv pip install -q --python "$v" -r "$r" && echo "{ALONE} $r is installed alone, these did not install'
+        ' together: $*"; }; }'
     )
 
 
@@ -199,7 +203,8 @@ RESTORES = {
         "each": _venv_line,
         "line": _pip_restore("uv venv -q --python python3"),
         "project_line": _pip_restore("UV_PYTHON_DOWNLOADS=automatic uv venv -q --seed"),
-        "without": f'{PIP_FILES}; uv pip install -q --python "$v" $a --overrides {WITHOUT}',
+        "partial": ALONE,
+        "without": f'{PIP_FILES}; uv pip install -q --python "$v" "$@" --overrides {WITHOUT}',
     },
 }
 
@@ -550,17 +555,20 @@ def plan(
     held = python_environments(files)
     resolved: list[tuple[dict, str, str | None]] = []
     required: set[tuple[str, str]] = set()
+    marked = any(posixpath.basename(rel) in PYTHON for rel in files)
     for one in py_apps:
         root = posixpath.normpath(one.get("root") or ".")
         env = python_environment(held, root)
+        installs_itself = any((step.get("cwd") or ".") == root and next(_installers(step["run"]), None)
+                              for step in (planned.get("beside") or {}).get("steps", ()) if step.get("run"))
         if env is None:
             # A script without a manifest still needs a private environment for selected pip installs.
-            if any((step.get("cwd") or ".") == root and next(_installers(step["run"]), None)
-                   for step in (planned.get("beside") or {}).get("steps", ()) if step.get("run")):
+            if installs_itself:
                 resolved.append((one, root, None))
             continue
         resolved.append((one, env, held[env]))
-        if "verify" in one:
+        # With requirements files of other names alone, the project's own step says which of them a suite needs.
+        if "verify" in one and (marked or not installs_itself):
             required.add((held[env], env))
     if not resolved:
         return {}

@@ -51,13 +51,13 @@ Step 7, in the container's preparation (`RESTORES["pip"]`, after `export UV_PYTH
 in each folder `$f`, with `$v` its environment (`v=/daodan/state/venvs/<key>`, written before each folder):
 
 ```sh
-for r in requirements.txt pyproject.toml setup.py *requirements*.txt requirements/*.txt; do [ ! -f "$r" ] || break; done; a="-r $r"
-for x in *requirements*.txt requirements/*.txt; do [ -f "$x" ] && [ "$x" != "$r" ] && a="$a -r $x"; done
+for r in requirements.txt pyproject.toml setup.py *requirements*.txt requirements/*.txt; do [ ! -f "$r" ] || break; done; set -- -r "$r"
+for x in *requirements*.txt requirements/*.txt; do [ -f "$x" ] && [ "$x" != "$r" ] && set -- "$@" -r "$x"; done
 uv venv -q --python python3 "$v" \
-  && { uv pip install -q --python "$v" $a \
-       || { [ "$a" != "-r $r" ] && uv pip install -q --python "$v" -r "$r"; }; }
+  && { uv pip install -q --python "$v" "$@" \
+       || { [ $# -gt 2 ] && uv pip install -q --python "$v" -r "$r" && echo "DAODAN-ALONE $r is installed alone, ..."; }; }
 # second attempt, when the project declares VCS requirements and the first fails:
-uv pip install -q --python "$v" $a --overrides /daodan/state/without-vcs.txt
+uv pip install -q --python "$v" "$@" --overrides /daodan/state/without-vcs.txt
 ```
 
 For a module the step 7 runner prepares (a start, a build or a test, verified or not), the first command is
@@ -79,7 +79,7 @@ is opened beside the registries only when one of the module's tests is verified.
 
 - The restore installs the root file (`requirements.txt`, else `pyproject.toml`, `setup.py` or the first other
   requirements file) together with every other `*requirements*.txt` and `requirements/*.txt` of the folder. When that
-  one resolution fails it installs the root file alone, and the other files get no gap.
+  one resolution fails it installs the root file alone, and a `restore_failed` gap names the files left out with uv's words.
 - A graph exists only for a `.txt` root file: a `.in` without its compiled `.txt` has none. A resolution that fails is
   a `model_failed` gap with uv's words.
 - A package `--universal` prints twice, under different markers, is one node per line.

@@ -364,6 +364,15 @@ def python_at_least(stated: str, minimum: tuple) -> bool | None:
         return None
 
 
+def python_disjoint(one: str, other: str) -> bool:
+    """Whether no interpreter release satisfies both requirements."""
+    try:
+        return all(a.is_disjoint(b) for a in requirement("python", one).alternatives
+                   for b in requirement("python", other).alternatives)
+    except (ValueError, TypeError, OverflowError):
+        return False
+
+
 def constrain_tool(tool: str, selected: str, stated: str) -> str:
     """Compare a mise release/series with another request: keep, resolve both, or report a conflict."""
     try:

@@ -105,7 +105,7 @@ A source's gap that states no remedy takes the one `_REMEDIES` (`premap/__init__
 | `test_script_placeholder` | `npm_tests.py` | the test script runs no suite | |
 | `no_tests` | `cmake.py`, `meson.py`, and the observers of step 7 | the build tool registers no test | |
 | `choice` | `cmake.py` | a choice the configure made, said with the command | |
-| `restore_failed` | `cmake.py`, `daodan/core/preparation/`, `daodan/core/docker_build.py`, `daodan/core/indexers/python.py` | a restore of dependencies failed | |
+| `restore_failed` | `cmake.py`, `daodan/core/preparation/`, `daodan/core/docker_build.py`, `daodan/core/indexers/python.py` | a restore of dependencies failed, or installed only the requirements file its detail names | |
 | `jdk_from_build_error` | `daodan/core/container_runner.py`, `daodan/core/preparation/jvm.py` | the build named a JDK in its error and ran again on it, or that second run did not happen | |
 
 ### Preparation of the environment
@@ -263,7 +263,7 @@ Each observer names the outcome of a run through its own `gap` function, with th
 | `assemblies_unrecorded` | `dotnet.py` | assemblies the rewriter could not rewrite ran unrecorded |
 | `classes_unrecorded` | `jvm.py` | classes the agent could not rewrite ran unrecorded |
 | `callee_unplaced` | `javascript.py` | observed calls reach a function the recorder could not place in its source |
-| `python_too_old`, `python_unavailable` | `python.py` | the stated Python is older than the recorder needs, or two files state Pythons no release satisfies |
+| `python_too_old`, `python_unavailable` | `python.py` | the stated Python is older than the recorder needs, or two statements (of one suite, or of two suites one container runs) have no release in common |
 | `project_not_installed`, `test_dependencies_not_installed`, `runner_brought` | `python.py` | the project or its test dependencies were not installed, or Daodan's own pytest ran the tests |
 | `browser_unavailable`, `ui_controls_unobserved`, `ui_controls_partial` | `javascript.py` | Playwright's browsers were not prepared, or the control observations are missing or incomplete |
 | `memory_limit_reached` | `runner.py`, `container.py` | the kernel killed a process at the container's memory limit. Remedy: give the containers more memory, or free some |

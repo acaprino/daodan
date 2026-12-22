@@ -95,7 +95,11 @@ the manager. In a project where no folder does, each folder another requirements
   second attempt.
 - A local dependency whose path is absolute or leaves the copy is refused before the restore
   (`local_dependency_refused`); the environment is not made and its runs do not run.
-- A restore that fails is a `restore_failed` gap with the manager, the folder and the matching lines of the log.
+- A restore that fails is a `restore_failed` gap with the manager, the folder and the matching lines of the log. So is
+  one that installed a folder's root requirements file alone because its other files did not install with it: the gap
+  names them, and the folder's suites run.
+- A folder with requirements files of other names alone (`requirements-dev.txt`) and a CI step of its own that installs
+  one of them: the suite follows that step, and a failed restore does not stop it.
 - A distribution with no Linux wheel is built by the restore. For pycairo and PyGObject the Ubuntu packages their
   own guides name for that build are installed first, from APT as root, for an environment whose manifests declare
   one (`SOURCE_BUILDS`, `source_builds`). The names are the declared ones, not those a dependency brings.
@@ -113,7 +117,7 @@ The image is `buildpack-deps:noble` at a pinned digest (`IMAGE` in `daodan/core/
 | Case | Interpreter |
 | --- | --- |
 | uv folder | uv chooses as `uv sync` does: the nearest `.python-version` or `.python-versions`, else `requires-python`; it downloads one when none installed matches (`UV_PYTHON_DOWNLOADS=automatic`) |
-| pip folder, tests under the recorder | The image's `python3`; where the project states another, mise installs the version a file names, else the newest release its ranges admit, before the restore |
+| pip folder, tests under the recorder | The image's `python3` where every stated Python admits it; otherwise mise installs, before the restore, the newest release that is the version a file names and lies in every stated range |
 | pip folder of a module the step 7 runner prepares (start, build or test, verified or not) | `UV_PYTHON_DOWNLOADS=automatic uv venv -q --seed` (`project_line`): uv chooses and may download |
 | Poetry folder of a module the step 7 runner prepares | Poetry's own choice where the path holds a Python for the project (`uv python find --no-managed-python`); otherwise the one uv picks for it, downloaded when none is installed, given with `poetry env use` (`project_line`, `POETRY_PYTHON`) |
 | Poetry folder, tests under the recorder | The one of the environment Poetry made (`poetry env info -e`); mise installs a stated Python the image does not hold as for pip |
@@ -121,8 +125,11 @@ The image is `buildpack-deps:noble` at a pinned digest (`IMAGE` in `daodan/core/
 | Step 5 | The Python the unit's folder states first, as uv reads it (`stated_python`); the image's `python3` when uv cannot provide it |
 
 Gaps: `python_too_old` (the project states a Python below 3.12, which the recorder cannot run on),
-`python_unavailable` (one file names a version outside the range another states, or in step 5 a stated Python
-the container could not provide or did not run on).
+`python_unavailable` (two statements no release satisfies together, or in step 5 a stated Python the container could
+not provide or did not run on). One Python runs all the suites under the recorder that uv does not restore: a suite
+that another folder's statement would move out of its own range does not run, and it has the same gap. The suites on
+the image's Python are kept first. A suite whose Python was not installed (`toolchain_unavailable`) is not started on
+the image's (`tests_not_started`).
 
 ## The index (step 5)
 
