@@ -338,8 +338,8 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()) -> CommandR
             standing) or `host_denied` (`egress.collect`). A command no longer runs again for an approved one: every
             command is behind the proxy, which opens it in the run itself (`T1.F.3`)."""
             found = [host for answer in answers[1:] for host in named(answer)]
-            asked, denied = egress.collect(str(project.resolve()), [{"host": host, "port": "443"}
-                                                                    for host in dict.fromkeys(found)])
+            declarations = [{"host": host, "port": "443"} for host in dict.fromkeys(found)]
+            asked, denied = egress.collect(str(project.resolve()), declarations, proxy_refused=False)
             return [gap for gap in denied if gap not in gaps] + egress.approval_gap(asked, "ran")
 
         def contained(given: list[dict], allowed: tuple, out: str) -> dict:

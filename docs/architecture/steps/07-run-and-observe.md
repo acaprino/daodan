@@ -211,6 +211,8 @@ ones in `ACTIVE` and records a gap for the others.
   the reason under `not_ready`. Image starts have a separate Kiri service lifecycle.
   [Process outcomes](../../adr/2026-12-22-separate-process-outcomes-from-observation-coverage.md) keep HTTP status and path,
   command completion, worker liveness and partial observations distinct.
+  A private setting can mask even one digit of an HTTP status. In that case the runner
+  drops the probe, keeps the independent start state and reports `output_withheld`.
 - **Addresses in the exploration report.** `explore.cjs` uses the full URL for navigation,
   source lookup and login detection. The WHATWG URL parser removes credentials, queries and
   fragments from the HTTP addresses written for pages, links, requests, destinations,

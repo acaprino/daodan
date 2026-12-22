@@ -2696,7 +2696,14 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             if prepare:
                 names = [f"daodan-work-{token}", f"daodan-state-{token}"]
                 kept_image = f"daodan-prepared-{token}" if keep_root else None
-                run[1].update(names=names, images=[kept_image] if kept_image else [])
+                # When generation separates setup from CI, both commits need a name until cleanup.
+                # Register the final image first so recovery removes it before its parent.
+                images = [kept_image] if kept_image else []
+                prepared_image = kept_image
+                if kept_image and generate and steps:
+                    prepared_image = f"daodan-prepared-{uuid.uuid4().hex[:12]}"
+                    images.append(prepared_image)
+                run[1].update(names=names, images=images)
                 record_volumes(run[0], **run[1])
                 for name in names:
                     checked(cli(found, "volume", "create", name), "volume create")
@@ -2748,7 +2755,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                             command=["sh", "-c", steps_script(steps, timeout, token, workers), "sh", *prepare] if folded
                             else prepare, env=proxied, limits=limits,
                             timeout=prepare_timeout + (timeout if folded else 0), copy=prepare_copy, outputs=[],
-                            out_dir=out_dir, volumes=mounts, commit=kept_image, flags=user, log="prepare",
+                            out_dir=out_dir, volumes=mounts, commit=prepared_image, flags=user, log="prepare",
                             paused=paused(), entrypoint=entrypoint)
                 append_record(record, {**row, "copy": digest})
                 last = row  # the row of the container committed as `kept_image`
@@ -2758,7 +2765,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                             ("generate", network, ["sh", "-c", generate], prepare_timeout, proxied),
                             *((("steps", joined or network, ["sh", "-c", steps_script(steps, timeout, token, workers), "sh",
                                                              "true"], timeout, proxied),) if steps else ())):
-                        row = phase(found, name, image=kept_image or image, network=net, command=argv, env=given,
+                        row = phase(found, name, image=prepared_image or image, network=net, command=argv, env=given,
                                     limits=limits, timeout=seconds, copy=None, outputs=[], out_dir=out_dir,
                                     volumes=mounts, commit=kept_image if name == "steps" else None, flags=user,
                                     log="prepare", paused=paused(), entrypoint=entrypoint)

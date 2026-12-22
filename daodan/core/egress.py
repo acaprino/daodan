@@ -654,7 +654,7 @@ def resolve(requests: list[dict], lookups: int = LOOKUPS, seconds: float = LOOKU
 
 def requests(refused: list[dict], project: str, state: dict, session: dict, where: dict | None = None,
              lookups: int = LOOKUPS, known: dict | None = None, *,
-             resolve_dns: bool = False) -> tuple[list[dict], list[dict]]:
+             resolve_dns: bool = False, proxy_refused: bool = True) -> tuple[list[dict], list[dict]]:
     """What the refusals of a run (`refused`) are: the requests to answer, each `{host, port, address, network,
     declared_in}` (literal IPs are always classified; host DNS lookup only runs when `resolve_dns=True`, preventing
     unapproved container-triggered DNS exfiltration on the host), and the `host_denied` gaps."""
@@ -667,24 +667,33 @@ def requests(refused: list[dict], project: str, state: dict, session: dict, wher
     asked = [{**row, "address": (fresh.get(key) or known[key]).get("address"),
               "network": bool((fresh.get(key) or known[key]).get("network")), "declared_in": where.get(row["host"], [])}
              for row, decision in decided if decision == "ask" for key in [(row["host"], row["port"])]]
-    why = {"deny": "the user blocked it or said no to it",
-           "allow": "the proxy opens an allowed host at port 443 only (an apt archive at 80, for its files)"}
-    return asked, [{"kind": "host_denied", "host": row["host"], "port": row["port"],
-                    "declared_in": where.get(row["host"], []),
-                    "detail": f"{row['host']}:{row['port']} was refused: {why[decision]}"}
-                   for row, decision in decided if decision == "deny" or decision == "allow" and row["port"] != "443"]
+    gaps = []
+    for row, decision in decided:
+        if decision == "deny":
+            reason = "the user blocked it or said no to it"
+        elif decision == "allow" and row["port"] != "443":
+            reason = "the proxy opens an allowed host at port 443 only (an apt archive at 80, for its files)"
+        elif decision == "allow" and proxy_refused:
+            reason = "the host is allowed but this run's proxy refused the connection"
+        else:
+            continue
+        gaps.append({"kind": "host_denied", "host": row["host"], "port": row["port"],
+                     "declared_in": where.get(row["host"], []),
+                     "detail": f"{row['host']}:{row['port']} was refused: {reason}"})
+    return asked, gaps
 
 
 def collect(project: str, refused: list[dict], where: dict | None = None,
-            waits: bool = False, *, resolve_dns: bool = False) -> tuple[list[dict], list[dict]]:
+            waits: bool = False, *, resolve_dns: bool = False, proxy_refused: bool = True) -> tuple[list[dict], list[dict]]:
     """The refusals of a run (`container.run_in_container`): the requests join the project's pending ones, in this
-    process and in the shared file, and come back with the `host_denied` gaps, `(asked, gaps)`. Unapproved hostnames
+    process and in the shared file, and come back with the `host_denied` gaps, `(asked, gaps)`. Pass
+    `proxy_refused=False` for declarations. A held request is still waiting for an answer. Unapproved hostnames
     are NOT automatically DNS-resolved on the host unless `resolve_dns=True` (blocking DNS exfiltration channels)."""
     identity = _key(project)
     known = {(row["host"], row["port"]): row for row in pending(project)}
     state, answers, budget = load(project), session(project), max(LOOKUPS - _looked(project), 0)
     asks, gaps = requests(refused, project, state, answers, WHERE.get(identity) if where is None else where, budget,
-                          known, resolve_dns=resolve_dns)
+                          known, resolve_dns=resolve_dns, proxy_refused=proxy_refused and not waits)
     asks = [{**row, "tool": (known.get((row["host"], row["port"])) or {}).get("tool", ASKER.get()),
              **({"held": True} if waits else {})} for row in asks]
     looked = (min(len({_name(row["host"]) for row in asks if (row["host"], row["port"]) not in known} - {None}), budget)
@@ -706,7 +715,10 @@ def collect(project: str, refused: list[dict], where: dict | None = None,
         if flagged(project):  # the flag answers each request once, as the person would, through `respond`
             for row in asks:
                 respond(row["host"], project, "no" if row["network"] else "once", by=FLAG, request=row)
-            return requests(refused, project, state, session(project), WHERE.get(identity) if where is None else where)
+            # Reclassify only the new answers. They do not describe a second attempt through the proxy.
+            pending_now, blocked = requests(asks, project, state, session(project),
+                                            WHERE.get(identity) if where is None else where, proxy_refused=False)
+            return pending_now, [*gaps, *blocked]
     return asks, gaps
 
 
@@ -724,7 +736,7 @@ def preflight(project: str, hosts: tuple[str, ...]) -> tuple[list[dict], list[di
     state, answers = load(project), session(project)
     ask = [{"host": host.removeprefix("http://"), "port": "80" if host.startswith("http://") else "443"}
            for host in dict.fromkeys(name.lower() for name in hosts) if decide(host, project, state, answers) == "ask"]
-    asked, _ = collect(project, ask, waits=answerable(project))
+    asked, _ = collect(project, ask, waits=answerable(project), proxy_refused=False)
     if asked and answerable(project):
         if wait(project, [row["host"] for row in asked]):
             return [], []

@@ -2032,7 +2032,10 @@
     "tests/test_codebase_map_app.py",
     "tests/test_ui_pipeline_and_runner.py",
     "https://modal.com/apps/alfio-caprino/main/ap-oBnXLyxSSiLAYgkUuMdhjh",
-    "https://modal.com/apps/alfio-caprino/main/ap-1XhXXb8CCncdMcmvKbV16p"
+    "https://modal.com/apps/alfio-caprino/main/ap-1XhXXb8CCncdMcmvKbV16p",
+    "benchmarks/minimum-product/isolation.md",
+    "https://modal.com/apps/alfio-caprino/main/ap-35qaqgMg2Y7uQWe71w7oMC",
+    "https://modal.com/apps/alfio-caprino/main/ap-Hp6M4pJTuNgmVAiSs2WLZo"
    ],
    "madre": null,
    "storia": [
@@ -2041,6 +2044,12 @@
      "data": "2026-12-21",
      "stato": "in-corso",
      "riga": "21 dicembre 2026. Su Linux provati rifiuto, ripristino e percorsi di avvio. Il generatore delle tabelle di sistema cerca Docker solo nei percorsi assoluti. Restano da verificare su Windows il ciclo WSL e le giunzioni."
+    },
+    {
+     "giro": 47,
+     "data": "2026-12-22",
+     "stato": "in-corso",
+     "riga": "F15. Il rifiuto effettivo del proxy resta visibile anche con permesso. Nominate e rimosse entrambe le immagini di preparazione. Kiri conserva due avvii con impostazioni separate e segnala l’eventuale stato HTTP oscurato. Prove Windows e WSL ancora assenti."
     }
    ]
   },
@@ -6047,6 +6056,17 @@
    "testa": "fe18ac4508337552992d5d989a454c87cb75a1bf",
    "eseguite": [
     "D08.4"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 47,
+   "data": "2026-12-22",
+   "testa": "6284a15335de25ef7c6bc8f7a96f305f87ab8be7",
+   "eseguite": [
+    "D10.2"
    ],
    "chiuse": [],
    "riparazione": false,

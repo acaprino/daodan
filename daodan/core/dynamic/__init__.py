@@ -1969,7 +1969,7 @@ def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], to
                  analyzer=APP, fresh=bool(seen.get("reused")))
     roots = {slot(one)[0] for one in picks}
     unexplored = {gap["path"] for gap in seen["gaps"] if gap.get("path")
-                  and gap["kind"] in ("explore_failed", app.WINDOW_GAP)}
+                  and gap["kind"] in ("explore_failed", "output_withheld", app.WINDOW_GAP)}
     for one in seen["apps"]:
         root = slot(one)[0]
         roots.discard(root)

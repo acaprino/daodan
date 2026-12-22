@@ -346,6 +346,20 @@ def tool_result(value: dict) -> dict:
         return {"status": "withheld", "error": UNAVAILABLE}
 
 
+def mask_prompt(prompt: str, name: str | None = None) -> str:
+    """Mask the prompt or raise `ValueError` if secret masking is unavailable. With `name`,
+    `prompt` is the text of that project file, checked under it: a rule scoped to a path reads a text only so."""
+    if name is not None:
+        try:
+            return masked(prompt, name)["text"]
+        except Exception:  # noqa: BLE001 - a diagnostic can quote its input
+            raise ValueError(UNAVAILABLE) from None
+    scanned = tool_result({"prompt": prompt})
+    if "prompt" not in scanned:
+        raise ValueError(UNAVAILABLE)
+    return scanned["prompt"]
+
+
 def scan_texts(items: list[tuple[str, str]]) -> dict[str, list[str]]:
     """`{label: kinds}` for the named texts that hold secrets, each checked alone under its own name (the engine runs
     in this process, so a batch saves nothing). Propagates `Gap` if the engine's rules cannot be loaded."""

@@ -86,3 +86,20 @@ executables. The [real lifecycle test](../../tests/test_codebase_map_container.p
 observes the marked processes on Linux. A preparation deadline exercises a live
 stop, without simulating a host crash. Windows program selection is covered by
 stand-ins. The Windows junction and real WSL lifecycle still need Windows evidence.
+
+## Refusals, masked probes and temporary images
+
+Count a refusal only from the proxy's report. A canonical host and a host approved
+in this analysis must both keep the refusal, without a second approval request.
+A declaration, preflight check or pending answer alone supplies no such evidence.
+For a run spanning preparation, generation and CI, check which committed image
+each container used and that cleanup removes both names. In the private-settings
+fixture, check two real starts after their selected tests. A masked HTTP status
+leaves a partial observation with no claim about the response code.
+
+* [Proxy, container, runner and selection tests](https://modal.com/apps/alfio-caprino/main/ap-35qaqgMg2Y7uQWe71w7oMC)
+  passed 763 tests and 65 subtests, with 58 skips and six expected failures in F5 and F6.
+  The image lifecycle check uses the fake engine.
+* [Kiri settings and process outcomes](https://modal.com/apps/alfio-caprino/main/ap-Hp6M4pJTuNgmVAiSs2WLZo)
+  passed 19 tests with two skips and three expected failures. This run preceded
+  the change to image naming. Neither run supplies Windows or WSL evidence.

@@ -1,11 +1,7 @@
 """When Daodan reuses what it already has instead of asking again: a finished run on the same snapshot, a pre-map
-bound to an inventory, a model's answer marked by its files, and a host the run's proxy refused. A test marked `xfail`
-asserts the correct behaviour of a defect still open (its reason says which); once the defect is fixed it passes, the
-strict marker fails the run, and the marker goes. A test whose name says `documents` pins today's behaviour where the
-correct one waits for a decision, named beside it."""
+bound to an inventory, a model's answer marked by its files, and a host the run's proxy refused."""
 from __future__ import annotations
 
-import json
 from types import SimpleNamespace
 
 import pytest
@@ -79,9 +75,6 @@ def test_an_edit_of_the_same_length_of_a_file_the_model_read_is_seen(tmp_path, m
 
 # --------------------------------------------------------------------------------- a host the proxy refused
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A canonical host that the run's proxy refused (not in that run's registries) gives neither a request nor a gap, "
-    "so the CI step fails with no network cause and no remedy (C12.3, R4-H3.2)"))
 def test_a_canonical_host_the_proxy_refused_is_asked_or_told():
     """`index.crates.io`, which Daodan allows as canonical, refused by the run's proxy. Correct: a request for it, or a
     gap that names it."""
@@ -89,4 +82,7 @@ def test_a_canonical_host_the_proxy_refused_is_asked_or_told():
     if egress.decide("index.crates.io", "project", state, session) != "allow":
         pytest.fail("setup: index.crates.io is not a canonical host any more")
     asked, gaps = egress.requests([{"host": "index.crates.io", "port": "443"}], "project", state, session)
-    assert asked or "index.crates.io" in json.dumps(gaps), (asked, gaps)
+    assert not asked
+    [gap] = gaps
+    assert gap["kind"] == "host_denied" and gap["host"] == "index.crates.io"
+    assert "proxy" in gap["detail"] and "user" not in gap["detail"]

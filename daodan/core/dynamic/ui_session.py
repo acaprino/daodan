@@ -4,7 +4,7 @@ import json
 from time import monotonic
 
 from daodan.core.json_snapshot import DECODER
-from daodan.core.llm_orchestrator import mask_prompt
+from daodan.core.secret_mask import mask_prompt
 
 TURNS = 8
 SYSTEM = (

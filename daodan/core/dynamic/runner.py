@@ -504,11 +504,20 @@ def checked_json(path: Path, schema: dict):
     try:
         found = json.loads(path.read_text(encoding="utf-8"))
         if schema is RECORD and isinstance(found, dict):
-            # A hidden port, duration or exit code is unavailable. The driver can still attest readiness.
-            for key in ("port", "seconds", "exit", "unverified_listener"):
+            # A short private value can match a digit in a port, duration, exit code or HTTP status.
+            def hidden(value):
+                return isinstance(value, str) and "[" in value and ":" in value and "]" in value
+
+            for key in ("port", "seconds", "exit"):
                 value = found.get(key)
-                if isinstance(value, str) and "[" in value and ":" in value and "]" in value:
+                if hidden(value):
                     del found[key]
+            if hidden(found.get("unverified_listener")):
+                found["unverified_listener"] = True
+            probe = found.get("probe")
+            if isinstance(probe, dict) and probe.keys() == {"status", "path"} and any(map(hidden, probe.values())):
+                del found["probe"]
+                found["probe_withheld"] = True
         return found if Draft202012Validator(schema).is_valid(found) else None
     except (OSError, ValueError, RecursionError):
         return None
@@ -613,6 +622,8 @@ def outcome(
         return {**entry, "state": "not_started"}, gap("app_port_in_use", f"{command}: port {found['port']} already answers")
     left = found.get("left") or []
     gaps = gap("app_not_stopped", f"{command}: {len(left)} outlived the stop: {'; '.join(left)}") if left else []
+    if found.get("probe_withheld"):
+        gaps += gap("output_withheld", "The HTTP probe was withheld to protect private settings.")
     # An explicit UI, a pod or a listener must satisfy its own readiness check even after a clean exit.
     target = (one.get("requires_http") or one.get("port") or one.get("image") or found.get("port")
               or found.get("address") or one.get("surface") in ("desktop", "webview"))

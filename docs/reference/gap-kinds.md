@@ -339,7 +339,7 @@ Emitted by `AssembleGraph` in `daodan/core/pipeline/__init__.py`. The five marke
 | `link_outside` | container | `daodan/core/container.py` | a path traverses a symbolic link or junction: left out of the copy | |
 | `execution_not_repeated` | container | `daodan/core/container.py` | network approval arrived after a request stopped waiting and the execution had already begun. The first result was kept | |
 | `approval_required` | egress | `daodan/core/egress.py` | hosts nobody has decided about, where no person can answer | answer in the App, then analyze again |
-| `host_denied` | egress | `daodan/core/egress.py` | a host the person refused, or asked at a port the proxy does not open | |
+| `host_denied` | egress | `daodan/core/egress.py` | a denied host or a connection the proxy refused, including an allowed host at port 443 | |
 | `proxy_connections_full` | egress | `daodan/core/egress.py` | the proxy closed connections beyond its limit | |
 | `download_size_unknown` | plan | `daodan/core/pipeline/plan.py` | no source gives a run's download size in advance | |
 | `no-analyzer`, `no-observer` | plan | `daodan/core/pipeline/plan.py` | a language with files and no analyzer, or no observer | |

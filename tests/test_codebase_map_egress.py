@@ -293,12 +293,26 @@ def test_requests_split_the_refusals_into_requests_and_host_denied_gaps(monkeypa
     refused.append({"host": "10.0.0.5", "port": "8080"})
     asked, gaps = egress.requests(refused, PROJECT, state, session, {"ask.example.com": ["pom.xml"]}, resolve_dns=True)
     assert [(g["kind"], g["host"], g["port"]) for g in gaps] == [("host_denied", "blocked.example.com", "443"),
-                                                                 ("host_denied", "no.example.com", "443")]
+                                                                 ("host_denied", "no.example.com", "443"),
+                                                                 ("host_denied", "pypi.org", "443")]
     assert [(r["host"], r["port"], r["address"], r["network"], r["declared_in"]) for r in asked] == [
         ("ask.example.com", "443", "93.184.216.34", False, ["pom.xml"]), ("10.0.0.5", "8080", "10.0.0.5", True, [])]
-    # a canonical host refused at 443 (the run did not list it) is neither a request nor a gap
+    assert "proxy" in gaps[-1]["detail"] and "user" not in gaps[-1]["detail"]
     [gap] = egress.requests([{"host": "pypi.org", "port": "8443"}], PROJECT, state, session)[1]
     assert (gap["kind"], gap["port"]) == ("host_denied", "8443") and "port 443 only" in gap["detail"]
+
+
+def test_a_mentioned_registry_is_not_a_refusal_and_new_approvals_preserve_real_refusals(checkout):
+    registry = {"host": "pypi.org", "port": "443"}
+    extra = {"host": "files.example.org", "port": "443"}
+    with egress.analysis(checkout, allow_all_hosts=True):
+        assert egress.collect(checkout, [registry], proxy_refused=False) == ([], [])
+        asked, gaps = egress.collect(checkout, [registry, extra], {"pypi.org": ["pyproject.toml"]})
+        assert not asked and not egress.pending(checkout)
+        assert [(g["host"], g["declared_in"]) for g in gaps] == [("pypi.org", ["pyproject.toml"])]
+        assert egress.session(checkout)["allow"] == ["files.example.org"]
+        assert egress.collect(checkout, [extra], waits=True) == ([], [])
+        assert egress.collect(checkout, [extra])[1][0]["host"] == extra["host"]
 
 
 def test_collect_registers_the_requests_once_and_returns_them_with_the_gaps(monkeypatch, checkout):

@@ -10,6 +10,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
+from daodan.core.secret_mask import mask_prompt
+
 SYSTEM = ("You answer questions about one codebase that Daodan has mapped. Read it only with the tools given: "
           "search first, then read what you need. Say what you could not establish instead of guessing.")
 ROUNDS = 3  # the times the engine corrects its link rules on what the machine left unlinked
@@ -44,21 +46,6 @@ def failure_reason(outcome: dict, refused: list[str], recorded: str) -> str:
     return (f"the service refused the last call: {refused[-1]}" if refused else outcome["cause"]
             or ("the engine was stopped" if outcome["state"] == "cancelled"
                 else f"the engine ended and recorded no {recorded}"))
-
-
-def mask_prompt(prompt: str, name: str | None = None) -> str:
-    """Mask secrets in `prompt` via `secret_mask`; raises `ValueError` if secret masking is unavailable. With `name`,
-    `prompt` is the text of that project file, checked under it: a rule scoped to a path reads a text only so."""
-    from daodan.core import secret_mask
-    if name is not None:
-        try:
-            return secret_mask.masked(prompt, name)["text"]
-        except Exception:  # noqa: BLE001 - a diagnostic can quote its input
-            raise ValueError(secret_mask.UNAVAILABLE) from None
-    scanned = secret_mask.tool_result({"prompt": prompt})
-    if "prompt" not in scanned:
-        raise ValueError(secret_mask.UNAVAILABLE)
-    return scanned["prompt"]
 
 
 def run_task(

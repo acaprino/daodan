@@ -190,6 +190,8 @@ if (process.argv[2] !== 'start') {{
             record[action + "s"].append({"root": root, "runner": "npm", "mode": action, "port": 3811,
                                          "argv": ["npm", "run", action], "needs_build": action == "start",
                                          "declared_in": f"{root}/package.json#scripts.{action}"})
+        # An approved start does not authorize its checks. Select the suite whose marker the start requires.
+        selections.append({**record["tests"][-1], "kind": "tests", "source": "project"})
         selections.append({**record["starts"][-1], "kind": "starts", "source": "project",
                            "file_env": {f"{root}/.env": ["URL", "PORT", "DEBUG"]},
                            "env": {"URL": "user"} if root == "web" else {}})
@@ -198,6 +200,8 @@ if (process.argv[2] !== 'start') {{
     commands.set_env_values(str(project), [{"kind": "starts", "root": "web", "values": {"URL": "override-web"}}])
     choices = commands.choose(str(project), selections)
     planned = app.plan(record, project=project, choices=choices, verify=True)
+    assert [[test["path"] for test in one["verify"]] for one in planned["apps"]] == [
+        [f"{root}/package.json#scripts.test"] for root in ("api", "web")]
     with egress.analysis(str(project), allow_all_hosts=True), egress.asking("dotenv"):
         try:
             result = app.observe(project, planned, tmp_path / "runs")

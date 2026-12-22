@@ -271,7 +271,7 @@ inside the perimeter is listed under [Hardening gaps](#hardening-gaps) ([ADR][pe
 | `gateway_open` | `internal_network` | The engine is not Kiri 0.3.0 or later, so the host stays reachable on the bridge |
 | `link_outside` | `carried` | A tracked link, or a folder on a file's path, leads outside the project: left out of the copy |
 | `approval_required` | `egress.approval_gap` | Hosts nobody decided: before a step starts, after a run that failed, or named by a result that stands |
-| `host_denied` | `egress.requests` | A host the person blocked or refused, or an allowed host asked at a port other than 443 |
+| `host_denied` | `egress.requests` | A host blocked by policy or a connection the proxy reports as refused. A refusal of an allowed HTTPS host identifies the proxy without attributing it to the user. |
 | `proxy_connections_full` | `egress.full` | The proxy closed connections beyond 256 at once |
 | `local_dependency_refused` | `preparation.base.refusal` | A dependency at an absolute path or outside the copy |
 
@@ -312,7 +312,7 @@ Each case ends every container run in `container.Gap` with its cause and remedy,
 | Gradle, Maven, uv, Poetry, pip and dotnet restores execute build logic; only Node restores turn scripts off | low | `preparation.RESTORES` | None | Yes ([ADR][perimeter]) |
 | The proxy's log is uncapped | low | `attached`, `start_proxy` | Cap the log | Yes ([ADR][perimeter]) |
 | A killed Daodan leaves its containers and proxy until the next run's `sweep`; a started service has no time limit | low | `sweep`, `start_services` | Run `sweep` at App start | No |
-| An allowed host refused on 443 for a non-public address gives no gap; an unresolved host gives `502` with no log line; literal loopback archives are allowed | low | `egress.requests`; `egress_proxy` | Emit `host_denied` for those refusals | No |
+| An unresolved host gives `502` without a refusal event. Literal loopback archives are allowed | low | `egress.requests`; `egress_proxy` | Record resolution failures separately from denials | No |
 | Client headers other than hop-by-hop ones and `Host` are forwarded to an `apt` archive | low | `EgressProxy.fetch_archive` | Forward a fixed set of headers | Yes ([ADR][perimeter]) |
 | An approved host is opened on 443 only: `decide` answers `allow` for `http://<host>`, the proxy serves port 80 only for `http://` entries, and the request ends `host_denied` | low | `egress_proxy._decide_compiled`, `EgressProxy.__init__` | Pass approved port-80 hosts as `http://` entries, or ask for them | No |
 | A run that fails with `OSError` or `RuntimeError` appends no row for the failure; `declared` writes its cause unmasked | low | `run_once`, `declared` | Append a row and mask the cause | No |

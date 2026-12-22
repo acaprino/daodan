@@ -36,7 +36,9 @@ A detached analysis must also finish its cleanup when the App closes.
 - **Without asking** (`egress.decide` says `allow`): the canonical hosts (`egress.REGISTRIES`), the hosts answered
   `always` for the project and those answered `once` in this analysis.
 - **Blocked hosts** (`block` for the project, `no` in this analysis): refused at once, with no question
-  (`host_denied`).
+  (`host_denied`). [Refusal tests](../../tests/test_codebase_map_egress.py) also cover an allowed
+  HTTPS host that the proxy refused. Its gap identifies the proxy. A declaration or a held request
+  supplies no such evidence.
 - **Any other host**, declared by the project or assigned by Daodan to a tool included, asks.
 - **In the App** (`DAODAN_ANSWERS=app`, set by `app.main`; `egress.answerable`) the proxy holds the `CONNECT` before
   TLS (`DAODAN_ASK`, `container.Asked`), the request is pending at once, and the requests drawer

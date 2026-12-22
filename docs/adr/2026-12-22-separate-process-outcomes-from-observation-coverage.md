@@ -14,6 +14,9 @@ Treating these as the same outcome loses evidence for the next analysis.
 
 Keep the ownership checks and two HTTP probes in `dynamic/app.cjs`.
 Record the final probe path and response status, excluding query data.
+If output masking covers part of the probe, discard the probe and report
+`output_withheld`. Preserve independent evidence of the start and mark the
+observation partial. A masked listener warning still prevents a positive inference.
 A response on the verified listener proves service under the existing
 gateway exceptions. Preserve the exploration of other paths. In
 `dynamic._app`, issue a partial observation receipt when the probe

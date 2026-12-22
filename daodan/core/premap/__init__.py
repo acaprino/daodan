@@ -1040,7 +1040,7 @@ def ask_again(record: dict) -> None:
                 by_tool.setdefault(tool, []).append({"host": row["host"], "port": row["port"]})
         for tool, requests in by_tool.items():
             with egress.asking(tool):
-                egress.collect(project, requests)
+                egress.collect(project, requests, proxy_refused=False)
 
 
 def freshness(record: dict, runner) -> dict:

@@ -99,6 +99,23 @@ def test_a_command_without_a_declared_ui_or_port_needs_process_evidence(tmp_path
         assert entry["state"] == "not_started" and gaps
 
 
+@pytest.mark.parametrize("status", [200, 500])
+def test_private_digits_in_a_probe_preserve_the_start_without_claiming_health(tmp_path, status):
+    from daodan.core import container
+
+    driver = {"state": "ready", "port": 3811, "probe": {"status": status, "path": "/"}}
+    hide = container.masker({".env": {"DEBUG": "0", "PORT": "3811"}})
+    path = tmp_path / "app-0.json"
+    path.write_text(json.dumps(container._redact(driver, hide)))
+    entry, [gap] = runner.outcome(START, 0, None, "ended", tmp_path)
+    assert entry["state"] == "ready" and entry["port"] is None and "probe" not in entry
+    assert gap["kind"] == "output_withheld" and gap["path"] == START["declared_in"]
+    assert "DEBUG" not in json.dumps([entry, gap])
+    driver["probe"]["status"] = "status unavailable"
+    path.write_text(json.dumps(driver))
+    assert runner.outcome(START, 0, None, "ended", tmp_path)[0]["state"] == "not_started"
+
+
 @pytest.mark.parametrize("argv", [["make", "test"], ["sh", "suite.sh"]])
 def test_a_wrapper_exit_code_does_not_erase_tests_that_ran(argv):
     run = {**START, "runner": argv[0], "script": True, "argv": argv}
@@ -141,12 +158,8 @@ def test_a_start_with_no_declared_surface_says_so():
 
 # ---------------------------------------------------------------------------- the image a preparation commits
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A preparation with both a generation step and CI steps with packages commits two containers under the same tag "
-    "`daodan-prepared-<token>`, so the first image loses its name (R1-F.5)"))
 def test_a_preparation_commits_each_image_under_its_own_name():
-    """The fake engine; a run with `generate` and one CI step installing `file`. Correct: one commit, or one name
-    per commit."""
+    """CI starts from the prepared image. Execution uses the CI image and cleanup removes both."""
     import test_codebase_map_container as kit
     from daodan.core import container, preparation
     case = kit.FakeEngineTest("test_project_is_never_mounted_or_written_and_outputs_come_back")
@@ -155,10 +168,16 @@ def test_a_preparation_commits_each_image_under_its_own_name():
         step = {"declared_in": "w#s.0", "cwd": ".", "packages": ["file"]}
         with container.beside([], {}, [step]):
             case.run_operation(["exit", "0"], image=preparation.IMAGE, prepare=["exit", "0"], generate="true")
-        commits = [call for call in case.calls() if call[0] == "commit"]
+        calls = case.calls()
+        prepared, final = [call[2] for call in calls if call[0] == "commit"]
+        assert prepared != final
+        assert [image for create in case.created() for image in (prepared, final) if image in create] == [
+            prepared, prepared, final]
+        for image in (prepared, final):
+            assert ["image", "rm", "-f", image] in calls
+            assert not (case.state / "images" / image).exists()
     finally:
         case.doCleanups()
-    assert len(commits) <= 1 or len({call[2] for call in commits}) == len(commits), commits
 
 
 # ------------------------------------------------------------------------------------- a suite with no test
