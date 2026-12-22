@@ -36,6 +36,7 @@ ALLOWED = {
     "premap/cmake.py": 2, "premap/compose.py": 2, "premap/dockerfile.py": 2,
     "premap/gradle.py": 1, "premap/jvm_files.py": 1, "premap/make.py": 2, "premap/renovate.py": 6,
     "premap/requirements.py": 1, "premap/sbt.py": 2, "premap/uv.py": 1,
+    "premap/shell.py": 1,  # GitHub's `${{ }}` in a step's text, which no shell grammar has (`EXPRESSION`)
     "preparation/__init__.py": 8, "registry_build.py": 6, "repository.py": 3,
     "retrieval.py": 4, "review_experience.py": 3, "review_roster.py": 31, "run_store.py": 1, "semantic_map.py": 3,
     "semantic_store.py": 1, "service_registry.py": 1, "snapshot.py": 2, "source_files.py": 2,

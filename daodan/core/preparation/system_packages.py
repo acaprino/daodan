@@ -20,7 +20,13 @@ from .python import pip_prefix
 ALNUM = string.ascii_lowercase + string.digits
 FLAGS = {"--yes", "--assume-yes", "--no-install-recommends"}
 SUDO = {"-E", "-H", "-n"}  # sudo's options that change neither the program nor its arguments
-VALUED = {"-t", "--target-release", "-a"}  # APT's options whose value reads as a package's name
+# APT's options whose value is the next word (apt-get(8)): the long ones, and the letter a short one, alone or last
+# after others (`-yt bookworm`), ends with.
+VALUED, VALUED_SHORT = {"--target-release", "--default-release", "--host-architecture", "--config-file", "--option",
+                        "--build-profiles"}, "tacoP"
+# Programs that print their words or run them on another machine: an APT command among those installs nothing here.
+# Any other word before one (a retry function, `timeout 60`, `$SUDO`) is taken to run it, as the only cost is a gap.
+ELSEWHERE = {"echo", "printf", "docker", "docker-compose", "podman", "kubectl", "ssh"}
 
 
 def _package_name(name: str) -> bool:
@@ -85,9 +91,10 @@ def install(names: list[str]) -> str:
 
 def checked_install(names: list[str]) -> str:
     """APT can exit zero for a name with no exact match. Check dpkg's state inside this step's subshell."""
-    command = install(names)
+    command, status = install(names), "/usr/bin/dpkg-query -W -f='${db:Status-Status}' --"
+    # dpkg knows no `curl+`, APT's way to ask for `curl`; it knows `g++`, which is tried first.
     return (f"({command} && for pkg in {shlex.join(list(dict.fromkeys(names)))}; do "
-            """state=$(/usr/bin/dpkg-query -W -f='${db:Status-Status}' -- "$pkg") && """
+            f"""state=$({status} "$pkg" 2>/dev/null || {status} "${{pkg%+}}") && """
             '[ "$state" = installed ] || { echo "Package not installed: $pkg" >&2; exit 1; }; done)')
 
 
@@ -142,16 +149,37 @@ def leading(script: str):
             return
 
 
-def unread(script: str, *, lead: bool = False) -> list[str] | None:
+def unread(script: str, take=literal) -> list[str] | None:
     """The packages the APT installations of `script` name in a form Daodan does not take (a condition, a
-    redirection, a word the shell or the CI computes): their plain names, never another word of them, or None where
-    there is none. `lead`: Daodan takes only those it begins with (`leading`), as where the tests are in it."""
-    from daodan.core.premap import shell
-    taken = {node.start_byte for node, argv in (leading if lead else literal)(script) if argv}
-    left = [command for node, (_, words, _, _) in shell.command_sites(shell.masked(script)) or ()
-            if node.start_byte not in taken for command in _programs(words) if _apt_install(command)]
+    redirection, a word the shell or the CI computes, a shell's `-c`): their plain names, never another word of them,
+    or None where there is none. `take` gives those Daodan takes: `leading` where the tests are in it, None where it
+    runs nothing of it."""
+    taken = {node.start_byte for node, argv in take(script) if argv} if take else ()
+    left = list(_apt_commands(script, taken))
     return list(dict.fromkeys(word for command in left for before, word in itertools.pairwise(command)
-                              if _package_name(word) and word != "install" and before not in VALUED)) if left else None
+                              if _package_name(word) and word != "install" and not _valued(before))) if left else None
+
+
+def _valued(word: str) -> bool:
+    return word in VALUED or (word[:1] == "-" and word[1:].isalpha() and word[-1] in VALUED_SHORT)
+
+
+def _apt_commands(script: str, taken=()):
+    """Each APT `install` a shell text runs, from APT's own word on, those that start at `taken` left out: whatever
+    word runs it (`ELSEWHERE` aside), and in the text a shell is given (`bash -lc '…'`, `eval '…'`), which ends, as a
+    word is shorter than the text it is read from."""
+    from daodan.core.premap import shell
+    for node, (_, words, _, _) in shell.command_sites(shell.masked(script)) or ():
+        names = [posixpath.basename(word) for word in words]
+        at = next((n for n, name in enumerate(names) if name in ("apt", "apt-get")), len(words))
+        if node.start_byte in taken or ELSEWHERE & set(names[:at]):
+            continue
+        if "install" in words[at + 1:]:
+            yield words[at:]
+            continue
+        for before, word in itertools.pairwise(words):
+            if before == "eval" or (before[:1] == "-" and before[1:].isalpha() and before[-1] == "c"):
+                yield from _apt_commands(word)
 
 
 def declared(step: dict):

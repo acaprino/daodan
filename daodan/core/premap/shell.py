@@ -149,24 +149,42 @@ def masked(script: str) -> str:
     return EXPRESSION.sub(lambda found: "_" * len(found[0].encode("utf-8")), script)
 
 
-def exports(script: str) -> list[tuple[str, str, bool]]:
-    """The variables the `export NAME=value` statements of `script` give what runs after them in its shell, in order,
-    as `(name, value, certain)`: `value` as written, `certain` false where the shell decides the value (an expansion)
-    or whether the statement runs (it is no statement of its own).
+def exports(script: str) -> list[tuple[str, str | None, bool]]:
+    """What the `export` and `unset` statements of `script` change for what runs after them in its shell, in order, as
+    `(name, value, certain)`: `value` as written, None where the variable goes (`unset NAME`, `export -n NAME`);
+    `certain` false where the shell decides the value (an expansion, a `~`, a `+=`, an array) or whether the statement
+    runs (it is no statement of its own). A word that names no variable until it runs (`export $(cat .env)`) is its own
+    name, never certain.
     shortcut: `NAME=value` and a later `export NAME` are not joined; read them when a case has them."""
     loaded = _treesitter.get_parser("bash")
     if loaded is None:
         return []
     source, found = script.encode("utf-8"), []
-    for node in _treesitter.nodes_of_types("bash", loaded[0].parse(source).root_node, ("declaration_command",)):
-        if node.children[0].type != "export":
+    for node in _treesitter.nodes_of_types("bash", loaded[0].parse(source).root_node,
+                                           ("declaration_command", "unset_command")):
+        if node.children[0].type not in ("export", "unset"):
+            continue
+        runs = node.parent.type == "program"
+        options = "".join(_word(part, source) for part in node.named_children if part.type == "word")
+        if "f" in options:  # a function's name, no variable's
             continue
         for part in node.named_children:
-            if part.type == "variable_assignment":
-                value = part.child_by_field_name("value")
-                text = "" if value is None else _word(value, source)
-                found.append((_treesitter.node_text(part.child_by_field_name("name"), source), text,
-                              node.parent.type == "program" and "$" not in text and "`" not in text))
+            if part.type in ("word", "comment"):
+                continue
+            written = part.child_by_field_name("value") if part.type == "variable_assignment" else None
+            word = _word(part, source)
+            target, given, text = word.partition("=")
+            name = target.removesuffix("+")
+            if not (name.isascii() and name.isidentifier()):
+                found.append((word, word, False))
+            elif node.children[0].type == "unset" or "n" in options:
+                found.append((name, None, runs))
+            elif given:
+                text = text if part.type != "variable_assignment" else "" if written is None else _word(written, source)
+                # in quotes the shell leaves a `~` as it is, and there no operator or array is written
+                shaped = written is not None and (written.type == "array" or (
+                    written.type not in ("string", "raw_string") and "~" in _treesitter.node_text(written, source)))
+                found.append((name, text, runs and name == target and not shaped and "$" not in text and "`" not in text))
     return found
 
 

@@ -914,9 +914,9 @@ def _inline_setup(place, script, cwd, entry):
     return _install_step(step, list(dict.fromkeys(names)), step["run"]) if names else step
 
 
-def _unread_apt(place, script, lead):
+def _unread_apt(place, script, take):
     """The system packages of a shell text Daodan does not take (`system_packages.unread`), as `_workflows` tells them."""
-    names = system_packages.unread(script, lead=lead)
+    names = system_packages.unread(script, take)
     return [] if names is None else [{"declared_in": place, "unread": names}]
 
 
@@ -956,6 +956,7 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
         last_test = max((i for i, (suite, service) in enumerate(zip(tested, inside)) if suite or service), default=-1)
         unlinked = last_test == -1
         offered = set()  # (step, suite): an unresolved condition left the step's installations as that suite's offer
+        taken = {}  # suite: the job's step that runs it first, with whose steps its installations are chosen
         wanted = sorted({name for step, (names, _) in zip(steps, installs)
                          if _applies(job) and step.get("daodanUbuntu") is True for name in names}) if (
             unlinked and tests) else []
@@ -968,8 +969,13 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
             here = f"{rel}#jobs.{job_id}.steps.{index}"
             # Only the Actions reader can attest to the platform. Older reports carry no assessment.
             eligible = _applies(job) and _applies(steps[index])
-            if eligible and installs[index] != ([], "") and not inside[index]:
-                facts.extend(_unread_apt(here, steps[index]["run"], bool(tested[index])))
+            # A step before the tests that Daodan does not run, or cannot tell that it runs, has that gap already.
+            refused = installs[index] == ([], "")
+            if isinstance(steps[index].get("run"), str) and not inside[index] and (
+                    eligible and (not refused or tested[index])
+                    or "daodanUbuntu" in steps[index] and index > last_test):
+                facts.extend(_unread_apt(here, steps[index]["run"], None if refused else system_packages.leading
+                                         if tested[index] else system_packages.literal))
             if "daodanUbuntu" in steps[index] and index > last_test:
                 reason = (platform if installs[index][0] else None) if eligible else UNRESOLVED
                 script = steps[index].get("run")
@@ -980,7 +986,7 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
             for entry, service, command, sets in [(entry, None, None, sets) for entry, sets in tested[index]] + [
                     (*item, {}) for item in inside[index]]:
                 if entry["declared_in"] in claimed:
-                    for number in range(index):
+                    for number in range(taken.get(entry["declared_in"], -1) + 1, index + 1):  # the test step's own too
                         facts.extend(_unlinked(f"{rel}#jobs.{job_id}.steps.{number}", cwds[number],
                                                installs[number], None, entry["declared_in"]))
                     continue
@@ -997,6 +1003,7 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
                                                    installs[number], None, entry["declared_in"]))
                     continue
                 claimed.add(entry["declared_in"])
+                taken[entry["declared_in"]] = index
                 why = service and (f"the job runs its tests in `{shlex.join(command)}`, inside the container of its "
                                    f"Compose service {service}, which Daodan does not start")
                 moves_apt = not platform and steps[index].get("daodanUbuntu") is True and any(
@@ -1273,31 +1280,33 @@ def _gitlab_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[
         folders = list(_gitlab_folders(lines))
         tested = [_tests_of(line, cwd, tests, read) for (_, line), cwd in zip(lines, folders)]
         unlinked = not any(tested)
-        offered = set()
+        offered, taken = set(), {}  # as in a workflow's job (`_ci_steps`)
         # A wrapper may hide the test command, as in a workflow's job (`_ci_steps`)
         if unlinked and not guarded and lines:
             facts.append({"declared_in": f"{rel}#{job_id}", "wrapped": sorted(
                 {name for _, line in lines for name in system_packages.extract(line)[0]}) if tests else []})
         for number, (here, line) in enumerate(lines):
             if not guarded:
-                facts.extend(_unread_apt(here, line, bool(tested[number])))
+                facts.extend(_unread_apt(here, line, system_packages.leading if tested[number]
+                                         else system_packages.literal))
             if unlinked and folders[number] is not None:
                 reason = GITLAB_UNRESOLVED if guarded else platform
                 facts.extend(_unlinked(here, folders[number], system_packages.extract(line), reason))
             for entry, sets in tested[number]:
-                if guarded:
-                    # As on GitHub: the gap on the job's first line, its literal installations offered, not selected.
-                    facts.append({"declared_in": lines[0][0], "tests": entry["declared_in"], "name": str(job_id),
-                                  "cause": GITLAB_UNRESOLVED})
-                    for before in range(number + 1):
+                if guarded or entry["declared_in"] in claimed:
+                    # As on GitHub: the literal installations of a job that is not the suite's are offered, not selected,
+                    # and one Daodan cannot tell that it runs has the gap on its first line.
+                    if guarded:
+                        facts.append({"declared_in": lines[0][0], "tests": entry["declared_in"], "name": str(job_id),
+                                      "cause": GITLAB_UNRESOLVED})
+                    for before in range(taken.get(entry["declared_in"], -1) + 1, number + 1):
                         if (before, entry["declared_in"]) not in offered:
                             offered.add((before, entry["declared_in"]))
                             facts.extend(_unlinked(lines[before][0], ".", system_packages.extract(lines[before][1]),
                                                    None, entry["declared_in"]))
                     continue
-                if entry["declared_in"] in claimed:
-                    continue
                 claimed.add(entry["declared_in"])
+                taken[entry["declared_in"]] = number
                 name = {"tests": entry["declared_in"], "name": str(job_id)}
                 prior = [row for i, row in enumerate(lines[:number]) if not tested[i]]
                 setup = _gitlab_setup(prior, name, variables) if prior else {}
@@ -1314,15 +1323,23 @@ def _gitlab_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[
                     setup["declared_in"] = prior[-1][0]
                 if setup:
                     facts.append(setup)
-                if "cause" not in setup and (inline := _inline_setup(here, line, folders[number], entry)):
-                    if inline.get("packages") and (platform or any(_other_commands(text) for _, text in prior)):
+                if inline := _inline_setup(here, line, folders[number], entry):
+                    if inline.get("packages") and ("cause" in setup or platform
+                                                   or any(_other_commands(text) for _, text in prior)):
                         inline = _apt_gap(inline, inline["packages"], platform)
-                    facts.append(inline)
+                    if "cause" not in setup or "cause" in inline:  # with a setup that does not run, only what is lost
+                        facts.append(inline)
                 # what the lines before it export reaches the tests too: one shell runs them all, the last word on a name
-                left = {key: (value, certain) for _, text in prior for key, value, certain in shell.exports(text)}
+                left = {}
+                for key, value, certain in (one for _, text in prior for one in shell.exports(text)):
+                    if value is None and not certain:  # an `unset` that may not run leaves what it finds, unsure
+                        value = left[key][0] if key in left else variables.get(key)
+                    left[key] = value, certain
                 left |= {key: (value, "$" not in value and "`" not in value) for key, value in sets.items()}
-                env = {**variables, **{key: value for key, (value, _) in left.items()}}
-                unsure = [*(key for key in computed if key not in left), *(key for key in left if not left[key][1])]
+                env = {key: value for key, value in {**variables, **{key: value for key, (value, _) in left.items()}}.items()
+                       if key not in left or value is not None}
+                unsure = [*(key for key in computed if key not in left),
+                          *(key for key in left if not left[key][1] and key in env)]
                 facts.append({"declared_in": here, **name, "test": True, **({"env": env} if env else {}),
                               **({"computed": unsure} if unsure else {})})
     return facts
@@ -1469,8 +1486,8 @@ def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[d
                 for item in before if "cause" in item and not item.get("tests"))
     gaps.extend({"kind": "model_partial", "path": item["declared_in"], "detail": (
                     f"Cannot prepare APT packages {' '.join(item['unread']) or 'of this step'} before the restore. It "
-                    "installs them after another command, or with a condition, a redirection or a computed word. Check "
-                    "that they are there when the tests run.")} for item in before if "unread" in item)
+                    "installs them after another command, with a condition, a redirection or a computed word, or in a "
+                    "shell or a folder Daodan does not run. Check that they are there when the tests run.")} for item in before if "unread" in item)
     wrapped = [item for item in before if "wrapped" in item]
     before = [item for item in before if ("cause" not in item or item.get("tests"))
               and "wrapped" not in item and "unread" not in item]
