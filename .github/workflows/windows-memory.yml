@@ -26,7 +26,11 @@ jobs:
           python-version: '3.13'
       - run: |
           python -m pip install -q uv==0.11.28
-          uv pip install --system -q -r pyproject.toml
+          uv pip install --system -q -r pyproject.toml pytest
           wsl --install --no-distribution
           wsl --version
       - run: python -B .github/measure/memory.py
+      - if: always()
+        run: |
+          python -B -m pytest -q -p no:cacheprovider tests/test_dynamic_workers.py -k file_cache
+          python -B -m pytest -q -p no:cacheprovider tests/test_codebase_map_resolve_edges.py -k FreeMemoryTests
