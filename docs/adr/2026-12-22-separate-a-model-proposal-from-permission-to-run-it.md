@@ -31,7 +31,9 @@ The owner's rule: the code decides nothing it asks the model; the model's word s
 4. **A selection governs execution.** A person can select the exact proposal in the App.
    The selected pass in Kiri can run it. A local retry can reuse the matching choice
    (`commands.chosen`, `dynamic.picked`, `dynamic._same`). A replacement with different
-   arguments needs a fresh selection. The default plans for MCP and `snapshot.py write`
+   arguments needs a fresh selection. The observer matches the arguments again when taking
+   runs from the combined plan, including CI variants at a shared file location.
+   The default plans for MCP and `snapshot.py write`
    exclude unconfirmed proposals. Only explicit confirmation (`commands.confirm`)
    adds a statement by the person with the original proposer preserved. Confirmation
    alone starts no pass and grants no network permission.
@@ -54,6 +56,9 @@ The owner's rule: the code decides nothing it asks the model; the model's word s
 
 ## Evidence
 
+- [Cargo member choices and unchanged defaults](../../tests/test_codebase_map_dynamic_rust.py)
+- [Switching between CI variants on the same line](../../tests/test_codebase_map_dynamic.py)
+- [Pinned suite selection in Kiri](../../benchmarks/module-runtime/README.md#checking-an-explicit-suite-selection)
 - [`daodan/core/delegated_tasks/README.md`](../../daodan/core/delegated_tasks/README.md)
 - [AI touchpoints](../architecture/services/ai-touchpoints.md)
 - [`benchmarks/box-context/starts-and-tests.md`](../../benchmarks/box-context/starts-and-tests.md)

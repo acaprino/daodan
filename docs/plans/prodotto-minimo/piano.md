@@ -2491,6 +2491,13 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Esito | Fatta il 21 dicembre 2026. La verifica prende le sole suite selezionate e rispetta la scelta vuota. Nessuna variabile del passo di test raggiunge automaticamente gli avvii. Riprova conserva la selezione. Una suite pytest annidata senza corsa autonoma ha una lacuna. [Prove](../../../benchmarks/minimum-product/w3.md#command-selection) |
 | Nel foglio Jira | Sì: livello 1, priorità High |
 
+**Esempio.** Nel negozio Cedar due varianti di un test sono dichiarate sulla stessa riga della CI.
+La persona sceglie la seconda. Il registratore riceve solo gli argomenti di quella variante.
+
+**Controllo del 22 dicembre, giro 79.** I [membri di un workspace Cargo](../../../benchmarks/module-runtime/README.md#checking-an-explicit-suite-selection)
+mantengono cartella e argomenti del test. Ora sono selezionabili le tre varianti prima perse tra
+Alacritty e Axum. Restano escluse le proposte senza una scelta esplicita. Su Kiri superati 29 controlli.
+
 **Obiettivo.** Chiudere il rilievo F6 della deep review: ciò che gira coincide con ciò che la persona ha approvato.
 
 **File da avere davanti** (esistono su `develop`):

@@ -19,6 +19,14 @@ A run has two scripts in one container: `prepare`, which has the network behind 
 
 ### 1. Plan
 
+**Example.** Cedar tests the whole Rust workspace. Its cart crate also has a proposed test with a different
+feature enabled. Selecting that test runs Cargo in the cart folder with those arguments. Leaving the proposal
+unchecked keeps the original workspace run.
+
+**Example.** Cedar's CI runs the same test step with all features and with the defaults disabled.
+The reviewer chooses the second variant. Only that set of arguments reaches the recorder, even when both
+variants point to the same line.
+
 - One plan entry per selected start command, at the folder (`root`) of that command.
 - An entry carries its runtime `family`, its `surface`, its `build` when the start needs one, the services of its
   build unit, and, for a module to verify, its tests (`verify`) and the `technologies` of the build units at that folder.
@@ -26,6 +34,10 @@ A run has two scripts in one container: `prepare`, which has the network behind 
   Their checks keep the declared working directory and arguments. Rediscovering another test in the folder grants
   no permission to run it. A model proposal requires an explicit choice. Where the runner supplies the
   invocation (Cargo, Go, .NET, Python, tox, Gradle, Maven, Ant, sbt), the dynamic observer of that family plans it.
+- Cargo supplies membership through `cargo metadata`. The [Rust observer](../../daodan/core/dynamic/rust.py)
+  plans the conventional suite once per workspace and preserves explicit commands in member crates.
+  A member uses its nearest declared Rust toolchain. A newly visible CI command follows the ordinary
+  preselection rules independently of proposals for that member.
 - The toolchains are those the registered technologies state for the entry, each with the file that declares it.
 - A start whose family is not one of `runner.FAMILIES`, or whose technology gives a reason, is not prepared: it is the
   gap `start_runner_not_supported`, which names the runner.

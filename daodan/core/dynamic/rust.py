@@ -20,7 +20,8 @@ callee, the call site's position) in an unprivileged container (no ptrace, perf 
   exact one.
 
 `plan` reads the pre-map alone: `cargo test --workspace --no-fail-fast` at the root of each Cargo workspace,
-and of each crate outside one, whose crates hold a test (a `#[test]`-like attribute, or a file in `tests/`); the
+and of each crate outside one, whose crates hold a test (a `#[test]`-like attribute, or a file in `tests/`).
+Explicit member suites keep their working directory and arguments alongside the workspace run. It uses the
 Rust a `rust-toolchain` file names, else Daodan's (`rust-version` is a minimum, never installed). `observe` is
 one container run (`IMAGE`). The preparation, with the registries: Rust (preparation's rustc and cargo, and the
 standard library they compile against, `RUST_STD`), Valgrind unpacked, `cargo fetch` in each root. The
@@ -53,7 +54,7 @@ from daodan.core.preparation import pkgconfig
 from daodan.core.preparation.rust import RUST_STD, STD_SETUP, toolchain_at as _toolchain
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
-NAME, VERSION, LANGUAGES = "dynamic-callgrind-rust", f"{callgrind.VALGRIND_VERSION}+1", ("rust",)
+NAME, VERSION, LANGUAGES = "dynamic-callgrind-rust", f"{callgrind.VALGRIND_VERSION}+2", ("rust",)
 UNIT_KINDS = frozenset({"cargo-crate"})
 from daodan.core.test_runners import RUST_RUNNER as RUNNER
 ARGV = ["cargo", "test", "--workspace", "--no-fail-fast"]
@@ -114,13 +115,20 @@ def plan(record: dict, files: list[str], read) -> ObservationPlan:
             chosen = dynamic.declared(record, RUNNER, root)
             runs.append({"root": root, "runner": RUNNER, "argv": chosen["argv"], "declared_in": chosen["declared_in"]}
                         if chosen else {"root": root, "runner": RUNNER, "argv": ARGV})
-            chains += [item for item in _toolchain(record.get("toolchains") or [], root) if item not in chains]
         else:
             gaps.append({"kind": "no_tests", "path": root, "detail": f"the crates of {root} hold no test (no "
                          "#[test] attribute, no file in tests/): no test runs their code"})
-    for run in dynamic.scripted(record, {*roots, *crates}):  # Cargo reads the runner's variable in any process
-        runs.append(run)
-        chains += [item for item in _toolchain(record.get("toolchains") or [], run["root"]) if item not in chains]
+    # Cargo metadata supplies membership. A member can test a different feature set from the workspace.
+    # Only an explicit invocation belongs here. The workspace already owns the convention.
+    member_roots = {crate for crate in crates if homes.get(crate, crate) != crate}
+    for test in record.get("tests") or ():
+        root, runner = dynamic.slot(test)
+        argv = test.get("argv")
+        if root in member_roots and runner == RUNNER and test.get("declared_in") and isinstance(argv, list) and argv:
+            runs.append({"root": root, "runner": RUNNER, "argv": argv, "declared_in": test["declared_in"]})
+    runs.extend(dynamic.scripted(record, {*roots, *crates}))  # Cargo reads the runner's variable in any process
+    for root in dict.fromkeys(run["root"] for run in runs):
+        chains += [item for item in _toolchain(record.get("toolchains") or [], root) if item not in chains]
     return {"runs": runs, "gaps": gaps, "toolchains": chains}
 
 

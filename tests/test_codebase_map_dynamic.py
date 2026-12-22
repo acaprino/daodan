@@ -1473,6 +1473,31 @@ def chooser(tmp_path: Path) -> tuple[Path, str, SimpleNamespace, list]:
     return manifest, str(project.resolve()), stub, ran
 
 
+def test_selecting_a_matrix_variant_runs_only_those_arguments_at_the_shared_location(tmp_path):
+    from daodan.core import commands, premap
+    from daodan.core.dynamic import rust
+
+    manifest, project, stub, ran = chooser(tmp_path)
+    member = {**CI, "root": "cart", "runner": "cargo test"}
+    variants = [["cargo", "test", "--all-features"], ["cargo", "test", "--no-default-features"]]
+    record = {"units": [{"kind": "cargo-crate", "root": "cart"}],
+              "workspace": [{"tool": "cargo", "root": ".", "members": ["cart"]}],
+              "tests": [{**member, "argv": argv} for argv in variants]}
+    stub.plan = lambda given, files, read: rust.plan(given, ["cart/tests/items.rs"], read)
+    with mock.patch.object(premap, "current", return_value=record), \
+            mock.patch.object(dynamic, "observers", return_value=[stub]):
+        step(manifest, run_commands="none")
+        options = dynamic.offered_of(manifest)[stub.NAME]
+        first, second = [one for one in options if one["source"] == "ci"]
+        commands.choose(project, [second])
+        step(manifest, run_commands="chosen")
+        commands.choose(project, [first])
+        step(manifest, run_commands="chosen")
+    assert ran == [[("cart", tuple(variants[1]))], [("cart", tuple(variants[0]))]]
+    [gap] = dynamic.unplanned([second], {"runs": [first], "gaps": []})
+    assert gap["kind"] == "not_planned"
+
+
 def test_yes_includes_every_suite_even_with_an_override_and_never_approves_a_proposal_implicitly(tmp_path):
     from daodan.core import commands, premap
     manifest, project, stub, ran = chooser(tmp_path)

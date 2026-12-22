@@ -12,6 +12,44 @@ SUMMARY = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/m
 PILOT = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/module-runtime/pilot_evidence.py"))
 
 
+def test_selected_suite_requires_the_exact_pin_and_never_substitutes_a_workspace_run(tmp_path, monkeypatch):
+    from daodan.core import dynamic
+    from daodan.core.dynamic import rust
+
+    folder = Path(__file__).resolve().parents[1] / "benchmarks/module-runtime"
+    monkeypatch.syspath_prepend(str(folder))
+    bench = runpy.run_path(str(folder / "selected_suite.py"))
+    references = bench["references"]
+    monkeypatch.setitem(references.__globals__, "ROOT", tmp_path)
+    sample = tmp_path / "examples" / "store"
+    sample.mkdir(parents=True)
+    suite = {"kind": "tests", "root": "cart", "runner": "cargo test", "argv": ["cargo", "test", "--lib"],
+             "declared_in": "ci.yml:4", "grade": "dichiarato"}
+    labels = {"case": "store", "commit": "pin", "commands": [suite, {**suite, "kind": "starts"},
+                                                              {**suite, "grade": "proposto"}]}
+    (sample / "commands.json").write_text(json.dumps(labels))
+    pin = sample / "source.json"
+    pin.write_text('{"commit":"changed"}')
+    with pytest.raises(ValueError, match="exact checkout"):
+        references("store", [1])
+    pin.write_text('{"commit":"pin"}')
+    for bad in (0, 2, 3, 4):
+        with pytest.raises(ValueError):
+            references("store", [bad])
+    _, suites = references("store", [1])
+    project = tmp_path / "checkout"
+    (project / "cart/tests").mkdir(parents=True)
+    (project / "cart/tests/items.rs").write_text("")
+    given = {"units": [{"kind": "cargo-crate", "root": "cart"}],
+             "workspace": [{"tool": "cargo", "root": ".", "members": ["cart"]}]}
+    monkeypatch.setattr(dynamic, "_observe_tests", lambda *a: pytest.fail("unselected run"))
+    measure = bench["measure"]
+    planned = measure(project, tmp_path, given, rust, suites[1], False)
+    assert planned == {"selected": 1, "matched": 1, "preselected": False, "workspace": ["."], "default": ["."]}
+    missing = measure(project, tmp_path, given, rust, {**suite, "root": "other"}, True)
+    assert missing["selected"] == 0 and "runs" not in missing
+
+
 def test_pilot_keeps_initial_and_final_observations_and_meters_an_unchanged_reply():
     call = {"answered": True, "sent_chars": 80, "attempts": 2, "prompt": "private"}
     gateway = {"profile": "janura-bench", "calls": [call, {"answered": False, "sent_chars": 30}]}

@@ -442,6 +442,45 @@ def test_a_workspace_runs_once_at_its_root_and_a_crate_without_tests_is_a_gap():
     assert (gap["kind"], gap["path"]) == ("no_tests", "c") and "#[test]" in gap["detail"]
 
 
+def test_workspace_member_features_need_their_exact_selection_and_keep_the_nearest_toolchain():
+    files = {"shop/src/lib.rs": "#[test] fn works() {}"}
+    chain = {"tool": "rust", "version": "nightly", "declared_in": "shop/rust-toolchain.toml"}
+    given = record("shop", workspace=[("", ["shop"])], toolchains=[chain])
+    proposal = {"root": "./shop", "runner": "cargo test", "argv": ["cargo", "test", "--features=cart"],
+                "declared_in": "commands#cart", "by": "assistant", "grade": "proposto"}
+    given["tests"] = [proposal, {**proposal, "declared_in": "commands#pay",
+                                 "argv": ["cargo", "test", "--features=pay"]}]
+    options = dynamic.offered(observer, given, sorted(files), reader(files))
+    [base] = dynamic.preselected(options)
+    assert base["root"] == "." and base["argv"] == observer.ARGV
+    cart, pay = [one for one in options if one["source"] == "assistant"]
+    assert cart["root"] == pay["root"] == "shop"
+    assert not dynamic.picked(options, [{**cart, "argv": pay["argv"]}])
+
+    def selected(choices):
+        picks = dynamic.picked(options, choices)
+        planned = observer.plan(dynamic._planned(given, options, picks), sorted(files), reader(files))
+        assert not dynamic.unplanned(picks, planned)
+        return planned
+
+    assert selected(None) == observer.plan({**given, "tests": []}, sorted(files), reader(files))
+    plan = selected([pay])
+    assert [run["argv"] for run in plan["runs"]] == [observer.ARGV, pay["argv"]]
+    assert plan["toolchains"] == [chain]
+    both = selected([cart, pay])
+    assert [run["root"] for run in both["runs"]] == [".", "shop", "shop"]
+    assert both["toolchains"] == [chain]
+
+
+def test_workspace_member_runs_require_a_real_crate_and_a_declared_command():
+    files = {"store/tests/check.rs": ""}
+    given = record(".", "store", workspace=[(".", [".", "store", "missing"])])
+    test = {"runner": "cargo test", "argv": ["cargo", "test"], "declared_in": "commands#test"}
+    given["tests"] = [{**test, "root": "."}, {**test, "root": "missing"},
+                      {**test, "root": "store", "argv": None}, {**test, "root": "store", "declared_in": None}]
+    assert observer.plan(given, sorted(files), reader(files))["runs"] == [{**test, "root": "."}]
+
+
 def fixture_plan(name: str, extra_units=()) -> dict:
     """The plan of a fixture of benchmarks/project-model, from its expected pre-map (which writes one workspace
     as an object) and its files."""

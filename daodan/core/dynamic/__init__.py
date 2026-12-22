@@ -385,15 +385,21 @@ def picked(alternatives: list[dict], choices: list[dict] | None) -> list[dict]:
     return list(found.values())
 
 
+def _run_key(run: dict) -> tuple:
+    """A CI matrix can give distinct arguments to the same runner at the same declaration."""
+    argv = run.get("argv")
+    return slot(run), run.get("declared_in"), tuple(argv) if argv is not None else None
+
+
 def unplanned(picks: list[dict], planned: dict) -> list[dict]:
     """A `not_planned` gap for each pick the observer's combined plan holds no run of and says nothing about: it does
     not run (two suites planned together, one absorbed by the other)."""
-    held = {(slot(run), run.get("declared_in")) for run in planned["runs"]}
+    held = {_run_key(run) for run in planned["runs"]}
     said = {gap.get("path") for gap in planned["gaps"]} - {None}
     return [{"kind": "not_planned", "path": one.get("declared_in"), "root": slot(one)[0], "runner": slot(one)[1],
              "detail": f"{slot(one)[0]} ({slot(one)[1]}, {one.get('declared_in') or 'the convention'}): chosen to run, "
                        "and the observer's plan of the chosen commands together holds no run of it: it does not run"}
-            for one in picks if (slot(one), one.get("declared_in")) not in held and one.get("declared_in") not in said]
+            for one in picks if _run_key(one) not in held and one.get("declared_in") not in said]
 
 
 def all_commands(offered: dict, overrides: list[dict]) -> list[dict]:
@@ -1642,9 +1648,9 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
                 say(gap["detail"], gap, entry)
             planned["declared"] = preparation.declared(record)  # the hosts its preparation reaches, as a CI does
             egress.declare(project, planned["declared"]["where"])  # the requests name the files
-            suites = {(slot(one), one["declared_in"]): key[-1] for key, one in command_slots(alternatives)}
+            suites = {_run_key(one): key[-1] for key, one in command_slots(alternatives)}
             contexts = [_test_context(record, snapshot.root, run, choices, all_user_values, tracked_files,
-                                      suites.get((slot(run), run.get("declared_in"))))
+                                      suites.get(_run_key(run)))
                         for run in planned["runs"]]
             roots = [slot(run)[0] for run in planned["runs"]]
             by_root = service_plans(record, roots)
@@ -1658,8 +1664,8 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
             expected = execution_cache.key(binding, graphs, wanted, module, cache_plan)
             cached = execution_cache.read(cache_file, expected, seen, len(planned["runs"]))
             tests = cached.get("tests", [None] * len(planned["runs"]))
-            chosen = {(slot(one), one["declared_in"]) for one in picks}
-            selected = [i for i, run in enumerate(planned["runs"]) if (slot(run), run.get("declared_in")) in chosen]
+            chosen = {_run_key(one) for one in picks}
+            selected = [i for i, run in enumerate(planned["runs"]) if _run_key(run) in chosen]
             retry = [i for i in selected if not execution_cache.finished(tests[i])]
             receipts = {}
             for i in selected:

@@ -19,17 +19,9 @@ def flag_choice(record: dict, kind: str, entry: dict) -> dict:
             "declared_in": path, "argv": entry.get("argv"), "by": "flag", **({"ci_steps": steps} if steps else {})}
 
 
-def uncovered_tests(project: Path, record: dict, apps: list[dict], folder: Path,
-                    choices: list[dict] | None = None, *, languages=None, collect=None) -> list[dict]:
-    """Run the same declared/conventional suites as the observers for modules without an app verification."""
-    from daodan.core import confinement, container, dynamic, preparation
-    from daodan.core.analysis_services import checked_plan
-
-    covered = {row["path"] for app in apps for row in app.get("tests") or () if row["state"] != "not_run"}
-    tested_roots = {app["root"] or "." for app in apps if app.get("tests")
-                    and all(row["state"] != "not_run" for row in app["tests"])}
-    files = preparation.perimeter_files(project)
-    tracked = container.tracked(project)
+def source_reader(project: Path):
+    """Keep observer reads inside the pinned checkout, including lookups of optional lockfiles."""
+    from daodan.core import confinement
 
     def read(rel: str) -> str | None:
         try:
@@ -38,6 +30,21 @@ def uncovered_tests(project: Path, record: dict, apps: list[dict], folder: Path,
         except (OSError, ValueError):
             return None
 
+    return read
+
+
+def uncovered_tests(project: Path, record: dict, apps: list[dict], folder: Path,
+                    choices: list[dict] | None = None, *, languages=None, collect=None) -> list[dict]:
+    """Run the same declared/conventional suites as the observers for modules without an app verification."""
+    from daodan.core import container, dynamic, preparation
+    from daodan.core.analysis_services import checked_plan
+
+    covered = {row["path"] for app in apps for row in app.get("tests") or () if row["state"] != "not_run"}
+    tested_roots = {app["root"] or "." for app in apps if app.get("tests")
+                    and all(row["state"] != "not_run" for row in app["tests"])}
+    files = preparation.perimeter_files(project)
+    tracked = container.tracked(project)
+    read = source_reader(project)
     results = []
     for adapter in dynamic.observers():
         if languages is not None and languages.isdisjoint(adapter.LANGUAGES):

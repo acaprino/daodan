@@ -1069,3 +1069,57 @@ Alacritty launch still requires a Kiri observation.
 ```sh
 modal run tests/modal_pytest.py --args "tests/test_codebase_map_dynamic_rust.py tests/test_codebase_map_indexers_go.py tests/test_codebase_map_css_graph.py -q --tb=short -rs -k 'not real_kiri'"
 ```
+
+### Checking an explicit suite selection
+
+**Example.** The Cedar workspace suite passes. A second command tests the cart crate with a feature disabled.
+A reviewer selects that exact command. Only the result from the cart folder can verify that choice.
+
+Use [selected_suite.py](selected_suite.py) for an independent check of a numbered test from a pinned
+`examples/<case>/commands.json`. The checkout and labels must agree on case and commit. The benchmark gives
+the proposed command to the ordinary observer and records its defaults and the outcome of an explicit choice.
+With `--execute`, Kiri runs only a single match on folder, runner, declaration and arguments for each number.
+An absent, ambiguous or automatically selected proposal stops there. Inspect the runner's totals as well as
+the exit code. This check gives no credit for automatic discovery, a model answer or the launch of an app.
+
+Use a separate private output folder per call. Each checkout gets one-time approvals for public hosts within
+that analysis. Keep `receipt.json` private because it contains those decisions, diagnostics and log excerpts.
+
+```sh
+modal run tests/modal_engine_pytest.py \
+  --command "python -B benchmarks/module-runtime/selected_suite.py alacritty dynamic-callgrind-rust 4 5 6 --execute" \
+  --fetch receipt.json
+```
+
+**Rule fixed before measuring.** Require two separate workspaces where Cargo identifies a member and the
+observer loses its explicitly selected CI suite. Keep the default workspace run and the requirement for a new
+choice when proposal arguments change. Leave membership to Cargo and feature resolution to `cargo test`.
+
+**22 December 2026.** The observer at `e893c0cde` gave no selection for three member commands under
+two Cargo workspaces. The root command was already selectable. The driver now accepts the registered
+observer name `dynamic-callgrind-rust` in place of the first measurement's short name.
+
+| Checkout and reference | Before | With member commands |
+| --- | --- | --- |
+| [Alacritty 4](https://modal.com/apps/alfio-caprino/main/ap-R9oFtKHVbkh3srWjSiJJ9m), root | 132 passed in 72 s | Control only |
+| [Alacritty 5 and 6](https://modal.com/apps/alfio-caprino/main/ap-bFvyqNQatDljnljGs6jdk8), `alacritty` | Neither selectable | 82 passed in 22 s for each of Wayland and X11 |
+| [Axum 15](https://modal.com/apps/alfio-caprino/main/ap-2woP4nBnXCpfBA0LQaEiXQ), `axum-macros` | No selection | [One explicit match](https://modal.com/apps/alfio-caprino/main/ap-rugqzsyvPTy0ZL9SKZ31nT) |
+
+Alacritty still reports `tests_not_in_ci`. Its source is `.builds/linux.yml`. These separate choices
+leave the [evening pilot](../minimum-product/pilot.md#evening-control-on-22-december-2026) unchanged.
+For Axum, use `axum dynamic-callgrind-rust 15` without `--execute` for the selection alone.
+The workspace defaults remain. The CI also supplies a member command that becomes eligible for
+preselection under its own provenance. The benchmark proposal itself stays unchecked on both projects.
+
+**Example.** A reviewer picks Cedar's second CI variant. Both commands point to the same line.
+The recorder must receive only the second argument list. Switching back must send only the first.
+
+The pinned [Indicatif](../../examples/indicatif/commands.json) references 1–3 and
+[Ratatui](../../examples/ratatui-lib/commands.json) references 3–6 show why a line can identify
+several commands. The [isolated check](https://modal.com/apps/alfio-caprino/main/ap-4TMeYsisqfGh9czDunNteH)
+with the member change first received both variants. Repeat
+`tests/test_codebase_map_dynamic.py::test_selecting_a_matrix_variant_runs_only_those_arguments_at_the_shared_location`
+to check the final observer handoff, including a change in selection.
+The [Kiri selection run](https://modal.com/apps/alfio-caprino/main/ap-dVZnPaYtFoMDauYEMfrFHF)
+passed this test and all 28 cases in `tests/test_findings_selection.py`. The variant handoff uses a
+recording stub so that a mistaken selection cannot execute an extra command.
