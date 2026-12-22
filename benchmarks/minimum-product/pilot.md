@@ -504,6 +504,7 @@ flows against the reference routes and the D16.3 sample against its original tot
 
 [Healthchecks](https://github.com/acaprino/daodan/actions/runs/51100994878) ·
 [Paperless](https://github.com/acaprino/daodan/actions/runs/51110896817) ·
+[Paperless with its Python graph](https://github.com/acaprino/daodan/actions/runs/51139104868) ·
 [The workflow that drove the window](https://github.com/acaprino/daodan/blob/75ef5b86/.github/workflows/windows-app.yml), which
 does not stay in the repository
 
@@ -524,4 +525,18 @@ three corrections:
 - The files WSL keeps in memory counted as used memory, so the UI got 1 CPU and 2.5 GB and was killed
   ([PR #179](https://github.com/acaprino/daodan/pull/179), [measure](../module-runtime/README.md#result)).
 - `scip-python` had a fixed heap of 1.5 GB and aborted, so Paperless had no Python graph in either run
-  ([PR #181](https://github.com/acaprino/daodan/pull/181)). The effect on Paperless is not measured here.
+  ([PR #181](https://github.com/acaprino/daodan/pull/181)).
+
+Paperless ran again on two runners with `dev-35bcc0a`, the build that has the three corrections. On the first, at minute 66
+and with the exploration of the UI still running:
+
+- `scip-python` built the Python graph. It is partial, because `langdetect`, `mysqlclient` and `torch` were not installed.
+- With a Python graph, the project's Python tests ran too: 4,688 passed, 155 failed, 13 were skipped and 1,874 calls were observed.
+- The PC always had at least 3.1 GB of memory free, with at most 8.0 GB in the WSL machine. Free space on the disk went from 24.7 to 7.5 GB.
+
+The other runner lost its connection to GitHub, like the only one of [an earlier attempt](https://github.com/acaprino/daodan/actions/runs/51126674376).
+GitHub closed both jobs 47 minutes after they began. The second runner had not saved its records at minute 5, and the Python graph
+starts after minute 9: the loss points to the first minutes, before any Python step. Its cause is not known.
+
+Every container had a limit of 10 GB inside a WSL machine of 7.75 GB. The programs in it never used more than 4.4 GB,
+but one that needed more than the machine has would be stopped before its container's limit.
