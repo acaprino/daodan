@@ -905,13 +905,13 @@ used [Mukade v0.1.22](https://github.com/acaprino/mukade/blob/v0.1.22/src/ask.rs
 with synthetic replies. A complete plan passed with either `stop` or `length`. At `length`, empty content
 gave `before_answer` and incomplete JSON gave `partial_json`. The client sent 16,384 tokens as its cap
 at both effort settings. The last two requests differed only in `max_tokens` (16,384 and 32,768).
-This checks the client. Whether Janura accepts or uses the larger allowance remains open.
+This checks the client. The live comparison below measures responses, without a count of tokens generated.
 
 **Example.** In Cedar, the first answer names the start target. The second replaces it with the build target
 and mentions a nonexistent target. The report shows one checked command in each plan, one lost start and a
 rejected item. Nothing in either plan runs.
 
-**Next live comparison, fixed before running.** Use one unit for each of the three projects that fell back
+**Live comparison, fixed before running.** Use one unit for each of the three projects that fell back
 and one previously answered unit from each other project. Prepare each checkout once, skip module selection
 and compare default effort at both caps on the same initial input, with a temporary profile for the second
 arm. Allow the usual follow-up read in each arm. Keep network decisions in the private run file.
@@ -930,6 +930,40 @@ at least one such command. Try the larger cap in a full pilot only with recoveri
 projects, no lost commands or answered units, and no timeout, unavailable service or rejected request.
 A missing pair or an unexplained failure leaves the comparison open. Keep the product setting unchanged.
 D19.3 still requires repeated runs with actual suite and launch observations.
+
+#### Live results on 22 December 2026
+
+**Example.** Cedar's first plan contains two checked commands and asks for more lines from the guide.
+If the next reply never comes, the report still counts those two commands and marks the exchange incomplete.
+If a retry succeeds, the report counts the reply once and records the timeout.
+
+The [Modal run](https://modal.com/apps/alfio-caprino/main/ap-bm4Bx6B5gOQ0ygbhtDYul8) at `4adf96975`
+used [five pinned units](../minimum-product/results/pilot-2026-12-22-output.jsonl) in the order below.
+At 16,384 tokens every first request hit the limit before an answer. At 32,768 all five first requests
+received answers. The last three columns refer to the larger allowance. Times include follow-ups and retries.
+
+| Unit | Seconds at 16,384 | Seconds at 32,768 | Replies / requests | Checked commands | Outcome at 32,768 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| NormCap · `normcap` | 145.81 | 228.33 | 2/2 | 2 | Both replies arrived |
+| Healthchecks · `project` | 145.91 | 555.50 | 1/2 | 2 | The follow-up hit the limit before an answer |
+| Paperless · `paperless-ui` | 145.85 | 401.27 | 2/2 | 3 | Both replies arrived. Some requested text and proposed items were dropped |
+| Alacritty · `alacritty` | 144.27 | 407.93 | 2/2 | 3 | The follow-up timed out and succeeded on retry |
+| LLDAP · `lldap_set_password` | 146.30 | 192.41 | 1/1 | 3 | No follow-up requested |
+| Total | 728.14 | 1,785.44 | 8/9 | 13 | Three units finished without a retry or missing reply |
+
+Reader time rose by 1,057.30 seconds. Input rose from 183,569 to 438,353 characters including the four
+extra reads and the retry. Sum `sent_chars × attempts` per request and count each request's seconds once.
+The entire comparison took 63 min 30 s including preparation. Each larger plan had some evidence missing
+from its input. The 13 items passed the planner's checks and may overlap with the native plan.
+No proposed command ran.
+
+**Decision.** Keep 16,384 and hold the larger pilot. The timeout fails the rule above. The five zeroes
+for `lost` have no control commands behind them. Even Alacritty and LLDAP, which had answered in the
+[earlier run](../minimum-product/results/pilot-2026-12-22-planning.tsv), were silent at the smaller cap.
+One pair per unit, always smaller first, cannot isolate variation between requests. The next check needs
+a control that returns checked commands and both orders of the two caps before judging retention.
+
+#### Reproducing the client checks
 
 [Regression checks on Modal](https://modal.com/apps/alfio-caprino/main/ap-n3dMYvCKhy14p0huk5gYxs)
 on 22 December 2026 passed 126 tests. Ten required separate source samples or archived runs. The client

@@ -4288,7 +4288,11 @@
     "benchmarks/minimum-product/results/pilot-2026-12-22-planning.tsv",
     "benchmarks/module-runtime/README.md#planning-reply-limits-and-command-retention",
     "https://modal.com/apps/alfio-caprino/main/ap-n3dMYvCKhy14p0huk5gYxs",
-    "https://modal.com/apps/alfio-caprino/main/ap-R3b4GpeAPqdoLfVk29M0ov"
+    "https://modal.com/apps/alfio-caprino/main/ap-R3b4GpeAPqdoLfVk29M0ov",
+    "benchmarks/minimum-product/results/pilot-2026-12-22-output.jsonl",
+    "benchmarks/module-runtime/README.md#live-results-on-22-december-2026",
+    "https://modal.com/apps/alfio-caprino/main/ap-bm4Bx6B5gOQ0ygbhtDYul8",
+    "4adf96975"
    ],
    "madre": null,
    "storia": [
@@ -4303,6 +4307,12 @@
      "data": "2026-12-22",
      "stato": "fatta",
      "riga": "22 dicembre 2026. Su 13 richieste di pianificazione, 10 senza risposta in 143,55–144,33 secondi. Il client distingue il limite prima della risposta e durante il JSON. Prova simulata superata, profilo invariato. Il confronto su Janura di 16.384 e 32.768 token resta da eseguire su cinque moduli, uno per progetto. D19.3 resta aperta."
+    },
+    {
+     "giro": 77,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "22 dicembre 2026. A 4adf96975 il confronto su cinque moduli ha dato 0 comandi dichiarati a 16.384 token e 13 a 32.768. Tre moduli hanno completato le richieste senza ripetizioni. Healthchecks conserva il primo piano, Alacritty ha riprovato dopo un timeout. Tempo delle richieste da 728,14 a 1.785,44 secondi. Nessun comando di controllo permette di misurare le perdite. Limite invariato, nessun avvio o test eseguito dalle proposte. D19.3 resta aperta."
     }
    ]
   },
@@ -6885,6 +6895,17 @@
    "chiuse": [
     "D20.3"
    ],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 77,
+   "data": "2026-12-22",
+   "testa": "ab41d2b2c1dbf9d8f06797cd84eff6a838973ca8",
+   "eseguite": [
+    "D19.2"
+   ],
+   "chiuse": [],
    "riparazione": false,
    "nota": ""
   }

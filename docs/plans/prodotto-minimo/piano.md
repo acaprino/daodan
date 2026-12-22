@@ -4433,7 +4433,7 @@ Due cose già note riducono il lavoro. D21.2 è in gran parte decisa: `benchmark
 | Sblocca | D19.3 |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. |
-| Esito al 22 dicembre 2026 | [Misura eseguita](../../../benchmarks/minimum-product/pilot.md#d192--what-janura-added) sulle stesse cinque revisioni, una volta. Janura ha fornito due piani parziali. Negli altri tre casi Daodan ha usato il piano di base. Nessun obiettivo recuperato o perso. Il [controllo sul limite di risposta](../../../benchmarks/module-runtime/README.md#planning-reply-limits-and-command-retention) è passato con risposte simulate. Restano il confronto su Janura e le mediane di D19.3. |
+| Esito al 22 dicembre 2026 | [Misura eseguita](../../../benchmarks/minimum-product/pilot.md#d192--what-janura-added) sulle stesse cinque revisioni, una volta. Janura ha fornito due piani parziali. Negli altri tre casi Daodan ha usato il piano di base. Nessun obiettivo recuperato o perso. Nel [confronto separato dei limiti](../../../benchmarks/module-runtime/README.md#live-results-on-22-december-2026) a 32.768 token, tre moduli su cinque hanno completato le richieste senza ripetizioni. Un timeout su Alacritty e nessun comando di controllo da confrontare. Restano 16.384 token. D19.3 richiede ancora le mediane e le regressioni per progetto. |
 | Nel foglio Jira | Sì: livello 4, priorità High |
 
 **Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
