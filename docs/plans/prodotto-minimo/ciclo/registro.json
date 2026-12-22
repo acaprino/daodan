@@ -2927,9 +2927,9 @@
     "DR-D15"
    ],
    "corsa": "no",
-   "stato": "in-corso",
+   "stato": "fatta",
    "attende": null,
-   "nota": "Mentre proseguono le misure W3, corretti il riuso dei guasti ambientali, l’invalidazione dei file di versione e l’effetto di una revisione host incompleta. Una nuova osservazione degli stessi pacchetti cambia la data mostrata senza invalidare le tecnologie. Restano da verificare i tentativi dei task e della UI.",
+   "nota": "F8 e F9 chiusi. Se test e applicazione hanno osservato la stessa destinazione in momenti diversi, il resoconto conserva entrambe le date e conta il collegamento una sola volta. Restano distinti i dati vecchi. Su input identici si riusano modelli, indici, suite e risposte valide. I passi di rendicontazione e controllo selezionati continuano a rileggere i dati come da contratto.",
    "criteri": [
     {
      "testo": "I test F8 e F9 passano senza xfail",
@@ -2938,13 +2938,13 @@
     },
     {
      "testo": "Una rilettura identica non fa ripartire passi",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "tests/test_findings_model_tasks.py verifica il riuso su tre scansioni con revisione parziale. tests/test_codebase_map_pipeline.py verifica i passi saltati. tests/test_codebase_map_dynamic.py, tests/test_ui_pipeline_and_runner.py e tests/test_findings_reuse.py coprono il riuso degli esiti, il rinnovo selettivo e gli input mutati."
     },
     {
      "testo": "Nessun test prima verde è rosso",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Su Modal 702 passati e 57 saltati con 30 xfail già fuori da F8 e F9. Nel controllo aggiuntivo di UI, task e contratti 171 passati e 2 saltati con 5 xfail, senza regressioni nei test eseguiti. Campioni sovrapposti."
     }
    ],
    "prove": [
@@ -2952,7 +2952,12 @@
     "tests/test_w2_modules.py",
     "tests/test_findings_reuse.py",
     "tests/test_findings_model_tasks.py",
-    "https://modal.com/apps/alfio-caprino/main/ap-UEVByfI8Esb61xVpZ9TMAL"
+    "https://modal.com/apps/alfio-caprino/main/ap-UEVByfI8Esb61xVpZ9TMAL",
+    "docs/architecture/steps/08-assemble-graph.md",
+    "tests/test_codebase_map_dynamic.py",
+    "tests/test_findings_pipeline.py",
+    "https://modal.com/apps/alfio-caprino/main/ap-1hGMiURpQAVlPBepFWnGbw",
+    "https://modal.com/apps/alfio-caprino/main/ap-LWuZkDOCno69QL1WdTMFbh"
    ],
    "madre": null,
    "storia": [
@@ -2961,6 +2966,12 @@
      "data": "2026-12-22",
      "stato": "in-corso",
      "riga": "Mentre proseguono le misure W3, corretti il riuso dei guasti ambientali, l’invalidazione dei file di versione e l’effetto di una revisione host incompleta. Una nuova osservazione degli stessi pacchetti cambia la data mostrata senza invalidare le tecnologie. Restano da verificare i tentativi dei task e della UI."
+    },
+    {
+     "giro": 54,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "F8 e F9 chiusi. Se test e applicazione hanno osservato la stessa destinazione in momenti diversi, il resoconto conserva entrambe le date e conta il collegamento una sola volta. Restano distinti i dati vecchi. Su input identici si riusano modelli, indici, suite e risposte valide. I passi di rendicontazione e controllo selezionati continuano a rileggere i dati come da contratto."
     }
    ]
   },
@@ -6203,6 +6214,17 @@
    "testa": "f1031d31b3e953ba07ebb93393205d8e192ae697",
    "eseguite": [
     "D07.4"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 54,
+   "data": "2026-12-22",
+   "testa": "859b059051b4a349b808532fab1b91e54fe3f4c7",
+   "eseguite": [
+    "D08.4"
    ],
    "chiuse": [],
    "riparazione": false,

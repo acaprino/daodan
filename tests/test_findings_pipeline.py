@@ -40,6 +40,10 @@ def test_observed_rows_of_an_earlier_run_are_not_presented_as_this_run(tmp_path,
     assembly = pipeline.AssembleGraph.run(context)["assembly"]
     assert assembly["state"] != "ready" and any(g.get("language") == "python" for g in assembly["gaps"]), {
         "assembly": assembly, "events": [(e["kind"], e["message"][:80]) for e in seen]}
+    [historical] = [gap for gap in assembly["gaps"] if gap["kind"] == "observed-earlier"]
+    assert historical["at_by_run"] == {"tests": OBSERVED["at"]}
+    reason = dynamic_result.get("skipped") or dynamic_result["languages"]["python"]["reason"]
+    assert reason in historical["detail"]
 
 
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason=(

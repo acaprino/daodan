@@ -30,7 +30,8 @@ when someone declines a new run.
 
 - A stored observation remains evidence about its producing run. Keep test and application evidence
   separate. When a later analysis declines or fails to refresh one of them, assembly reports
-  `observed-earlier` with the available time and reason. Historical calls cannot certify that run.
+  `observed-earlier` with the available time of each stale source and the reason. Two runs can
+  share one destination without sharing a timestamp. Historical calls cannot certify that run.
 - Use Kiri outcomes for a correction only through the existing, selected planning path with its
   disclosure controls. An observation never grants permission to launch another command.
 - Step 9 can use an installed package that its inventory can bind to the current checkout. Neither a

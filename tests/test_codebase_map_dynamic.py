@@ -576,13 +576,15 @@ def test_rows_of_the_tests_an_analysis_did_not_run_are_said_earlier_beside_a_fre
     union = pipeline.AssembleGraph.run(pipeline.Context(manifest, bus, results={pipeline.RunAndObserve.NAME: result}))
     assert union["languages"]["python"]["coverage"]["observed"]["by_run"] == {"app": 1, "tests": 1}
     [earlier] = gaps(said, "observed-earlier")
-    assert "the 1 observed calls are of an earlier run (then)" in earlier["detail"]
+    assert earlier["at_by_run"] == {"tests": "then"} and earlier["at"] == "then"
+    app_time = union["languages"]["python"]["coverage"]["observed"]["app"]["at"]
     with mock.patch.object(app, "explore", return_value={key: seen[key] for key in seen if key != "sites"}):
         result, _seen, _asked = step(manifest)  # neither run this time: the end both saw is one call
     said.clear()
     pipeline.AssembleGraph.run(pipeline.Context(manifest, bus, results={pipeline.RunAndObserve.NAME: result}))
     [earlier] = gaps(said, "observed-earlier")
-    assert "the 1 observed calls are of an earlier run (" in earlier["detail"]
+    assert earlier["at_by_run"] == {"tests": "then", "app": app_time} and earlier["at"] is None
+    assert "): 1." in earlier["detail"] and app_time in earlier["detail"]
 
 
 def test_the_conflicts_of_an_app_s_start_with_a_proven_edge_are_a_gap_of_their_run():

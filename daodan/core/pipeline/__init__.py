@@ -551,11 +551,12 @@ class AssembleGraph(Step[Context]):
                 old = min(sum(counts[run] for run in stale), earlier.get("edges", 0))  # an end both saw is one
                 if dynamic is not None and old:
                     why = outcome.get("reason") or absent or "the dynamic step did not observe this language"
-                    at = next((facts.get("at") for facts in (earlier if run == "tests" else earlier.get(run)
-                                                             for run in stale) if isinstance(facts, dict)), None)
-                    detail = (f"{language}: the {old} observed calls are of an earlier run "
-                              f"({at or 'time unknown'}), not of this analysis: {why}")
-                    say(detail, {"kind": "observed-earlier", "at": at, "detail": detail}, language)
+                    # A shared end counts once, even if the tests and the app last saw it at different times.
+                    times = {run: (earlier if run == "tests" else earlier.get(run) or {}).get("at") for run in stale}
+                    at = times[stale[0]] if len(stale) == 1 else None
+                    when = ", ".join(f"{run} {time or 'time unknown'}" for run, time in times.items())
+                    detail = f"{language}: calls observed earlier ({when}): {old}. {why}"
+                    say(detail, {"kind": "observed-earlier", "at": at, "at_by_run": times, "detail": detail}, language)
                 if not (dynamic or {}).get("skipped"):
                     AssembleGraph.observed(language, entry.get("coverage") or {}, outcome.get("reason") or absent,
                                            context.bus, say, outcome.get("remedy") or (dynamic or {}).get("remedy"))

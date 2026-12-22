@@ -131,11 +131,11 @@ Every gap is a `gap` event of the step and a row of `assembly.gaps`.
 | `routes-not-joined` | HTTP calls are linked to no route: none or several of the offered routes answer each |
 | `tests-not-run` | A test run of Step 7 ended in a state other than `ran` |
 | `not-observed` | A language has no observed edge; the detail is Step 7's reason |
-| `observed-earlier` | A previous test or application run supplied observations that this pass did not refresh. Keep the time and reason with the historical evidence and mark the assembly incomplete. |
+| `observed-earlier` | A previous test or application run supplied observations that this pass did not refresh. Keep each stale source's time in `at_by_run` (unknown if absent) and the reason in the detail. Set `at` only for a single source. Count a shared destination once and mark the assembly incomplete. |
 | `files-not-executed` | Files with calls that no test executed (the gap lists the first 60) |
 | `observed-conflict` | An observed edge contradicts a proven edge at the same call; both are kept |
 
-The last four are `pipeline.RUNTIME_GAPS`. The gaps of the entry sources that the links read (`source_gaps` of
+The last five are `pipeline.RUNTIME_GAPS`. The gaps of the entry sources that the links read (`source_gaps` of
 `flow-links.json`, see [06 · `find_entry_points`](06-find-entry-points.md#gaps)) are emitted here with their own
 kinds. `module_derive` adds `calls_unavailable` to the module graph's own gaps when the resolved calls cannot be
 read.
