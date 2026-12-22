@@ -2241,28 +2241,46 @@
     "DR-D6"
    ],
    "corsa": "su-richiesta",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": null,
+   "nota": "Distinti risposta del processo, copertura dell'osservazione e verifica dei test. Resta esplicito quando più avvii non girano insieme. Un wrapper fallito conserva le chiamate se vi sono una registrazione e una prova che i test sono partiti.",
    "criteri": [
     {
      "testo": "I test F5 passano senza xfail",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Prima cinque fallimenti F5 su Kiri, poi 10/10 verdi senza xfail. Due finestre con lo stesso titolo, ruoli distinti da X11."
     },
     {
      "testo": "Un avvio partito con i test falliti resta «non verificato»",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Kiri, limite di 2 GiB. Un test fallisce per memoria, uno passa. Avvio HTTP 200 con ricevuta not_verified."
     },
     {
      "testo": "Nessun test prima verde è rosso",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Controlli estesi 431 passati, 21 salti, 4 xfail estranei. Conservati controllo del listener, verifica degli interpreti e richiamo del comando scelto."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "benchmarks/minimum-product/w3.md#startup-outcomes",
+    "docs/adr/2026-12-22-separate-process-outcomes-from-observation-coverage.md",
+    "https://modal.com/apps/alfio-caprino/main/ap-6ahnOBxjp2y1BXz1EtlZMo",
+    "https://modal.com/apps/alfio-caprino/main/ap-lv4CV5Pq4wHseSOeBvWNHb",
+    "https://modal.com/apps/alfio-caprino/main/ap-HeaAxnfAVmLPNdsq5Pb5Tp",
+    "https://modal.com/apps/alfio-caprino/main/ap-tfsnVS9BgzJofjcGXgF9y7",
+    "https://modal.com/apps/alfio-caprino/main/ap-IJaHDvIvvhLGmkAPLz8Fno",
+    "https://modal.com/apps/alfio-caprino/main/ap-9oxNrGvX86kJAy81XVVac1",
+    "https://modal.com/apps/alfio-caprino/main/ap-nT4IGIhBRkZFddKEjcJ5GH"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 38,
+     "data": "2026-12-22",
+     "stato": "fatta",
+     "riga": "Distinti risposta del processo, copertura dell'osservazione e verifica dei test. Resta esplicito quando più avvii non girano insieme. Un wrapper fallito conserva le chiamate se vi sono una registrazione e una prova che i test sono partiti."
+    }
+   ]
   },
   {
    "codice": "D07.8",
@@ -5084,8 +5102,8 @@
    "blocca": [
     "D07.7"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "«Pronto» indica che il servizio risponde. Stato HTTP e percorso restano nella ricevuta. Osservazione parziale se la sonda dà errore o l'esplorazione manca. (Decisione tecnica su delega esplicita del proprietario, 22 dicembre 2026)"
   },
   {
    "sigla": "DR-D3",
@@ -5117,8 +5135,8 @@
    "blocca": [
     "D07.7"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Avvii di processo sequenziali con lacuna esplicita quando rispondono più server. I servizi gestiti da Kiri conservano il proprio ciclo di vita. (Decisione tecnica su delega esplicita del proprietario, 22 dicembre 2026)"
   },
   {
    "sigla": "DR-D6",
@@ -5128,8 +5146,8 @@
    "blocca": [
     "D07.7"
    ],
-   "stato": "aperta",
-   "risposta": null
+   "stato": "decisa",
+   "risposta": "Senza interfaccia o porta richiesta, completed per uscita zero e running se il processo è ancora vivo all'arresto. Nessuna deduzione di salute. (Decisione tecnica su delega esplicita del proprietario, 22 dicembre 2026)"
   },
   {
    "sigla": "DR-D7",
@@ -5739,6 +5757,17 @@
    "data": "2026-12-22",
    "testa": "f96abd1bfda2bf20dc5b01ee6576c6f44472b795",
    "eseguite": [],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 38,
+   "data": "2026-12-22",
+   "testa": "eac6e4fcbf5b0b86d9f59b112e22bad89c96f63b",
+   "eseguite": [
+    "D07.7"
+   ],
    "chiuse": [],
    "riparazione": false,
    "nota": ""

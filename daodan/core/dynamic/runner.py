@@ -478,6 +478,9 @@ RECORD = {
         "seconds": {"type": "number"}, "stopped": {"type": "string"}, "window": {"type": "object"},
         "left": {"type": "array", "items": {"type": "string"}}, "between_error": {"type": "string"},
         "unverified_listener": {"type": "boolean"},
+        "probe": {"type": "object", "required": ["status", "path"], "additionalProperties": False,
+                  "properties": {"status": {"type": "integer", "minimum": 100, "maximum": 599},
+                                 "path": {"type": "string", "const": "/"}}},
     },
     "if": {"properties": {"state": {"const": "port_in_use"}}},
     "then": {"required": ["port"], "properties": {"port": {"type": "integer"}}},
@@ -587,6 +590,8 @@ def outcome(
             f"{command}: the driver wrote nothing ({ended}): {tail(read_text(back / f'driver-{number}.log'))}",
         )
     state, log_tail = found.get("state"), found.get("tail") or ""
+    if found.get("probe") and not found.get("unverified_listener"):
+        entry["probe"] = found["probe"]
     if len(log_tail) > 1000:
         log_tail = log_tail[:400] + " | " + log_tail[-600:]
     if state == "not_launched":
@@ -596,6 +601,19 @@ def outcome(
         return {**entry, "state": "not_started"}, gap("display_failed", f"{command}: {found.get('detail')}")
     if state == "port_in_use":
         return {**entry, "state": "not_started"}, gap("app_port_in_use", f"{command}: port {found['port']} already answers")
+    left = found.get("left") or []
+    gaps = gap("app_not_stopped", f"{command}: {len(left)} outlived the stop: {'; '.join(left)}") if left else []
+    # An explicit UI, a pod or a listener must satisfy its own readiness check even after a clean exit.
+    target = (one.get("requires_http") or one.get("port") or one.get("image") or found.get("port")
+              or found.get("address") or one.get("surface") in ("desktop", "webview"))
+    if not target:
+        if state == "exited" and found.get("exit") == 0 and not found.get("signal"):
+            entry.update(state="completed", exit=0)
+        elif state == "no_address" and found.get("stopped") in ("term", "kill"):
+            entry.update(state="running")
+        if "state" in entry:
+            entry.update(seconds=found.get("seconds"), stopped=found.get("stopped"))
+            return entry, gaps
     if state == "exited":
         why = (
             f"exited with code {found.get('exit')}" if found.get("exit") is not None
@@ -629,10 +647,6 @@ def outcome(
         entry["port_source"] = found["port_source"]
     if found.get("window"):
         entry["window"] = found["window"]
-    gaps: list[dict] = []
-    left = found.get("left") or []
-    if left:
-        gaps += gap("app_not_stopped", f"{command}: {len(left)} outlived the stop: {'; '.join(left)}")
     if extra_outcome is not None:
         extra_fields, extra_gaps = extra_outcome(one, number, found, back)
         entry.update(extra_fields)
@@ -1187,7 +1201,7 @@ def run_processes(
                               "detail": f"{one['root']}: the test ran no test (exit {test['exit']}), so it verifies "
                                         f"nothing; see verify-{number}-{index}.log"}
                              for index, test in enumerate(checked) if test["state"] == "no_tests"]
-                if entry["state"] == "ready" and any(test["state"] != "passed" for test in checked):
+                if entry["state"] in module_runtime.STARTED and any(test["state"] != "passed" for test in checked):
                     entry["state"] = "not_verified"  # it started: a test that failed has its own gap above
                     if any(test["state"] == "not_run" for test in checked):
                         own_gaps.append({"kind": "module_verification_incomplete", "path": one["declared_in"],

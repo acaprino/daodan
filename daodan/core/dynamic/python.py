@@ -471,7 +471,9 @@ def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str, memor
     elif entry["exit_code"] == 5 and (not run.get("script") or said in module_runtime.QUIT_EMPTY):
         entry["state"] = "no_tests"
         gaps.append(gap("no_tests", f"{command} found no test to run: {tail}"))
-    elif entry["exit_code"] == 0 or (entry["exit_code"] == 1 and f"No module named {run['runner']}" not in log):
+    # A wrapper owns its exit codes. Require both a recorder and evidence of actual tests before keeping a red run.
+    elif (entry["exit_code"] == 0 or (entry["exit_code"] == 1 and f"No module named {run['runner']}" not in log)
+          or (run.get("script") and processes and any(counts.get(k) for counts in _summaries(log) for k in RAN))):
         entry["state"] = "ran"
         uncollected = _uncollected(log) if run["runner"] == "pytest" else []
         counts = summary_counts(log)

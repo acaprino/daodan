@@ -2211,7 +2211,8 @@ def test_a_port_that_never_answers_is_not_ready_and_one_never_told_is_not_declar
     played = Played({"app-0.json": result(state="not_ready", address=None, tail="compiling..."),
                      "app-1.json": result(state="no_address", address=None, port=None, tail="listening")},
                     {"execute.log": "DAODAN-APP 0 exit 0 90\nDAODAN-APP 1 exit 0 90\n"})
-    seen = observe(tmp_path, played, [start(".", "dev", port=5173), start("b", "start")])
+    planned = app.plan({"starts": [start(".", "dev", port=5173), {**start("b", "start"), "surface": "web"}]})
+    seen = observe(tmp_path, played, planned["apps"])
     assert [gap["kind"] for gap in seen["gaps"]] == ["not_ready", "port_not_declared"]
     assert "compiling..." in seen["gaps"][0]["detail"] and "5173" in seen["gaps"][0]["detail"]
 

@@ -1772,7 +1772,8 @@ def test_an_arbitrary_command_runs_as_written_under_the_recorder_of_its_environm
         return {**plan, "runs": [run for run in plan["runs"] if run.get("script")]}
 
     execute = observer.scripts(planned("python"))[1]
-    assert 'env PATH="${py%/*}:$PATH" "$@"' in execute
+    script = execute.split("script() {", 1)[1]
+    assert script.index('_daodan_py="$py"') < script.index('export PATH="$VIRTUAL_ENV/bin:$PATH"') < script.index('"$@"')
     assert [line for line in execute.splitlines() if line.startswith("script 0 . ")][0].endswith(f" {words}")
     execute = javascript.scripts(planned("javascript"), [])[1]
     assert f"script 0 . 'exec {words}'" in execute and f'--require {javascript.IN}/' in execute

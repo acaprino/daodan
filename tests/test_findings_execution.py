@@ -1,6 +1,5 @@
 """Step 7 in Kiri: when a start is ready, what its outcome says, which environment its tests and start run in, and
-what an observer keeps of a red run. A test marked `xfail` asserts the correct behaviour of a defect still open (its
-reason says which); once the defect is fixed it passes, the strict marker fails the run, and the marker goes.
+what an observer keeps of a red run.
 
 The project's code runs only in Daodan's Kiri on a Modal VM:
 
@@ -152,12 +151,10 @@ def test_real_kiri_a_server_that_answers_500_on_the_root_is_ready_and_its_health
     and its button pressed."""
     r500 = row(run, "r500")
     assert r500["state"] == "ready", (r500, gaps(run, "r500"))
+    assert r500["probe"] == {"status": 500, "path": "/"}
     assert (r500.get("explored") or {}).get("pressed", 0) >= 1, (r500, gaps(run, "r500"))
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "Picked starts run one after the other, so a frontend is explored with the backend it calls stopped, and no gap "
-    "says so (F5, R3-6)"))
 def test_real_kiri_the_backend_picked_beside_a_frontend_answers_while_the_frontend_is_explored(run):
     """Two starts, `api/` (http.server on 8000) and `web/` (a Node server that forwards `/api/x` to 127.0.0.1:8000);
     the button of `web` calls `/api/x`. Correct: while `web` is explored the backend answers (`UPSTREAM 200` in the log
@@ -185,34 +182,24 @@ def test_real_kiri_a_server_listening_on_ipv6_loopback_that_prints_localhost_is_
     pressed): the browser reaches `localhost` on the address that answered the readiness check."""
     v6 = row(run, "v6")
     assert v6["state"] == "ready", (v6, gaps(run, "v6"))
+    assert v6["probe"] == {"status": 200, "path": "/"}
     assert (v6.get("explored") or {}).get("pressed", 0) >= 1, (v6, gaps(run, "v6"), run["logs"].get("v6:explore"))
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A CLI start that does its work and exits 0 is reported as a failed start (`not_started`, `app_not_started`) "
-    "(F5, R3-27)"))
 def test_real_kiri_a_cli_that_ends_with_code_0_is_a_completed_run_not_a_failed_start(run):
-    """The start `node -e "console.log('done')"`. Correct: a state of its own (`completed`), or at least no
-    `app_not_started`."""
+    """The command completes without a listener and keeps its exit code."""
     cli = row(run, "cli")
     kinds = [gap["kind"] for gap in gaps(run, "cli")]
-    assert cli["state"] != "not_started" and "app_not_started" not in kinds, (cli, gaps(run, "cli"))
+    assert cli["state"] == "completed" and cli["exit"] == 0 and "app_not_started" not in kinds, (cli, gaps(run, "cli"))
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A worker alive without a port is reported as a failed start for a missing address (`port_not_declared`) after "
-    "90 s (F5, R3-27)"))
 def test_real_kiri_a_worker_alive_without_a_port_is_running_not_a_missing_address(run):
-    """The start `node -e "setInterval(...)"`. Correct: `running` (alive at the end of the wait), or at least no
-    `port_not_declared`."""
+    """The worker is alive at the end of the wait and has no declared listener."""
     worker = row(run, "worker")
     kinds = [gap["kind"] for gap in gaps(run, "worker")]
-    assert worker["state"] != "not_started" and "port_not_declared" not in kinds, (worker, gaps(run, "worker"))
+    assert worker["state"] == "running" and "port_not_declared" not in kinds, (worker, gaps(run, "worker"))
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A desktop window that is only an error dialog, never read by the exploration, gets a `total` observation "
-    "receipt (F5, R3-28)"))
 def test_real_kiri_a_window_that_is_only_an_error_dialog_is_not_a_total_observation(run, tmp_path):
     """`python3 main.py` (tkinter) opens only `messagebox.showerror`. The real outcome of Kiri goes to `dynamic._app`
     (which writes the `work` receipt), with `app.explore` replaced by it. Correct: the receipt is not `total`: the
@@ -230,7 +217,22 @@ def test_real_kiri_a_window_that_is_only_an_error_dialog_is_not_a_total_observat
             mock.patch("daodan.core.entry_points.read_record", return_value={}):
         dynamic._app(tmp_path / "manifest.sqlite", snapshot, bus, lambda *args: None, run["record"], picks, work=work)
     [receipt] = [one for one in work if one["root"] == "tk"]
-    assert receipt["outcome"] != "total", (receipt, tk, gaps(run, "tk"))
+    assert receipt["outcome"] == "partial", json.dumps([receipt, tk, gaps(run, "tk")])
+    assert next(one for one in work if one["root"] == "r500")["outcome"] == "partial"
+
+
+def test_a_dialog_and_a_regular_window_are_distinguished_by_the_window_manager(tmp_path):
+    header = "import tkinter as tk\nfrom tkinter import messagebox\nroot = tk.Tk()\n"
+    files = {"prompt/main.py": header + "root.withdraw()\nmessagebox.showinfo('Notice', 'Continue')\n",
+             "ordinary/main.py": header + "root.title('Notice')\ntk.Label(root, text='Continue').pack()\nroot.mainloop()\n"}
+    project = write(tmp_path / "proj", files)
+    record = {"starts": [python_start(root, ["python3", "main.py"], f"{root}/main.py#L3", surface="desktop")
+                         for root in ("ordinary", "prompt")]}
+    plan = app.plan(record, verify=True, project=project)
+    result = app.observe(project, plan, tmp_path / "runs")
+    assert len(result["apps"]) == 2 and all(row["state"] == "ready" for row in result["apps"]), result
+    windows = {row["root"]: row["window"] for row in result["apps"]}
+    assert windows["prompt"].get("dialog") and not windows["ordinary"].get("dialog"), windows
 
 
 PY_FILES = {  # `make test` runs pytest over one green test and one red one
@@ -242,9 +244,6 @@ PY_FILES = {  # `make test` runs pytest over one green test and one red one
 }
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "When a `make test` recipe exits non-zero because one test fails, the observer's run is `not_started` "
-    "(`tests_not_started`) and the call sites it recorded are not joined (F5, R1-7)"))
 def test_real_kiri_make_test_with_a_red_test_keeps_its_observed_sites(tmp_path):
     """The test command `make test` (an arbitrary command, a `script`); the recipe runs pytest with a green test and a
     red one, pytest exits 1, make exits 2. Correct: the run is `ran` (the tests started and recorded calls) with a
@@ -266,6 +265,7 @@ def test_real_kiri_make_test_with_a_red_test_keeps_its_observed_sites(tmp_path):
         pytest.fail(f"setup: the observer recorded no call: {seen}")
     [one] = result["runs"]
     assert one["state"] in dynamic.TESTS[:3], seen
+    assert one["exit_code"] == 2 and any(g["kind"] == "tests_failed" for g in result["gaps"])
 
 
 UV_FILES = {  # a uv project (virtual, no dependencies) with uv.lock; its start prints the environment it runs in

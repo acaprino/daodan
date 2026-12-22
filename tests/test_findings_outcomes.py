@@ -78,13 +78,38 @@ def test_a_start_the_driver_did_not_launch_is_not_started(tmp_path):
 
 @pytest.mark.parametrize("state,kind", [("no_address", "port_not_declared"), ("not_ready", "not_ready"),
                                         ("exited", "app_not_started")])
-def test_documents_that_a_live_or_ended_start_is_not_started(tmp_path, state, kind):
-    """A start alive with no address, alive and not ready, or ended with exit 0: all `not_started`, each with its
-    gap."""
-    # Open decisions D2 (whether «ready» means the process serves or the app is healthy) and D6 (whether CLIs and
-    # workers are starts with a state of their own, `completed` or `running`): the states a start can end in follow.
+def test_a_process_with_a_port_still_needs_a_ready_listener(tmp_path, state, kind):
     entry, gaps = outcome_of(tmp_path, state)
     assert entry["state"] == "not_started" and [gap["kind"] for gap in gaps] == [kind]
+
+
+@pytest.mark.parametrize("driver,state", [
+    ({"state": "exited", "exit": 0, "stopped": "exited"}, "completed"),
+    ({"state": "no_address", "stopped": "term"}, "running"),
+    ({"state": "exited", "exit": 2}, "not_started"),
+    ({"state": "exited", "signal": "SIGTERM"}, "not_started"),
+    ({"state": "no_address", "stopped": "external"}, "not_started"),
+])
+def test_a_command_without_a_declared_ui_or_port_needs_process_evidence(tmp_path, driver, state):
+    (tmp_path / "app-0.json").write_text(json.dumps(driver))
+    entry, gaps = runner.outcome(START, 0, None, "ended", tmp_path)
+    assert entry["state"] == state and bool(gaps) == (state == "not_started")
+    for target in ({"port": 8080}, {"surface": "desktop"}, {"requires_http": True}):
+        entry, gaps = runner.outcome({**START, **target}, 0, None, "ended", tmp_path)
+        assert entry["state"] == "not_started" and gaps
+
+
+@pytest.mark.parametrize("argv", [["make", "test"], ["sh", "suite.sh"]])
+def test_a_wrapper_exit_code_does_not_erase_tests_that_ran(argv):
+    run = {**START, "runner": argv[0], "script": True, "argv": argv}
+    marks = {"exit": "2 1", "python": "3.12 1"}
+    summary = "1 failed, 1 passed in 0.02s\n"
+    for log, processes in [(summary, 1), (summary, 0), ("setup failed", 1), ("1 skipped in 0.01s", 1)]:
+        row, gaps = observer._outcome(run, marks, log, processes, "ended")
+        ran = log == summary and processes
+        assert row["state"] == ("ran" if ran else "not_started")
+        assert row["exit_code"] == 2
+        assert gaps[0]["kind"] == ("tests_failed" if ran else "tests_not_started")
 
 
 # ------------------------------------------------------------------------------- what the map shows of it

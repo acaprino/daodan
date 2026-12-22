@@ -109,9 +109,17 @@ when it has no terminal, and still belongs to the start; only its own `setsid` (
 | Desktop start, no window within the limit | | `not_launched` | `app_not_started` |
 | Desktop start, the display cannot be probed | | `display_failed` | `display_failed` |
 | Declared port already answers before the start (verified web module) | The command is not started | `port_in_use` | `app_port_in_use` |
-| The process ends first | | `exited` | `app_not_started` |
+| Untargeted command exits zero | The runner reports `completed` | `exited` | |
+| Other process ends first | | `exited` | `app_not_started` |
 | An address is known and never becomes ready | | `not_ready` | `not_ready` |
-| No address is known | | `no_address` | `port_not_declared` |
+| Untargeted command still alive at the deadline | The runner had to stop it and reports `running` | `no_address` | |
+| Other start without an address | | `no_address` | `port_not_declared` |
+
+An [untargeted command](../adr/2026-12-22-separate-process-outcomes-from-observation-coverage.md) has no required web
+or desktop target, pod, declared port or observed address. Its receipt is partial. The same applies to
+a verified listener whose HTTP probe returned an error, or a window that could not be explored.
+The HTTP record keeps the status and path of the probe. A failed required check still leaves a start
+`not_verified`. The result of a start remains separate from its observation coverage.
 
 - The address is the declared port, else the URL the process printed. For a verified web module with neither, it is the
   one TCP port in the listen state on loopback or on every interface that belongs to the started processes
