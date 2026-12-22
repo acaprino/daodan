@@ -27,7 +27,7 @@ from daodan.core import visual
 from daodan.core.snapshot_store import STORAGE_VERSION
 from test_codebase_map_container_runner import manifest_of
 from test_codebase_map_dynamic import observer
-from test_codebase_map_edge_view import end, write_answers
+from test_codebase_map_edge_view import end, outside, write_answers
 from test_codebase_map_manifest_entries import noir_route
 
 
@@ -340,6 +340,81 @@ def test_a_contract_with_no_known_body_ends_a_trace_as_an_open_destination(notif
     assert gap["site"] == "app.py:5" and "candidates" not in gap
     trace = flows.trace(links, "app.py::notify", "from")
     assert "contracts.py::Sender.send" in trace["nodes"] and trace["gaps"] == [gap] and not trace["complete"]
+
+
+def answered(tmp_path, monkeypatch, sources, answers=None, *, language="python", **options):
+    """The snapshot of `sources`, with an analyzer's hand-written `answers` or, without them, the lexical resolver alone."""
+    monkeypatch.setattr(engine_pass, "superseded_languages", lambda *args, **kwargs: set())
+    _, manifest = manifest_of(tmp_path, sources)
+    if answers is not None:
+        write_answers(manifest, edge_store.default_edge_store(manifest), answers, languages=(language,), **options)
+    return manifest
+
+
+JOBS = "from vendor import Job\n\nclass A(Job):\n    def run(self): pass\n\nclass B(Job):\n    def run(self): pass\n"
+RUN_A, RUN_B = end("jobs.py", "run", 4, "implementation"), end("jobs.py", "run", 7, "implementation")
+
+
+@pytest.mark.parametrize("known, candidates, reason", [
+    ([RUN_A], ["jobs.py::A.run"], "external-alternative"),
+    ([RUN_A, RUN_B], ["jobs.py::A.run", "jobs.py::B.run"], "several-targets")])
+def test_a_contract_of_a_package_keeps_its_project_implementations_as_candidates(
+        tmp_path, monkeypatch, known, candidates, reason):
+    """The body that runs can be the package's own: one project implementation is a candidate, no proved end."""
+    manifest = answered(tmp_path, monkeypatch, {
+        "app.py": "from vendor import Job\n\ndef go(job: Job):\n    job.run()\n", "jobs.py": JOBS},
+        {("app.py", 4): [outside("vendor"), *known]})
+    links = flows.link_facts(manifest, [])
+    [gap] = links["undecided"]
+    assert (gap["site"], gap["candidates"], gap["resolver"]) == ("app.py:4", candidates, "stub@1.0")
+    assert gap["reason"] == f"call to run: undecided destination, {reason}"
+    trace = flows.trace(links, "app.py::go", "from")
+    assert not trace["edges"] and not trace["complete"]
+
+
+STEPS = "interface Steps {\n  void step();\n  default void run() {\n    step();\n  }\n}\n"
+
+
+@pytest.mark.parametrize("answers, resolver", [
+    (None, "builtin-lexical"), ({("Steps.java", 4): [end("Steps.java", "step", 2)]}, "stub@1.0")])
+def test_a_call_of_a_contract_is_open_also_where_only_the_lexical_resolver_read_it(tmp_path, monkeypatch, answers, resolver):
+    links = flows.link_facts(answered(tmp_path, monkeypatch, {"Steps.java": STEPS}, answers, language="java"), [])
+    [gap] = links["undecided"]
+    assert (gap["site"], gap["resolver"]) == ("Steps.java:4", resolver)  # the analyzer's name where the two agree
+    assert gap["reason"] == "call to step: undecided destination, declaration-only"
+    trace = flows.trace(links, "Steps.java::Steps.run", "from")
+    assert [edge["to"] for edge in trace["edges"]] == ["Steps.java::Steps.step"] and not trace["complete"]
+
+
+SENDER = "from typing import Protocol\n\nclass Sender(Protocol):\n    def send(self): ...\n    def close(self): ...\n"
+
+
+def test_two_open_calls_on_one_line_stay_two(tmp_path, monkeypatch):
+    impl = "class Mail:\n    def send(self): pass\n    def close(self): pass\n"
+    files = {"ports.py": SENDER, "mail.py": impl, "app.py": "def go(port):\n    port.send(); port.close()\n"}
+    contract = {("app.py", 2, name): [end("ports.py", name, line)] for name, line in (("send", 4), ("close", 5))}
+    links = flows.link_facts(answered(tmp_path / "bodyless", monkeypatch, files, contract), [])
+    assert [gap["reason"].partition(":")[0] for gap in links["undecided"]] == ["call to close", "call to send"]
+    alone = {("app.py", 2, name): [end("mail.py", name, line, "implementation")] for name, line in (("send", 2), ("close", 3))}
+    unread = {"snapshot": 3, "indexed": 3, "missing": [], "unread": [{"path": "mail.py", "lines": [[1, 1]]}]}
+    links = flows.link_facts(answered(tmp_path / "partial", monkeypatch, files, alone, files=unread), [])
+    assert [(gap["candidates"], gap["reason"].rpartition(", ")[2]) for gap in links["undecided"]] == [
+        (["mail.py::Mail.close"], "partial-index"), (["mail.py::Mail.send"], "partial-index")]
+
+
+def test_a_write_below_an_open_call_names_the_call_that_stops_its_path(tmp_path, monkeypatch):
+    files = {"ports.py": SENDER, "db.py": "def save(key): pass\n", "app.py": "@command('go')\ndef go(port):\n    port.send()\n",
+             "impl.py": ("from db import save\n\nclass Sql:\n    def send(self):\n        keep()\n\n"
+                         "class Mem:\n    def send(self): pass\n\ndef keep():\n    save('orders')\n")}
+    manifest = answered(tmp_path, monkeypatch, files, {
+        ("app.py", 3): [end("ports.py", "send", 4), end("impl.py", "send", 4, "implementation"),
+                        end("impl.py", "send", 8, "implementation")],
+        ("impl.py", 5): [end("impl.py", "keep", 10)], ("impl.py", 11): [end("db.py", "save", 1)]})
+    [effect] = flow_paths.orphan_effects(manifest, [
+        {"link": "ingresso", "written": "command", "entry": "comando", "decorates": True},
+        {"link": "scrive", "callee": "db.py::save", "store": "db", "key": "arg0"}])["effects"]
+    assert (effect["writer"], effect["stopped_at"]) == ("impl.py::keep", "app.py:3")
+    assert effect["reason"].startswith("call to send: undecided destination")
 
 
 def test_an_answer_only_the_runs_give_leaves_no_static_alternative(notify):

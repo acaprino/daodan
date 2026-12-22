@@ -14,17 +14,21 @@ map showed that one alone, as if the static analysis had known no other.
 ## Decision
 
 - **A candidate is not a link.** `edge_view.undecided` reads what the static analysis leaves open at a call: the
-  destinations it names, the reason and the tool. `flows.link_facts` keeps one record per site in `undecided`, beside
+  destinations it names, the reason and the tool. `flows.link_facts` keeps one record per call in `undecided`, beside
   `edges` and `gaps`, with `confidence: "uncertain"` and the `candidates`. A contract with no known implementation has a
-  record with no candidates. The link to the declaration stays, because it is proved.
+  record with no candidates, also when only the lexical resolver read the call. The link to the declaration stays,
+  because it is proved. A contract of a package gives no link, and the one project implementation the analyzer names is
+  a candidate: the body that runs can be the package's own.
 - **A path that meets an open call says so.** `flows.trace`, `flows.investigate` and the path cards read the gaps and
   the open calls together (`flows.open_links`). A trace lists the call among its gaps, is not `complete` and does not
   enter a candidate. An investigation follows each candidate at the cost of one uncertain step.
 - **A run closes nothing.** An observed destination is a link of its own, with the origin `osservato`. The open record
   stays as the static analysis left it, with the observed candidate still in it. A call only runs answer has no static
   alternative and no record.
-- **The project's gap list does not repeat them.** An open call appears in the flows that reach it. The coverage of the
-  language already says that the index is incomplete.
+- **The project's gap list does not repeat them.** An open call appears in the flows that reach it, and the links
+  overview counts them (`undecided_count`).
+- **A write below an open call names it.** The list of writes with no proved entry gives the open call as the place
+  where the path stops, instead of saying that no path has evidence.
 
 ## Alternatives considered
 
@@ -38,7 +42,15 @@ map showed that one alone, as if the static analysis had known no other.
 
 More traces are incomplete than before, wherever they pass through a contract. That is what the evidence supports. An
 open call no entry reaches stays in `flow-links.json` and in the edge view, and the map does not show it. A tool cuts
-the gaps of a trace at its `limit`, as it cuts the links, and `evidence_summary.gap_count` counts all of them.
+the gaps of a trace at its `limit`, as it cuts the links: the budget stop and the conflicts stay, and `gap_count` counts
+all of them.
+
+Each flow carries its own copy of the open calls it reaches, so the envelope grows where many entries share a hub of
+open calls. On the one [prepared run](../../benchmarks/minimum-product/w4.md#one-prepared-run) measured, with the indexes
+of the real analyzers, it did not grow. Sharing the records between flows waits for a project that needs it.
+
+A call no analyzer answers at all, such as a function held in a variable, is a hole and not an open call. It gives no
+record here, and a trace that passes it can still be `complete`. The coverage of the language counts it.
 
 ## Evidence
 

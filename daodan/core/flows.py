@@ -1220,10 +1220,10 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                     calls.append({"from": caller, "to": callee, "site": site, **evidence})
             if found := edge_view.undecided(ref):
                 ends = sorted({node for end in found["target_ids"] if (node := facts.node(end))})
-                undecided.setdefault((caller, site, found["reason"], *ends), {
+                reason = f"call to {parts[-1] if parts else '?'}: undecided destination, {found['reason']}"
+                undecided.setdefault((caller, site, reason, *ends), {
                     "site": site, "symbol": caller, "origin": "diretto", "confidence": "uncertain",
-                    "resolver": found["resolver"], **({"candidates": ends} if ends else {}),
-                    "reason": f"call to {parts[-1] if parts else '?'}: undecided destination, {found['reason']}"})
+                    "resolver": found["resolver"], **({"candidates": ends} if ends else {}), "reason": reason})
             if target is None and len(parts) == 1 and parts[0] in wanted:
                 # A callable value: the call names the binding the rule names.
                 holders = facts.targets(parts[0], ref["file"], -1, -1, ("binding",))
@@ -2080,8 +2080,8 @@ def investigate(links: dict, start: str, direction: str = "from", boundary: list
         if not gap.get("symbol") or profile is not None and gap.get("profile") not in (None, profile):
             continue
         for candidate in gap.get("candidates") or ():
-            if (gap["symbol"], candidate) not in offered:
-                offered.add((gap["symbol"], candidate))
+            if (key := (gap["symbol"], gap.get("site"), candidate)) not in offered:
+                offered.add(key)
                 outgoing[gap["symbol"]].append({
                     "from": gap["symbol"], "to": candidate, "type": "chiama", "site": gap.get("site"),
                     **{key: gap[key] for key in ("origin", "confidence", "resolver", "profile") if key in gap},

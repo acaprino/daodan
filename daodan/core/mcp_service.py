@@ -985,7 +985,8 @@ class MapService:
                                    for name, store in list(links["stores"].items())[:limit]},
                         "store_count": len(links["stores"]),
                         "gaps": [{**item, **flow_evidence.gap(item, "link")} for item in links["gaps"][:limit]],
-                        "gap_count": len(links["gaps"]), "external": links["external"],
+                        "gap_count": len(links["gaps"]), "undecided_count": len(links["undecided"]),
+                        "external": links["external"],
                         **self._sources(links, limit)}
             flow = flow_model.trace(links, start, direction)
             if direction != "through":
@@ -1026,7 +1027,8 @@ class MapService:
                 flow[records + "_count"] = len(flow[records])
                 flow[records] = flow[records][:limit]
             return flow
-        gaps = flow_evidence.trace_gaps(flow, keep_edges=True)
+        gaps = sorted(flow_evidence.trace_gaps(flow, keep_edges=True),  # the cut keeps a divergence and the stop
+                      key=lambda gap: gap.get("kind") not in ("limit", "conflict"))
         flow = {**flow, "evidence_summary": flow_evidence.summary(flow["edges"], gaps), "gaps": gaps[:limit]}
         flow = flow_model.at_level(flow, level, flow_model.file_modules(manifest) if level == "moduli" else {})
         flow["edge_count"] = len(flow["edges"])
@@ -1040,7 +1042,8 @@ class MapService:
 
         With `uncertain` the answer is `flows.investigate` (`docs/specs/proposed/uncertain-paths.md`): the alternatives
         a trace stops at are followed too, each link with its `uncertain_steps`, the cheapest `limit` kept and `cut`
-        counting the rest. It has no `complete` and one level: a link merged for another level has no count of its own.
+        counting the rest, with the first `limit` gaps and `gap_count`. It has no `complete` and one level: a link
+        merged for another level has no count of its own.
         """
         from daodan.core import flows as flow_model
         if not isinstance(start, str) or not start.strip() or len(start) > 1000:
@@ -1057,8 +1060,11 @@ class MapService:
             recorded = manifest.path.with_name("flow-rules.json")
             rules = flow_model.load_rules(recorded) if recorded.is_file() else []
             links = flow_model.cached_links(manifest.path, rules)
-            flow = (flow_model.investigate(links, start, direction, max_edges=limit) if uncertain
-                    else self._flow_page(flow_model.trace(links, start, direction), direction, level, limit, manifest.path))
+            if uncertain:
+                flow = flow_model.investigate(links, start, direction, max_edges=limit)
+                flow = {**flow, "gaps": flow["gaps"][:limit], "gap_count": len(flow["gaps"])}
+            else:
+                flow = self._flow_page(flow_model.trace(links, start, direction), direction, level, limit, manifest.path)
             return {"status": "ok", "run_id": run_id, **self._sources(links, limit), **flow}
 
     def reserve_question(self, run_id, card_id, budget=None):

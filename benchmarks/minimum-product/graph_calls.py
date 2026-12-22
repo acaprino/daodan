@@ -121,7 +121,7 @@ def whole(record, directory):
         snapshot.read_project(pinned_checkout(directory, case, commit), manifest)
         links = flows.link_facts(manifest, [])
     kept = {key: links[key] for key in ("edges", "entries", "gaps", "routes", "stores", "external")}
-    yield {"case": case, "commit": commit, "edges": len(links["edges"]),
+    yield {"case": case, "commit": commit, "edges": len(links["edges"]), "open": len(links["undecided"]),
            "sha256": hashlib.sha256(json.dumps(kept, sort_keys=True).encode()).hexdigest()}
 
 

@@ -294,6 +294,7 @@ has no conflict.
 | A store connects a writer to a reader | `from` stops at the reader, as in the weekly report. `to` stops at a store the function writes. | None by itself |
 | Several routes tie and profiles cannot separate them | The join records a gap with `candidates`. There is no link to follow at that site. | `false` |
 | The analysis leaves a call open: several bodies implement the contract it goes through, or several functions answer its name | The trace follows the link to the declaration, when one is proved, and lists the call in `gaps` with its `candidates`. It enters none of them. A run that saw one adds an `observed` link to it, and the gap stays. | `false` |
+| No analyzer answers a call: a [hole](gaps.md#gap-and-hole), such as a function held in a variable | There is no link and no gap at that site: the language's coverage counts the hole. | None. Read the coverage beside it. |
 | A call has conflicting destinations | `edge_view.uncertainty` checks `conflict`. The trace lists the edge and puts the reason in `gaps` without crossing it. | `false` |
 | A link leaves the requested scope | The trace lists it in `outside_boundary` and skips it. | `false` |
 | The next edge would exceed `max_edges` (default 5,000) | The search stops with `stopped: "budget"` and records `stopped_at`. | `false` |

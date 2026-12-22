@@ -58,9 +58,13 @@ def undecided(ref: dict) -> dict | None:
     """What the static analysis leaves open at a call: the project destinations it names and does not choose among
     (`target_ids`, empty when it knows only the declaration), why, and the tool that says so. A run changes nothing
     here: an end it saw is an edge of its own (`call_ends`), and an answer only runs give has no static alternative."""
-    if ref.get("implementation_gap"):
+    if (ref["resolution"] == "resolved" and ref.get("target_kind") in ("interface", "protocol")
+            and not ref.get("declaration_id")):  # the lexical resolver alone: it looks for no implementation
+        found = {"target_ids": [], "reason": "declaration-only", "resolver": ref["resolver"]}
+    elif ref.get("implementation_gap"):
         found = {"target_ids": ref["implementation_candidates"], "reason": ref["implementation_gap"],
-                 "resolver": ref["provenance"][-1]}  # the analyzer, last, where the lexical resolver agrees with it
+                 # The analyzer, last, where the lexical resolver agrees with it; none proves a contract of a package.
+                 "resolver": (ref["provenance"] or [ref["resolver"]])[-1]}
     elif candidate := ref.get("engine_candidate"):
         found = {"target_ids": candidate.get("target_ids") or [i for i in [candidate["target_id"]] if i],
                  "reason": candidate["verdict"] or "uncertain", "resolver": candidate["resolver"]}
@@ -227,7 +231,8 @@ def _store_answer(rows, target_kinds: dict, *, complete: bool = True) -> dict | 
     A direct callable end is the target; a contract with one project implementation in a complete index and no
     external end points to the implementation; several callable ends, or an uncertain one, are a
     candidate; with only external ends the reference is external, and `external_symbols` lists the symbol of each
-    (`external` keeps the first end's package); with only values it stays unresolved, `project-value`, and the one
+    (`external` keeps the first end's package); one project implementation beside them, of a contract outside
+    the project, is a candidate of that answer; with only values it stays unresolved, `project-value`, and the one
     kind the ends share is `detail`. A dead end, or a target outside the declarations, answers nothing.
     """
     rows = [row for row in rows if row["verdict"] != "dead-end" and not (
@@ -277,6 +282,8 @@ def _store_answer(rows, target_kinds: dict, *, complete: bool = True) -> dict | 
                   "reason": external[0]["payload"].get("reason") or "external"}
         if len(external) == len(sure):  # no end of another class beside them: the symbols name the whole answer
             answer["external_symbols"] = sorted({row["symbol"] for row in external if row.get("symbol")})
+        if implemented:  # one: several are `several-targets` above
+            answer["dispatch"] = {"implementation_candidates": implemented, "implementation_gap": "external-alternative"}
         return answer
     values = [row for row in sure if row["verdict"] == "project-value"]
     answer = {"target": None, "row": sure[0], "reason": "project-value" if values else sure[0]["verdict"]}
@@ -508,7 +515,7 @@ def load_edge_view(
                     if kind == "read" and "detail" in answer:
                         record["detail"] = answer["detail"]
 
-                if record["target_id"] and record["target_id"] == found:
+                if record["target_id"] == found:  # the store's answer stands, a target or none
                     record.update(answer.get("dispatch", {}))
             if kind == "read":
                 reads.append(record)

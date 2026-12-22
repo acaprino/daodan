@@ -564,6 +564,11 @@ def _write_coverage(links):
                 stopped.setdefault(edge["to"], {"site": edge["site"], "reason": reason})
         elif _effect(edge) and not _uncertain(edge):
             writes.add((edge["from"], edge["site"], edge["to"]))
+    for gap in flows.open_links(links):  # the destinations a reached call leaves open stop a path too
+        if gap.get("symbol") in reached:
+            for candidate in gap.get("candidates") or ():
+                if candidate not in reached:
+                    stopped.setdefault(candidate, {"site": gap["site"], "reason": gap["reason"]})
 
     # Explain an orphan downstream of an uncertain call, without counting its call chain as proved.
     below = graph_algorithms.breadth_first_search(sorted(stopped), lambda caller: [
