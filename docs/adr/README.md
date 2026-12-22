@@ -154,6 +154,7 @@ reasons live here.
 | 2026-12-18 | [Take programmatic commands from four sources, and give launch files to the model as command nodes](2026-12-18-take-programmatic-commands-from-four-sources.md) | Accepted |
 | 2026-12-21 | [Preserve CI alternatives and report unread configuration](2026-12-21-preserve-ci-alternatives-and-report-unread-configuration.md) | Accepted |
 | 2026-12-21 | [Query Node projects at their declared workspace scope](2026-12-21-query-node-projects-at-their-declared-workspace-scope.md) | Accepted |
+| 2026-12-22 | [Run recorded package tests with the manager that restored the package](2026-12-22-run-recorded-package-tests-with-the-restore-manager.md) | Accepted |
 | 2026-12-22 | [Offer Dockerfile packages only by explicit selection](2026-12-22-offer-dockerfile-packages-only-by-explicit-selection.md) | Accepted |
 | 2026-12-22 | [Verify APT installs within their CI job](2026-12-22-verify-apt-installs-within-their-ci-job.md) | Accepted |
 | 2026-12-22 | [Separate process outcomes from observation coverage](2026-12-22-separate-process-outcomes-from-observation-coverage.md) | Accepted |

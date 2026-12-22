@@ -24,7 +24,7 @@ Family: [Node.js](families/node.md).
 | 4 `find_modules` | container | Corepack runs Classic's `workspaces info` or Berry's `workspaces list --verbose --json` | [Package units, membership and local links](families/node.md#model-step-4) |
 | 5 `link_calls` | container | as the family; a Plug'n'Play folder is laid out in `node_modules` | `build_edited` gap per folder |
 | 6 `find_entry_points` | container | as the [family](families/node.md#restore-then-lifecycle-scripts) | |
-| 7 `run_and_observe` | container | builds and starts run with `yarn`, on the project's own linker; recorded test scripts start with `npm run` | observed call sites, run logs |
+| 7 `run_and_observe` | container | builds, starts and [recorded test scripts](families/node.md#tests-and-apps-step-7) run with `yarn` on the project's own linker | observed call sites, run logs |
 
 **Classic or Berry.** The restore tells them apart by the version of the Yarn Corepack runs in the folder
 (`corepack yarn --version`), the one its `packageManager` names: a Berry project needs no `.yarnrc.yml`.

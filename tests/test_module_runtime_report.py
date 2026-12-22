@@ -9,6 +9,47 @@ from types import SimpleNamespace
 import pytest
 
 SUMMARY = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/module-runtime/summarize.py"))["summary"]
+PILOT = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/module-runtime/pilot_evidence.py"))
+
+
+def test_pilot_keeps_initial_and_final_observations_and_meters_an_unchanged_reply():
+    call = {"answered": True, "sent_chars": 80, "attempts": 2, "prompt": "private"}
+    gateway = {"profile": "janura-bench", "calls": [call, {"answered": False, "sent_chars": 30}]}
+    before = {"root": ".", "state": "not_started", "tests": [{"path": "suite", "state": "failed", "log": "private"}]}
+    after = {"root": ".", "state": "ready", "tests": [{"path": "suite", "state": "passed"}]}
+    result = {"state": "ran", "goals": {"base": [], "added": [{"type": "start", "argv": ["private"]}]},
+              "discovery": {"state": "ran", "gateway": gateway}, "apps": [after], "correction": "plan_unchanged",
+              "rounds": [{"round": 0, "apps": [before]}, {"round": 1, "gateway": gateway, "apps": [after]},
+                         {"round": 2, "gateway": gateway, "reports": {"api": "private"}}],
+              "test_only": [{"runs": [{"state": "ran", "argv": ["private"], "processes": ["private"]}]}]}
+    public = PILOT["project"]("example", "revision", result, assisted=True)
+    assert "private" not in json.dumps(public)
+    plan = public["planner"]
+    assert plan["usage"] == {"calls": 2, "answered": 1, "sent_chars": 190}
+    first, corrected, unchanged = plan["rounds"]
+    assert first["apps"][0]["state"] == "not_started" and "usage" not in first
+    assert corrected["apps"] == public["apps"] == [after]
+    assert corrected["usage"] == unchanged["usage"] == plan["usage"] and "apps" not in unchanged
+    before["state"] = "ready"
+    with pytest.raises(ValueError, match="failed or missing check"):
+        PILOT["project"]("example", "revision", result, assisted=True)
+
+
+def test_pilot_separates_a_failed_reader_from_an_empty_response_and_rejects_mixed_groups(tmp_path):
+    row = {"state": "ran", "apps": [], "goals": {"base": []}, "planner_fallback": "failed",
+           "discovery": {"state": "failed"}}
+    plan = PILOT["project"]("example", "revision", row, assisted=True)["planner"]
+    assert plan["fallback"] == "failed" and plan["usage"] is None
+    assert PILOT["usage"]({"gateway": {"profile": "janura-bench", "calls": []}})["sent_chars"] == 0
+    with pytest.raises(ValueError, match="endpoint"):
+        PILOT["usage"]({"gateway": {"profile": "other", "calls": []}})
+    paths = [tmp_path / "first", tmp_path / "second"]
+    for repetition, path in enumerate(paths, 1):
+        path.write_text(json.dumps({**PILOT["JANURA"], "projects": {}, "daodan": "same", "repetition": repetition}))
+    with pytest.raises(ValueError, match="profile"):
+        PILOT["evidence"](paths, assisted=True)
+    with pytest.raises(ValueError, match="profile"):
+        PILOT["evidence"](paths)
 
 
 def shard(folder, projects, **settings):

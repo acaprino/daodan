@@ -241,11 +241,13 @@ are owned by [Languages and tools](../../languages.md).
   in every process and thread. It prints code with `@babel/core@7.29.7` (`BABEL`), installed from npm without
   install scripts.
 - It runs the `tests` entries whose runner is one of `jest`, `mocha`, `node:test`, `npm`, `vitest`, `turbo`,
-  `lerna`, `playwright`, `bun` (`test_runners.JAVASCRIPT_RUNNERS`). Each run is the package's script, started with
-  npm whatever the package's manager:
+  `lerna`, `playwright`, `bun` (`test_runners.JAVASCRIPT_RUNNERS`). The recorder uses the
+  [manager of the restore](../../../adr/2026-12-22-run-recorded-package-tests-with-the-restore-manager.md)
+  for that package. A workspace member inherits its owner's manager. Explicit commands retain their arguments.
+  For a Node script the third argument is the manager and the fourth is the script name.
 
 ```sh
-NODE_OPTIONS="--require /daodan/state/in/javascript_record.js" taskset -c "$cpus" timeout -k 30 3600 npm run "$3"
+NODE_OPTIONS="--require /daodan/state/in/javascript_record.js" timeout -k 30 3600 "$3" run "$4"
 ```
 
 - The execution exports `TURBO_ENV_MODE=loose TURBO_FORCE=true TURBO_TELEMETRY_DISABLED=1 NX_DAEMON=false

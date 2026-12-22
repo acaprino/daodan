@@ -53,7 +53,7 @@ bun install --ignore-scripts                     # no lockfile, packageManager n
 Step 7:
 
 ```sh
-sh /daodan/state/in/javascript_record_bun.sh sh -c 'exec npm run <script>'   # a recorded test script
+sh /daodan/state/in/javascript_record_bun.sh sh -c 'exec bun run <script>'   # a recorded test script in a Bun package
 bun run build
 bun run dev
 bun run start
