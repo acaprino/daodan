@@ -207,6 +207,39 @@ class RigorTest(unittest.TestCase):
             self.assertNotIn(role, roster["roster"], non_ui)
             self.assertFalse(roster["signals"]["content"]["ui_coherence"], non_ui)
 
+    def test_ui_layering_activates_for_layers_placement_and_reserved_room(self):
+        role = "senior-review:ui-layering-auditor"
+
+        def lines(path, text):
+            return compute(diff_of(path).replace("+x = 2", "+" + text))
+
+        # The room for a notice written as a class in a plain module: no view, no hook, no stylesheet.
+        room = "export const SHEET_ROOM = 'pb-[max(1.5rem,calc(var(--toasts-room,0px)_+_0.5rem))]'"
+        for path, text in (("src/internal/overlay.ts", room),
+                           ("src/internal/overlay.ts", "root.style.setProperty('--toasts-room', next)"),
+                           ("src/lock.ts", "document.body.style.overflow = 'hidden'"),
+                           ("web/theme.css", ".menu { z-index: 40; }"),
+                           ("web/theme.css", ".bar { position: sticky; }"),
+                           ("web/theme.css", ".sheet { padding-bottom: calc(1rem + var(--bar)); }"),
+                           ("src/Menu.tsx", "<div style={{ position: 'fixed', zIndex: 3 }} />"),
+                           ("src/Menu.tsx", "<div className='fixed bottom-4 z-50' />"),
+                           ("src/Menu.tsx", "return createPortal(menu, document.body)")):
+            for shape in ("branch", "light"):
+                with self.subTest(text=text, shape=shape):
+                    roster = compute(diff_of(path).replace("+x = 2", "+" + text), shape=shape)
+                    self.assertIn(role, [row["specialist_id"] for row in roster["required_specialists"]])
+            self.assertIn(role, lines(path, text)["roster"], text)
+        for path, text in (("web/theme.css", ".card { color: var(--ink); padding: 8px; }"),
+                           ("web/theme.css", ".card { padding: var(--pad-md); }"),
+                           ("src/Card.tsx", "<p className='px-4 text-sm'>Fixed price</p>"),
+                           ("src/Card.tsx", "<p>Fixed top-level bug</p>"),
+                           ("src/grid.ts", "const position = index + 1"),
+                           ("src/grid.ts", "if (node.style.height === '0px') return"),
+                           ("src/run.ts", "agent(task, { isolation: 'worktree' })"),
+                           ("api/tz.go", "zone := \"z-suffix\""),
+                           ("app/a.py", "position: str = 'absolute_path'")):
+            self.assertNotIn(role, lines(path, text)["roster"], text)
+
     def test_trace_limits_and_outdated_sources_remain_visible_to_selection(self):
         facts = {"complete": False, "source_gaps": [{"kind": "observations_stale", "remedy": "repeat"}],
                  "source_gap_count": 3, "gap_count": 1, "gaps": [], "card": {"fresh": False}}
