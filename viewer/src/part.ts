@@ -1,8 +1,9 @@
 // The part of a graph drawn in place of one too large to lay out: what is nearest to the thing the person looks at. Its things and its
 // lines are those of the whole graph, with their ids and their evidence.
 import { rootOf } from './projection.ts';
+import type { ViewNode } from './projection.ts';
 
-type Node = { id: string; group: string | null; files: readonly string[]; location: string };
+type Node = Pick<ViewNode, 'id' | 'group' | 'files' | 'location'>;
 type Group = { id: string; parent: string | null };
 type Line = { source: string; target: string };
 type Slice<N extends Node, G extends Group, E extends Line> = { nodes: N[]; open: G[]; edges: E[] };
