@@ -81,7 +81,7 @@ export type Snapshot = Readonly<{
   source: Source | null;
   codeAsked: number;  // counts the times a place in the code was asked: the same line asked again is brought back in sight
   events: readonly RunEvent[];
-  engineDraft: EngineDraft | null; engineSaid: string; engineTone: '' | 'good' | 'bad'; engineBusy: readonly EngineWork[];
+  engineDraft: EngineDraft | null; engineSaid: string; engineSaidAt: number; engineTone: '' | 'good' | 'bad'; engineBusy: readonly EngineWork[];
   harnesses: HarnessCatalog | null; models: ModelCatalog | null;
   question: string; asked: readonly Asked[];  // the questions on the run in view, oldest first
   dialogue: import('./dialogue.ts').Dialogue;  // the conversation of the UI exploration, as read so far

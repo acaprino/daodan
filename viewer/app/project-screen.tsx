@@ -317,6 +317,15 @@ function RecordDetails({ record, editable, choices }: {
 
 const PAGE = 20;
 
+// The button under a list drawn a page at a time. With everything in sight it stays, off, and says why: the focus stays on it.
+function ShowMore({ shown, total, onMore }: { shown: number; total: number; onMore: (shown: number) => void }) {
+  const rest = total - shown;
+  return total > PAGE && <Cluster>
+    <Button size="sm" variant="ghost" disabled={rest <= 0} disabledReason="Le voci sono già tutte in vista."
+      onClick={() => onMore(shown + PAGE)}>{rest > 0 ? `Mostra altre ${Math.min(PAGE, rest)}` : 'Mostra altre'}</Button>
+  </Cluster>;
+}
+
 // A register can contain thousands of source locations. Only draw the requested rows of an open section.
 function ReferenceRows({ section }: { section: ReturnType<typeof referenceSection> }) {
   const [shown, setShown] = useState(PAGE);
@@ -324,9 +333,7 @@ function ReferenceRows({ section }: { section: ReturnType<typeof referenceSectio
   return rows.length ? <Column gap="md">
     <List ordered label={label} items={rows.slice(0, shown).map((row, i) =>
       <DescriptionList key={i} aria-label={`${label} ${i + 1}`} items={referenceFacts(row)} />)} />
-    {rows.length > shown && <Cluster>
-      <Button size="sm" variant="ghost" onClick={() => setShown(shown + PAGE)}>{`Mostra altre ${Math.min(PAGE, rows.length - shown)}`}</Button>
-    </Cluster>}
+    <ShowMore shown={shown} total={rows.length} onMore={setShown} />
   </Column> : muted('Nessuna voce registrata per questo progetto.');
 }
 
@@ -367,9 +374,7 @@ function Records() {
         <Text as="p" variant="note">{found.length === records.records.length ? plural(found.length, 'voce', 'voci') : `${found.length} di ${records.records.length}`}</Text>
         <List label={kind.label} items={found.slice(0, shown).map(record =>
           <Fold key={record.key} label={recordName(record)}><RecordDetails record={record} editable={records.editable} choices={records.choices} /></Fold>)} />
-        {found.length > shown && <Cluster>
-          <Button size="sm" variant="ghost" onClick={() => setShown(shown + PAGE)}>{`Mostra altre ${Math.min(PAGE, found.length - shown)}`}</Button>
-        </Cluster>}
+        <ShowMore shown={shown} total={found.length} onMore={setShown} />
       </>}
   </Column>;
 }

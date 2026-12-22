@@ -58,7 +58,7 @@ export function createModel(host: Host) {
     flows: [], flowsLoading: false, flowsError: '', activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null, flowWanted: false, codeAsked: 0,
     groupWanted: false,
     engineFromStep: false, planGraph: false, pathPage: null, symbols: null, source: null, events: [],
-    engineDraft: null, engineSaid: '', engineTone: '', engineBusy: [], harnesses: null, models: null, question: '', asked: [],
+    engineDraft: null, engineSaid: '', engineSaidAt: 0, engineTone: '', engineBusy: [], harnesses: null, models: null, question: '', asked: [],
     hostsReplying: null, dialogue: NO_DIALOGUE, dialogueBusy: '', project: null, projectError: '', fieldHistories: {}, objectHistories: {}, records: null, recordsError: '', recordKind: 'card', projectBusy: '', projectDialog: null, commandDraft: null, commandBusy: '',
     commandPicks: {}, envDrafts: {}, memoryDraft: null,
   };
@@ -78,7 +78,8 @@ export function createModel(host: Host) {
 
   function save() { try { host.storage().setItem(STORAGE, JSON.stringify(now.kept)); } catch { storageAvailable = false; } }
   function set(patch: Partial<Snapshot>) {
-    now = { ...now, ...patch };
+    // The same words said twice are two outcomes of the engine's form: the count tells them apart.
+    now = { ...now, ...patch, ...(patch.engineSaid && { engineSaidAt: now.engineSaidAt + 1 }) };
     if (patch.kept) save();
     for (const listener of [...listeners]) listener();
   }

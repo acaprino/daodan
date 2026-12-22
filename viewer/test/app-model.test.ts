@@ -907,6 +907,10 @@ test('the setting of the engine is saved without a key left empty; the key is fo
   assert.deepEqual([now().engineSaid, now().engineTone], ['remote: non risponde. rifiutato', 'bad']);
   await model.forgetKey();
   assert.deepEqual([asked('/api/app/engine')[1].body, now().engineSaid], [{ api_key: '' }, 'Chiave rimossa.']);
+  // The same outcome again is another one: the form draws its note anew, and it is announced.
+  const at = now().engineSaidAt;
+  await model.forgetKey();
+  assert.deepEqual([now().engineSaid, now().engineSaidAt], ['Chiave rimossa.', at + 1]);
 });
 
 test('the engine is asked each thing once at a time, and is busy with it until it is answered, well or not', async () => {

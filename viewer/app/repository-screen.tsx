@@ -1,10 +1,11 @@
 // The repository: its address, whether it can be read, the branch to analyse and whether its analysis runs the project's commands; the project in use; and what the analysis may do.
 import type { ReactNode } from 'react';
+import { useFocusKept } from '@acaprino/sigrid/shell';
 import { Badge, Button, Card, Cluster, Column, Grid, Icon, Input, Progress, Section, Select, Switch, Text } from '@acaprino/sigrid/primitives';
 import { DescriptionList, FormField, Note, SettingRow } from '@acaprino/sigrid/components';
 import { Listed } from '../src/listed.tsx';
 import { Failed } from '../src/states.tsx';
-import { MORE, plural } from '../src/words.ts';
+import { MORE } from '../src/words.ts';
 import { waitingHosts } from './egress.ts';
 import { useFrame } from './frame.tsx';
 import { permissions, planOf } from './plan.ts';
@@ -63,7 +64,9 @@ export function RepositoryScreen({ path }: { path: ReactNode }) {
   const goOn = useGoOn();
   const c = ctx(s), repo = accessible(s), same = sameChoice(s), busy = isPreparing(s) || s.selecting;
   const feedback = accessFeedback(s.checked), work = preparation(s.server?.job);
-  const help = repo && `Viene proposto main, poi master, altrimenti il predefinito (${repo.default || '—'}). ${plural(repo.branches.length, 'branch letto', 'branch letti')} ora da GitHub.`;
+  // The field is there from the start: what follows it stays where it is when the branches come. Until then it shows the branch in use.
+  const branches = repo?.branches ?? (same && c ? [{ name: c.branch, commit: c.commit }] : []);
+  useFocusKept(repo !== null);  // «Cambia branch» goes once they are read
   return <Step stage="repository" line={c ? "Quale repository GitHub vuoi analizzare?" : "Scegli una repository pubblica o apri un progetto salvato."} path={path}>
     <Column gap="xl">
       <Grid min="lg" gap="lg">
@@ -75,10 +78,10 @@ export function RepositoryScreen({ path }: { path: ReactNode }) {
                   <Input type="url" placeholder="https://github.com/proprietario/repository" value={s.kept.repositoryUrl}
                     onChange={event => model.setRepositoryUrl(event.target.value)} />
                 </FormField>
-                {repo && <FormField label="Branch da analizzare" help={help}>
-                  <Select disabled={busy} value={s.branch} onValueChange={model.setBranch}
-                    options={repo.branches.map(b => ({ value: b.name, label: `${b.name} · ${short(b.commit)}` }))} />
-                </FormField>}
+                <FormField label="Branch da analizzare" help="Viene proposto main, poi master, altrimenti il predefinito della repository.">
+                  <Select disabled={busy || !repo} value={repo ? s.branch : c?.branch ?? ''} placeholder="Prima verifica l’accesso" onValueChange={model.setBranch}
+                    options={branches.map(b => ({ value: b.name, label: [b.name, short(b.commit), b.name === repo?.default && 'predefinito'].filter(Boolean).join(' · ') }))} />
+                </FormField>
                 <SettingRow label="Esegui i test e le app del progetto"
                   description="Daodan registra le chiamate e preme i controlli delle app nel container. Disattiva questa opzione per limitarti alla mappa statica."
                   control={<Switch aria-label="Esegui i test e le app del progetto" disabled={busy} checked={s.kept.dynamicStep}
