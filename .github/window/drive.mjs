@@ -17,10 +17,14 @@ const until = async (what, limit, read) => {
   throw new Error(`${what}: not within ${limit / 1000} s${why ? `, ${why}` : ''}`);
 };
 // The whole desktop, for the frame of the window and what Windows shows over it.
-const desktop = name => execFileSync('powershell.exe', ['-NoProfile', '-Command',
+const desktop = name => {
+  try {
+    execFileSync('powershell.exe', ['-NoProfile', '-Command',
   `Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $b = [Windows.Forms.SystemInformation]::VirtualScreen;
    $i = New-Object Drawing.Bitmap $b.Width, $b.Height; ([Drawing.Graphics]::FromImage($i)).CopyFromScreen($b.Location, [Drawing.Point]::Empty, $b.Size);
    $i.Save('${out}\\${name}.png')`], { stdio: 'inherit' });
+  } catch (error) { say('no picture of the desktop', error.message.split('\n')[0]); }
+};
 
 const browser = await until('the debugging port', 120000, () => chromium.connectOverCDP('http://127.0.0.1:9222'));
 const page = await until('the page of the App', 120000, async () => browser.contexts().flatMap(one => one.pages()).find(one => one.url().startsWith('http://127.0.0.1:')));
@@ -35,13 +39,17 @@ say('window open', new URL(page.url()).pathname, await page.title());
 desktop('1-finestra');
 try {
   await page.getByLabel('URL GitHub').fill(address);
-  say('tests and apps on:', await page.getByRole('switch', { name: 'Esegui i test e le app del progetto' }).getAttribute('aria-checked'));
+  say('tests and apps on:', await page.getByRole('switch', { name: 'Esegui i test e le app del progetto' }).isChecked());
   await foot.getByRole('button', { name: 'Verifica accesso' }).click();
   await foot.getByRole('button', { name: /Avvia l.analisi/ }).click({ timeout: 120000 });
   say('analysis asked');
   await shot('2-avvio');
-  const state = () => page.evaluate(key => fetch(`/api/app/state?token=${key}`).then(answer => answer.json()), token);
-  let said = '', last;
+  const state = () => page.evaluate(async key => {
+    const answer = await fetch('/api/app/state', { headers: { 'X-Daodan-Token': key } });
+    if (!answer.ok) throw new Error(`the state answered ${answer.status}`);
+    return answer.json();
+  }, token);
+  let said = '', last, unread = 0, seen = Date.now();
   const end = Date.now() + minutes * 60000;
   for (;; await pause(5000)) {
     if (Date.now() > end) throw new Error(`the analysis did not end within ${minutes} minutes`);
@@ -51,14 +59,21 @@ try {
       await shot(`richiesta-${Date.now()}`);
       await asked.getByRole('button', { name: 'Consenti', exact: true }).click().catch(error => say('answer not given', error.message.split('\n')[0]));
     }
+    if (Date.now() - seen > 60000) {
+      seen = Date.now();
+      await shot('ora').catch(() => {});
+    }
     last = await state().catch(error => { say('state not read', error.message.split('\n')[0]); });
+    if (!last && (unread += 1) > 5) throw new Error('the state is not readable');
     if (!last) continue;
+    unread = 0;
     writeFileSync(`${out}/state.json`, JSON.stringify(last, null, 1));
     if (last.job?.state === 'failed') throw new Error(`preparation failed: ${JSON.stringify(last.job)}`);
     const steps = last.run?.plan?.steps ?? [], pass = last.run?.pass?.state;
     const now = JSON.stringify([last.job?.state, pass, ...steps.map(step => `${step.id}:${step.state}`), (last.egress ?? []).length]);
     if (now !== said) say(said = now);
-    if (steps.length && steps.every(step => !['pending', 'running'].includes(step.state)) && pass !== 'running') break;
+    // `FINAL` of daodan/core/app.py: what the page itself takes as the end of an analysis.
+    if (steps.length && ['fresh', 'unavailable', 'failed', 'off'].includes(pass) && !steps.some(step => step.state === 'running')) break;
   }
   say('analysis ended');
   await page.getByRole('main').getByRole('list', { name: 'Percorso di analisi', exact: true }).getByRole('button', { name: /^Esecuzione/ }).click();
@@ -75,7 +90,7 @@ try {
   desktop('5-fine');
 } catch (error) {
   await shot('errore').catch(() => {});
-  try { desktop('errore-desktop'); } catch { /* the page's picture is enough */ }
+  desktop('errore-desktop');
   writeFileSync(`${out}/pagina.txt`, await page.locator('body').innerText().catch(() => ''));
   throw error;
 } finally {
