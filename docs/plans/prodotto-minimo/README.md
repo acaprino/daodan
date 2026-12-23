@@ -7,7 +7,7 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**23 dicembre 2026 · giro 88.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
+**23 dicembre 2026 · giro 89.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
 Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0 e 2 in W5.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
@@ -106,8 +106,11 @@ Alacritty supera 267 test e apre la finestra, ma manca la prova di interazione.
 Il [controllo su altre finestre](../../../benchmarks/minimum-product/pilot.md#reading-and-using-a-desktop-window-on-23-december-2026)
 distingue una lettura vuota da una visita interrotta dopo alcune azioni. Nessun nuovo avvio verificato nel pilota.
 Paperless e Healthchecks partono anche nel [`Daodan.exe` su Windows](../../../benchmarks/minimum-product/pilot.md#two-of-the-projects-in-daodanexe-on-windows).
-Il cancello di W3 resta aperto: a ogni progetto del pilota [manca almeno un obiettivo](../../../benchmarks/minimum-product/pilot.md#still-open-for-d074).
-I [52 test di W3](../../../benchmarks/minimum-product/w3.md#two-modules-with-separate-ci-setup) hanno un esito positivo dopo la correzione di un controllo.
+Il [controllo di uscita di W3](../../../benchmarks/minimum-product/w3.md#exit-check-on-23-december-2026)
+rimane aperto. A ogni progetto del pilota manca almeno un obiettivo. Passano i 52 test di W3
+con 63 casi eseguiti. Sulle [20 chiamate](../../../benchmarks/minimum-product/pilot.md#recorded-calls-on-23-december-2026)
+rimangono 29 destinazioni documentate su 30. In Ardalis un avviso di sicurezza ferma una suite
+anche sulla revisione precedente. D28.3 attende il superamento di W3 anche dopo la chiusura anticipata di W4.
 Il [fix JavaScript](../../../benchmarks/module-runtime/README.md#standalone-javascript-suites) ha fatto partire i test
 di altri tre progetti con il loro gestore. Restano fuori dai cinque del pilota.
 

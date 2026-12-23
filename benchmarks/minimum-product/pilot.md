@@ -649,3 +649,70 @@ that has both corrections. The analysis ended after 79 minutes:
   observed, and the 1,990 of the UI passed. The Python tests took 17 minutes instead of 16.
 - The programs in the WSL machine never used more than 4.4 GB, and the PC always had at least 3.0 GB free.
 - The UI is still `not_verified`, with HTTP 200 on port 4200.
+
+## Recorded calls on 23 December 2026
+
+**Example.** On Monday the order tests in Cedar reached the tax calculator. On Tuesday a dependency
+check stops their build. Monday's trace remains valid for Monday. Tuesday has no such observation.
+
+[Full run](https://modal.com/apps/alfio-caprino/main/ap-xo0gPOY9oFcuVFgQ4ECjaq) at
+`f86f62d46` · [Ten receipts](results/observed-calls-2026-12-23.jsonl) ·
+[Previous observations](#observed-calls-at-51e151a4e) · [W2 and W4 by site](w4-calls.md)
+
+The same ten checkouts and 20 labels gave **4/10 direct and 4/10 dispatch** sites
+with project targets. Execution covered **4/11** sites open after W2, previously 5/11.
+All 29 target locations match the earlier run at the same call line and column. The
+[comparison](test_edited_calls.py) requires an actual event in the named recording batch
+for every target. Unsupported observations remain at zero. The W4 report retains its
+original run IDs and 30 targets.
+
+| Project | Group | Call and line | Project targets in this run |
+| --- | --- | --- | --- |
+| Ardalis | Direct | `AddLoggerConfigs` 6 | No event. One lost target, investigated below |
+| Ardalis | Dispatch | `SendEmailAsync` 13 | No event |
+| Atuin | Direct | `save_raw` 529 | Driver timeout |
+| Atuin | Dispatch | `entries` 180 | Driver timeout |
+| chi | Direct | `Find` 374 | 1 |
+| chi | Dispatch | `ServeHTTP` 491 | 1 |
+| cJSON | Direct | `cJSON_ParseWithOpts` 1229 | No event |
+| cJSON | Dispatch | `allocate` 199 | An external allocator, no project target |
+| GeoLibre | Direct | `getActiveMapCrs` 93 | Driver timeout |
+| GeoLibre | Dispatch | `fitBounds` 57 | Driver timeout |
+| JavaPoet | Direct | `get` 78 | 1 |
+| JavaPoet | Dispatch | `emit` 221 | 6 |
+| Klaxon | Direct | `convertToJsonObject` 305 | 1 |
+| Klaxon | Dispatch | `canConvert` 268 | 13. The same targets outside the examples remain in the reviewed static candidate set |
+| Linkding | Direct | `removeAll` 24 | No JavaScript suite |
+| Linkding | Dispatch | `init` 23 | No JavaScript suite |
+| NormCap | Direct | `_copy` 60 | No event. Pytest stopped before running tests |
+| NormCap | Dispatch | `copy` 41 | No event in the 296 recorded sites |
+| TinyXML2 | Direct | `StringEqual` 731 | 1 |
+| TinyXML2 | Dispatch | `Accept` 787 | 5 |
+
+Use `modal run benchmarks/minimum-product/modal_gate.py --observed --out <directory>`.
+Eight VM measurements total 909 s. The Cloud client disconnected before the two longest
+jobs ended. The original VM events show exit 137 after 3,480 s each, 78 stdout bytes and
+no returned trace. These two timings cover the driver alone. The total recorded duration
+is 7,869 s. The [shorter control](../module-runtime/README.md#leaving-time-to-collect-a-partial-run)
+has its own time limit and cannot fill these four gaps.
+
+### Why Ardalis lost one destination
+
+Four of six test projects ran, previously five. The recording fell from 821 to 504 sites.
+The lost edge went to `src/Clean.Architecture.Web/Configurations/LoggerConfigs.cs:7`.
+The functional tests stopped before execution. NuGet reported NU1903 on YamlDotNet
+16.3.0 ([advisory](https://github.com/advisories/GHSA-r5w3-c3gf-w53h)).
+The project [treats warnings as errors](https://github.com/ardalis/CleanArchitecture/blob/ecf2f4df89199e5d9e101484c990a6652bcf9065/Directory.Build.props#L5).
+
+The same-day [current control](https://modal.com/apps/alfio-caprino/main/ap-QC7xkAU7AgUo9u4UerJLiD)
+at `f86f62d46` took 214.7 Kiri seconds. The [earlier code](https://modal.com/apps/alfio-caprino/main/ap-lTycy5RVkZfl4fnVZMwghu)
+at `51e151a4e` took 198.2. Both reproduced the same failure. These checks isolate a
+restore problem shared by both revisions. They cannot establish which test would have
+reached the lost target. Keep the project's dependency policy intact.
+
+```sh
+KIRI_VERIFY=1 KIRI_AUTO_APPROVE=1 KIRI_EXPLORE=0 KIRI_READERS=1 KIRI_PILOT_REPEAT=1 \
+  KIRI_CORPUS_ENDPOINT=base KIRI_CORPUS_LLM=0 KIRI_PLANNER=0 KIRI_SKILLS=off KIRI_CORRECT=0 \
+  modal run benchmarks/module-runtime/modal_corpus.py --only ardalis-cleanarchitecture \
+  --parallel 1 --out <private-file>
+```

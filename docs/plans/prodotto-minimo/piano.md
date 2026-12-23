@@ -3125,6 +3125,13 @@ Una [prova separata](../../../benchmarks/module-runtime/README.md#leaving-time-t
 limita ogni suite a 900 secondi per poter raccogliere l’esito parziale. Le soglie del prodotto
 e i risultati della prova completa restano invariati.
 
+**Controllo di uscita del 23 dicembre, giro 89.** Passano i [63 casi dei 52 test di W3](../../../benchmarks/minimum-product/w3.md#exit-check-on-23-december-2026)
+senza esclusioni. La [nuova misura delle chiamate](../../../benchmarks/minimum-product/pilot.md#recorded-calls-on-23-december-2026)
+prova 4 siti diretti e 4 a scelta dinamica. Copre 4 degli 11 siti lasciati aperti da W2,
+con una traccia per ciascuna delle 29 destinazioni. Una suite di Ardalis non parte per un avviso
+di sicurezza che il progetto tratta come errore. Nella prova dei cinque progetti restano
+2 obiettivi di test superati su 15 e 1 avvio verificato su 6. Il cancello resta aperto.
+
 **Obiettivo.** Dimostrare sul pilota che le correzioni di W3 recuperano avvii e non ne perdono.
 
 **File da avere davanti** (esistono su `develop`):
@@ -4099,6 +4106,13 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 - Criteri di accettazione: Sui casi critici si può proseguire senza ricaricare il progetto. Espandendo un gruppo, le prove conservano i riferimenti originari.
 
 ### 58 · D28.3 · Semplificazione
+
+**Esempio.** Il negozio Cedar ha già dimostrato due flussi, ma un suo servizio
+non si avvia ancora. La prova dei flussi lascia aperta la verifica degli avvii.
+
+**Giro 89.** La chiusura anticipata di W4 faceva apparire pronta D28.3.
+Il registro di W5 esplicita ora anche i cancelli W2 e W3 richiesti dalla scheda.
+Le attività già concluse conservano il loro esito.
 
 | Campo | Valore |
 | --- | --- |

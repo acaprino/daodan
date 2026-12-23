@@ -195,25 +195,18 @@ def test_the_graph_replay_reads_a_pinned_commit_and_reports_what_each_site_keeps
         list(graph_calls.measure(record, tmp_path, panel))
 
 
-def test_original_sites_keep_only_destinations_in_the_recorded_runs():
+def recorded_sites(filename):
     projects = {name: case for name, case in native.sample().items() if case["calls"]}
-    panels = observations("observed-calls.jsonl")
-    links = observations("graph-observed.jsonl")
+    panels = observations(filename)
     assert len(panels) == len(projects) == 10 and {p["case"] for p in panels} == projects.keys()
-    by_site = {(row["case"], row["scenario"]): row for row in links}
-    assert len(links) == len(by_site) == 20
     for panel in panels:
         case = projects[panel["case"]]
         assert case["commit"] == panel["commit"] and panel["run"] and panel["daodan"]
+        assert panel["vm_seconds"] > 0 and "network" not in panel and "test_seconds" not in panel
         batches = {batch["batch"]: batch for batch in panel.get("suites", [])}
         for label, site in zip(case["calls"], panel["calls"], strict=True):
-            row = by_site[panel["case"], label["scenario"]]
-            assert row["commit"] == case["commit"] and not row["lost"] and not row["unsupported"]
             for field in ("language", "scenario", "file", "line", "call"):
-                assert label[field] == site[field] == row[field]
-            found = row["observation"]
-            assert "simulated" not in row and found["run"] == panel["run"] and found["result"] == site["result"]
-            assert found["open_unchanged"] and found["static_kept"]
+                assert label[field] == site[field]
             targets = set()
             for event in site["traces"]:
                 batch = batches[event["batch"]]
@@ -221,16 +214,46 @@ def test_original_sites_keep_only_destinations_in_the_recorded_runs():
                 assert event["observer"].startswith(batch["observer"] + "@")
                 assert event["line"] == int(site["line"]) and event["column"] >= 0
                 targets.update(event["targets"])
-            assert sorted(targets) == found["locations"] and len(targets) == len(found["edges"])
-            assert all(e["generators"] == ["run"] and e["status"] == "observed" for e in found["edges"])
             if targets:
                 extra = targets - set(label["admissible_or_examples"].split())
                 assert site["result"] == ("review-target" if extra else "confirmed")
-                assert extra <= set(row["static"]["candidates"])
             elif panel["state"] == "blocked":
                 assert site["result"] == panel["cause"] and not site["traces"]
             else:
                 assert site["result"] not in ("confirmed", "review-target")
+            yield panel, label, site, targets
+
+
+def test_original_sites_keep_only_destinations_in_the_recorded_runs():
+    links = observations("graph-observed.jsonl")
+    by_site = {(row["case"], row["scenario"]): row for row in links}
+    assert len(links) == len(by_site) == 20
+    for panel, label, site, targets in recorded_sites("observed-calls.jsonl"):
+        row = by_site[panel["case"], label["scenario"]]
+        assert row["commit"] == panel["commit"] and not row["lost"] and not row["unsupported"]
+        for field in ("language", "scenario", "file", "line", "call"):
+            assert site[field] == row[field]
+        found = row["observation"]
+        assert "simulated" not in row and found["run"] == panel["run"] and found["result"] == site["result"]
+        assert found["open_unchanged"] and found["static_kept"]
+        assert sorted(targets) == found["locations"] and len(targets) == len(found["edges"])
+        assert all(e["generators"] == ["run"] and e["status"] == "observed" for e in found["edges"])
+        assert targets - set(label["admissible_or_examples"].split()) <= set(row["static"]["candidates"])
+
+
+def test_repeat_checks_each_location_and_reports_the_single_lost_site():
+    def locations(filename):
+        return {(panel["case"], site["scenario"], event["line"], event["column"], target)
+                for panel, _, site, _ in recorded_sites(filename)
+                for event in site["traces"] for target in event["targets"]}
+
+    original = locations("observed-calls.jsonl")
+    repeat = locations("observed-calls-2026-12-23.jsonl")
+    assert repeat < original and len(repeat) == 29
+    [missing] = original - repeat
+    assert missing[:2] == ("ardalis-cleanarchitecture", "direct")
+    for scenario in ("direct", "dispatch"):
+        assert len({case for case, kind, *_ in repeat if kind == scenario}) == 4
 
 
 def test_w4_coverage_counts_sites_once_and_keeps_unobserved_dispatch_open():

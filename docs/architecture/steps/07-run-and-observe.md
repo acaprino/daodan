@@ -130,8 +130,10 @@ can affect timed assertions. Daodan keeps the recorded calls and does not repeat
    one alternative per eligible suite, one start per app folder and each named CI stage.
    Retry replays the locally approved set (`commands.chosen`). New defaults remain outside this set.
    The plan lists missing approvals under `none_chosen`. MCP and the CLI can ask for `preselected`.
-   The module launcher verifies only matching suites in its own environment. An unsuccessful check leaves
-   the module unverified and the start still runs. A test step's variables require an explicit choice
+   The module launcher verifies only matching suites in its own environment. A command-line flag
+   identifies who chose a suite. The selected source, folder, runner, declaration and arguments
+   identify the check. A failing test leaves the module unverified and the start still runs.
+   A test step's variables require an explicit choice
    to enter the start environment. Nested pytest suites without an independent run get `not_planned`.
    A [local choice](../../reference/configuration.md#project-settings-in-kiri) can grant file assignments
    (`file_env`) and process variables (`env`) independently. A change to a suite's arguments invalidates
@@ -155,7 +157,13 @@ can affect timed assertions. Daodan keeps the recorded calls and does not repeat
    tests for module verification. If a suite needs private inputs that shared verification cannot isolate,
    Daodan stops that module and explains why. The observer can run the suite separately. Each module with
    private start inputs gets a separate copy. [Delivery](../services/secrets-and-masking.md#reading-a-private-file-at-start)
-   follows successful build and verification. The result keeps required checks under `work[].tests`.
+   waits for successful preparation and build and for the test phase to finish. The result keeps
+   required checks under `work[].tests`.
+
+   **Example.** Cedar approves a private setting for its web start. The build and tests see only
+   placeholders. If a test fails, the approved start can still receive the setting and answer
+   a request. Its module stays `not_verified`. A failed build prevents delivery and startup.
+
    Services without a UI appear in the plan and start without a browser. For
    web content `explore.cjs` reads the controls from the accessibility tree and presses each once, within `LIMITS`
    (25 pages, 300 presses, 900 seconds, depth 3). Value fields (text boxes, sliders) are not pressed. The exploration

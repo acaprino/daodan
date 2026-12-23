@@ -116,7 +116,37 @@
     "W2"
    ],
    "cancello": "Il pilota dei cinque progetti raggiunge gli obiettivi di D07.1; ogni avvio mancato ha una causa; test dei rilievi F2, F4, F5, F6 e F11 verdi senza xfail; F15 riceve un test verde. D07.3 e D07.4 documentano la copertura dinamica delle stesse 20 chiamate e i recuperi rispetto a W2, con zero false certezze e una traccia per ogni osservazione.",
-   "stato": "aperto"
+   "stato": "aperto",
+   "giudizio": {
+    "giro": 89,
+    "data": "2026-12-23",
+    "passato": false,
+    "parti": [
+     {
+      "testo": "Tutti gli obiettivi di D07.1 nei cinque progetti. Restano 2 obiettivi di test superati su 15 e 1 avvio verificato su 6.",
+      "stato": "manca",
+      "prova": "benchmarks/minimum-product/w3.md#exit-check-on-23-december-2026"
+     },
+     {
+      "testo": "Motivi dei mancati avvii e condizioni delle prove separate.",
+      "stato": "provata",
+      "prova": "benchmarks/minimum-product/w3.md#exit-check-on-23-december-2026"
+     },
+     {
+      "testo": "F2, F4, F5, F6, F11 e F15. Passano 63 casi su 63, senza xfail.",
+      "stato": "provata",
+      "prova": "benchmarks/minimum-product/w3.md#exit-check-on-23-december-2026"
+     },
+     {
+      "testo": "Venti siti. Ogni osservazione ha una traccia. Quattro recuperi su undici rispetto a W2.",
+      "stato": "provata",
+      "prova": "benchmarks/minimum-product/pilot.md#recorded-calls-on-23-december-2026"
+     }
+    ],
+    "comando_corsa": "",
+    "domande": [],
+    "risposte": []
+   }
   },
   {
    "sigla": "W4",
@@ -163,6 +193,8 @@
    "nome": "Sicuro da consegnare",
    "mvp": true,
    "dopo": [
+    "W2",
+    "W3",
     "W4"
    ],
    "cancello": "Scheda tutta verde; App, CLI e MCP concordi; nessun segreto di prova in chiaro; release del prodotto minimo",
@@ -2159,7 +2191,10 @@
     "docs/adr/2026-12-23-offer-unbound-ci-job-settings-only-for-explicit-test-selections.md",
     "viewer/test/app-commands.test.ts",
     "daodan/core/dynamic/module_runtime.py",
-    "tests/test_module_runtime_report.py"
+    "tests/test_module_runtime_report.py",
+    "benchmarks/minimum-product/w3.md#exit-check-on-23-december-2026",
+    "tests/test_kiri_dotenv.py",
+    "docs/architecture/steps/07-run-and-observe.md"
    ],
    "madre": null,
    "storia": [
@@ -2198,6 +2233,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "La selezione esplicita prima dell’avvio conserva la fonte del test anche se la scelta arriva da riga di comando. Verificate le esclusioni per origine, argomenti e cartella."
+    },
+    {
+     "giro": 89,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Tre prove su Kiri distinguono consegna delle impostazioni dopo un test fallito, avvio bloccato per build fallita e stato HTTP oscurato per proteggere un valore privato."
     }
    ]
   },
@@ -2948,7 +2989,10 @@
     "tests/test_module_runtime_report.py",
     "benchmarks/minimum-product/results/pilot-2026-12-23-desktop.json",
     "benchmarks/module-runtime/observer_suites.py",
-    "benchmarks/minimum-product/modal_gate.py"
+    "benchmarks/minimum-product/modal_gate.py",
+    "benchmarks/minimum-product/w3.md#exit-check-on-23-december-2026",
+    "benchmarks/minimum-product/pilot.md#recorded-calls-on-23-december-2026",
+    "benchmarks/minimum-product/results/observed-calls-2026-12-23.jsonl"
    ],
    "madre": null,
    "storia": [
@@ -3047,6 +3091,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "La prova separata limita il tempo della singola suite per conservare la traccia parziale prima della scadenza del driver. Sono fissati i controlli sulle suite e sulle chiamate prima della misura."
+    },
+    {
+     "giro": 89,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Restano aperti gli obiettivi del pilota. Sulle 20 chiamate restano 29 destinazioni documentate con una perdita su Ardalis. Passano i 63 casi dei rilievi di W3."
     }
    ]
   },
@@ -7169,6 +7219,18 @@
    "testa": "61b68b9ef8885b5a1679e41066fdedc711842857",
    "eseguite": [
     "D07.4"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 89,
+   "data": "2026-12-23",
+   "testa": "31ecd353f5daddfcd58fbb0e6e7f66a6c1a0f673",
+   "eseguite": [
+    "D07.4",
+    "D07.2"
    ],
    "chiuse": [],
    "riparazione": false,

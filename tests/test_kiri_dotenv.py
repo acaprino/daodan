@@ -155,18 +155,23 @@ def test_kiri_dotenv(tmp_path: Path, case: str) -> None:
         pytest.fail(f"{case}: private database setting in a saved file")
 
 
-def test_two_starts_receive_distinct_settings_only_after_checks(tmp_path: Path) -> None:
+@pytest.mark.parametrize("failure", ["none", "test", "build"])
+def test_two_starts_receive_distinct_settings_only_after_checks(tmp_path: Path, failure: str) -> None:
     """Run the actual module scripts, including a build, a test and an HTTP readiness check."""
+    from unittest.mock import patch
+
     from daodan.core import commands
     from daodan.core.dynamic import app
 
     project = tmp_path / "modules"
     record = {"starts": [], "tests": [], "builds": []}
     selections = []
+    # The original control masks the zeroes in HTTP 200. Keep the status readable in the failed-test case.
+    debug = "off" if failure == "test" else "0"
     for root, other in (("api", "web"), ("web", "api")):
         folder = project / root
         folder.mkdir(parents=True)
-        (folder / ".env").write_text(f"URL='file-{root}'\nDENIED=4567\nPORT=3811\nDEBUG=0\n", encoding="utf-8")
+        (folder / ".env").write_text(f"URL='file-{root}'\nDENIED=4567\nPORT=3811\nDEBUG={debug}\n", encoding="utf-8")
         (folder / ".env.example").write_text("URL=example-default\n", encoding="utf-8")
         (folder / "package.json").write_text(json.dumps({"name": root, "scripts": {
             "start": "node probe.cjs start", "build": "node probe.cjs build", "test": "node probe.cjs test"}}))
@@ -178,6 +183,7 @@ if (!sibling.URL.startsWith('./daodan-dotenv-') || sibling.DENIED === '4567') pr
 if (process.argv[2] !== 'start') {{
   if (!own.URL.startsWith('./daodan-dotenv-') || own.DENIED === '4567' || 'URL' in process.env) process.exit(42);
   fs.writeFileSync(process.argv[2] + '.ok', '');
+  if ('{root}' === 'web' && process.argv[2] === '{failure}') process.exit(23);
 }} else {{
   if (!fs.existsSync('build.ok') || !fs.existsSync('test.ok') || 'DENIED' in own) process.exit(43);
   if (own.URL !== 'file-{root}' || ('URL' in process.env) !== ('{root}' === 'web')) process.exit(44);
@@ -204,11 +210,24 @@ if (process.argv[2] !== 'start') {{
         [f"{root}/package.json#scripts.test"] for root in ("api", "web")]
     with egress.analysis(str(project), allow_all_hosts=True), egress.asking("dotenv"):
         try:
-            result = app.observe(project, planned, tmp_path / "runs")
+            with patch.object(container, "deliver", wraps=container.deliver) as delivery:
+                result = app.observe(project, planned, tmp_path / "runs")
         finally:
             print("DOTENV_NETWORK modules", json.dumps(egress.answered(str(project))), flush=True)
-    assert [row["state"] for row in result["apps"]] == ["ready", "ready"], result.get("gaps")
-    assert all(row["tests"][0]["state"] == "passed" for row in result["apps"])
+    api, web = result["apps"]
+    assert api["state"] == "ready" and api["tests"][0]["state"] == "passed"
+    assert delivery.call_count == (1 if failure == "build" else 2)
+    if failure == "build":
+        assert web["state"] == "not_started" and web["tests"][0]["state"] == "not_run"
+        assert any(voice["voice"] == "build" and voice["exit_code"] == 23 for voice in web["voices"])
+    elif failure == "test":
+        assert web["state"] == "not_verified" and web["tests"][0]["exit"] == 23
+        assert web["probe"]["status"] == 200
+    else:
+        assert web["state"] == "ready" and web["tests"][0]["state"] == "passed"
+        assert "probe" not in web
+        assert any(gap["kind"] == "output_withheld" and gap.get("path") == web["declared_in"]
+                   for gap in result["gaps"])
 
 
 def test_failed_node_app_hides_the_full_password_before_shortening_the_tail(tmp_path: Path) -> None:
