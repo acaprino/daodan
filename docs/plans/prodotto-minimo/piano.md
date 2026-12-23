@@ -2584,6 +2584,10 @@ vedono gli strumenti della propria cartella anche nella preparazione prima dell�
 Risolti tre errori su QBit e uno su ConvertX. I 360 e 561 test dei due progetti restano verdi,
 come i 775 di Mealie. Il controllo con due versioni di Node e pnpm passa in Kiri.
 
+**Controllo del 23 dicembre, giro 95.** Su QBit la [visita completa](../../../benchmarks/module-runtime/README.md#recovering-a-live-benchmark)
+conserva la build 8, la suite 4 e l’avvio 17. La build e i 360 test passano. Il server
+risponde con HTTP 404. Il recupero del processo già attivo lascia intatta la prova.
+
 **Obiettivo.** Chiudere il rilievo F4 della deep review: l'ambiente del modulo è uno solo.
 
 **File da avere davanti** (esistono su `develop`):
@@ -3156,6 +3160,10 @@ Axum e pywebview restituiscono il codice 124 prima dello spegnimento della macch
 Nel [campione separato](../../../benchmarks/minimum-product/results/observed-calls-2026-12-23-900s.jsonl)
 chi conserva le due destinazioni. Atuin non registra chiamate. GeoLibre registra 7.937 siti
 senza raggiungere i due di riferimento. Il limite breve rimane un’opzione diagnostica.
+
+**Controllo del 23 dicembre, giro 95.** Il [confronto su singole suite](../../../benchmarks/module-runtime/README.md#checking-calls-in-a-selected-suite)
+richiede che la traccia provenga dal comando scelto. Prima di contare una destinazione
+in più servono i due riscontri di chi. Le misure complete restano separate.
 
 **Obiettivo.** Dimostrare sul pilota che le correzioni di W3 recuperano avvii e non ne perdono.
 

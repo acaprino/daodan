@@ -7,7 +7,7 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**23 dicembre 2026 · giro 94.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
+**23 dicembre 2026 · giro 95.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
 Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0 e 2 in W5.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
@@ -102,6 +102,8 @@ Daodan offre le [impostazioni di due job della CI](../../../benchmarks/module-ru
 solo su scelta esplicita. Wger conclude 2.512 test, 36 dei quali saltati. Bakerydemo si ferma al ripristino.
 Nella [preparazione della CI](../../../benchmarks/module-runtime/README.md#the-ci-shell-in-the-module-environment)
 QBit e ConvertX trovano la propria versione di Bun. Quattro errori risolti. Con Mealie restano verdi 1.696 test.
+Nella [visita con build e test di QBit](../../../benchmarks/module-runtime/README.md#recovering-a-live-benchmark)
+passano 360 test. Il server risponde con HTTP 404. Resta da verificare la pagina.
 Con il [registratore configurato solo da Cargo](../../../benchmarks/module-runtime/README.md#what-recording-changes-in-cargo-tests)
 Bottom passa da 2 a 68 test superati su 68 e assert_cmd da 5 a 6 su 6. LLDAP risponde con HTTP 200
 in una prova separata con valori temporanei. Due test del server scadono ancora sotto registrazione.
@@ -117,6 +119,8 @@ rimangono 29 destinazioni documentate su 30. In Ardalis un avviso di sicurezza f
 anche sulla revisione precedente. D28.3 attende il superamento di W3 anche dopo la chiusura anticipata di W4.
 La [prova a tempo ridotto](../../../benchmarks/module-runtime/README.md#outcomes-with-the-shorter-timer)
 conserva le due chiamate di chi. Nessuna delle quattro cercate su Atuin e GeoLibre.
+Il [controllo per singola suite](../../../benchmarks/module-runtime/README.md#checking-calls-in-a-selected-suite)
+usa gli stessi riferimenti e tiene separate le scelte esplicite.
 Il [fix JavaScript](../../../benchmarks/module-runtime/README.md#standalone-javascript-suites) ha fatto partire i test
 di altri tre progetti con il loro gestore. Restano fuori dai cinque del pilota.
 

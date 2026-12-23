@@ -2246,6 +2246,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "Il benchmark accetta una build esplicita prima del test e dell’avvio solo se il piano conserva cartella, dichiarazione e argomenti di ogni comando."
+    },
+    {
+     "giro": 95,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Su QBit passano la build e i 360 test scelti. Il server risponde HTTP 404. La seconda connessione a Modal ritrova il processo originario."
     }
    ]
   },
@@ -3013,7 +3019,8 @@
     "benchmarks/minimum-product/results/observed-calls-2026-12-23-900s.jsonl",
     "benchmarks/minimum-product/test_edited_calls.py",
     "tests/modal_engine_pytest.py",
-    "benchmarks/module-discovery/modal_discovery.py"
+    "benchmarks/module-discovery/modal_discovery.py",
+    "benchmarks/minimum-product/observed_calls.py"
    ],
    "madre": null,
    "storia": [
@@ -3142,6 +3149,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "Due processi Modal ritrovati da un secondo client durante la prova. Verificato anche il recupero dell’uscita e del testo di una prova isolata appena conclusa. Nessuna ripetizione automatica."
+    },
+    {
+     "giro": 95,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Fissato il controllo sulle chiamate di singole suite. Servono le due destinazioni di chi e una registrazione del comando selezionato, separata dalla prova completa."
     }
    ]
   },
@@ -7350,6 +7363,18 @@
    "eseguite": [
     "D07.4",
     "D19.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 95,
+   "data": "2026-12-23",
+   "testa": "0351a80d6ee56e3e2bbceea1fff12d85782ff11d",
+   "eseguite": [
+    "D07.2",
+    "D07.4"
    ],
    "chiuse": [],
    "riparazione": false,

@@ -1,6 +1,7 @@
 """Reproduce an explicit test or start selection in a pinned checkout, inside the Modal engine VM."""
 import argparse
 from contextlib import contextmanager
+from functools import partial
 import json
 from pathlib import Path
 import secrets
@@ -37,7 +38,7 @@ def environment(record, item, choice, control, mode):
     return proof, values
 
 
-def measure(project, folder, record, observer, reference, execute, control=None, mode=None):
+def measure(project, folder, record, observer, reference, execute, control=None, mode=None, *, trace=None):
     """Offer one proposal and select its exact command. Never run the other defaults or a fallback."""
     item = commands.entry(str(project), reference, "assistant")
     item.update(grade=commands.GRADES["assistant"], declared_in=reference["declared_in"])
@@ -78,7 +79,9 @@ def measure(project, folder, record, observer, reference, execute, control=None,
         result["cause"] = observed["cause"]
     result["state"] = observed["state"]
     result["runs"] = observed.get("runs", [])
-    if observer is rust:
+    if trace is not None:
+        result.update(trace(runs[0], observed))
+    elif observer is rust:
         result["locations"] = [[site["file"], site["line"], site["column"]] for site in observed.get("sites", [])]
     result["gaps"] = [*gaps, *services["gaps"], *observed.get("gaps", []), *dynamic._step_gaps(said.ci_steps)]
     return result
@@ -203,6 +206,22 @@ def cargo_control(project, target, record, entry, mode):
         return measure(project, target, record, rust, entry, True)
 
 
+def call_reader(manifest, record, case, observer, number):
+    """Use only the pinned direct and dispatch labels for this observer."""
+    sys.path.insert(0, str(ROOT / "benchmarks" / "minimum-product"))
+    import native
+    import observed_calls
+    from daodan.core import modules
+
+    item, = native.plan(case)
+    labels = [row for row in item["calls"] if row["language"] in observer.LANGUAGES]
+    if not labels:
+        raise ValueError("no call labels for this project and observer")
+    modules.sync_with_premap(manifest, record)
+    batch = f"{observer.NAME}/choice-{number}"
+    return partial(observed_calls.selected, manifest, labels, observer, batch)
+
+
 def main():
     sys.path.insert(0, str(ROOT / "tests"))
     from real_build_tools import checkout_source
@@ -219,12 +238,14 @@ def main():
     parser.add_argument("--fresh", action="append", default=[], metavar="VARIABLE")
     parser.add_argument("--cargo-control", choices=("plain", "parent"))
     parser.add_argument("--test-seconds", type=int, default=0, help="shorter timeout for one recorded suite")
+    parser.add_argument("--calls", choices=["benchmarks/minimum-product"], help="join one recording to W1 labels")
     parser.add_argument("--environment", choices=("inspect", "user", "ci"))
     args = parser.parse_args()
     starts = args.observer == dynamic.APP
-    if args.test_seconds and (starts or args.cargo_control or not args.execute or len(args.numbers) != 1
-                              or not 0 < args.test_seconds < observers[args.observer].LIMIT):
-        parser.error("--test-seconds requires one recorded test with --execute and a shorter limit")
+    if (args.calls or args.test_seconds) and (starts or args.cargo_control or not args.execute or len(args.numbers) != 1):
+        parser.error("--calls and --test-seconds require one recorded test with --execute")
+    if args.test_seconds and not 0 < args.test_seconds < observers[args.observer].LIMIT:
+        parser.error("--test-seconds requires a shorter limit")
     if (args.explore or args.fresh) and not starts or args.environment and starts:
         parser.error("--explore and --fresh require app, --environment requires a test observer")
     if args.fresh and (not args.execute or len(args.numbers) != 1):
@@ -268,9 +289,10 @@ def main():
                     report["control"] = args.cargo_control
                 else:
                     observer = observers[args.observer]
+                    trace = call_reader(manifest, record, args.case, observer, number) if args.calls else None
                     with suite_limit(observer, args.test_seconds):
                         measured = measure(project, target, record, observer, entry, args.execute,
-                                           control, args.environment)
+                                           control, args.environment, trace=trace)
                 report[section][number] = measured
                 if not args.fresh:
                     measured["logs"] = {p.relative_to(target).as_posix(): tail(p)

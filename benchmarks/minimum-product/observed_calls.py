@@ -68,6 +68,23 @@ def summarize(label, findings, suites):
             "result": outcome, "traces": traces}
 
 
+def selected(manifest, labels, adapter, batch, expected, result):
+    """Check just one explicitly selected recording. A missing or damaged recording cannot prove a call."""
+    sites = []
+    if not dynamic.malformed(result) and result["state"] == "ran" and len(result["runs"]) == 1:
+        run, = result["runs"]
+        same = all(run[k] == expected.get(k) for k in ("root", "runner", "argv", "declared_in") if k in run)
+        if same and (run.get("argv") or run.get("declared_in")) and run["state"] in ("ran", "timeout", "killed"):
+            sites = result["sites"]
+    receipt = {"sites": len(sites), "batch": batch}
+    rows = []
+    with code_graph.Snapshot(manifest) as graph:
+        for label in labels:
+            event = match(graph, label, adapter, batch, sites) if sites else None
+            rows.append(summarize(label, [event] if event else [], [receipt]))
+    return {**receipt, "calls": rows}
+
+
 def observe(manifest, project, record, labels, out):
     import observer_suites
 

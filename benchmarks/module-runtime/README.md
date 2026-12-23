@@ -1683,6 +1683,13 @@ and a [selected build, check and start](https://modal.com/apps/alfio-caprino/mai
 On the finished GeoLibre VM, a separate constant-output check recovered the exact
 line and exit zero after the process had ended.
 
+Discovery on full-stack-fastapi returned 11 modules, seven links and five module
+gaps in 159 VM seconds. The QBit visit (`qbitwebui app 17 --build 8 --check 4 --execute`)
+finished in 193.7 seconds. Its build and all 360 tests in 24 files passed, with lifecycle
+scripts skipped. The selected server answered HTTP 404. The [observation rule](../../docs/adr/2026-12-22-separate-process-outcomes-from-observation-coverage.md)
+keeps that answer separate from the health of the page. Both results came from the
+original processes.
+
 ### Checking the correction loop after the pilot
 
 **Example.** A server prints usage without its subcommand. A revision supplies the
@@ -1706,3 +1713,40 @@ KIRI_SKILLS=both KIRI_CORRECT=3 KIRI_READERS=1 KIRI_VERIFY=1 KIRI_EXPLORE=0 KIRI
   --out runs/correction-check/kiri-corpus-0.json
 ```
 
+
+### Checking calls in a selected suite
+
+**Example.** The tests for the whole Cedar shop stop while building the warehouse.
+The cart tests may still run on their own. Only a recording from that command can
+show which price calculator they called.
+
+**Protocol fixed on 23 December 2026.** Keep the [full panel](../minimum-product/pilot.md#recorded-calls-on-23-december-2026)
+and its shorter control unchanged. On the same pins, select a single declared suite
+by number. The explicit selection must reach exactly one planned command. Compare its
+returned folder, runner and available arguments or declaration before joining the
+events to the two original labels. Retain the exit status, including a timeout.
+A target needs the recorded call at its exact byte column and a project declaration.
+Use [the same join](../minimum-product/observed_calls.py) as the full panel.
+
+Use chi's root package (3) as a positive control. Require both previously observed
+targets before interpreting any additional destinations. Check the two Atuin crates
+containing the labelled calls (50 and 48), GeoLibre's Node tests (30) and NormCap's
+quick suite (10) separately. The last two are root commands. Do not substitute the
+default if the observer cannot offer the selection. Report missing evidence and
+new targets separately for each run. A command that stops before any test starts
+earns no observation. No change to the product or the W3 totals follows from this check.
+
+```sh
+modal run tests/modal_engine_pytest.py \
+  --command 'python -B benchmarks/module-runtime/selected_command.py chi dynamic-record-go 3 --execute --test-seconds 900 --calls benchmarks/minimum-product' \
+  --fetch receipt.json
+```
+
+Use a private directory for each receipt. Keep paths and arguments out of the
+published test logs. The other project, observer and number combinations are
+`atuin dynamic-callgrind-rust 50`, `atuin dynamic-callgrind-rust 48`,
+`geolibre dynamic-record-javascript 30` and `normcap dynamic-record-python 10`.
+
+The [selection and graph panel](https://modal.com/apps/alfio-caprino/main/ap-y6oZern6wSYshWzt193QWw)
+passed 194 tests. Twelve required a recorder. [All twelve and the selection control](https://modal.com/apps/alfio-caprino/main/ap-VFlOETLXjKfh4kGlhgRhtH)
+passed in Kiri once the VM included the module discovery fixture dependency.

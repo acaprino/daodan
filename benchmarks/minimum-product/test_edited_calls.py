@@ -256,6 +256,38 @@ def test_repeat_checks_each_location_and_reports_the_single_lost_site():
         assert len({case for case, kind, *_ in repeat if kind == scenario}) == 4
 
 
+def test_a_selected_recording_must_belong_to_just_that_command(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "tests"))
+    from test_codebase_map_dynamic import BOX_LIB, GET, observer, write_project
+    from observed_calls import selected
+
+    _, manifest = write_project(tmp_path, {"lib.py": BOX_LIB})
+    label = {"language": "python", "scenario": "dispatch", "file": "lib.py", "line": "14",
+             "call": "get", "admissible_or_examples": "lib.py:6"}
+    choice = {"root": ".", "runner": "pytest", "argv": ["-m", "pytest", "cart"]}
+    run = {**choice, "state": "timeout", "exit_code": 124}
+    record = {"state": "ran", "runs": [run], "sites": [GET], "gaps": []}
+
+    def check(**changes):
+        receipt = selected(manifest, [label], observer, "choice-1", choice, {**record, **changes})
+        return receipt["calls"][0]
+
+    seen = check()
+    assert seen["result"] == "confirmed" and seen["traces"][0]["batch"] == "choice-1"
+    named = {"root": ".", "runner": "pytest", "declared_in": "ci.yml:5"}
+    by_path = selected(manifest, [label], observer, "choice-2", named,
+                       {**record, "runs": [{**named, "state": "ran"}]})
+    assert by_path["calls"][0]["result"] == "confirmed"
+    assert check(sites=[{**GET, "column": GET["column"] + 1}])["result"] == "site-not-observed"
+    for bad in ({"runs": []}, {"runs": [run, run]}, {"runs": [{**run, "root": "other"}]},
+                {"runs": [{**run, "declared_in": "ci.yml:6"}]},
+                {"runs": [{**run, "argv": None}]}, {"runs": [{k: v for k, v in run.items() if k != "argv"}]},
+                {"runs": [{**run, "argv": ["-m", "pytest", "other"]}]},
+                {"runs": [{**run, "state": "not_started"}]}, {"sites": [{}]}, {"state": "failed"}):
+        gap = check(**bad)
+        assert gap["result"] == "no-recording" and not gap["traces"]
+
+
 def test_shorter_suites_preserve_timeouts_and_need_matching_traces():
     full = {row["case"]: row for row in observations("observed-calls-2026-12-23.jsonl")}
     controls = observations("observed-calls-2026-12-23-900s.jsonl")
