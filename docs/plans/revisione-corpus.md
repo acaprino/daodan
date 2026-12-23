@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63377 voci aggiunte, 16589 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63377 voci aggiunte, 16592 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [linkwarden](../../examples/linkwarden/) | 782 | 110 | 17 | 19 → 43 | 95 → 108 | 5 → 7 | 40 → 41 | 23/12 12:13 |
 | [koa](../../examples/koa/) | 134 | 26 | 3 | 4 → 19 | 6 → 12 | 1 → 1 | 4 → 12 | 23/12 12:13 |
 | [kdash](../../examples/kdash/) | 319 | 94 | 9 | 27 → 48 | 33 → 93 | 5 → 19 | 11 → 12 | 23/12 12:13 |
 | [karakeep](../../examples/karakeep/) | 1244 | 279 | 29 | 19 → 88 | 115 → 158 | 10 → 16 | 47 → 52 | 23/12 12:13 |
@@ -181,7 +182,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [tailwind-merge](../../examples/tailwind-merge/) | 321 | 128 | 8 | 4 → 24 | 30 → 71 | 5 → 8 | 2 → 16 | 23/12 11:57 |
 | [ora](../../examples/ora/) | 19 | 21 | 3 | 10 → 17 | 4 → 7 | 0 → 0 | 14 → 15 | 23/12 11:57 |
 | [openbudgeteer](../../examples/openbudgeteer/) | 60 | 80 | 18 | 67 → 70 | 31 → 35 | 5 → 5 | 46 → 44 | 23/12 11:57 |
-| [linkwarden](../../examples/linkwarden/) | 782 | 107 | 17 | 19 → 43 | 95 → 108 | 5 → 7 | 40 → 41 | 23/12 11:57 |
 | [leptos-start-axum](../../examples/leptos-start-axum/) | 21 | 20 | 8 | 10 → 12 | 13 → 13 | 0 → 0 | 18 → 21 | 23/12 11:57 |
 | [k9s](../../examples/k9s/) | 597 | 45 | 7 | 5 → 72 | 12 → 48 | 1 → 3 | 6 → 22 | 23/12 11:57 |
 | [flutter-wonderous](../../examples/flutter-wonderous/) | 113 | 33 | 23 | 16 → 29 | 16 → 26 | 2 → 2 | 31 → 41 | 23/12 11:57 |

@@ -893,7 +893,8 @@
     "apps/web/lib/api/billing/googlePlay.ts::getGoogleSubscriptionState",
     "apps/web/lib/api/billing/googlePlay.ts::acknowledgeGoogleSubscription",
     "apps/web/pages/api/v1/webhooks/google-play.ts::googlePlayWebhook",
-    "apps/mobile/app/subscribe.tsx::SubscribeScreen"
+    "apps/mobile/app/subscribe.tsx::SubscribeScreen",
+    ".github/workflows/mobile-release.yml:149"
    ]
   },
   {

@@ -15051,9 +15051,10 @@
         "at": "apps/web/e2e/tests/global/setup.dashboard.ts:8"
       },
       "needed_for": [
-        "tests of @linkwarden/web"
+        "Credentials sign-in and email verification"
       ],
-      "what": "Web Playwright E2E setup registers TEST_USERNAME/TEST_PASSWORD via POST /api/v1/users, logs in on /login, and saves browser storageState."
+      "what": "Web Playwright E2E setup registers TEST_USERNAME/TEST_PASSWORD via POST /api/v1/users, logs in on /login, and saves browser storageState.",
+      "note": "Command context · tests of @linkwarden/web."
     },
     {
       "interface": "Authentication pages",
@@ -15117,10 +15118,10 @@
         "at": "apps/web/e2e/support/oidc-provider.mjs:73"
       },
       "needed_for": [
-        "tests of @linkwarden/web",
         "OAuth and OIDC single sign-on"
       ],
-      "what": "Local mock OIDC provider used in CI e2e-email tests to sign in scripted identities without an external IdP."
+      "what": "Local mock OIDC provider used in CI e2e-email tests to sign in scripted identities without an external IdP.",
+      "note": "Command context · tests of @linkwarden/web."
     },
     {
       "interface": null,
@@ -15171,10 +15172,10 @@
         "at": "apps/extension/e2e/data/api.ts:21"
       },
       "needed_for": [
-        "tests of @linkwarden/extension",
         "Browser extension quick capture and omnibox search"
       ],
-      "what": "Extension options form signs in with username/password via POST /api/v1/session; extension E2E tests dynamically register and authenticate fresh users."
+      "what": "Extension options form signs in with username/password via POST /api/v1/session; extension E2E tests dynamically register and authenticate fresh users.",
+      "note": "Command context · tests of @linkwarden/extension."
     },
     {
       "interface": "Extension popup and options",
@@ -15211,12 +15212,12 @@
         "documented_in": "apps/mobile/.maestro/README.md:14"
       },
       "needed_for": [
-        "tests of @linkwarden/mobile",
         "Mobile offline cache synchronization",
         "Mobile password sign-in and sign-out",
         "Link saved from the mobile share sheet"
       ],
-      "what": "Mobile LoginSheet authenticates with username/email and password via POST /api/v1/session; Maestro E2E flows default to seeded user1."
+      "what": "Mobile LoginSheet authenticates with username/email and password via POST /api/v1/session; Maestro E2E flows default to seeded user1.",
+      "note": "Command context · tests of @linkwarden/mobile."
     },
     {
       "interface": "Mobile authentication and subscription screens",
