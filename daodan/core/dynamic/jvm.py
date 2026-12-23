@@ -85,7 +85,7 @@ from daodan.core.indexers import jvm
 from daodan.core.paths import inside
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
-NAME, VERSION, LANGUAGES = "dynamic-record-jvm", "2", ("java", "kotlin")
+NAME, VERSION, LANGUAGES = "dynamic-record-jvm", "3", ("java", "kotlin")
 ASM = ("org.ow2.asm:asm:9.11.1", "ae4e6e10d59d0a1500317764b21881ad883f8550e33c66e6142f7032c6fb566c")
 RECORD = Path(__file__).resolve().parent / "jvm_record"
 AGENT = f"{preparation.IN}/dynamic-jvm"  # the agent's sources and ASM, and the jars built from them, in the container

@@ -47,19 +47,37 @@ from __future__ import annotations
 import os
 import sys
 
-VERSION = "2"  # of the sites and protocol events this file writes: part of the observed edges' resolver
+VERSION = "3"  # of the sites and protocol events this file writes: part of the observed edges' resolver
 TOOL_IDS = (4, 3, 5)
 CALLS = {"CALL", "CALL_KW", "CALL_FUNCTION_EX", "LOAD_SUPER_ATTR"}  # CALL reports their callee
 NOT_CALLS = {"IMPORT_NAME", "IMPORT_FROM", "CALL_INTRINSIC_1", "CALL_INTRINSIC_2"}
 STEPS = 0x20 | 0x80 | 0x200  # CO_GENERATOR, CO_COROUTINE, CO_ASYNC_GENERATOR: a start is a first step
 SQL_METHODS = ("execute", "executemany", "executescript")  # PEP 249 DB-API 2.0 execution methods
-MAX_PROTOCOL = 512
+MAX_PROTOCOL = 4096
 _VALUE_WORDS = frozenset({"LIKE", "ILIKE", "GLOB", "REGEXP", "IS"})
 _LIST_WORDS = frozenset({"VALUES", "IN"})
-_TABLE_WORDS = frozenset({"FROM", "JOIN", "INTO", "UPDATE", "TABLE", "VIEW", "WITH"})
+_TABLE_WORDS = frozenset({"FROM", "JOIN", "INTO", "UPDATE", "TABLE", "VIEW", "WITH", "SELECT", "AS", "ON", "SET"})
+_SKIP_SQL_WORDS = frozenset({
+    "BEGIN", "COMMIT", "END", "ROLLBACK", "SAVEPOINT", "RELEASE", "PRAGMA",
+    "SET", "SHOW", "DEALLOCATE", "DISCARD", "LISTEN", "UNLISTEN", "NOTIFY", "CHECKPOINT",
+})
+_TEST_DIRS = frozenset({"test", "tests", "testing"})
+_TEST_SUFFIXES = ("_test.py", "_test.go", "_test.rs", "test.java", "tests.java")
 _SKIP_PARTS = frozenset({"__pycache__", "node_modules", "target", "build", "dist"})
 _COMPILED_SUFFIXES = (".pyc", ".pyo", ".pyd", ".so", ".dll", ".dylib", ".class")
 _SYSTEM_PREFIXES = ("/proc/", "/sys/", "/dev/", "/etc/", "/usr/", "/lib/", "/var/tmp/", "/tmp/")
+
+
+def is_test_path(rel: str) -> bool:
+    parts = rel.replace("\\", "/").split("/")
+    name = parts[-1].lower()
+    return (
+        any(part.lower() in _TEST_DIRS for part in parts[:-1])
+        or name.startswith("test_")
+        or name.endswith(_TEST_SUFFIXES)
+        or ".test." in name
+        or ".spec." in name
+    )
 
 
 def _dollar_tag(text: str, start: int) -> str | None:
@@ -85,6 +103,7 @@ def mask_sql(raw: str) -> str:
     size = len(text)
     out: list[str] = []
     idx = 0
+    first_word = ""
     prev_word = ""
     after_op = False
     list_depth = 0
@@ -110,12 +129,18 @@ def mask_sql(raw: str) -> str:
                 out.append(" ")
             continue
         if ch == "'":
+            is_e_string = False
             if out and out[-1] in ("E", "e", "N", "n", "X", "x", "B", "b"):
                 if len(out) == 1 or not (out[-2].isalnum() or out[-2] == "_"):
+                    is_e_string = out[-1] in ("E", "e")
                     out.pop()
             idx += 1
             while idx < size:
                 if text[idx] == "\\":
+                    if idx + 1 < size and text[idx + 1] == "'":
+                        if not is_e_string and prev_word == "ESCAPE" and not (idx + 2 < size and text[idx + 2] == "'"):
+                            idx += 1
+                            continue
                     idx += 2
                     continue
                 if text[idx] == "'":
@@ -154,7 +179,8 @@ def mask_sql(raw: str) -> str:
             while look < size and text[look].isspace():
                 look += 1
             followed_by_dot = look < size and text[look] == "."
-            as_value = (not followed_by_dot) and (
+            preceded_by_dot = bool(out and (out[-1] == "." or (len(out) >= 2 and out[-1] == " " and out[-2] == ".")))
+            as_value = (not preceded_by_dot) and (not followed_by_dot) and (
                 after_op or (list_depth > 0 and prev_word not in _TABLE_WORDS)
             )
             if as_value:
@@ -198,12 +224,40 @@ def mask_sql(raw: str) -> str:
                 end += 1
             word = text[idx:end]
             upper = word.upper()
+            if not first_word:
+                first_word = upper
+                if first_word in _SKIP_SQL_WORDS:
+                    return ""
             out.append(word)
             has_alpha = True
             prev_word = upper
             after_op = upper in _VALUE_WORDS
             idx = end
             continue
+        if ch == "%" and idx + 1 < size:
+            if nxt == "%":
+                out.append("%")
+                idx += 2
+                after_op = False
+                prev_word = ""
+                continue
+            if nxt == "s" and (idx + 2 >= size or not (text[idx + 2].isalnum() or text[idx + 2] in ("_", "$"))):
+                if idx == 0 or not (text[idx - 1].isalnum() or text[idx - 1] in ("_", "$", ")", '"', "'", "`", "]")):
+                    out.append("?")
+                    idx += 2
+                    after_op = False
+                    prev_word = ""
+                    continue
+            if nxt == "(":
+                end = text.find(")s", idx + 2)
+                if end > idx + 2 and "\n" not in text[idx + 2:end] and (
+                    end + 2 >= size or not (text[end + 2].isalnum() or text[end + 2] in ("_", "$"))
+                ):
+                    out.append("?")
+                    idx = end + 2
+                    after_op = False
+                    prev_word = ""
+                    continue
         if ch == "(":
             if prev_word in _LIST_WORDS or list_depth > 0:
                 list_depth += 1
@@ -458,7 +512,7 @@ def install(root: str, out: str) -> None:
         depth = 0
         while frame is not None and depth < 64:
             rel = relative(frame.f_code)
-            if rel is not None:
+            if rel is not None and not is_test_path(rel):
                 return rel, frame.f_lineno
             frame = frame.f_back
             depth += 1
@@ -539,7 +593,7 @@ def install(root: str, out: str) -> None:
             if os.path.normcase(abs_target).startswith(temp_prefix):
                 return
             rel_target = inside(abs_target)
-            if rel_target is None or rel_target.endswith(_COMPILED_SUFFIXES):
+            if rel_target is None or rel_target.endswith(_COMPILED_SUFFIXES) or is_test_path(rel_target):
                 return
             parts = rel_target.split("/")
             if any(part.startswith(".") or part in _SKIP_PARTS for part in parts):
@@ -552,7 +606,7 @@ def install(root: str, out: str) -> None:
                 if fname == __file__ or "importlib" in fname:
                     return
                 rel_caller = relative(frame.f_code)
-                if rel_caller is not None:
+                if rel_caller is not None and not is_test_path(rel_caller):
                     caller_place = (rel_caller, frame.f_lineno)
                     break
                 frame = frame.f_back
@@ -579,12 +633,20 @@ def install(root: str, out: str) -> None:
                 if fn_name in SQL_METHODS:
                     if type(fn) is Builtin and isinstance(arg0, (str, bytes)) and is_db_target(getattr(fn, "__self__", None)):
                         caller = getframe(1)
-                        place = (rel_code, caller.f_lineno) if rel_code is not None else project_caller(caller.f_back)
+                        place = (
+                            (rel_code, caller.f_lineno)
+                            if (rel_code is not None and not is_test_path(rel_code))
+                            else project_caller(caller.f_back)
+                        )
                         record_sql(place, arg0)
                     elif type(fn) in descriptors and is_db_target(arg0):
                         caller = getframe(1)
                         raw_sql = first_arg_value(caller, offset)
-                        place = (rel_code, caller.f_lineno) if rel_code is not None else project_caller(caller.f_back)
+                        place = (
+                            (rel_code, caller.f_lineno)
+                            if (rel_code is not None and not is_test_path(rel_code))
+                            else project_caller(caller.f_back)
+                        )
                         record_sql(place, raw_sql)
                 elif rel_code is None:
                     return DISABLE
@@ -606,8 +668,9 @@ def install(root: str, out: str) -> None:
                 if is_db_target(frame.f_locals.get(varnames[0])):
                     raw_sql = frame.f_locals.get(varnames[1])
                     place = project_caller(frame.f_back)
-                    if place is None and relative(code) is not None:
-                        place = (relative(code), frame.f_lineno)
+                    rel_self = relative(code)
+                    if place is None and rel_self is not None and not is_test_path(rel_self):
+                        place = (rel_self, frame.f_lineno)
                     record_sql(place, raw_sql)
             if code.co_flags & STEPS:
                 return None

@@ -63,12 +63,15 @@ public final class Recorder {
     private static int pairCount;
     private static final Set<String> projectClasses = Collections.synchronizedSet(new HashSet<String>());
     private static final Set<String> sqlSeen = new HashSet<String>();
-    private static final int MAX_SQL = 512;
+    private static final int MAX_SQL = 4096;
     private static final Set<String> VALUE_WORDS = new HashSet<String>(
         Arrays.asList("LIKE", "ILIKE", "GLOB", "REGEXP", "IS"));
     private static final Set<String> LIST_WORDS = new HashSet<String>(Arrays.asList("VALUES", "IN"));
     private static final Set<String> TABLE_WORDS = new HashSet<String>(
-        Arrays.asList("FROM", "JOIN", "INTO", "UPDATE", "TABLE", "VIEW", "WITH"));
+        Arrays.asList("FROM", "JOIN", "INTO", "UPDATE", "TABLE", "VIEW", "WITH", "SELECT", "AS", "ON", "SET"));
+    private static final Set<String> SKIP_SQL_WORDS = new HashSet<String>(
+        Arrays.asList("BEGIN", "COMMIT", "END", "ROLLBACK", "SAVEPOINT", "RELEASE", "PRAGMA",
+            "SET", "SHOW", "DEALLOCATE", "DISCARD", "LISTEN", "UNLISTEN", "NOTIFY", "CHECKPOINT"));
 
     private static String folder;
     private static String header;
@@ -341,6 +344,7 @@ public final class Recorder {
         int size = text.length();
         StringBuilder out = new StringBuilder();
         int idx = 0;
+        String firstWord = "";
         String prevWord = "";
         boolean afterOp = false;
         int listDepth = 0;
@@ -372,11 +376,13 @@ public final class Recorder {
                 continue;
             }
             if (ch == '\'') {
+                boolean isEString = false;
                 if (out.length() > 0) {
                     char last = out.charAt(out.length() - 1);
                     if ("EeNnXxBb".indexOf(last) >= 0
                             && (out.length() == 1 || !(Character.isLetterOrDigit(out.charAt(out.length() - 2))
                                 || out.charAt(out.length() - 2) == '_'))) {
+                        isEString = (last == 'E' || last == 'e');
                         out.setLength(out.length() - 1);
                     }
                 }
@@ -384,6 +390,13 @@ public final class Recorder {
                 while (idx < size) {
                     char cur = text.charAt(idx);
                     if (cur == '\\') {
+                        if (idx + 1 < size && text.charAt(idx + 1) == '\'') {
+                            if (!isEString && "ESCAPE".equals(prevWord)
+                                    && !(idx + 2 < size && text.charAt(idx + 2) == '\'')) {
+                                idx++;
+                                continue;
+                            }
+                        }
                         idx += 2;
                         continue;
                     }
@@ -435,7 +448,11 @@ public final class Recorder {
                     look++;
                 }
                 boolean followedByDot = look < size && text.charAt(look) == '.';
-                boolean asValue = !followedByDot && (afterOp || (listDepth > 0 && !TABLE_WORDS.contains(prevWord)));
+                int outLen = out.length();
+                boolean precededByDot = (outLen > 0 && out.charAt(outLen - 1) == '.')
+                    || (outLen >= 2 && out.charAt(outLen - 1) == ' ' && out.charAt(outLen - 2) == '.');
+                boolean asValue = !precededByDot && !followedByDot
+                    && (afterOp || (listDepth > 0 && !TABLE_WORDS.contains(prevWord)));
                 int stop = Math.min(end + 1, size);
                 if (asValue) {
                     out.append("''");
@@ -496,6 +513,12 @@ public final class Recorder {
                 }
                 String word = text.substring(idx, end);
                 String upper = word.toUpperCase();
+                if (firstWord.isEmpty()) {
+                    firstWord = upper;
+                    if (SKIP_SQL_WORDS.contains(firstWord)) {
+                        return "";
+                    }
+                }
                 out.append(word);
                 hasAlpha = true;
                 prevWord = upper;

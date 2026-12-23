@@ -24,8 +24,10 @@ capture four universal protocol boundaries without naming or special-casing any 
 1. **Runtime SQL skeletons (`store:sql/<table>`).**
    - In `python_record.py` (`sys.monitoring`), detect `execute`, `executemany` and `executescript` calls on objects that
      structurally satisfy PEP 249 DB-API 2.0 (`fetchall` + `fetchone`, or `commit` + `rollback`), walk the Python stack
-     to the innermost project frame under `DYN_ROOT`, and strip comments and all string, dollar-quoted and numeric
-     literals in memory (`mask_sql`) before storing the deduplicated skeleton.
+     to the innermost non-test project frame under `DYN_ROOT`, ignore tableless transaction/session control statements
+     (`SAVEPOINT`, `RELEASE`, `BEGIN`, `COMMIT`, `ROLLBACK`, `PRAGMA`), normalize PEP 249 `%s` and `%(name)s` parameter
+     placeholders to `?`, and strip comments and all string, dollar-quoted and numeric literals in memory (`mask_sql`)
+     before storing the deduplicated skeleton.
    - In `jvm_record/Agent.java` and `Recorder.java`, instrument concrete `prepareStatement`, `prepareCall`, `execute`,
      `executeQuery`, `executeUpdate`, `executeLargeUpdate` and `addBatch` methods taking a leading `String` on classes
      referencing `java/sql/`, attribute execution to the innermost loaded project class frame on the thread stack, and

@@ -81,6 +81,59 @@ class SqlMaskingAndPep249StructuralTests(unittest.TestCase):
         rows, _dyn, _failed = sql.statement_tables(masked)
         self.assertEqual([(r["link"], r["table"]) for r in rows], [("scrive", "accounts")])
 
+    def test_pep249_placeholders_ansi_escape_subquery_identifiers_and_tx_noise_are_handled(self):
+        from daodan.core.languages import sql
+
+        subquery_sql = (
+            'SELECT DISTINCT "bookmarks_tag"."id" FROM "bookmarks_tag" '
+            'INNER JOIN "bookmarks_bookmark_tags" ON ("bookmarks_tag"."id" = "bookmarks_bookmark_tags"."tag_id") '
+            'WHERE "bookmarks_bookmark_tags"."bookmark_id" IN ('
+            'SELECT U0."id" FROM "bookmarks_bookmark" U0 '
+            "WHERE (U0.\"owner_id\" = %s AND (U0.\"title\" LIKE %s ESCAPE '\\' "
+            "OR U0.\"description\" LIKE %(desc_pat)s ESCAPE '\\' "
+            "OR U0.\"notes\" LIKE %s ESCAPE '\\')))"
+        )
+        masked = python_record.mask_sql(subquery_sql)
+        self.assertNotIn("%s", masked)
+        self.assertNotIn("desc_pat", masked)
+        rows, dyn_tbl, failed = sql.statement_tables(masked)
+        self.assertFalse(dyn_tbl)
+        self.assertFalse(failed)
+        self.assertEqual(
+            {(r["link"], r["table"]) for r in rows},
+            {
+                ("legge", "bookmarks_tag"),
+                ("legge", "bookmarks_bookmark_tags"),
+                ("legge", "bookmarks_bookmark"),
+            },
+        )
+
+        # Previously recorded unmasked PEP 249 `%s` / `%(name)s` strings also parse directly in `sql.statement_tables`,
+        # while spaced (`a % s`) and unspaced (`a%s`) SQL modulo expressions stay intact.
+        raw_pep249 = (
+            'INSERT INTO "django_session" ("session_key", "session_data") VALUES (%s, %(payload)s); '
+            "SELECT a % s, b%s FROM items WHERE k = %s AND pct = '100%%'"
+        )
+        rows2, dyn2, failed2 = sql.statement_tables(raw_pep249)
+        self.assertFalse(dyn2)
+        self.assertFalse(failed2)
+        self.assertEqual(
+            [(r["link"], r["table"]) for r in rows2],
+            [("scrive", "django_session"), ("legge", "items")],
+        )
+
+        # Transaction-control and PRAGMA statements consume 0 protocol slots and trigger 0 parse failures.
+        for tx_stmt in (
+            'SAVEPOINT "s140619257558848_x61"',
+            'RELEASE SAVEPOINT "s140619257558848_x61"',
+            "ROLLBACK TO SAVEPOINT sp1",
+            "BEGIN TRANSACTION",
+            "COMMIT",
+            "PRAGMA journal_mode='WAL'",
+        ):
+            self.assertEqual(python_record.mask_sql(tx_stmt), "")
+            self.assertEqual(sql.statement_tables(tx_stmt), ([], False, False))
+
     def test_pep249_structural_check_accepts_cursors_wrappers_connections_and_rejects_non_db_objects(self):
         from unittest.mock import MagicMock
 
@@ -183,6 +236,35 @@ class SqlMaskingAndPep249StructuralTests(unittest.TestCase):
         self.assertFalse(any("helper_mod.py" in ev.get("target", "") for ev in events if ev["kind"] == "file"))
         sql_events = [ev for ev in events if ev["kind"] == "sql"]
         self.assertGreaterEqual(len(sql_events), 2)
+
+        # Test-only SQL and file opens do not consume `MAX_PROTOCOL`, while calls from tests into non-test modules do.
+        (project / "tests").mkdir(exist_ok=True)
+        (project / "tests" / "test_runner_entry.py").write_text(
+            "import sqlite3\n"
+            "import service\n\n"
+            "def run_test_fixture():\n"
+            "    conn = sqlite3.connect(':memory:')\n"
+            "    conn.execute('CREATE TABLE test_only_fixture (id INTEGER)')\n"
+            "    conn.execute('SAVEPOINT sp_noise_1')\n"
+            "    with open('data/from_test_only.txt', 'w', encoding='utf-8') as f:\n"
+            "        f.write('CANARY_TEST_FIXTURE')\n"
+            "    service.run_workflow()\n\n"
+            "if __name__ == '__main__':\n"
+            "    run_test_fixture()\n",
+            encoding="utf-8",
+        )
+        out_dir2 = work / "out2"
+        out_dir2.mkdir()
+        env2 = {**env, "DYN_OUT": str(out_dir2 / "observed-0-%p.json")}
+        done2 = subprocess.run(
+            [sys.executable, str(project / "tests" / "test_runner_entry.py")],
+            cwd=project, env=env2, capture_output=True, text=True, timeout=30,
+        )
+        self.assertEqual(done2.returncode, 0, done2.stderr)
+        events2 = dynamic_python.protocol_events(out_dir2)
+        self.assertTrue(all(ev["file"] == "service.py" for ev in events2), events2)
+        self.assertFalse(any("test_only_fixture" in ev.get("sql", "") for ev in events2))
+        self.assertFalse(any("from_test_only.txt" in ev.get("target", "") for ev in events2))
 
 
 class JvmProtocolRecordingTests(unittest.TestCase):
