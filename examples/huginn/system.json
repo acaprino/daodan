@@ -2636,8 +2636,8 @@
           "to": "Agents",
           "data": "recent source events offered as sample inputs",
           "kind": "legge",
-          "cite": "app/controllers/agents/dry_runs_controller.rb:5",
-          "has": "def index"
+          "cite": "app/controllers/agents/dry_runs_controller.rb:9",
+          "has": "Event.where"
         },
         {
           "from": "Agents",
@@ -2797,8 +2797,8 @@
           "to": "Event",
           "data": "newly emitted Events with optional immediate propagation",
           "kind": "scrive",
-          "cite": "app/models/agent.rb:159",
-          "has": "def create_event"
+          "cite": "app/models/agent.rb:162",
+          "has": "event.save!"
         },
         {
           "from": "Built-in agents",
@@ -2813,8 +2813,8 @@
           "to": "Agent log",
           "data": "execution log and error messages",
           "kind": "scrive",
-          "cite": "app/models/agent_log.rb:15",
-          "has": "def self.log_for_agent"
+          "cite": "app/models/agent_log.rb:18",
+          "has": "agent.logs.create"
         }
       ],
       "entries": [
@@ -3037,24 +3037,24 @@
           "to": "Scenario",
           "data": "created or updated Scenario and memberships",
           "kind": "scrive",
-          "cite": "app/importers/scenario_import.rb:59",
-          "has": "def import"
+          "cite": "app/importers/scenario_import.rb:71",
+          "has": "scenario.update"
         },
         {
           "from": "Scenario importer and exporter",
           "to": "Agent",
           "data": "imported or merged Agents",
           "kind": "scrive",
-          "cite": "app/importers/scenario_import.rb:59",
-          "has": "def import"
+          "cite": "app/importers/scenario_import.rb:92",
+          "has": "agent.save"
         },
         {
           "from": "Scenario importer and exporter",
           "to": "Link",
-          "data": "reconstructed source and control links between imported Agents",
+          "data": "Attach the imported sources. Control links are restored in the next loop, at line 109.",
           "kind": "scrive",
-          "cite": "app/importers/scenario_import.rb:59",
-          "has": "def import"
+          "cite": "app/importers/scenario_import.rb:103",
+          "has": "receiver.sources << source"
         }
       ],
       "entries": [
@@ -3186,8 +3186,8 @@
           "to": "Event",
           "data": "event created from incoming webhook or location payload",
           "kind": "scrive",
-          "cite": "app/models/agents/webhook_agent.rb:60",
-          "has": "def receive_web_request"
+          "cite": "app/models/agents/webhook_agent.rb:119",
+          "has": "create_event"
         },
         {
           "from": "Agent web requests endpoint",
@@ -3777,8 +3777,8 @@
           "to": "Delayed job worker",
           "data": "AgentCleanupExpiredJob execution",
           "kind": "legge",
-          "cite": "app/jobs/agent_cleanup_expired_job.rb:4",
-          "has": "def perform"
+          "cite": "app/jobs/agent_cleanup_expired_job.rb:5",
+          "has": "Event.cleanup_expired"
         },
         {
           "from": "Delayed job worker",
