@@ -43,7 +43,8 @@ leaves the check unresolved and can still try to start the application.
   If several distinct commands at the same site match those interpreter arguments, the check
   has no executable command and reports `module_test_unresolved`.
 - Cargo supplies membership through `cargo metadata`. The [Rust observer](../../daodan/core/dynamic/rust.py)
-  plans the conventional suite once per workspace and preserves explicit commands in member crates.
+  plans the conventional or CI workspace suite once per workspace and preserves explicit commands in member crates
+  as well as package-, manifest- or exclusion-targeted CI `cargo test` commands (`-p`, `--manifest-path`, `--exclude`).
   A member uses its nearest declared Rust toolchain. A newly visible CI command follows the ordinary
   preselection rules independently of proposals for that member.
 - The toolchains are those the registered technologies state for the entry, each with the file that declares it.
@@ -74,9 +75,11 @@ profile for a cart test. The app start and the other tests receive no such setti
   prepared image for execution. Other selected commands run with the CI steps after the restore.
   BuildKit can also [offer literal APT requests](../adr/2026-12-22-offer-dockerfile-packages-only-by-explicit-selection.md)
   from a Dockerfile `RUN` instruction at its build context. These always require selection.
-  The Python specialist targets the interpreter of the selected suite or app, including inherited environments
-  and isolated environments created for scripts with no manifest.
-  Checks, linked CI steps and starts use the [same prepared interpreter](../adr/2026-12-21-share-the-prepared-python-environment-within-each-module.md).
+  The Python specialist targets the interpreter of the selected suite or app, including inherited environments,
+  isolated environments created for scripts with no manifest, and an enclosing or single unambiguous Python
+  environment when a module's `verify` suites include Playwright (`playwright_prepare.cjs` also installs the
+  suite's declared browser revision).
+  Checks, linked CI steps and starts use the [same prepared interpreter](../adr/2026-12-23-share-the-prepared-python-environment-within-each-module.md).
   The selected suite's dependency groups and extras are prepared before it runs.
   A local uv lock freezes the start. Indexing retains its separate wheel-only environment.
 - The script installs the tools, then the declared toolchains

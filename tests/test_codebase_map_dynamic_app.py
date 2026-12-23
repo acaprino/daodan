@@ -3475,3 +3475,97 @@ def test_a_masked_reply_stays_unavailable_in_the_revealed_control(tmp_path):
     replies = saved["pages"][0]["controls"][0]["revealed"][0]["requests"]
     assert [r["status"] for r in replies] == ["withheld", 200]
     assert [gap["kind"] for gap in saved["gaps"]] == ["output_withheld"]
+
+
+def test_playwright_verify_suite_prepares_browsers_and_activates_unambiguous_python_without_gating_node(tmp_path):
+    from daodan.core.dynamic import javascript
+
+    project = write(tmp_path / "paperless", {
+        "pyproject.toml": '[build-system]\nrequires = ["setuptools"]\n[project]\nname = "paperless"\nversion = "1.0"\n',
+        "uv.lock": "version = 1\n",
+        "src-ui/package.json": json.dumps({
+            "name": "paperless-ui",
+            "scripts": {"start": "ng serve", "e2e": "playwright test --project=chromium"},
+        }),
+        "src-ui/pnpm-lock.yaml": "lockfileVersion: '9.0'\n",
+    })
+    record = {
+        "units": [
+            {"root": ".", "kind": "python-project", "name": "paperless"},
+            {"root": "src-ui", "kind": "npm-package", "name": "paperless-ui"},
+        ],
+        "starts": [start("src-ui", "start", runner="pnpm", port=4200)],
+        "tests": [{"root": "src-ui", "runner": "playwright", "declared_in": "src-ui/package.json#scripts.e2e"}],
+    }
+    planned = app.plan(record, project=project, verify=True, explore=False)
+    [ui_app] = planned["apps"]
+    assert ui_app["verify"][0]["browser_args"] == ["--project", "chromium"]
+
+    captured = {}
+
+    def fake_run(_proj, cmd, **kwargs):
+        captured["execute"] = cmd[2]
+        captured["prepare"] = kwargs["prepare"][2]
+        captured["keep_root"] = kwargs["keep_root"]
+        captured["registries"] = kwargs["registries"]
+        captured["inputs"] = kwargs["inputs"]()
+        out_dir = Path(kwargs["out_dir"])
+        (out_dir / "out").mkdir(parents=True, exist_ok=True)
+        (out_dir / "out" / "app-0.json").write_text(result(port=4200), encoding="utf-8")
+        (out_dir / "execute.log").write_text(
+            "DAODAN-ENVIRONMENT 0 passed\nDAODAN-MODULE 0 test 0\nDAODAN-MODULE 0 test 0 0\n"
+            "DAODAN-MODULE 0 start -\nDAODAN-APP 0 exit 0 3\n",
+            encoding="utf-8",
+        )
+        return {"state": "done", "exit_code": 0, "outputs": [], "gaps": []}
+
+    with mock.patch.object(container, "run_in_container", side_effect=fake_run), \
+            mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
+        seen = app.observe(project, planned, tmp_path / "runs", engine=container.Engine("fake", ("fake",)))
+
+    assert seen["apps"][0]["state"] == "ready"
+    assert seen["apps"][0]["tests"] == [{"path": "src-ui/package.json#scripts.e2e", "state": "passed", "exit": 0}]
+    assert captured["keep_root"] is True
+    assert set(javascript.BROWSER_HOSTS) <= set(captured["registries"])
+    assert f"{app.IN}/{javascript.PLAYWRIGHT_PREPARE.name}" in captured["inputs"]
+    assert f"{app.IN}/{javascript.PLAYWRIGHT_PREPARE.name}" in captured["prepare"]
+    assert "uv sync --locked" in captured["prepare"]
+    assert captured["prepare"].index("uv sync --locked") < captured["prepare"].index(javascript.PLAYWRIGHT_PREPARE.name)
+    assert "export UV_PROJECT_ENVIRONMENT=" in captured["execute"]
+    assert "if [ -f /work/uv.lock ]; then export UV_FROZEN=1; fi" in captured["execute"]
+    assert "DAODAN-VERSION 0 python" not in captured["execute"]
+    # Python failure markers never gate a Node module's own DAODAN-ENVIRONMENT check.
+    assert preparation.python.plan(project, planned)["checks"] == {}
+
+    # Sibling single unambiguous Python (`frontend` + `backend`) activates `backend`'s venv, whereas ambiguous
+    # multi-Python (`svc-a` + `svc-b`) or pure-Node projects leave Python out.
+    sibling = write(tmp_path / "fullstack", {
+        "backend/pyproject.toml": '[project]\nname = "api"\nversion = "1.0"\n',
+        "backend/uv.lock": "version = 1\n",
+        "frontend/package.json": json.dumps({"name": "web", "scripts": {"dev": "vite", "e2e": "playwright test"}}),
+    })
+    sib_plan = app.plan({
+        "units": [{"root": "frontend", "kind": "npm-package", "name": "web"}],
+        "starts": [start("frontend", "dev", port=5173)],
+        "tests": [{"root": "frontend", "runner": "playwright", "declared_in": "frontend/package.json#scripts.e2e"}],
+    }, project=sibling, verify=True, explore=False)
+    sib_py = preparation.python.plan(sibling, sib_plan)
+    assert "if [ -f /work/backend/uv.lock ]; then export UV_FROZEN=1; fi" in sib_py["module_setup"]["frontend"]
+    assert sib_py["checks"] == {}
+
+    pure_node = write(tmp_path / "pure", {
+        "package.json": json.dumps({"name": "web", "scripts": {"dev": "vite", "e2e": "playwright test"}}),
+    })
+    pure_plan = app.plan({
+        "units": [{"root": ".", "kind": "npm-package", "name": "web"}],
+        "starts": [start(".", "dev", port=5173)],
+        "tests": [{"root": ".", "runner": "playwright", "declared_in": "package.json#scripts.e2e"}],
+    }, project=pure_node, verify=True, explore=False)
+    assert preparation.python.plan(pure_node, pure_plan) == {}
+
+    ambiguous = write(tmp_path / "multi", {
+        "svc-a/pyproject.toml": '[project]\nname = "a"\nversion = "1.0"\n',
+        "svc-b/pyproject.toml": '[project]\nname = "b"\nversion = "1.0"\n',
+        "frontend/package.json": json.dumps({"name": "web", "scripts": {"dev": "vite", "e2e": "playwright test"}}),
+    })
+    assert preparation.python.plan(ambiguous, sib_plan) == {}

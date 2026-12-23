@@ -1,9 +1,10 @@
 """The Python observer: the project's tests under the exact recorder (`python_record.py`, sys.monitoring).
 
 `plan` reads the pre-map alone. The command is the one the project declares (its `tests` entries, from
-`premap/python_tests.py`): `python -m pytest` or `python -m unittest` with the arguments written, in the folder
+`premap/python_tests.py` and CI): `python -m pytest`, `python -m unittest` or Django's `manage.py test` /
+`django-admin test` with the arguments written, in the folder
 stated, pytest with its own `KEEP_GOING` so a module that does not import stops no other; a project that
-declares neither is a `no_test_command` gap, never a command of ours. A pytest entry
+declares none is a `no_test_command` gap, never a command of ours. A pytest entry
 inside the scope of another is reported without a separate run. Each run uses the
 environment of the Python folder that holds it (`preparation.restores`: the folder with the manifest, restored
 by uv, Poetry or pip as its lockfile says), else the project's only one (a manifest inside the test folders is
@@ -47,14 +48,14 @@ from pathlib import Path
 from daodan.core.analysis_services import Observation, ObservationFailure, ObservationPlan
 
 from daodan.core import dynamic
-from daodan.core import preparation, versions
+from daodan.core import preparation, test_runners, versions
 from daodan.core.versions import python_admits as admits
 from daodan.core.dynamic import python_record
 from daodan.core.indexers.python import IMAGE  # the image the Python analyzer runs in
 from daodan.core.paths import inside
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
-NAME, VERSION, LANGUAGES = "dynamic-record-python", f"{python_record.VERSION}+1", ("python",)
+NAME, VERSION, LANGUAGES = "dynamic-record-python", f"{python_record.VERSION}+2", ("python",)
 RECORDER = Path(python_record.__file__).resolve()
 from daodan.core.test_runners import PYTHON_RUNNERS as RUNNERS  # the runners of the pre-map's `tests` it starts, each as `python -m <runner>`
 # pytest's own option: a module that does not import (an optional dependency, a service) stops no other one.
@@ -183,11 +184,10 @@ def _request(stated: list[dict], env: str) -> dict | None:
 def _runner_args(argv: list[str], runner: str) -> list[str] | None:
     """Arguments after `runner` when `argv` invokes `pytest` or `unittest` directly (or behind an environment's
     `run`, such as `uv run pytest -v`), else None (run `argv` as a script)."""
+    if runner not in ("pytest", "unittest"):
+        return None
     from daodan.core.premap import python_tests
-    words = list(argv)
-    if words[:2] in (["uv", "run"], ["poetry", "run"], ["pdm", "run"], ["pipenv", "run"], ["hatch", "run"]):
-        words = words[2:]
-    matched, rest = python_tests.runner(words)
+    matched, rest = python_tests.runner(list(argv))
     return list(rest) if matched == runner else None
 
 
@@ -198,7 +198,7 @@ def invocation(test: dict) -> dict:
     if test.get("script") or (argv and parsed is None):
         return {"argv": list(argv), "script": True}
     args = parsed if parsed is not None else test.get("args", ())
-    return {"argv": ["-m", runner, *args, *([KEEP_GOING] if runner == "pytest" else [])]}
+    return {"argv": ["-m", *runner.split(), *args, *([KEEP_GOING] if runner == "pytest" else [])]}
 
 
 def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> ObservationPlan:
@@ -217,14 +217,14 @@ def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> Obse
     # explicitly selected tox; when pytest/unittest has TOX_ONLY deps and tox is present, let tox run instead.
     tox_roots = {t["root"] for t in tests if t.get("runner") == "tox"}
     clean_direct = {
-        t["root"] for t in tests if t.get("runner") in ("pytest", "unittest")
+        t["root"] for t in tests if t.get("runner") in ("pytest", "unittest", test_runners.DJANGO_RUNNER)
         and not any(TOX_ONLY.search(line) for line in (t.get("deps") or {}).get("requirements", ()))
     }
     tests = [
         t for t in tests
         if not (t.get("runner") == "tox" and t["root"] in clean_direct
                 and t.get("by") != "user" and t.get("source") != "user")
-        and not (t.get("runner") in ("pytest", "unittest") and t["root"] in tox_roots
+        and not (t.get("runner") in ("pytest", "unittest", test_runners.DJANGO_RUNNER) and t["root"] in tox_roots
                  and t["root"] not in clean_direct)
     ]
     if not tests:
@@ -497,8 +497,9 @@ def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str, memor
     from daodan.core.dynamic import module_runtime
     from daodan.core.premap import python_tests
     # An arbitrary command's codes and log are its own, unless it is pytest's or unittest's own command.
+    # Django's `manage.py test` exits 1 on `django.setup()` errors too, so non-zero requires a unittest summary.
     said = python_tests.runner(run["argv"])[0] if run.get("script") else run["runner"]
-    wrapper = run.get("script") and said is None
+    wrapper = run.get("script") and said not in ("pytest", "unittest")
     plain = ANSI.sub("", log)
     counts, ran = _pytest_results(plain)
     empty = bool(counts) and not ran
@@ -522,8 +523,8 @@ def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str, memor
         uncollected = _uncollected(log) if run["runner"] == "pytest" else []
         beyond = counts.get("failed") or counts.get("error", 0) > len(uncollected)  # more than the modules' errors
         if entry["exit_code"] and (not uncollected or beyond):
-            reason = (f"the wrapper exited with code {code} after running tests" if wrapper else
-                      "some tests failed, and a test that fails may stop before its calls")
+            reason = (f"the wrapper exited with code {code} after running tests" if run.get("script") and said is None
+                      else "some tests failed, and a test that fails may stop before its calls")
             gaps.append(gap("tests_failed", f"{command}: {reason}: {tail}"))
         if entry["exit_code"] == 0 and not uncollected and said in module_runtime.SUMMARISED and empty:
             # Code 0 with no test run is not a pass: pytest's summary says what ran (`12 skipped`).

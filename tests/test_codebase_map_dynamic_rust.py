@@ -481,6 +481,26 @@ def test_workspace_member_runs_require_a_real_crate_and_a_declared_command():
     assert observer.plan(given, sorted(files), reader(files))["runs"] == [{**test, "root": "."}]
 
 
+def test_package_targeted_ci_cargo_tests_are_preselected_beside_the_workspace_run():
+    files = {"Cargo.toml": "", "alacritty/Cargo.toml": "", "alacritty_terminal/Cargo.toml": "",
+             "alacritty_terminal/src/lib.rs": "#[test]\nfn term() {}\n"}
+    given = record("alacritty", "alacritty_terminal", workspace=[(".", ["alacritty", "alacritty_terminal"])])
+    ws = {"root": ".", "runner": "cargo test", "argv": ["cargo", "test", "--release"],
+          "declared_in": ".github/workflows/release.yml#jobs.linux.steps.3", "source": "ci"}
+    pkg = {"root": ".", "runner": "cargo test",
+           "argv": ["cargo", "test", "-p", "alacritty_terminal", "--no-default-features"],
+           "declared_in": ".github/workflows/ci.yml#jobs.test.steps.4", "source": "ci"}
+    given["tests"] = [ws, pkg]
+    options = dynamic.offered(observer, given, sorted(files), reader(files))
+    picks = dynamic.preselected(options)
+    assert [one["argv"] for one in picks] == [ws["argv"], pkg["argv"]]
+    planned = observer.plan(dynamic._planned(given, options, picks), sorted(files), reader(files))
+    assert not dynamic.unplanned(picks, planned)
+    assert [run["argv"] for run in planned["runs"]] == [ws["argv"], pkg["argv"]]
+    only_pkg = observer.plan({**given, "tests": [pkg]}, sorted(files), reader(files))
+    assert [run["argv"] for run in only_pkg["runs"]] == [observer.ARGV, pkg["argv"]]
+
+
 def fixture_plan(name: str, extra_units=()) -> dict:
     """The plan of a fixture of benchmarks/project-model, from its expected pre-map (which writes one workspace
     as an object) and its files."""

@@ -232,12 +232,15 @@ def _command(run: dict) -> str:
 
 def _browser_args(run: dict, read) -> list[str]:
     """Only literal browser/config selections of the package's Playwright invocation, as CLI arguments."""
-    if not read:
-        return []
-    try:
-        manifest = json.loads(read(posixpath.normpath(posixpath.join(run["root"], "package.json"))) or "{}")
-        words = iter(shlex.split(manifest.get("scripts", {}).get(_script(run), "")))
-    except (ValueError, OSError, AttributeError, TypeError):
+    if "#scripts." not in str(run.get("declared_in") or "") and isinstance(run.get("argv"), list):
+        words = iter(str(word) for word in run["argv"])
+    elif read:
+        try:
+            manifest = json.loads(read(posixpath.normpath(posixpath.join(run["root"], "package.json"))) or "{}")
+            words = iter(shlex.split(manifest.get("scripts", {}).get(_script(run), "")))
+        except (ValueError, OSError, AttributeError, TypeError):
+            return []
+    else:
         return []
     for word in words:
         if posixpath.basename(word) == "playwright" and next(words, None) == "test":

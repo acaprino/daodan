@@ -659,6 +659,25 @@ def _needs_browser(planned: dict) -> bool:
     return any(_app_explore(planned, one) for one in planned.get("apps") or ())
 
 
+def _playwright_verify_runs(planned: dict) -> list[dict]:
+    """Playwright verification suites across non-image planned starts (`playwright_prepare.cjs` inputs)."""
+    runs = []
+    for one in planned.get("apps") or ():
+        if one.get("image"):
+            continue
+        for test in one.get("verify") or ():
+            if test.get("runner") != "playwright":
+                continue
+            args = list(test.get("browser_args") or ())
+            runs.append({
+                "index": len(runs),
+                "root": test.get("root") or one["root"],
+                "args": args,
+                "projects": [value for flag, value in zip(args, args[1:]) if flag == "--project"],
+            })
+    return runs
+
+
 def _recorded(one: dict) -> str | None:
     """Which interval call recorder wraps an explored app: `javascript` for non-Bun Node, `python` for Python."""
     if one.get("pilot"):
@@ -731,11 +750,17 @@ def scripts(planned: dict, restores: list[str], own: dict | None = None) -> tupl
             "extra_timeout": EXPLORE,
         }
 
+    verify_browsers = _playwright_verify_runs(planned)
     return runner.build_scripts(
         planned,
         restores,
         own,
         extra_prepare=_browser_prepare(recorders) if need_browser else (),
+        extra_after_prepare=(
+            [f"{T}/node/bin/node {IN}/{javascript.PLAYWRIGHT_PREPARE.name}"
+             f" {shlex.quote(json.dumps(verify_browsers))} >&2"]
+            if verify_browsers else ()
+        ),
         extra_execute=[f"export DAODAN_PLAYWRIGHT={T}/npm/lib/node_modules/playwright-core"] if need_browser else (),
         per_process=per_process,
     )
@@ -868,29 +893,37 @@ def _ordinary_outputs(run_plan: dict) -> list[str]:
 
 def _browser_run_options(run_plan: dict) -> dict:
     need_browser = _needs_browser(run_plan)
+    verify_browsers = bool(_playwright_verify_runs(run_plan))
     recorders = {_recorded(one) for one in run_plan["apps"] if _app_explore(run_plan, one)} - {None}
 
     windows = any(_window_recorded(one) for one in run_plan["apps"])
 
     def browser_inputs() -> dict:
-        python = ({f"{IN}/{python_tests.RECORDER.name}": python_tests.RECORDER}
-                  if "python" in recorders or windows else {})
+        extra = {
+            **({f"{IN}/{python_tests.RECORDER.name}": python_tests.RECORDER}
+               if "python" in recorders or windows else {}),
+            **({f"{IN}/{javascript.PLAYWRIGHT_PREPARE.name}": javascript.PLAYWRIGHT_PREPARE}
+               if verify_browsers else {}),
+        }
         if not need_browser:
-            return python
+            return extra
         return {
             **{f"{IN}/{path.name}": path for path in DRIVERS},
             f"{IN}/{BROWSER[2]}": preparation.fetched(*BROWSER),
             **({f"{IN}/{javascript.RECORDER.name}": javascript.RECORDER} if "javascript" in recorders else {}),
-            **python,
+            **extra,
         }
 
     return {
         "inputs": browser_inputs,
         "env": {"PLAYWRIGHT_BROWSERS_PATH": BROWSERS} if need_browser else {},
-        "registries": javascript.ARCHIVES if need_browser else (),
+        "registries": tuple(dict.fromkeys([
+            *(javascript.ARCHIVES if need_browser else ()),
+            *(javascript.BROWSER_HOSTS if verify_browsers else ()),
+        ])),
         "extra_timeout": (EXPLORE if need_browser else 0) + (READY if windows else 0)
         + (WINDOW_PRESS if any(_window_pressed(run_plan, one) for one in run_plan["apps"]) else 0),
-        "keep_root": need_browser,
+        "keep_root": need_browser or verify_browsers,
         **({"outputs": {OUT: _ordinary_outputs(run_plan)}}
            if run_plan.get("passive_requested") or run_plan.get("_private") else {}),
         **({"replay_execution": False} if run_plan.get("passive_requested") else {}),
@@ -1169,7 +1202,8 @@ def explore(
     prep_files = sorted(Path(runner.preparation.__file__).resolve().parent.glob("*.py"))
     for path in (Path(__file__), Path(runner.__file__), Path(runner.container.__file__), Path(module_runtime.__file__),
                  *prep_files,
-                 *DRIVERS, runner.WINDOW_PROBE, runner.WINDOW_READER, runner.WINDOW_TK, javascript.RECORDER, python_tests.RECORDER,
+                 *DRIVERS, runner.WINDOW_PROBE, runner.WINDOW_READER, runner.WINDOW_TK, javascript.RECORDER,
+                 javascript.PLAYWRIGHT_PREPARE, python_tests.RECORDER,
                  runner.preparation.libraries.TABLE):
         drivers.update(hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).digest())
     secret_hashes = {}
