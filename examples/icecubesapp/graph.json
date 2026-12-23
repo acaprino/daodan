@@ -3866,6 +3866,99 @@
       "name": "SwiftFormat",
       "at": ".swiftformat",
       "keys": []
+    },
+    {
+      "key": "OPENAI_SECRET",
+      "kind": "environment variable",
+      "declared_in": [
+        "ci_scripts/ci_pre_xcodebuild.sh:4"
+      ],
+      "reads": [
+        "ci_scripts/ci_pre_xcodebuild.sh:4"
+      ]
+    },
+    {
+      "key": "DEEPL_SECRET",
+      "kind": "environment variable",
+      "declared_in": [
+        "ci_scripts/ci_pre_xcodebuild.sh:5"
+      ],
+      "reads": [
+        "ci_scripts/ci_pre_xcodebuild.sh:5"
+      ]
+    },
+    {
+      "key": "EMERGE_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "ci_scripts/ci_post_xcodebuild.sh:59"
+      ],
+      "reads": [
+        "ci_scripts/ci_post_xcodebuild.sh:59"
+      ]
+    },
+    {
+      "key": "CI_WORKFLOW",
+      "kind": "environment variable",
+      "declared_in": [
+        "ci_scripts/ci_post_xcodebuild.sh:5"
+      ],
+      "reads": [
+        "ci_scripts/ci_post_xcodebuild.sh:5"
+      ]
+    },
+    {
+      "key": "CI_ARCHIVE_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "ci_scripts/ci_post_xcodebuild.sh:18"
+      ],
+      "reads": [
+        "ci_scripts/ci_post_xcodebuild.sh:18",
+        "ci_scripts/ci_post_xcodebuild.sh:19",
+        "ci_scripts/ci_post_xcodebuild.sh:20"
+      ]
+    },
+    {
+      "key": "CI_BRANCH",
+      "kind": "environment variable",
+      "declared_in": [
+        "ci_scripts/ci_post_xcodebuild.sh:27"
+      ],
+      "reads": [
+        "ci_scripts/ci_post_xcodebuild.sh:27"
+      ]
+    },
+    {
+      "key": "CI_COMMIT",
+      "kind": "environment variable",
+      "declared_in": [
+        "ci_scripts/ci_post_xcodebuild.sh:28"
+      ],
+      "reads": [
+        "ci_scripts/ci_post_xcodebuild.sh:28"
+      ]
+    },
+    {
+      "key": "CI_PULL_REQUEST_NUMBER",
+      "kind": "environment variable",
+      "declared_in": [
+        "ci_scripts/ci_post_xcodebuild.sh:34"
+      ],
+      "reads": [
+        "ci_scripts/ci_post_xcodebuild.sh:34",
+        "ci_scripts/ci_post_xcodebuild.sh:49"
+      ]
+    },
+    {
+      "key": "CI_PULL_REQUEST_TARGET_COMMIT",
+      "kind": "environment variable",
+      "declared_in": [
+        "ci_scripts/ci_post_xcodebuild.sh:50"
+      ],
+      "reads": [
+        "ci_scripts/ci_post_xcodebuild.sh:50"
+      ]
     }
   ],
   "gaps": [

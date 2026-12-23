@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 174 di 238** · in corso 64 · da iniziare 0 · terzo passaggio fatto su 43 · aggiornato il 23/12/2026 alle 11:50, ora italiana
+**Chiusi 174 di 238** · in corso 64 · da iniziare 0 · terzo passaggio fatto su 44 · aggiornato il 23/12/2026 alle 11:50, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,7 +15,7 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 54169 voci aggiunte, 15103 corrette e 3980 rimosse. Una voce sostituita con una più precisa conta
+In tutto 54178 voci aggiunte, 15103 corrette e 3980 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
@@ -24,6 +24,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [responsively-app](../../examples/responsively-app/) | 435 | 50 | 15 | 3 → 75 | 30 → 51 | 2 → 4 | 5 → 14 | 23/12 11:50 |
 | [postgrest](../../examples/postgrest/) | 289 | 109 | 15 | 24 → 39 | 50 → 105 | 11 → 17 | 18 → 18 | 23/12 11:50 |
 | [pocket-id](../../examples/pocket-id/) | 488 | 109 | 30 | 32 → 60 | 51 → 73 | 6 → 9 | 27 → 30 | 23/12 11:50 |
+| [icecubesapp](../../examples/icecubesapp/) | 322 | 68 | 20 | 22 → 66 | 34 → 50 | 0 → 0 | 25 → 23 | 23/12 11:50 |
 | [harlequin](../../examples/harlequin/) | 295 | 52 | 18 | 20 → 49 | 30 → 66 | 3 → 3 | 20 → 21 | 23/12 11:50 |
 | [czkawka](../../examples/czkawka/) | 394 | 62 | 24 | 22 → 75 | 63 → 169 | 8 → 8 | 22 → 34 | 23/12 11:50 |
 | [antennapod](../../examples/antennapod/) | 291 | 92 | 17 | 17 → 53 | 53 → 65 | 0 → 1 | 15 → 21 | 23/12 11:50 |
@@ -159,7 +160,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [jasontaylor-cleanarchitecture](../../examples/jasontaylor-cleanarchitecture/) | 84 | 58 | 28 | 40 → 41 | 56 → 66 | 1 → 1 | 75 → 67 | 23/12 09:22 |
 | [bandwhich](../../examples/bandwhich/) | 53 | 39 | 16 | 9 → 17 | 23 → 39 | 3 → 3 | 12 → 11 | 23/12 09:22 |
 | [monitorcontrol](../../examples/monitorcontrol/) | 82 | 42 | 6 | 16 → 27 | 5 → 7 | 0 → 0 | 19 → 20 | 23/12 09:21 |
-| [icecubesapp](../../examples/icecubesapp/) | 313 | 68 | 20 | 22 → 66 | 34 → 50 | 0 → 0 | 25 → 23 | 23/12 09:21 |
 | [qwik-city-movies](../../examples/qwik-city-movies/) | 18 | 26 | 9 | 12 → 16 | 12 → 13 | 1 → 2 | 29 → 30 | 23/12 09:16 |
 | [ladle](../../examples/ladle/) | 247 | 126 | 12 | 8 → 29 | 102 → 114 | 4 → 6 | 5 → 22 | 23/12 09:15 |
 | [koa](../../examples/koa/) | 116 | 26 | 3 | 4 → 19 | 6 → 12 | 1 → 1 | 4 → 12 | 23/12 09:15 |
