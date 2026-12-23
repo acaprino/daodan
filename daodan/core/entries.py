@@ -46,14 +46,22 @@ def _first(sites: list[str]) -> str:
     return min(sites, key=line)
 
 
+def _is_test_ref(symbol_or_site: str) -> bool:
+    path = symbol_or_site.split("::", 1)[0] if "::" in symbol_or_site else symbol_or_site.rsplit(":", 1)[0]
+    return bool(path) and flows.semantic_store._is_test_path(path)
+
+
 def residual(links: dict) -> list[dict]:
     """A symbol that calls and that nothing calls, from the links of `flows.link_facts`: a link leaves it (a call, an
-    activation, the use of a library, a write or a read of a store) and no call or activation comes in. A net beside
-    the readers, not the list: it also takes tests, dead code and pieces of a flow. Its site is its first link."""
+    activation, the use of a library, a write or a read of a store) and no call or activation comes in. Test files stay
+    out so unit tests neither flood the candidates nor mask an uncalled product root. Its site is its first link."""
     sites, called = {}, set()
     for edge in links["edges"]:
         read = edge["type"] == "legge" and edge["from"].startswith("store:")  # a read leaves its reader
-        sites.setdefault(edge["to"] if read else edge["from"], []).append(edge["site"])
+        actor = edge["to"] if read else edge["from"]
+        if _is_test_ref(actor) or _is_test_ref(edge.get("site", "")):
+            continue
+        sites.setdefault(actor, []).append(edge["site"])
         if edge["type"] in CALLS:
             called.add(edge["to"])
     return [{"reader": RESIDUAL, "shape": RESIDUAL, "site": _first(sites[symbol]), "symbol": symbol}
@@ -307,6 +315,9 @@ def _string(node, source: bytes, grammar: str, exact: bool = False) -> str | Non
         for name in ("fragment", "hole"):
             pieces.update({found.start_byte: (name == "hole", found) for found in captures.get(name, []) if found.parent == node})
     if any(hole for hole, _ in pieces.values()):
+        if exact and (any(child.type == "escape_sequence" for child in node.named_children)
+                      or any(not hole and found.named_children for hole, found in pieces.values())):
+            return None
         return "".join("${}" if hole else _text(source, found) for _, (hole, found) in sorted(pieces.items()))
     return None
 

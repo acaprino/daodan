@@ -563,7 +563,8 @@ def _write_coverage(links):
             elif edge["to"] not in reached and (reason := _uncertain(edge)):
                 stopped.setdefault(edge["to"], {"site": edge["site"], "reason": reason})
         elif _effect(edge) and not _uncertain(edge):
-            writes.add((edge["from"], edge["site"], edge["to"]))
+            if not flows.semantic_store._is_test_path(edge["from"].split("::", 1)[0]):
+                writes.add((edge["from"], edge["site"], edge["to"]))
     for gap in flows.open_links(links):  # the destinations a reached call leaves open stop a path too
         for candidate in gap.get("candidates") or ():
             if gap.get("symbol") not in reached:

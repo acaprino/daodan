@@ -97,7 +97,9 @@
                "setters": ["setText", "setTitle", "setWindowTitle", "config", "configure"]}
   },
   "strings": {
-    "python": {"query": ["(string . (string_start) . (string_content) @text . (string_end) .)"]},
+    "python": {"query": ["(string . (string_start) . (string_content) @text . (string_end) .)",
+                         "(string (interpolation) @hole)",
+                         "(string (string_content) @fragment)"]},
     "javascript": {"query": ["(string . (string_fragment) @text .)", "(template_string) @template"]},
     "typescript": {"query": "javascript"},
     "tsx": {"query": "javascript"},
@@ -107,7 +109,9 @@
                          "(string_literal (string_content) @fragment)"]},
     "go": {"query": ["(interpreted_string_literal . (interpreted_string_literal_content) @text .)",
                      "(raw_string_literal . (raw_string_literal_content) @text .)"]},
-    "csharp": {"query": ["(string_literal . (string_literal_content) @text .)"]},
+    "csharp": {"query": ["(string_literal . (string_literal_content) @text .)",
+                         "(interpolated_string_expression (interpolation) @hole)",
+                         "(interpolated_string_expression (string_content) @fragment)"]},
     "rust": {"query": ["(string_literal . (string_content) @text .)"]},
     "c": {"query": ["(string_literal . (string_content) @text .)"]},
     "cpp": {"query": "c"}

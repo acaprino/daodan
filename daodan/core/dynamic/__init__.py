@@ -706,6 +706,7 @@ def join(snapshot, language: str, sites: list[dict], edges: list[dict], observer
     calls the snapshot lists no reference for), `joined` references, `agree`, `wider`, `mocked`, `conflicts`
     and `files`, the ones a run executed against the ones with calls that none did.
     """
+    from daodan.core import semantic_store
     from daodan.core.edge_store import OBSERVED
     name = resolver(observer)
     at = _index_sites(snapshot, [(None, sites)], (language,)).get(language, {})
@@ -727,8 +728,17 @@ def join(snapshot, language: str, sites: list[dict], edges: list[dict], observer
         packages = {(row.get("external") or {}).get("package") or "external"
                     for row in proven[identity] if row["verdict"] == "external"}
         reached = {end["target_id"] for end in ends if end["verdict"] == "project-callable"}
-        conflict = bool(targets and not targets & reached) or bool(
-            not targets and packages and any(end["verdict"] != "external" for end in ends))
+        checkout_rel = snapshot.checkout.get(rel, rel)
+        # A test double defined inside a test file and monkeypatched into non-test product code during a test run
+        # does not refute the static analyzer's proven product destination.
+        test_double = (not semantic_store._is_test_path(checkout_rel)
+                       and all(end["verdict"] != "external"
+                               and semantic_store._is_test_path((end["target_id"] or end["symbol"]).split("::", 1)[0])
+                               for end in ends))
+        conflict = not test_double and (
+            bool(targets and not targets & reached)
+            or bool(not targets and packages and any(end["verdict"] != "external" for end in ends))
+        )
         if conflict:
             site = f"{snapshot.checkout.get(rel, rel)}:{span[0]} {callee_name}".rstrip()
             conflicts.append({"site": site, "proven": sorted(targets) or sorted(packages),

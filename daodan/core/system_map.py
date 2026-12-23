@@ -430,6 +430,12 @@ def _between(a: str, b: str, owners: dict, leaving: dict, readers: dict) -> tupl
     return direct, pairs
 
 
+def _call_returns(callee: str, caller: str, owners: dict, leaving: dict) -> list[dict]:
+    """Synchronous calls from `caller` into `callee`, which prove a `trasferisce` return arrow `callee -> caller`."""
+    return [e for e in leaving.get(caller, []) if e["type"] == "chiama" and callee in owners[e["to"]]
+            and not {callee, caller} <= owners[e["from"]] & owners[e["to"]]]
+
+
 def _proof(edge: dict) -> dict:
     return {name: edge[name] for name in ("from", "to", "type", "site", "origin", "confidence", "handler_confidence", "resolver", "conflict")
             if name in edge}
@@ -449,22 +455,30 @@ def _check_arrow(arrow: dict, first: dict, second: dict, index: dict, headers: d
     precise = bool(direct or pairs)
     if not precise:  # the most specific level that holds: the member, else the file of a function member
         direct, pairs = _between(a, b, index["near"], index["leaving_near"], index["readers"])
-    if not direct and not pairs:
+    returns = []
+    if not direct and not pairs and arrow.get("kind") in (None, "trasferisce"):
+        returns = _call_returns(a, b, index["owners"], index["leaving"])
+        precise = bool(returns)
+        if not precise:
+            returns = _call_returns(a, b, index["near"], index["leaving_near"])
+    if not direct and not pairs and not returns:
         return {**out, **{k: arrow[k] for k in ("kind", "cite") if k in arrow}, "status": "refused",
                 "reason": f"no link from a member of {out['from']} to a member of {out['to']}, "
                           "nor a write and a read of the same store key"}
     weak = [e for e in direct if uncertainty(e)]
     weak += [e for pair in pairs for e in pair if uncertainty(e)]
+    weak += [e for e in returns if uncertainty(e)]
     if weak:
         direct = [e for e in direct if not uncertainty(e)]
         pairs = [(w, r) for w, r in pairs if not uncertainty(w) and not uncertainty(r)]
-        if not direct and not pairs:
+        returns = [e for e in returns if not uncertainty(e)]
+        if not direct and not pairs and not returns:
             return {**out, "status": "refused", "reason": "; ".join(dict.fromkeys(uncertainty(e) for e in weak)),
                     "proof": [_proof(e) for e in weak]}
-    types = {e["type"] for e in direct} | ({"trasferisce"} if pairs else set())
+    types = {e["type"] for e in direct} | ({"trasferisce"} if (pairs or returns) else set())
     via = {e["to"] for e in direct if e["type"] == "scrive"} | {e["from"] for e in direct if e["type"] == "legge"}
     via |= {w["to"] for w, _ in pairs}
-    proof = [_proof(e) for e in direct] + [_proof(e) for pair in pairs for e in pair]
+    proof = [_proof(e) for e in direct] + [_proof(e) for pair in pairs for e in pair] + [_proof(e) for e in returns]
     return {**out, "status": "proved", "asserts": [k for k in ARROW_KINDS if k in types],
             "via": sorted(v[6:] for v in via), "proof": list({tuple(p.items()): p for p in proof}.values()),
             **({} if precise else {"precise": False})}

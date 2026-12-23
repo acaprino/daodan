@@ -123,11 +123,65 @@ def install(root: str, out: str) -> None:
             rel = owned[code] = inside(code.co_filename)
         return rel
 
+    def reaches_project(key) -> bool:
+        while key is not None:
+            tag = key[0]
+            if tag == "code":
+                if relative(key[1]) is not None:
+                    return True
+                key = key[2]
+            elif tag == "partial":
+                key = key[1]
+            elif tag == "instance":
+                key = key[3] if len(key) > 3 else None
+            else:
+                return False
+        return False
+
+    def single_project_target(values, owner, depth):
+        found = []
+        seen = set()
+        for val in values:
+            if callable(val) and val is not owner and not isinstance(val, type):
+                sub = key_of(val, depth + 1)
+                if reaches_project(sub) and sub not in seen:
+                    seen.add(sub)
+                    found.append(sub)
+                    if len(found) > 1:
+                        return None
+        return found[0] if len(found) == 1 else None
+
+    def closure_cells(cells):
+        for cell in cells or ():
+            try:
+                yield cell.cell_contents
+            except ValueError:
+                continue
+
+    def instance_values(obj, cls):
+        try:
+            mapping = object.__getattribute__(obj, "__dict__")
+        except AttributeError:
+            mapping = None
+        if isinstance(mapping, dict):
+            yield from mapping.values()
+        for base in getattr(cls, "__mro__", ()):
+            slots = base.__dict__.get("__slots__", ())
+            for slot in (slots,) if isinstance(slots, str) else slots:
+                if slot not in ("__dict__", "__weakref__"):
+                    try:
+                        yield object.__getattribute__(obj, slot)
+                    except AttributeError:
+                        continue
+
     def key_of(fn, depth=0):
         kind = type(fn)
         if kind is Function:
             wrapped = fn.__dict__.get("__wrapped__")
-            return ("code", fn.__code__, key_of(wrapped, depth + 1) if wrapped is not None and depth < 8 else None)
+            inner = key_of(wrapped, depth + 1) if wrapped is not None and wrapped is not fn and depth < 8 else None
+            if inner is None and depth < 8 and relative(fn.__code__) is None and fn.__closure__:
+                inner = single_project_target(closure_cells(fn.__closure__), fn, depth)
+            return ("code", fn.__code__, inner)
         if kind is Method:
             return key_of(fn.__func__, depth)
         if kind is Builtin:
@@ -144,7 +198,20 @@ def install(root: str, out: str) -> None:
             return ("c", fn.__objclass__.__module__, fn.__qualname__)
         if kind is types.MethodWrapperType:
             return ("c", type(fn.__self__).__module__, fn.__qualname__)
-        return ("instance", kind.__module__, kind.__qualname__)
+        mod_name = kind.__module__ or ""
+        if mod_name.startswith(("unittest.mock", "pytest_mock")):
+            return ("instance", kind.__module__, kind.__qualname__, None)
+        inner = None
+        if depth < 8:
+            try:
+                wrapped = getattr(fn, "__wrapped__", None)
+            except Exception:
+                wrapped = None
+            if callable(wrapped) and wrapped is not fn and not isinstance(wrapped, type):
+                inner = key_of(wrapped, depth + 1)
+            elif inside(getattr(sys.modules.get(mod_name), "__file__", None)) is None:
+                inner = single_project_target(instance_values(fn, kind), fn, depth)
+        return ("instance", kind.__module__, kind.__qualname__, inner)
 
     def add(table, site, key, fn, mirror=None):
         index = keys.get(key)
@@ -444,6 +511,8 @@ def write(path, root, inside, relative, callees, calls, implicit, counts, *, pla
         out = {**where(key[1]), "name": key[2], "type": "instance", "native": False}
         if (key[1] or "").startswith(("unittest.mock", "pytest_mock")):
             out["mock"] = True
+        elif len(key) > 3 and key[3] is not None:
+            out["wraps"] = describe(key[3])
         return out
 
     described = [describe(key, module) for key, module in callees]

@@ -181,7 +181,9 @@ node to another, with the data that passes), an area from a closed list (`system
 | `ui_ux` | user interface and experience |
 
 An arrow between two nodes with code is **proved** by the flow links: a link from a member of the first node to a
-member of the second, or a write and a read of the same store key. It then asserts only what those links say. An
+member of the second, a write and a read of the same store key, or a synchronous `chiama` link in the opposite
+direction when the arrow returns data (`trasferisce`). It then asserts only what those links say
+([ADR](../adr/2026-12-23-prove-call-returns-unambiguous-scopes-and-runtime-wrappers.md)). An
 arrow with an end without code is **declared**: it names its kind and cites a `path:line`. An arrow that nothing
 supports is **refused** with the reason. How links are found is in [flows-and-links.md](flows-and-links.md).
 
@@ -240,7 +242,12 @@ Rules the code enforces:
   refused.
 - A `trasforma` arrow starts and ends on the same node.
 - `stessa informazione` and `trasforma` arrows are always declared: no link between two nodes proves them.
-- A write and a read of the same store key by two nodes prove `trasferisce` between them.
+- A write and a read of the same store key by two nodes, or a synchronous `chiama` link from the second node to the
+  first, prove `trasferisce` between them.
+
+**Example.** Checkout calls the payments API and uses its HTTP reply to update the screen. Daodan proves the return
+arrow from the payments API back to checkout as `trasferisce` from that synchronous call, while refusing a `chiama`
+arrow in the reverse direction.
 
 When a view shows a flow, each step is matched to the drawn edge that carries it: same visible ends, a kind that
 corresponds to the verb, same profile and same site. A `chiama` step matches a `calls` relation, `scrive` matches

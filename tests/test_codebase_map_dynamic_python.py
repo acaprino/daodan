@@ -635,3 +635,73 @@ def test_a_signal_during_a_write_is_answered_after_it_and_never_hangs_the_app(tm
                           env=env, cwd=tmp_path, capture_output=True, text=True, timeout=30)
     assert done.returncode == 0, done.stderr[-800:]
     assert [name.split("-")[1] for name in _intervals(intervals)] == ["0", "1"]
+
+
+WRAPPER_RUN = '''import functools
+from unittest.mock import MagicMock
+import ext_wrappers
+import app
+
+app.cached(1)
+app.plain_wrapped(2)
+app.instance_wrapped(3)
+app.ambiguous(4)
+app.mocked(5)
+'''
+
+
+@recorded
+def test_recorder_unwraps_pep362_and_single_target_external_wrappers_without_touching_mocks(tmp_path):
+    project, ext, site, out = tmp_path / "project", tmp_path / "ext", tmp_path / "site", tmp_path / "out.json"
+    project.mkdir()
+    ext.mkdir()
+    (ext / "ext_wrappers.py").write_text(
+        "def bare_decorator(fn):\n"
+        "    def inner(*a, **kw):\n"
+        "        return fn(*a, **kw)\n"
+        "    return inner\n\n"
+        "class CallableWrapper:\n"
+        "    def __init__(self, target):\n"
+        "        self._target = target\n"
+        "    def __call__(self, *a, **kw):\n"
+        "        return self._target(*a, **kw)\n\n"
+        "class TwoTargets:\n"
+        "    def __init__(self, a, b):\n"
+        "        self.a = a\n"
+        "        self.b = b\n"
+        "    def __call__(self, x):\n"
+        "        return self.a(x)\n",
+        encoding="utf-8",
+    )
+    (project / "app.py").write_text(
+        "import functools\n"
+        "from unittest.mock import MagicMock\n"
+        "import ext_wrappers\n\n"
+        "@functools.lru_cache(maxsize=4)\n"
+        "def cached(x):\n"
+        "    return x\n\n"
+        "@ext_wrappers.bare_decorator\n"
+        "def plain_wrapped(x):\n"
+        "    return x\n\n"
+        "def _raw(x):\n"
+        "    return x\n\n"
+        "def _other(x):\n"
+        "    return x\n\n"
+        "instance_wrapped = ext_wrappers.CallableWrapper(_raw)\n"
+        "ambiguous = ext_wrappers.TwoTargets(_raw, _other)\n"
+        "mocked = MagicMock()\n",
+        encoding="utf-8",
+    )
+    (project / "run.py").write_text(WRAPPER_RUN, encoding="utf-8")
+    subprocess.run([sys.executable, str(SCRIPTS / "dynamic/python_record.py"), "site", str(site)], check=True)
+    py_path = os.pathsep.join([str(site), str(ext)])
+    env = {**os.environ, "PYTHONPATH": py_path, "DYN_ROOT": str(project), "DYN_OUT": str(out)}
+    done = subprocess.run([sys.executable, "run.py"], cwd=project, env=env, capture_output=True, text=True, timeout=30)
+    assert done.returncode == 0, done.stderr
+    recorded_sites = {s["name"]: s["callees"][0] for s in json.loads(out.read_text(encoding="utf-8"))["sites"]
+                      if s["file"] == "run.py"}
+    assert recorded_sites["cached"]["wraps"]["name"] == "cached"
+    assert recorded_sites["plain_wrapped"]["wraps"]["name"] == "plain_wrapped"
+    assert recorded_sites["instance_wrapped"]["wraps"]["name"] == "_raw"
+    assert "wraps" not in recorded_sites["ambiguous"]
+    assert recorded_sites["mocked"].get("mock") is True and "wraps" not in recorded_sites["mocked"]

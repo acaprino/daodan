@@ -442,6 +442,57 @@ class VerifyTests(Fixture):
         proved = self.flow("Registrare pagamento", self.check(changed(proved_store)))
         self.assertEqual((proved["status"], proved["reachability"]), ("accepted", "verified"))
 
+    def test_synchronous_call_returns_prove_trasferisce_on_a_directed_flow(self):
+        from daodan.core import system_levels
+
+        def build(v):
+            v["flows"] = [{
+                "name": "Verifica sincrona e risposta",
+                "area": "pagamenti e abbonamenti",
+                "types": ["funzionale"],
+                "nodes": ["Cliente", "Checkout", "API pagamenti", "Pagamento", "Badge pagamento"],
+                "entries": ["Cliente"],
+                "effects": ["Badge pagamento"],
+                "arrows": [
+                    {"from": "Cliente", "to": "Checkout", "data": "clic su Paga", "kind": "attiva", "cite": "web/checkout.ts:22"},
+                    {"from": "Checkout", "to": "API pagamenti", "data": "ordine"},
+                    {"from": "API pagamenti", "to": "Checkout", "data": "risposta HTTP"},
+                    {"from": "API pagamenti", "to": "Pagamento", "data": "scrittura esito"},
+                    {"from": "Pagamento", "to": "Badge pagamento", "data": "lettura stato"},
+                ],
+            }]
+
+        proposal = changed(build)
+        report = self.check(proposal)
+        flow = self.flow("Verifica sincrona e risposta", report)
+        self.assertEqual((flow["status"], flow["reachability"]), ("accepted", "verified"))
+        returned = self.arrow("API pagamenti", "Checkout", report)
+        self.assertEqual((returned["status"], returned["asserts"]), ("proved", ["trasferisce"]))
+
+        validated = system_map.validate(proposal)
+        nodes = {n["name"]: {**n, "files": n["members"]} for n in validated["nodes"]
+                 if n["name"] in ("Checkout", "API pagamenti")}
+        steps, _ = system_levels._code_steps(dict(flow, nodes=["Checkout", "API pagamenti"]), nodes, self.links)
+        self.assertIn(("server/payments.py", "web/checkout.ts", ("trasferisce",)),
+                      {(s["from"], s["to"], tuple(s["asserts"])) for s in steps})
+
+        def wrong_return_kind(v):
+            build(v)
+            v["flows"][0]["arrows"][2]["kind"] = "chiama"
+
+        bad_kind = self.check(changed(wrong_return_kind))
+        self.assertEqual(self.arrow("API pagamenti", "Checkout", bad_kind)["status"], "refused")
+
+        def disconnected_island(v):
+            build(v)
+            v["flows"][0]["nodes"].extend(["Riprova", "Stripe"])
+            v["flows"][0]["arrows"].append({"from": "Stripe", "to": "Riprova", "data": "webhook", "kind": "invia",
+                                            "cite": "server/jobs.py:1"})
+
+        island = self.flow("Verifica sincrona e risposta", self.check(changed(disconnected_island)))
+        self.assertEqual(island["status"], "incomplete")
+        self.assertIn("outside a directed path", island["reason"])
+
     def test_inside_that_goes_round_in_a_circle_is_refused(self):
         report = self.check(changed(lambda v: (node(v, "Checkout").update(inside="Badge pagamento"),
                                                node(v, "Badge pagamento").update(inside="Checkout"),
