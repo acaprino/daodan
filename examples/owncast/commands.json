@@ -5175,7 +5175,12 @@
       "used_for": [
         "release"
       ],
-      "read_in": "web/.storybook/tools/screenshot-changed-stories.mjs:184",
+      "read_in": [
+        "web/.storybook/tools/screenshot-changed-stories.mjs:184",
+        ".github/workflows/storybook-screenshots.yml:138",
+        ".github/workflows/translations.yml:95",
+        ".github/workflows/translations.yml:98"
+      ],
       "required": false,
       "feature": "output of the workflow step",
       "default_in": null,

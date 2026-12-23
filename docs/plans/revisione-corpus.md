@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e la scansione delle credenziali censite non segnala valori esposti. La verifica è statica e
 le lacune documentano i punti che restano aperti.
 
-**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 212 · aggiornato il 23/12/2026 alle 12:10, ora italiana
+**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 213 · aggiornato il 23/12/2026 alle 12:10, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,7 +15,7 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63292 voci aggiunte, 16446 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63292 voci aggiunte, 16447 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
@@ -24,6 +24,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [spring-petclinic](../../examples/spring-petclinic/) | 26 | 4 | 2 | 21 → 21 | 34 → 35 | 1 → 1 | 46 → 47 | 23/12 12:10 |
 | [simplenote-electron](../../examples/simplenote-electron/) | 44 | 0 | 0 | 24 → 26 | 42 → 48 | 1 → 1 | 20 → 20 | 23/12 12:10 |
 | [ripgrep](../../examples/ripgrep/) | 38 | 3 | 1 | 9 → 9 | 36 → 57 | 5 → 5 | 9 → 9 | 23/12 12:10 |
+| [owncast](../../examples/owncast/) | 287 | 111 | 33 | 123 → 150 | 115 → 149 | 0 → 9 | 55 → 51 | 23/12 12:10 |
 | [next-subscriptions](../../examples/next-subscriptions/) | 11 | 4 | 1 | 41 → 41 | 19 → 21 | 1 → 1 | 46 → 47 | 23/12 12:10 |
 | [kotlinconf](../../examples/kotlinconf/) | 17 | 2 | 0 | 34 → 36 | 24 → 24 | 1 → 1 | 66 → 66 | 23/12 12:10 |
 | [klaxon](../../examples/klaxon/) | 6 | 4 | 1 | 12 → 12 | 17 → 19 | 2 → 2 | 25 → 26 | 23/12 12:10 |
@@ -240,7 +241,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [workbench-gtk](../../examples/workbench-gtk/) | 195 | 77 | 9 | 23 → 45 | 34 → 61 | 1 → 2 | 26 → 32 | 23/12 11:47 |
 | [wikipedia-ios](../../examples/wikipedia-ios/) | 655 | 71 | 15 | 5 → 76 | 31 → 74 | 6 → 11 | 5 → 13 | 23/12 11:47 |
 | [umami](../../examples/umami/) | 351 | 88 | 17 | 104 → 143 | 77 → 85 | 3 → 3 | 46 → 44 | 23/12 11:47 |
-| [owncast](../../examples/owncast/) | 287 | 110 | 33 | 123 → 150 | 115 → 149 | 0 → 9 | 55 → 51 | 23/12 11:47 |
 | [otel-demo](../../examples/otel-demo/) | 300 | 209 | 24 | 36 → 46 | 153 → 224 | 3 → 8 | 71 → 74 | 23/12 11:47 |
 | [hexpm](../../examples/hexpm/) | 552 | 129 | 9 | 91 → 134 | 42 → 46 | 1 → 1 | 37 → 40 | 23/12 11:47 |
 | [gh-dash](../../examples/gh-dash/) | 301 | 30 | 9 | 6 → 35 | 37 → 43 | 1 → 2 | 8 → 17 | 23/12 11:47 |

@@ -8523,7 +8523,10 @@
     "web/.storybook/tools/screenshot-changed-stories.mjs:184"
    ],
    "reads": [
-    "web/.storybook/tools/screenshot-changed-stories.mjs:184"
+    "web/.storybook/tools/screenshot-changed-stories.mjs:184",
+    ".github/workflows/storybook-screenshots.yml:138",
+    ".github/workflows/translations.yml:95",
+    ".github/workflows/translations.yml:98"
    ]
   },
   {
