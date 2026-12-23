@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 229 di 238** · in corso 9 · da iniziare 0 · terzo passaggio fatto su 171 · aggiornato il 23/12/2026 alle 12:05, ora italiana
+**Chiusi 229 di 238** · in corso 9 · da iniziare 0 · terzo passaggio fatto su 172 · aggiornato il 23/12/2026 alle 12:05, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,7 +15,7 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 61867 voci aggiunte, 16259 corrette e 4142 rimosse. Una voce sostituita con una più precisa conta
+In tutto 61869 voci aggiunte, 16259 corrette e 4142 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
@@ -28,6 +28,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [bottom](../../examples/bottom/) | 39 | 3 | 1 | 11 → 11 | 36 → 37 | 8 → 9 | 15 → 14 | 23/12 12:05 |
 | [beszel](../../examples/beszel/) | 264 | 73 | 25 | 32 → 50 | 63 → 97 | 3 → 16 | 24 → 27 | 23/12 12:05 |
 | [asynqmon](../../examples/asynqmon/) | 7 | 3 | 2 | 23 → 24 | 36 → 37 | 2 → 2 | 22 → 22 | 23/12 12:05 |
+| [alacritty](../../examples/alacritty/) | 30 | 3 | 0 | 16 → 16 | 40 → 42 | 1 → 1 | 22 → 22 | 23/12 12:05 |
 | [react-email](../../examples/react-email/) | 578 | 83 | 24 | 7 → 33 | 52 → 130 | 3 → 5 | 3 → 21 | 23/12 12:04 |
 | [primer-react](../../examples/primer-react/) | 429 | 82 | 17 | 6 → 37 | 68 → 100 | 8 → 8 | 5 → 31 | 23/12 12:04 |
 | [listmonk](../../examples/listmonk/) | 66 | 8 | 1 | 28 → 28 | 44 → 51 | 12 → 12 | 30 → 30 | 23/12 12:04 |
@@ -114,7 +115,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [nowinandroid](../../examples/nowinandroid/) | 16 | 38 | 0 | 23 → 23 | 37 → 37 | 2 → 2 | 27 → 28 | 23/12 11:58 |
 | [chakra-ui](../../examples/chakra-ui/) | 74 | 38 | 19 | 28 → 28 | 95 → 121 | 3 → 4 | 52 → 61 | 23/12 11:58 |
 | [bookstack](../../examples/bookstack/) | 421 | 137 | 52 | 86 → 115 | 57 → 82 | 0 → 0 | 49 → 52 | 23/12 11:58 |
-| [alacritty](../../examples/alacritty/) | 28 | 3 | 0 | 16 → 16 | 40 → 42 | 1 → 1 | 22 → 22 | 23/12 11:58 |
 | [zustand](../../examples/zustand/) | 242 | 45 | 18 | 7 → 42 | 25 → 44 | 3 → 3 | 6 → 15 | 23/12 11:57 |
 | [yazi](../../examples/yazi/) | 270 | 318 | 38 | 14 → 56 | 40 → 58 | 7 → 11 | 38 → 43 | 23/12 11:57 |
 | [typer](../../examples/typer/) | 485 | 21 | 4 | 3 → 46 | 10 → 33 | 3 → 3 | 3 → 18 | 23/12 11:57 |

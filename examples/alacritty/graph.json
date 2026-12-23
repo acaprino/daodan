@@ -1140,6 +1140,26 @@
       "reads": [
         "alacritty_terminal/src/tty/unix.rs:234"
       ]
+    },
+    {
+      "key": "ALACRITTY_SOCKET",
+      "kind": "environment variable",
+      "declared_in": [
+        "alacritty/src/polling/ipc.rs:181"
+      ],
+      "reads": [
+        "alacritty/src/polling/ipc.rs:181"
+      ]
+    },
+    {
+      "key": "ALACRITTY_EXTRA_LOG_TARGETS",
+      "kind": "environment variable",
+      "declared_in": [
+        "alacritty/src/logging.rs:44"
+      ],
+      "reads": [
+        "alacritty/src/logging.rs:44"
+      ]
     }
   ],
   "gaps": [
