@@ -534,7 +534,7 @@
         "CTFd/utils/exports/__init__.py:523"
       ],
       "what": "Replaces the content of the database and the uploads with those of a backup.",
-      "note": "The server launches it with --delete_import_on_finish for a backup sent from the admin panel (CTFd/utils/exports/__init__.py:522).",
+      "note": "The server launches it with --delete_import_on_finish for a backup sent from the admin panel (CTFd/utils/exports/__init__.py:522). The import function rejects SQLite databases (CTFd/utils/exports/__init__.py:131).",
       "in_daodan": "not measured"
     },
     {
@@ -551,7 +551,7 @@
       "declared_in": "import.py:2",
       "has": "python import.py export.zip",
       "what": "Loads a backup into the database.",
-      "note": "The older form of manage.py import_ctf: the script says it will be deleted in CTFd 4.0 (import.py:13).",
+      "note": "The older form of manage.py import_ctf: the script says it will be deleted in CTFd 4.0 (import.py:13). The import function rejects SQLite databases (CTFd/utils/exports/__init__.py:131).",
       "in_daodan": "not measured"
     },
     {

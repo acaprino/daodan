@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 181 di 238** · in corso 57 · da iniziare 0 · terzo passaggio fatto su 52 · aggiornato il 23/12/2026 alle 11:51, ora italiana
+**Chiusi 181 di 238** · in corso 57 · da iniziare 0 · terzo passaggio fatto su 53 · aggiornato il 23/12/2026 alle 11:51, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,7 +15,7 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 54321 voci aggiunte, 15145 corrette e 3986 rimosse. Una voce sostituita con una più precisa conta
+In tutto 54332 voci aggiunte, 15150 corrette e 3987 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
@@ -27,6 +27,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [klaxon](../../examples/klaxon/) | 6 | 4 | 1 | 12 → 12 | 17 → 19 | 2 → 2 | 25 → 26 | 23/12 11:51 |
 | [jjui](../../examples/jjui/) | 21 | 1 | 0 | 19 → 19 | 27 → 31 | 1 → 1 | 19 → 20 | 23/12 11:51 |
 | [git-tui](../../examples/git-tui/) | 1 | 5 | 0 | 6 → 6 | 12 → 12 | 2 → 2 | 8 → 8 | 23/12 11:51 |
+| [ctfd](../../examples/ctfd/) | 685 | 180 | 30 | 56 → 74 | 44 → 61 | 1 → 2 | 49 → 40 | 23/12 11:51 |
 | [teslamate](../../examples/teslamate/) | 316 | 112 | 20 | 18 → 34 | 60 → 69 | 3 → 4 | 30 → 34 | 23/12 11:50 |
 | [responsively-app](../../examples/responsively-app/) | 435 | 50 | 15 | 3 → 75 | 30 → 51 | 2 → 4 | 5 → 14 | 23/12 11:50 |
 | [qwik-city-movies](../../examples/qwik-city-movies/) | 18 | 27 | 9 | 12 → 16 | 12 → 13 | 1 → 2 | 29 → 30 | 23/12 11:50 |
@@ -193,7 +194,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [devtoys](../../examples/devtoys/) | 131 | 65 | 17 | 19 → 38 | 40 → 61 | 0 → 1 | 19 → 28 | 23/12 08:56 |
 | [yaak](../../examples/yaak/) | 1044 | 198 | 34 | 24 → 94 | 185 → 228 | 14 → 17 | 40 → 41 | 23/12 08:55 |
 | [tududi](../../examples/tududi/) | 958 | 292 | 18 | 40 → 78 | 53 → 77 | 2 → 10 | 29 → 29 | 23/12 08:54 |
-| [ctfd](../../examples/ctfd/) | 674 | 175 | 29 | 56 → 73 | 44 → 61 | 1 → 2 | 49 → 40 | 23/12 08:47 |
 | [rich](../../examples/rich/) | 170 | 53 | 16 | 24 → 45 | 25 → 58 | 0 → 1 | 26 → 26 | 23/12 08:43 |
 | [iced-lib](../../examples/iced-lib/) | 327 | 192 | 11 | 4 → 46 | 27 → 67 | 1 → 1 | 5 → 20 | 23/12 08:43 |
 | [pyfa](../../examples/pyfa/) | 272 | 56 | 15 | 8 → 55 | 18 → 42 | 2 → 2 | 4 → 12 | 23/12 08:42 |

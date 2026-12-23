@@ -3733,7 +3733,7 @@
         {
           "node": "Sessions and access control",
           "kind": "rotta",
-          "what": "any request of a user an administrator marked to change the password"
+          "what": "any request of a user an administrator marked to change the password except for views.themes, views.themes_beta, auth.logout and auth.reset_password."
         }
       ],
       "effects": [
@@ -8581,7 +8581,7 @@
         {
           "node": "Sessions and access control",
           "kind": "rotta",
-          "what": "every request opens its session and saves it with the response"
+          "what": "Every request opens its session. The response saves changes when the session was modified."
         }
       ],
       "effects": [
@@ -9759,6 +9759,83 @@
           "kind": "scrive",
           "cite": "populate.py:353",
           "has": "solve = Solves("
+        }
+      ]
+    },
+    {
+      "name": "Freeze of public standings",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Administrator",
+        "Admin Config",
+        "Configs API",
+        "Configuration",
+        "Scoring"
+      ],
+      "entries": [
+        {
+          "node": "Administrator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Save the freeze setting in the timing form."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Administrator",
+          "to": "Admin Config",
+          "data": "Set the public freeze time",
+          "kind": "attiva",
+          "cite": "CTFd/themes/admin/templates/configs/time.html:93",
+          "has": "render_time_config(\"freeze\""
+        },
+        {
+          "from": "Admin Config",
+          "to": "Configs API",
+          "data": "changed keys and values",
+          "kind": "chiama",
+          "cite": "CTFd/themes/admin/assets/js/pages/configs.js:83",
+          "has": "CTFd.api.patch_config_list("
+        },
+        {
+          "from": "Configs API",
+          "to": "Configuration",
+          "data": "each key and value",
+          "kind": "chiama",
+          "cite": "CTFd/api/v1/config.py:119",
+          "has": "set_config(key=key, value=value)"
+        },
+        {
+          "from": "Configuration",
+          "to": "Scoring",
+          "kind": "legge",
+          "data": "Read the configured cutoff for a standings query.",
+          "cite": "CTFd/utils/scores/__init__.py:50",
+          "has": "get_config(\"freeze\")"
+        },
+        {
+          "from": "Scoring",
+          "to": "Scoring",
+          "kind": "trasforma",
+          "data": "If a freeze exists, exclude later and simultaneous solves from non-admin standings.",
+          "cite": "CTFd/utils/scores/__init__.py:52",
+          "has": "Solves.date <"
+        },
+        {
+          "from": "Scoring",
+          "to": "Scoring",
+          "kind": "trasforma",
+          "data": "Apply the same strict cutoff to awards.",
+          "cite": "CTFd/utils/scores/__init__.py:53",
+          "has": "Awards.date <"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Scoring",
+          "what": "Public standings only include solves and awards before the freeze. Administrative queries bypass this cutoff."
         }
       ]
     }

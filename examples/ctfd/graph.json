@@ -12,7 +12,8 @@
     "python",
     "markup",
     "javascript",
-    "shell"
+    "shell",
+    "css"
    ],
    "toolchains": [
     {
@@ -205,8 +206,8 @@
    "from": "admin",
    "to": "ctfd",
    "kind": "http",
-   "at": "CTFd/themes/admin/assets/js/compat/CTFd.js:35",
-   "via": "same origin, urlRoot + /api/v1"
+   "at": "CTFd/themes/admin/assets/js/compat/api.js:82",
+   "via": "same origin via fetch, base set to urlRoot + /api/v1 in CTFd/themes/admin/assets/js/compat/CTFd.js:35"
   },
   {
    "from": "core-beta",
@@ -302,7 +303,8 @@
    ],
    "used_by": [
     "CTFd/cache/__init__.py::CTFdCache",
-    "CTFd/utils/events/__init__.py::RedisEventManager"
+    "CTFd/utils/events/__init__.py::RedisEventManager",
+    "CTFd/__init__.py"
    ]
   },
   {
@@ -314,7 +316,8 @@
    ],
    "used_by": [
     "CTFd/models/__init__.py::db",
-    "ping.py:24"
+    "ping.py:24",
+    "CTFd/__init__.py"
    ]
   },
   {
@@ -7831,7 +7834,10 @@
     "CTFd/utils/csv/__init__.py::load_users_csv",
     "CTFd/utils/csv/__init__.py::load_users_teams_csv",
     "CTFd/admin/__init__.py::reset",
-    "populate.py:264"
+    "populate.py:264",
+    "CTFd/api/v1/teams.py:256",
+    "CTFd/api/v1/teams.py:392",
+    "CTFd/api/v1/teams.py:494"
    ],
    "reads": [
     "CTFd/auth.py::login",
@@ -8098,7 +8104,11 @@
     "CTFd/api/v1/files.py::FilesList.get",
     "CTFd/api/v1/files.py::FilesDetail.get",
     "CTFd/api/v1/challenges.py::ChallengeFiles.get",
-    "CTFd/api/v1/solutions.py::Solution.delete"
+    "CTFd/api/v1/solutions.py::Solution.delete",
+    "CTFd/api/v1/challenges.py:458",
+    "CTFd/admin/challenges.py:86",
+    "CTFd/admin/__init__.py:236",
+    "CTFd/admin/__init__.py:247"
    ]
   },
   "database/submissions": {
@@ -8321,7 +8331,9 @@
     "CTFd/utils/csv/__init__.py::dump_users_with_fields_csv",
     "CTFd/utils/csv/__init__.py::dump_teams_with_fields_csv",
     "CTFd/utils/csv/__init__.py::dump_teams_with_members_fields_csv",
-    "CTFd/utils/csv/__init__.py::dump_users_teams_csv"
+    "CTFd/utils/csv/__init__.py::dump_users_teams_csv",
+    "CTFd/models/__init__.py:510",
+    "CTFd/models/__init__.py:715"
    ]
   },
   "database/brackets": {
@@ -8721,7 +8733,9 @@
     "CTFd/api/v1/submissions.py::Submission.patch",
     "CTFd/api/v1/users.py::UserPublic.delete",
     "CTFd/admin/__init__.py::reset",
-    "populate.py:353"
+    "populate.py:353",
+    "CTFd/api/v1/submissions.py:263",
+    "CTFd/api/v1/teams.py:497"
    ],
    "reads": [
     "CTFd/admin/challenges.py::challenges_detail",
@@ -9166,7 +9180,8 @@
     "docker-compose.yml:11"
    ],
    "reads": [
-    "docker-entrypoint.sh:35"
+    "docker-entrypoint.sh:35",
+    "docker-entrypoint.sh:4"
    ]
   },
   {
@@ -9800,7 +9815,8 @@
     "docker-entrypoint.sh:5"
    ],
    "reads": [
-    "docker-entrypoint.sh:37"
+    "docker-entrypoint.sh:37",
+    "docker-entrypoint.sh:5"
    ]
   },
   {
@@ -9810,7 +9826,8 @@
     "docker-compose.yml:13"
    ],
    "reads": [
-    "docker-entrypoint.sh:38"
+    "docker-entrypoint.sh:38",
+    "docker-entrypoint.sh:6"
    ]
   },
   {
@@ -9820,7 +9837,8 @@
     "docker-compose.yml:14"
    ],
    "reads": [
-    "docker-entrypoint.sh:39"
+    "docker-entrypoint.sh:39",
+    "docker-entrypoint.sh:7"
    ]
   },
   {
@@ -9829,7 +9847,8 @@
     "docker-entrypoint.sh:8"
    ],
    "reads": [
-    "docker-entrypoint.sh:36"
+    "docker-entrypoint.sh:36",
+    "docker-entrypoint.sh:8"
    ]
   },
   {
@@ -9838,7 +9857,8 @@
     "docker-entrypoint.sh:10"
    ],
    "reads": [
-    "docker-entrypoint.sh:23"
+    "docker-entrypoint.sh:23",
+    "docker-entrypoint.sh:10"
    ]
   },
   {
@@ -9856,11 +9876,102 @@
     ".flaskenv:2"
    ],
    "reads": []
+  },
+  {
+   "key": "DOCKERHUB_USERNAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker-build.yml:26"
+   ],
+   "reads": [
+    ".github/workflows/docker-build.yml:26"
+   ]
+  },
+  {
+   "key": "DOCKERHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker-build.yml:27"
+   ],
+   "reads": [
+    ".github/workflows/docker-build.yml:27"
+   ]
+  },
+  {
+   "key": "GITHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker-build.yml:33"
+   ],
+   "reads": [
+    ".github/workflows/docker-build.yml:33"
+   ]
+  },
+  {
+   "key": "IMAGE_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker-build.yml:16"
+   ],
+   "reads": [
+    ".github/workflows/docker-build.yml:41"
+   ]
+  },
+  {
+   "key": "GITHUB_REPOSITORY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker-build.yml:16"
+   ],
+   "reads": [
+    ".github/workflows/docker-build.yml:16"
+   ]
+  },
+  {
+   "key": "CORE_THEME_DEPLOY_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/mirror-core-theme.yml:19"
+   ],
+   "reads": [
+    ".github/workflows/mirror-core-theme.yml:19"
+   ]
+  },
+  {
+   "key": "GITHUB_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker-build.yml:16"
+   ],
+   "reads": [
+    ".github/workflows/docker-build.yml:16"
+   ]
+  },
+  {
+   "key": "USER",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/install_docker.sh:32"
+   ],
+   "reads": [
+    "scripts/install_docker.sh:32"
+   ]
+  },
+  {
+   "key": "PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    "Dockerfile:17",
+    "Dockerfile:60"
+   ],
+   "reads": [
+    "Dockerfile:17"
+   ]
   }
  ],
  "gaps": [
   {
-   "what": "the 34 calls of the core theme through CTFd.pages.* name a function of the npm package @ctfdio/ctfd-js: the method and the path are not in the theme's source, only in the committed minified bundle CTFd/themes/core/static/assets/index.0eace8c9.js (line 3), which url_at cites",
+   "what": "34 requests among 36 calls of the core theme through CTFd.pages.* name a function of the npm package @ctfdio/ctfd-js: the method and the path are not in the theme's source, only in the committed minified bundle CTFd/themes/core/static/assets/index.0eace8c9.js (line 3), which url_at cites Calls to displayUnlock and displaySubmission are local UI operations.",
    "class": "client_in_dependency"
   },
   {
