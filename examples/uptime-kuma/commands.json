@@ -5009,8 +5009,7 @@
         "release"
       ],
       "read_in": [
-        "extra/release/update-wiki.mjs:96",
-        ".github/workflows/release-3.yml:296"
+        "extra/release/update-wiki.mjs:96"
       ],
       "required": false,
       "default_in": null,
@@ -6121,10 +6120,10 @@
         "user": "admin"
       },
       "needed_for": [
-        "tests of uptime-kuma",
         "Operator web sign-in and dashboard hydration"
       ],
-      "what": "E2E Playwright test administrator account ('admin') created during setup-process.once.js and reused by test/e2e/util-test.js."
+      "what": "E2E Playwright test administrator account ('admin') created during setup-process.once.js and reused by test/e2e/util-test.js.",
+      "note": "Command context · tests of uptime-kuma."
     },
     {
       "interface": "Push heartbeat and OpenAPI REST API",
