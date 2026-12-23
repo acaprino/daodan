@@ -2,6 +2,11 @@
 
 [UI edges and access](README.md) · [Backlog](../../docs/backlog.md) · [The reviewer that reads the source](../review-recall/interface-layers.md)
 
+## Status
+
+Stopped on 23 December 2026: the measure is exact and repeats, but on one project of four it costs more than its rule
+allows ([result](#eighteen-projects-rules-2-to-5-it-does-not-hold)). The product is unchanged.
+
 ## Question
 
 When the exploration presses a control, can it record which of the other controls moved, ended up behind something or
@@ -14,7 +19,7 @@ The record is a clue, never a defect: a section that opens is meant to push what
 | Part | Code |
 | --- | --- |
 | The exploration that presses controls | [`explore.cjs`](../../daodan/core/dynamic/explore.cjs) |
-| The measure under trial | [`layout.cjs`](layout.cjs), outside the product until the rule below holds |
+| The measure tried | [`layout.cjs`](layout.cjs), outside the product: [the rule did not hold](#eighteen-projects-rules-2-to-5-it-does-not-hold) |
 | The copy of the explorer that carries it | [`layout_driver.py`](layout_driver.py) |
 | The rule on the projects | [`layout_rule.py`](layout_rule.py) |
 
@@ -140,10 +145,10 @@ drawn again when it turns off, and the focus goes to the new one. It shows why t
   started before the corrections, is a rehearsal and is not in the figures. It pressed nothing: the harness no longer
   saw the network questions of an analysis, so the image of the app was never fetched. That is corrected too.
 
-### Projects without Sigrid (rules 2 to 5): not decided
+### The first ten projects: not decided
 
 Measured on 23 December 2026 on Daodan `4e791ef`, asked for by the owner: ten projects, twenty machines, 2.3 hours of
-machine. File: [`layout.json`](layout.json). **Three projects are explored and the rule needs four, so it decides nothing
+machine. **Three projects are explored and the rule needs four, so it decides nothing
 and the product stays as it is.**
 
 | Project | Presses, two runs | Stay on the page | In both runs | Same clues | With a clue | Cost | What stops it |
@@ -169,6 +174,43 @@ and the product stays as it is.**
   what is below it: it belongs to the framework, not to the site. The one that a reviewer could use is there too: a link
   to the page one is already on draws again all its 18 to 30 controls.
 - One more explored project does not settle rule 4 by itself: with four, it needs a clue on 10 % to 50 % of its presses.
+
+### Eighteen projects (rules 2 to 5): it does not hold
+
+The [eight more](#eight-more-projects) were measured on 23 December 2026 on Daodan `4d45a6a`: sixteen machines, 1.8
+hours of machine. File, with the ten: [`layout.json`](layout.json). One of the eight is explored, which makes four, so
+the rule decides. **Rule 5 fails: on `radix-themes` the measure takes 10.7 % of the time of the presses and the limit is
+10 %. The measure does not enter step 7 and the trial ends.**
+
+| Project | Presses, two runs | Stay on the page | In both runs | Same clues | With a clue | Cost |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `astro-paper` | 263 | 52 and 53 | 52 | 100 % | 65 % | 2.2 % |
+| `flower` | 219 | 82 and 83 | 29 | 100 % | 54 % | 3.6 % |
+| `healthchecks` | 600 | 42 and 13 | 7 | 100 % | 7 % | 5.3 % |
+| `radix-themes` | 350 | 75 and 75 | 75 | 100 % | 24 % | **10.7 %** |
+
+- **Rule 2 holds**: Playwright agrees on 32,427 boxes of 32,427 and refuses 154 covered controls of 154.
+- **Rule 3 holds**: every press made in both runs has the same clues.
+- **Rule 4 holds at its limit**: three projects of four have a clue on 10 % or more of the presses, and two of four on
+  fewer than half.
+- **Rule 5 does not hold**: 10.9 % in one run of `radix-themes` and 10.6 % in the other, so it is not one slow machine.
+  No measure failed.
+- **Where the time goes.** The cost follows the number of controls. With up to 100 on the page the measure takes 0.1 s a
+  press, 2 to 4 % of it. The page `/sink` shows up to 997: 3.3 s a press, 41 % of it. Looking at fewer controls there
+  would probably bring the project under the limit, but that is another measure, chosen after seeing the result: it would
+  need a trial of its own on other projects.
+- **Read by hand**, all the clues of `radix-themes` are controls `covered` by the dialog, the menu or the popover that
+  the press opens. As on the first three projects, they are true and say what everybody expects.
+
+The other seven gave no press, for the same cause in both runs:
+
+| Project | What stops it |
+| --- | --- |
+| `hexapod-simulator`, `streamlit-uber-pickups`, `leptos-start-axum` | `no_start_command`: Daodan, without a model, finds no start command |
+| `fastapi-forge` | `module_environment_failed`: its dependencies are not prepared |
+| `zustand` | `restore_failed`: the packages of its examples are not installed |
+| `kotaemon` | `app_not_started`: the command chosen prints its help and exits |
+| `tilt-example-microservices` | `page_without_controls`: the page is empty without its API |
 
 ## Limits
 

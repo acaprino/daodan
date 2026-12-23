@@ -50,8 +50,10 @@ padding, and a list drawn again is an assignment like any other.
   Each of its three members then has a job of its own.
 - A review without findings does not show that a view is free of these defects. On fourteen further repairs, with more
   files to read, the shared job found three, and one without this reviewer.
-- The reviewer reads source. Distances and the winning layer stay `derived` until step 7 records the geometry of the
-  controls around a press, which is in the [backlog](../backlog.md).
+- The reviewer reads source. Distances and the winning layer stay `derived`. Recording the geometry of the controls around
+  a press in step 7 was tried on 23 December 2026 and
+  [did not meet its rule](../../benchmarks/ui-flows-auth/layout.md#eighteen-projects-rules-2-to-5-it-does-not-hold): it
+  costs too much on a page with many controls.
 
 ## Evidence
 
