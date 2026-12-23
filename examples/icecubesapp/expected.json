@@ -68,7 +68,7 @@
    "source_roots": ["Packages/DesignSystem/Sources/DesignSystem"],
    "depends_on": ["Models", "Env"], "config": {"packages": ["DesignSystem"]}},
   {"name": "Env", "kind": "swift-package", "root": "Packages/Env", "manifest": "Packages/Env/Package.swift",
-   "source_roots": ["Packages/Env/Sources/Env"],
+   "source_roots": ["Packages/Env/Sources/Env", "Packages/Env/Tests"],
    "depends_on": ["Models", "NetworkClient"], "config": {"packages": ["Env"]}},
   {"name": "Explore", "kind": "swift-package", "root": "Packages/Explore", "manifest": "Packages/Explore/Package.swift",
    "source_roots": ["Packages/Explore/Sources/Explore"],
@@ -209,7 +209,8 @@
   {"name": "DuckDuckGo Icons", "kind": "favicons", "evidence": "Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowCardView.swift#L42"},
   {"name": "Xcode Cloud", "kind": "ci", "evidence": "ci_scripts/ci_post_xcodebuild.sh#L5"},
   {"name": "Emerge Tools", "kind": "build analysis", "evidence": "ci_scripts/ci_post_xcodebuild.sh#L56"},
-  {"name": "GitHub Actions", "kind": "ci", "evidence": ".github/workflows/validate_translations.yml"}
+  {"name": "GitHub Actions", "kind": "ci", "evidence": ".github/workflows/validate_translations.yml"},
+  {"name": "Dependabot", "kind": "dependency updates", "evidence": ".github/dependabot.yml#L8"}
  ],
  "needs": {"container": true, "reason": "every Package.swift is a Swift program that only `swift package dump-package` (which compiles and runs it) turns into targets and dependencies, and the five Xcode targets, their synchronized folders and their package products are resolved only by xcodebuild on macOS with the iOS, Mac Catalyst and visionOS SDKs; Daodan runs both only in a container"},
  "traps": [
@@ -225,7 +226,10 @@
   "the shared scheme Packages/NetworkClient/.swiftpm/xcode/xcshareddata/xcschemes/NetworkTests.xcscheme names a test target NetworkTests that the manifest does not declare (it declares NetworkClientTests)",
   "AGENTS.MD is a symbolic link to CLAUDE.md",
   "ci_scripts/ci_pre_xcodebuild.sh writes OPENAI_SECRET and DEEPL_SECRET into a Secret.plist that is not in the repository and that no Swift file reads",
-  "Package.swift and project.pbxproj declare different Swift versions: tools 6.2 in every package, SWIFT_VERSION 6.0 in the app targets"
+  "Package.swift and project.pbxproj declare different Swift versions: tools 6.2 in every package, SWIFT_VERSION 6.0 in the app targets",
+  "modules import packages that their manifest or target does not declare and that reach them only through another package: AppAccount, Lists and Notifications import EmojiText, AppAccount imports KeychainSwift, Account imports AppAccount and MediaUI, Conversations and MediaUI import NukeUI, the notification and share extensions import NetworkClient, the widgets import DesignSystem and StatusKit, the app imports DesignSystem, MediaUI, Nuke and EmojiText",
+  "three declared dependencies are imported by no Swift file: WrappingHStack (Packages/Account/Package.swift), LRUCache (Packages/StatusKit/Package.swift) and SwiftUIIntrospect (Packages/Timeline/Package.swift)",
+  "the app group is written out in Packages/Env/Sources/Env/UserPreferences.swift:109 while the entitlements build it from BUNDLE_ID_PREFIX: a copy built with another prefix does not reach the group its own code names"
  ],
  "cases": ["targets-as-units", "platform-sdk", "internal-link", "locked-versions", "transitive-not-direct", "version-range", "git-dependency", "file-in-several-units", "name-mismatch", "missing-file", "symlinks", "saas-service", "dot-folder-facts", "needs-build", "documentation-tree", "binary-file"]
 }

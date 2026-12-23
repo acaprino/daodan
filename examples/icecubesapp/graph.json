@@ -51,14 +51,20 @@
         "keychain-swift",
         "sfsafesymbols",
         "storekit",
-        "apns"
+        "apns",
+        "nuke",
+        "emojitext",
+        "combine",
+        "avfoundation",
+        "link-presentation"
       ],
       "runnable": true,
       "description": "The Ice Cubes Mastodon client app in SwiftUI for iPhone, iPad, Mac Catalyst and visionOS, hosting the four extensions.",
       "category": "module",
       "kind": "app",
       "surfaces": [
-        "ios"
+        "ios",
+        "desktop"
       ]
     },
     {
@@ -120,7 +126,8 @@
         "usernotifications",
         "cryptokit",
         "intents",
-        "keychain-swift"
+        "keychain-swift",
+        "uikit"
       ],
       "runnable": false,
       "description": "Notification service extension that decrypts and formats Mastodon push notifications.",
@@ -153,8 +160,7 @@
         "swift",
         "uikit",
         "swiftui",
-        "swiftdata",
-        "keychain-swift"
+        "swiftdata"
       ],
       "runnable": false,
       "description": "Share extension that composes a Mastodon post from content shared by another app.",
@@ -230,8 +236,10 @@
         "photosui",
         "observation",
         "buttonkit",
-        "wrappinghstack",
-        "xctest"
+        "xctest",
+        "nuke",
+        "emojitext",
+        "combine"
       ],
       "runnable": false,
       "description": "Account profile, followers, following and account-management views.",
@@ -269,7 +277,10 @@
         "swift",
         "swiftui",
         "observation",
-        "keychain-swift"
+        "keychain-swift",
+        "cryptokit",
+        "combine",
+        "emojitext"
       ],
       "runnable": false,
       "description": "The app's signed-in accounts: storage in the keychain, switching and the account picker.",
@@ -305,7 +316,8 @@
       ],
       "technologies": [
         "swift",
-        "swiftui"
+        "swiftui",
+        "nuke"
       ],
       "runnable": false,
       "description": "Direct-message conversation list and detail views.",
@@ -346,7 +358,8 @@
         "charts",
         "nuke",
         "emojitext",
-        "gifu"
+        "gifu",
+        "combine"
       ],
       "runnable": false,
       "description": "Themes, colors, fonts and reusable SwiftUI components of the app.",
@@ -392,7 +405,11 @@
         "telemetrydeck",
         "usernotifications",
         "swift-testing",
-        "xctest"
+        "xctest",
+        "avkit",
+        "quicklook",
+        "uikit",
+        "audiotoolbox"
       ],
       "runnable": false,
       "description": "App-wide environment: router, current account and instance, preferences, push and telemetry services.",
@@ -465,7 +482,9 @@
       "technologies": [
         "swift",
         "swiftui",
-        "observation"
+        "observation",
+        "combine",
+        "emojitext"
       ],
       "runnable": false,
       "description": "Mastodon list management and list timeline views.",
@@ -503,7 +522,12 @@
         "swift",
         "swiftui",
         "uikit",
-        "avkit"
+        "avkit",
+        "avfoundation",
+        "photos",
+        "quicklook",
+        "nuke",
+        "observation"
       ],
       "runnable": false,
       "description": "Media viewer with zoom, video playback and sharing.",
@@ -583,7 +607,9 @@
         "urlsession",
         "websocket",
         "mastodon-api",
-        "xctest"
+        "xctest",
+        "combine",
+        "oslog"
       ],
       "runnable": false,
       "description": "Mastodon API client over URLSession with endpoints, pagination and streaming.",
@@ -619,7 +645,8 @@
       ],
       "technologies": [
         "swift",
-        "swiftui"
+        "swiftui",
+        "emojitext"
       ],
       "runnable": false,
       "description": "Notification list views and their filtering.",
@@ -664,8 +691,11 @@
         "storekit",
         "photosui",
         "avkit",
-        "lrucache",
-        "xctest"
+        "xctest",
+        "nuke",
+        "emojitext",
+        "photos",
+        "combine"
       ],
       "runnable": false,
       "description": "Status display, composer and editor components, with translation and AI helpers.",
@@ -707,7 +737,6 @@
         "observation",
         "bodega",
         "sqlite",
-        "swiftui-introspect",
         "swift-testing",
         "xctest"
       ],
@@ -920,7 +949,7 @@
       "to": "IceCubesApp",
       "kind": "assets",
       "at": "IceCubesApp.xcodeproj/project.pbxproj:152",
-      "note": "AppAccountEntity.swift, ListEntity.swift and TimelineFilterEntity.swift of IceCubesAppIntents are compiled into the widgets target through a membership exception",
+      "note": "AppAccountEntity.swift, ListEntity.swift and TimelineFilterEntity.swift of IceCubesAppIntents are compiled into the widgets target through a membership exception; ListEntity.swift is left out of the app target (line 145)",
       "via": "shared_source_files"
     },
     {
@@ -1314,6 +1343,48 @@
       "kind": "project-reference",
       "at": "Packages/Timeline/Package.swift:24",
       "via": "swiftpm_path"
+    },
+    {
+      "from": "IceCubesNotifications",
+      "to": "IceCubesApp",
+      "kind": "assets",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:197",
+      "via": "membership exception: Embeds/glass.caf, Embeds/glass.wav and Localizable.xcstrings of IceCubesApp are also in this target"
+    },
+    {
+      "from": "IceCubesShareExtension",
+      "to": "IceCubesApp",
+      "kind": "assets",
+      "at": "IceCubesApp.xcodeproj/project.pbxproj:206",
+      "via": "membership exception: Localizable.xcstrings of IceCubesApp is also in this target"
+    },
+    {
+      "from": "IceCubesNotifications",
+      "to": "IceCubesApp",
+      "kind": "shared-storage",
+      "at": "IceCubesNotifications/NotificationService.swift:41",
+      "via": "accounts and push keys in the shared keychain access group, unread counts in the app group user defaults"
+    },
+    {
+      "from": "IceCubesShareExtension",
+      "to": "IceCubesApp",
+      "kind": "shared-storage",
+      "at": "IceCubesShareExtension/ShareViewController.swift:15",
+      "via": "signed-in accounts in the shared keychain access group"
+    },
+    {
+      "from": "IceCubesAppWidgetsExtensionExtension",
+      "to": "IceCubesApp",
+      "kind": "shared-storage",
+      "at": "IceCubesAppIntents/AppAccountEntity.swift:26",
+      "via": "signed-in accounts in the shared keychain access group"
+    },
+    {
+      "from": "IceCubesActionExtension",
+      "to": "IceCubesApp",
+      "kind": "launches",
+      "at": "IceCubesActionExtension/Action.js:17",
+      "via": "icecubesapp:// deep link opened by Safari"
     }
   ],
   "externals": [
@@ -1330,13 +1401,16 @@
         "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift::get",
         "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift::post",
         "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift::mediaUpload",
-        "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift::makeWebSocketTask"
+        "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift::makeWebSocketTask",
+        "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift::patch",
+        "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift::put",
+        "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift::delete",
+        "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift::getWithLink"
       ],
       "note": "the server is the one of each signed-in account; mastodon.social is only the default of the signed-out client"
     },
     {
       "name": "Ice Cubes relay",
-      "registry": "flyio",
       "type": "servizio o API",
       "url": "https://icecubesrelay.fly.dev",
       "declared_in": [
@@ -1391,7 +1465,7 @@
       "registry": "apple",
       "type": "servizio o API",
       "declared_in": [
-        "IceCubesApp/App/IceCubesApp.entitlements",
+        "IceCubesApp/App/IceCubesApp.entitlements:5",
         "Packages/Env/Sources/Env/PushNotificationsService.swift:145"
       ],
       "used_by": [
@@ -1421,7 +1495,10 @@
       ],
       "used_by": [
         "IceCubesApp/App/Main/IceCubesApp.swift::setupRevenueCat",
-        "IceCubesApp/App/Tabs/Settings/SupportAppView.swift::purchase"
+        "IceCubesApp/App/Tabs/Settings/SupportAppView.swift::purchase",
+        "IceCubesApp/App/Tabs/Settings/SupportAppView.swift::fetchStoreProducts",
+        "IceCubesApp/App/Tabs/Settings/SupportAppView.swift::refreshUserInfo",
+        "IceCubesApp/App/Tabs/Settings/SupportAppView.swift::restorePurchase"
       ]
     },
     {
@@ -1491,6 +1568,30 @@
       "used_by": [
         ".github/workflows/validate_translations.yml"
       ]
+    },
+    {
+      "name": "Dependabot",
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/dependabot.yml:6"
+      ],
+      "used_by": [
+        ".github/dependabot.yml:8"
+      ],
+      "note": "weekly version updates of the Swift packages"
+    },
+    {
+      "name": "Apple Foundation Models",
+      "type": "altro",
+      "declared_in": [
+        "Packages/StatusKit/Sources/StatusKit/Editor/Components/AIPrompt.swift:31"
+      ],
+      "used_by": [
+        "Packages/StatusKit/Sources/StatusKit/Editor/Components/AIPrompt.swift::generateTags",
+        "Packages/StatusKit/Sources/StatusKit/Editor/Components/AIPrompt.swift::correct"
+      ],
+      "note": "language model of the system, run on the device"
     }
   ],
   "entry_points": {
@@ -1573,6 +1674,18 @@
         "title": "Sheets (post editor, add account, lists, settings, support, report)",
         "handler": "IceCubesApp/App/Router/AppRegistry.swift::withSheetDestinations",
         "at": "IceCubesApp/App/Router/AppRegistry.swift:150"
+      },
+      {
+        "module": "IceCubesApp",
+        "title": "Post editor window",
+        "handler": "IceCubesApp/App/Main/IceCubesApp+Scene.swift::otherScenes",
+        "at": "IceCubesApp/App/Main/IceCubesApp+Scene.swift:86"
+      },
+      {
+        "module": "IceCubesApp",
+        "title": "Media viewer window",
+        "handler": "IceCubesApp/App/Main/IceCubesApp+Scene.swift::otherScenes",
+        "at": "IceCubesApp/App/Main/IceCubesApp+Scene.swift:117"
       }
     ],
     "action": [
@@ -1611,6 +1724,18 @@
         "kind": "app intent",
         "handler": "IceCubesAppIntents/TabIntent.swift::TabIntent",
         "at": "IceCubesAppIntents/TabIntent.swift:78"
+      },
+      {
+        "module": "IceCubesApp",
+        "kind": "menu command",
+        "handler": "IceCubesApp/App/Main/IceCubesApp+Menu.swift::appMenu",
+        "at": "IceCubesApp/App/Main/IceCubesApp+Menu.swift:44"
+      },
+      {
+        "module": "IceCubesActionExtension",
+        "kind": "script run by Safari on the open page",
+        "handler": "IceCubesActionExtension/Action.js::run",
+        "at": "IceCubesActionExtension/Action.js:11"
       }
     ],
     "event": [
@@ -1650,6 +1775,18 @@
         "event": "Safari action",
         "handler": "IceCubesActionExtension/ActionRequestHandler.swift::beginRequest",
         "at": "IceCubesActionExtension/ActionRequestHandler.swift:26"
+      },
+      {
+        "module": "Env",
+        "event": "tap on a notification",
+        "handler": "Packages/Env/Sources/Env/PushNotificationsService.swift::userNotificationCenter",
+        "at": "Packages/Env/Sources/Env/PushNotificationsService.swift:182"
+      },
+      {
+        "module": "IceCubesApp",
+        "event": "app intent handed to the open app",
+        "handler": "IceCubesApp/App/Main/IceCubesApp+Scene.swift::handleIntent",
+        "at": "IceCubesApp/App/Main/IceCubesApp+Scene.swift:63"
       }
     ],
     "scheduled": [
@@ -1662,20 +1799,20 @@
       {
         "module": "IceCubesAppWidgetsExtensionExtension",
         "what": "HashtagPostsWidget timeline",
-        "handler": "IceCubesAppWidgetsExtension/HashtagPostsWidget/HashtagPostsWidget.swift",
-        "at": "IceCubesAppWidgetsExtension/HashtagPostsWidget/HashtagPostsWidget.swift"
+        "handler": "IceCubesAppWidgetsExtension/HashtagPostsWidget/HashtagPostsWidget.swift::timeline",
+        "at": "IceCubesAppWidgetsExtension/HashtagPostsWidget/HashtagPostsWidget.swift:30"
       },
       {
         "module": "IceCubesAppWidgetsExtensionExtension",
         "what": "ListsPostWidget timeline",
-        "handler": "IceCubesAppWidgetsExtension/ListsWidget/ListsWidget.swift",
-        "at": "IceCubesAppWidgetsExtension/ListsWidget/ListsWidget.swift"
+        "handler": "IceCubesAppWidgetsExtension/ListsWidget/ListsWidget.swift::timeline",
+        "at": "IceCubesAppWidgetsExtension/ListsWidget/ListsWidget.swift:30"
       },
       {
         "module": "IceCubesAppWidgetsExtensionExtension",
         "what": "MentionsWidget timeline",
-        "handler": "IceCubesAppWidgetsExtension/MentionWidget/MentionWidget.swift",
-        "at": "IceCubesAppWidgetsExtension/MentionWidget/MentionWidget.swift"
+        "handler": "IceCubesAppWidgetsExtension/MentionWidget/MentionWidget.swift::timeline",
+        "at": "IceCubesAppWidgetsExtension/MentionWidget/MentionWidget.swift:30"
       },
       {
         "module": "IceCubesAppWidgetsExtensionExtension",
@@ -1761,10 +1898,11 @@
     {
       "kind": "http",
       "method": "GET",
-      "url": "/api/v1/timelines/{home,public,list,tag,link}",
+      "url": "/api/v1/timelines/{home,public,list/{id},tag/{tag},link}",
       "caller": "Packages/Timeline/Sources/Timeline/actors/TimelineStatusFetcher.swift::fetchFirstPage",
       "at": "Packages/Timeline/Sources/Timeline/actors/TimelineStatusFetcher.swift:31",
-      "to": "Mastodon server"
+      "to": "Mastodon server",
+      "note": "TimelineFilter.swift::endpoint chooses the path; some filters ask /api/v1/trends/statuses, /api/v1/statuses/{id}/quotes or /api/v1/accounts/{id}/statuses"
     },
     {
       "kind": "http",
@@ -1826,7 +1964,7 @@
       "kind": "http",
       "method": "GET",
       "url": "/api/v1/notifications",
-      "caller": "Packages/Notifications/Sources/Notifications/List/NotificationsListDataSource.swift::fetchNotifications",
+      "caller": "Packages/Notifications/Sources/Notifications/List/NotificationsListDataSource.swift::fetchNotificationsV1",
       "at": "Packages/Notifications/Sources/Notifications/List/NotificationsListDataSource.swift:124",
       "to": "Mastodon server"
     },
@@ -1934,7 +2072,7 @@
       "method": "GET",
       "url": "https://icons.duckduckgo.com/ip3/<host>.ico",
       "caller": "Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowCardView.swift::StatusRowCardView",
-      "at": "Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowCardView.swift:42",
+      "at": "Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowCardView.swift:173",
       "to": "DuckDuckGo Icons"
     },
     {
@@ -1944,6 +2082,1529 @@
       "caller": "ci_scripts/ci_post_xcodebuild.sh",
       "at": "ci_scripts/ci_post_xcodebuild.sh:56",
       "to": "Emerge Tools"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/reports",
+      "caller": "IceCubesApp/App/Report/ReportView.swift::ReportView",
+      "at": "IceCubesApp/App/Report/ReportView.swift:47",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/lookup",
+      "caller": "IceCubesApp/App/Tabs/Settings/AboutView.swift::fetchAccountViewModel",
+      "at": "IceCubesApp/App/Tabs/Settings/AboutView.swift:182",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/relationships",
+      "caller": "IceCubesApp/App/Tabs/Settings/AboutView.swift::fetchAccountViewModel",
+      "at": "IceCubesApp/App/Tabs/Settings/AboutView.swift:184",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v2/instance",
+      "caller": "IceCubesApp/App/Tabs/Settings/AddAccountsView.swift::AddAccountView",
+      "at": "IceCubesApp/App/Tabs/Settings/AddAccountsView.swift:131",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v2/instance",
+      "caller": "IceCubesApp/App/Tabs/Timeline/AddRemoteTimelineView.swift::AddRemoteTimelineView",
+      "at": "IceCubesApp/App/Tabs/Timeline/AddRemoteTimelineView.swift:77",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v2/media",
+      "caller": "IceCubesAppIntents/InlinePostImageIntent.swift::perform",
+      "at": "IceCubesAppIntents/InlinePostImageIntent.swift:67",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "PUT",
+      "url": "/api/v1/media/{id}",
+      "caller": "IceCubesAppIntents/InlinePostImageIntent.swift::perform",
+      "at": "IceCubesAppIntents/InlinePostImageIntent.swift:79",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/statuses",
+      "caller": "IceCubesAppIntents/InlinePostImageIntent.swift::perform",
+      "at": "IceCubesAppIntents/InlinePostImageIntent.swift:96",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/lists",
+      "caller": "IceCubesAppIntents/ListEntity.swift::fetchLists",
+      "at": "IceCubesAppIntents/ListEntity.swift:49",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/verify_credentials",
+      "caller": "IceCubesAppWidgetsExtension/AccountWidget/AccountWidget.swift::fetchAccount",
+      "at": "IceCubesAppWidgetsExtension/AccountWidget/AccountWidget.swift:38",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/notifications",
+      "caller": "IceCubesAppWidgetsExtension/MentionWidget/MentionWidget.swift::timeline",
+      "at": "IceCubesAppWidgetsExtension/MentionWidget/MentionWidget.swift:58",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/{id}",
+      "caller": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift::fetch",
+      "at": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift:76",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/{id}/followers",
+      "caller": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift::fetch",
+      "at": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift:79",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/{id}/following",
+      "caller": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift::fetch",
+      "at": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift:87",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/statuses/{id}/reblogged_by",
+      "caller": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift::fetch",
+      "at": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift:92",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/statuses/{id}/favourited_by",
+      "caller": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift::fetch",
+      "at": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift:97",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/blocks",
+      "caller": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift::fetch",
+      "at": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift:105",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/mutes",
+      "caller": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift::fetch",
+      "at": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift:108",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/relationships",
+      "caller": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift::fetch",
+      "at": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift:113",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/{id}/followers",
+      "caller": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift::fetchNextPage",
+      "at": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift:128",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/{id}/following",
+      "caller": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift::fetchNextPage",
+      "at": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift:133",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/statuses/{id}/reblogged_by",
+      "caller": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift::fetchNextPage",
+      "at": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift:138",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/statuses/{id}/favourited_by",
+      "caller": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift::fetchNextPage",
+      "at": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift:143",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/blocks",
+      "caller": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift::fetchNextPage",
+      "at": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift:151",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/mutes",
+      "caller": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift::fetchNextPage",
+      "at": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift:154",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/relationships",
+      "caller": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift::fetchNextPage",
+      "at": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift:159",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v2/search",
+      "caller": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift::search",
+      "at": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift:175",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/relationships",
+      "caller": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift::search",
+      "at": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift:182",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/collections/{id}",
+      "caller": "Packages/Account/Sources/Account/Collections/CollectionDetailView.swift::fetchAccounts",
+      "at": "Packages/Account/Sources/Account/Collections/CollectionDetailView.swift:114",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/accounts/{id}/unblock",
+      "caller": "Packages/Account/Sources/Account/Detail/AccountDetailContextMenu.swift::AccountDetailContextMenu",
+      "at": "Packages/Account/Sources/Account/Detail/AccountDetailContextMenu.swift:45",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/accounts/{id}/unmute",
+      "caller": "Packages/Account/Sources/Account/Detail/AccountDetailContextMenu.swift::AccountDetailContextMenu",
+      "at": "Packages/Account/Sources/Account/Detail/AccountDetailContextMenu.swift:65",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/accounts/{id}/mute",
+      "caller": "Packages/Account/Sources/Account/Detail/AccountDetailContextMenu.swift::AccountDetailContextMenu",
+      "at": "Packages/Account/Sources/Account/Detail/AccountDetailContextMenu.swift:78",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/accounts/{id}/follow",
+      "caller": "Packages/Account/Sources/Account/Detail/AccountDetailContextMenu.swift::AccountDetailContextMenu",
+      "at": "Packages/Account/Sources/Account/Detail/AccountDetailContextMenu.swift:97",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/{id}",
+      "caller": "Packages/Account/Sources/Account/Detail/AccountDetailView.swift::fetchAccountData",
+      "at": "Packages/Account/Sources/Account/Detail/AccountDetailView.swift:325",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/{id}/featured_tags",
+      "caller": "Packages/Account/Sources/Account/Detail/AccountDetailView.swift::fetchAccountData",
+      "at": "Packages/Account/Sources/Account/Detail/AccountDetailView.swift:327",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/relationships",
+      "caller": "Packages/Account/Sources/Account/Detail/AccountDetailView.swift::fetchAccountData",
+      "at": "Packages/Account/Sources/Account/Detail/AccountDetailView.swift:330",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/{id}/collections",
+      "caller": "Packages/Account/Sources/Account/Detail/AccountDetailView.swift::fetchCollections",
+      "at": "Packages/Account/Sources/Account/Detail/AccountDetailView.swift:355",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/familiar_followers",
+      "caller": "Packages/Account/Sources/Account/Detail/AccountDetailView.swift::fetchFamiliarFollowers",
+      "at": "Packages/Account/Sources/Account/Detail/AccountDetailView.swift:362",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/accounts/{id}/block",
+      "caller": "Packages/Account/Sources/Account/Detail/Components/AccountDetailToolbar.swift::AccountDetailToolbar",
+      "at": "Packages/Account/Sources/Account/Detail/Components/AccountDetailToolbar.swift:100",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/{id}/statuses",
+      "caller": "Packages/Account/Sources/Account/Detail/MediaGrid/AccountDetailMediaGridView.swift::fetchNextPage",
+      "at": "Packages/Account/Sources/Account/Detail/MediaGrid/AccountDetailMediaGridView.swift:120",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/bookmarks",
+      "caller": "Packages/Account/Sources/Account/Detail/Tabs/BookmarksTab.swift::fetchNewestStatuses",
+      "at": "Packages/Account/Sources/Account/Detail/Tabs/BookmarksTab.swift:41",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/bookmarks",
+      "caller": "Packages/Account/Sources/Account/Detail/Tabs/BookmarksTab.swift::fetchNextPage",
+      "at": "Packages/Account/Sources/Account/Detail/Tabs/BookmarksTab.swift:57",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/{id}/statuses",
+      "caller": "Packages/Account/Sources/Account/Detail/Tabs/BoostsTab.swift::fetchNewestStatuses",
+      "at": "Packages/Account/Sources/Account/Detail/Tabs/BoostsTab.swift:42",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/{id}/statuses",
+      "caller": "Packages/Account/Sources/Account/Detail/Tabs/BoostsTab.swift::fetchNextPage",
+      "at": "Packages/Account/Sources/Account/Detail/Tabs/BoostsTab.swift:65",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/favourites",
+      "caller": "Packages/Account/Sources/Account/Detail/Tabs/FavoritesTab.swift::fetchNewestStatuses",
+      "at": "Packages/Account/Sources/Account/Detail/Tabs/FavoritesTab.swift:41",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/favourites",
+      "caller": "Packages/Account/Sources/Account/Detail/Tabs/FavoritesTab.swift::fetchNextPage",
+      "at": "Packages/Account/Sources/Account/Detail/Tabs/FavoritesTab.swift:57",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/{id}/statuses",
+      "caller": "Packages/Account/Sources/Account/Detail/Tabs/MediaTab.swift::fetchNewestStatuses",
+      "at": "Packages/Account/Sources/Account/Detail/Tabs/MediaTab.swift:42",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/{id}/statuses",
+      "caller": "Packages/Account/Sources/Account/Detail/Tabs/MediaTab.swift::fetchNextPage",
+      "at": "Packages/Account/Sources/Account/Detail/Tabs/MediaTab.swift:64",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/{id}/statuses",
+      "caller": "Packages/Account/Sources/Account/Detail/Tabs/RepliesTab.swift::fetchNewestStatuses",
+      "at": "Packages/Account/Sources/Account/Detail/Tabs/RepliesTab.swift:39",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/{id}/statuses",
+      "caller": "Packages/Account/Sources/Account/Detail/Tabs/RepliesTab.swift::fetchNextPage",
+      "at": "Packages/Account/Sources/Account/Detail/Tabs/RepliesTab.swift:61",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/{id}/statuses",
+      "caller": "Packages/Account/Sources/Account/Detail/Tabs/StatusesTab.swift::fetchNewestStatuses",
+      "at": "Packages/Account/Sources/Account/Detail/Tabs/StatusesTab.swift:39",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/{id}/statuses",
+      "caller": "Packages/Account/Sources/Account/Detail/Tabs/StatusesTab.swift::fetchNextPage",
+      "at": "Packages/Account/Sources/Account/Detail/Tabs/StatusesTab.swift:75",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/verify_credentials",
+      "caller": "Packages/Account/Sources/Account/Edit/EditAccountViewModel.swift::fetchAccount",
+      "at": "Packages/Account/Sources/Account/Edit/EditAccountViewModel.swift:77",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "PATCH",
+      "url": "/api/v1/accounts/update_credentials",
+      "caller": "Packages/Account/Sources/Account/Edit/EditAccountViewModel.swift::save",
+      "at": "Packages/Account/Sources/Account/Edit/EditAccountViewModel.swift:105",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "DELETE",
+      "url": "/api/v1/profile/avatar",
+      "caller": "Packages/Account/Sources/Account/Edit/EditAccountViewModel.swift::deleteAvatar",
+      "at": "Packages/Account/Sources/Account/Edit/EditAccountViewModel.swift:119",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "DELETE",
+      "url": "/api/v1/profile/header",
+      "caller": "Packages/Account/Sources/Account/Edit/EditAccountViewModel.swift::deleteHeader",
+      "at": "Packages/Account/Sources/Account/Edit/EditAccountViewModel.swift:130",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "PATCH",
+      "url": "/api/v1/accounts/update_credentials",
+      "caller": "Packages/Account/Sources/Account/Edit/EditAccountViewModel.swift::uploadHeader",
+      "at": "Packages/Account/Sources/Account/Edit/EditAccountViewModel.swift:142",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "PATCH",
+      "url": "/api/v1/accounts/update_credentials",
+      "caller": "Packages/Account/Sources/Account/Edit/EditAccountViewModel.swift::uploadAvatar",
+      "at": "Packages/Account/Sources/Account/Edit/EditAccountViewModel.swift:158",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/accounts/{id}/note",
+      "caller": "Packages/Account/Sources/Account/Edit/EditRelationshipNoteView.swift::save",
+      "at": "Packages/Account/Sources/Account/Edit/EditRelationshipNoteView.swift:86",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "PUT",
+      "url": "/api/v2/filters/{id}",
+      "caller": "Packages/Account/Sources/Account/Filters/EditFilterView.swift::saveFilter",
+      "at": "Packages/Account/Sources/Account/Filters/EditFilterView.swift:289",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v2/filters",
+      "caller": "Packages/Account/Sources/Account/Filters/EditFilterView.swift::saveFilter",
+      "at": "Packages/Account/Sources/Account/Filters/EditFilterView.swift:293",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v2/filters/{id}/keywords",
+      "caller": "Packages/Account/Sources/Account/Filters/EditFilterView.swift::addKeyword",
+      "at": "Packages/Account/Sources/Account/Filters/EditFilterView.swift:306",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "DELETE",
+      "url": "/api/v2/filters/keywords/{id}",
+      "caller": "Packages/Account/Sources/Account/Filters/EditFilterView.swift::deleteKeyword",
+      "at": "Packages/Account/Sources/Account/Filters/EditFilterView.swift:320",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v2/filters",
+      "caller": "Packages/Account/Sources/Account/Filters/FiltersListView.swift::FiltersListView",
+      "at": "Packages/Account/Sources/Account/Filters/FiltersListView.swift:83",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "DELETE",
+      "url": "/api/v2/filters/{id}",
+      "caller": "Packages/Account/Sources/Account/Filters/FiltersListView.swift::deleteFilter",
+      "at": "Packages/Account/Sources/Account/Filters/FiltersListView.swift:97",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/accounts/{id}/follow",
+      "caller": "Packages/Account/Sources/Account/Follow/FollowButton.swift::follow",
+      "at": "Packages/Account/Sources/Account/Follow/FollowButton.swift:36",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/accounts/{id}/unfollow",
+      "caller": "Packages/Account/Sources/Account/Follow/FollowButton.swift::unfollow",
+      "at": "Packages/Account/Sources/Account/Follow/FollowButton.swift:49",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/relationships",
+      "caller": "Packages/Account/Sources/Account/Follow/FollowButton.swift::refreshRelationship",
+      "at": "Packages/Account/Sources/Account/Follow/FollowButton.swift:61",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/accounts/{id}/follow",
+      "caller": "Packages/Account/Sources/Account/Follow/FollowButton.swift::toggleNotify",
+      "at": "Packages/Account/Sources/Account/Follow/FollowButton.swift:71",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/accounts/{id}/follow",
+      "caller": "Packages/Account/Sources/Account/Follow/FollowButton.swift::toggleReboosts",
+      "at": "Packages/Account/Sources/Account/Follow/FollowButton.swift:84",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v2/notifications",
+      "caller": "Packages/Account/Sources/Account/Metrics/AccountMetricsView.swift::fetchGroups",
+      "at": "Packages/Account/Sources/Account/Metrics/AccountMetricsView.swift:363",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/statuses/{id}",
+      "caller": "Packages/Account/Sources/Account/Metrics/AccountMetricsView.swift::loadTopStatuses",
+      "at": "Packages/Account/Sources/Account/Metrics/AccountMetricsView.swift:392",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/verify_credentials",
+      "caller": "Packages/AppAccount/Sources/AppAccount/AppAccountViewModel.swift::fetchAccount",
+      "at": "Packages/AppAccount/Sources/AppAccount/AppAccountViewModel.swift:50",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/statuses/{id}/context",
+      "caller": "Packages/Conversations/Sources/Conversations/Detail/ConversationDetailDataSource.swift::fetchMessages",
+      "at": "Packages/Conversations/Sources/Conversations/Detail/ConversationDetailDataSource.swift:30",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/statuses",
+      "caller": "Packages/Conversations/Sources/Conversations/Detail/ConversationDetailDataSource.swift::postMessage",
+      "at": "Packages/Conversations/Sources/Conversations/Detail/ConversationDetailDataSource.swift:72",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/statuses/{id}/unfavourite",
+      "caller": "Packages/Conversations/Sources/Conversations/Detail/ConversationMessageView.swift::ConversationMessageView",
+      "at": "Packages/Conversations/Sources/Conversations/Detail/ConversationMessageView.swift:127",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/statuses/{id}/favourite",
+      "caller": "Packages/Conversations/Sources/Conversations/Detail/ConversationMessageView.swift::ConversationMessageView",
+      "at": "Packages/Conversations/Sources/Conversations/Detail/ConversationMessageView.swift:129",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/statuses/{id}/unbookmark",
+      "caller": "Packages/Conversations/Sources/Conversations/Detail/ConversationMessageView.swift::ConversationMessageView",
+      "at": "Packages/Conversations/Sources/Conversations/Detail/ConversationMessageView.swift:146",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/statuses/{id}/bookmark",
+      "caller": "Packages/Conversations/Sources/Conversations/Detail/ConversationMessageView.swift::ConversationMessageView",
+      "at": "Packages/Conversations/Sources/Conversations/Detail/ConversationMessageView.swift:148",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "DELETE",
+      "url": "/api/v1/statuses/{id}",
+      "caller": "Packages/Conversations/Sources/Conversations/Detail/ConversationMessageView.swift::deleteMessage",
+      "at": "Packages/Conversations/Sources/Conversations/Detail/ConversationMessageView.swift:191",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/conversations",
+      "caller": "Packages/Conversations/Sources/Conversations/List/ConversationsListDataSource.swift::fetchConversations",
+      "at": "Packages/Conversations/Sources/Conversations/List/ConversationsListDataSource.swift:27",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/conversations",
+      "caller": "Packages/Conversations/Sources/Conversations/List/ConversationsListDataSource.swift::fetchNextPage",
+      "at": "Packages/Conversations/Sources/Conversations/List/ConversationsListDataSource.swift:50",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/conversations/{id}/read",
+      "caller": "Packages/Conversations/Sources/Conversations/List/ConversationsListDataSource.swift::markAsRead",
+      "at": "Packages/Conversations/Sources/Conversations/List/ConversationsListDataSource.swift:68",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "DELETE",
+      "url": "/api/v1/conversations/{id}",
+      "caller": "Packages/Conversations/Sources/Conversations/List/ConversationsListDataSource.swift::delete",
+      "at": "Packages/Conversations/Sources/Conversations/List/ConversationsListDataSource.swift:86",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/statuses/{id}/unfavourite",
+      "caller": "Packages/Conversations/Sources/Conversations/List/ConversationsListDataSource.swift::toggleFavorite",
+      "at": "Packages/Conversations/Sources/Conversations/List/ConversationsListDataSource.swift:98",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/statuses/{id}/favourite",
+      "caller": "Packages/Conversations/Sources/Conversations/List/ConversationsListDataSource.swift::toggleFavorite",
+      "at": "Packages/Conversations/Sources/Conversations/List/ConversationsListDataSource.swift:100",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/statuses/{id}/unbookmark",
+      "caller": "Packages/Conversations/Sources/Conversations/List/ConversationsListDataSource.swift::toggleBookmark",
+      "at": "Packages/Conversations/Sources/Conversations/List/ConversationsListDataSource.swift:116",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/statuses/{id}/bookmark",
+      "caller": "Packages/Conversations/Sources/Conversations/List/ConversationsListDataSource.swift::toggleBookmark",
+      "at": "Packages/Conversations/Sources/Conversations/List/ConversationsListDataSource.swift:118",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/instance/peers",
+      "caller": "Packages/Env/Sources/Env/CurrentAccount.swift::fetchConnections",
+      "at": "Packages/Env/Sources/Env/CurrentAccount.swift:54",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/verify_credentials",
+      "caller": "Packages/Env/Sources/Env/CurrentAccount.swift::fetchCurrentAccount",
+      "at": "Packages/Env/Sources/Env/CurrentAccount.swift:68",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/lists",
+      "caller": "Packages/Env/Sources/Env/CurrentAccount.swift::fetchLists",
+      "at": "Packages/Env/Sources/Env/CurrentAccount.swift:76",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/followed_tags",
+      "caller": "Packages/Env/Sources/Env/CurrentAccount.swift::fetchFollowedTags",
+      "at": "Packages/Env/Sources/Env/CurrentAccount.swift:85",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "DELETE",
+      "url": "/api/v1/lists/{id}",
+      "caller": "Packages/Env/Sources/Env/CurrentAccount.swift::deleteList",
+      "at": "Packages/Env/Sources/Env/CurrentAccount.swift:94",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/tags/{id}/follow",
+      "caller": "Packages/Env/Sources/Env/CurrentAccount.swift::followTag",
+      "at": "Packages/Env/Sources/Env/CurrentAccount.swift:103",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/tags/{id}/unfollow",
+      "caller": "Packages/Env/Sources/Env/CurrentAccount.swift::unfollowTag",
+      "at": "Packages/Env/Sources/Env/CurrentAccount.swift:114",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/follow_requests",
+      "caller": "Packages/Env/Sources/Env/CurrentAccount.swift::fetchFollowerRequests",
+      "at": "Packages/Env/Sources/Env/CurrentAccount.swift:125",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/follow_requests/{id}/authorize",
+      "caller": "Packages/Env/Sources/Env/CurrentAccount.swift::acceptFollowerRequest",
+      "at": "Packages/Env/Sources/Env/CurrentAccount.swift:138",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/follow_requests/{id}/reject",
+      "caller": "Packages/Env/Sources/Env/CurrentAccount.swift::rejectFollowerRequest",
+      "at": "Packages/Env/Sources/Env/CurrentAccount.swift:150",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v2/instance",
+      "caller": "Packages/Env/Sources/Env/CurrentInstance.swift::fetchCurrentInstance",
+      "at": "Packages/Env/Sources/Env/CurrentInstance.swift:71",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/notifications/{id}",
+      "caller": "Packages/Env/Sources/Env/PushNotificationsService.swift::userNotificationCenter",
+      "at": "Packages/Env/Sources/Env/PushNotificationsService.swift:198",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "DELETE",
+      "url": "/api/v1/push/subscription",
+      "caller": "Packages/Env/Sources/Env/PushNotificationsService.swift::deleteSubscription",
+      "at": "Packages/Env/Sources/Env/PushNotificationsService.swift:289",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/push/subscription",
+      "caller": "Packages/Env/Sources/Env/PushNotificationsService.swift::fetchSubscription",
+      "at": "Packages/Env/Sources/Env/PushNotificationsService.swift:303",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/instance/peers",
+      "caller": "Packages/Env/Sources/Env/Router.swift::handleDeepLink",
+      "at": "Packages/Env/Sources/Env/Router.swift:245",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v2/search",
+      "caller": "Packages/Env/Sources/Env/Router.swift::navigateToAccountFrom",
+      "at": "Packages/Env/Sources/Env/Router.swift:283",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v2/search",
+      "caller": "Packages/Env/Sources/Env/Router.swift::navigateToAccountFrom",
+      "at": "Packages/Env/Sources/Env/Router.swift:299",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/statuses/{id}/favourite",
+      "caller": "Packages/Env/Sources/Env/StatusDataController.swift::toggleFavorite",
+      "at": "Packages/Env/Sources/Env/StatusDataController.swift:100",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/statuses/{id}/unfavourite",
+      "caller": "Packages/Env/Sources/Env/StatusDataController.swift::toggleFavorite",
+      "at": "Packages/Env/Sources/Env/StatusDataController.swift:100",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/statuses/{id}/reblog",
+      "caller": "Packages/Env/Sources/Env/StatusDataController.swift::toggleReblog",
+      "at": "Packages/Env/Sources/Env/StatusDataController.swift:117",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/statuses/{id}/unreblog",
+      "caller": "Packages/Env/Sources/Env/StatusDataController.swift::toggleReblog",
+      "at": "Packages/Env/Sources/Env/StatusDataController.swift:117",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/statuses/{id}/bookmark",
+      "caller": "Packages/Env/Sources/Env/StatusDataController.swift::toggleBookmark",
+      "at": "Packages/Env/Sources/Env/StatusDataController.swift:134",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/statuses/{id}/unbookmark",
+      "caller": "Packages/Env/Sources/Env/StatusDataController.swift::toggleBookmark",
+      "at": "Packages/Env/Sources/Env/StatusDataController.swift:134",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/preferences",
+      "caller": "Packages/Env/Sources/Env/UserPreferences.swift::refreshServerPreferences",
+      "at": "Packages/Env/Sources/Env/UserPreferences.swift:504",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/trends/links",
+      "caller": "Packages/Explore/Sources/Explore/Components/TrendingLinksListView.swift::TrendingLinksListView",
+      "at": "Packages/Explore/Sources/Explore/Components/TrendingLinksListView.swift:29",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/relationships",
+      "caller": "Packages/Explore/Sources/Explore/ExploreView.swift::fetchTrending",
+      "at": "Packages/Explore/Sources/Explore/ExploreView.swift:187",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/suggestions",
+      "caller": "Packages/Explore/Sources/Explore/ExploreView.swift::fetchTrendingsData",
+      "at": "Packages/Explore/Sources/Explore/ExploreView.swift:204",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/trends/tags",
+      "caller": "Packages/Explore/Sources/Explore/ExploreView.swift::fetchTrendingsData",
+      "at": "Packages/Explore/Sources/Explore/ExploreView.swift:205",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/trends/statuses",
+      "caller": "Packages/Explore/Sources/Explore/ExploreView.swift::fetchTrendingsData",
+      "at": "Packages/Explore/Sources/Explore/ExploreView.swift:206",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/trends/links",
+      "caller": "Packages/Explore/Sources/Explore/ExploreView.swift::fetchTrendingsData",
+      "at": "Packages/Explore/Sources/Explore/ExploreView.swift:207",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v2/search",
+      "caller": "Packages/Explore/Sources/Explore/ExploreView.swift::search",
+      "at": "Packages/Explore/Sources/Explore/ExploreView.swift:221",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/relationships",
+      "caller": "Packages/Explore/Sources/Explore/ExploreView.swift::search",
+      "at": "Packages/Explore/Sources/Explore/ExploreView.swift:228",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v2/search",
+      "caller": "Packages/Explore/Sources/Explore/ExploreView.swift::fetchNextPage",
+      "at": "Packages/Explore/Sources/Explore/ExploreView.swift:255",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/relationships",
+      "caller": "Packages/Explore/Sources/Explore/ExploreView.swift::fetchNextPage",
+      "at": "Packages/Explore/Sources/Explore/ExploreView.swift:264",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/{id}/lists",
+      "caller": "Packages/Lists/Sources/Lists/AddAccounts/ListAddAccountViewModel.swift::fetchInfo",
+      "at": "Packages/Lists/Sources/Lists/AddAccounts/ListAddAccountViewModel.swift:23",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/lists/{id}/accounts",
+      "caller": "Packages/Lists/Sources/Lists/AddAccounts/ListAddAccountViewModel.swift::addToList",
+      "at": "Packages/Lists/Sources/Lists/AddAccounts/ListAddAccountViewModel.swift:35",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "DELETE",
+      "url": "/api/v1/lists/{id}/accounts",
+      "caller": "Packages/Lists/Sources/Lists/AddAccounts/ListAddAccountViewModel.swift::removeFromList",
+      "at": "Packages/Lists/Sources/Lists/AddAccounts/ListAddAccountViewModel.swift:44",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/lists",
+      "caller": "Packages/Lists/Sources/Lists/Create/ListCreateView.swift::createList",
+      "at": "Packages/Lists/Sources/Lists/Create/ListCreateView.swift:68",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/lists/{id}/accounts",
+      "caller": "Packages/Lists/Sources/Lists/Edit/ListEditViewModel.swift::fetchAccounts",
+      "at": "Packages/Lists/Sources/Lists/Edit/ListEditViewModel.swift:39",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "PUT",
+      "url": "/api/v1/lists/{id}",
+      "caller": "Packages/Lists/Sources/Lists/Edit/ListEditViewModel.swift::update",
+      "at": "Packages/Lists/Sources/Lists/Edit/ListEditViewModel.swift:52",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/lists/{id}/accounts",
+      "caller": "Packages/Lists/Sources/Lists/Edit/ListEditViewModel.swift::add",
+      "at": "Packages/Lists/Sources/Lists/Edit/ListEditViewModel.swift:73",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "DELETE",
+      "url": "/api/v1/lists/{id}/accounts",
+      "caller": "Packages/Lists/Sources/Lists/Edit/ListEditViewModel.swift::delete",
+      "at": "Packages/Lists/Sources/Lists/Edit/ListEditViewModel.swift:88",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v2/search",
+      "caller": "Packages/Lists/Sources/Lists/Edit/ListEditViewModel.swift::searchUsers",
+      "at": "Packages/Lists/Sources/Lists/Edit/ListEditViewModel.swift:103",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/relationships",
+      "caller": "Packages/Lists/Sources/Lists/Edit/ListEditViewModel.swift::searchUsers",
+      "at": "Packages/Lists/Sources/Lists/Edit/ListEditViewModel.swift:110",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v2/notifications/policy",
+      "caller": "Packages/Notifications/Sources/Notifications/List/NotificationsListDataSource.swift::fetchPolicy",
+      "at": "Packages/Notifications/Sources/Notifications/List/NotificationsListDataSource.swift:110",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/notifications",
+      "caller": "Packages/Notifications/Sources/Notifications/List/NotificationsListDataSource.swift::fetchNextPageV1",
+      "at": "Packages/Notifications/Sources/Notifications/List/NotificationsListDataSource.swift:179",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/notifications",
+      "caller": "Packages/Notifications/Sources/Notifications/List/NotificationsListDataSource.swift::fetchNewPages",
+      "at": "Packages/Notifications/Sources/Notifications/List/NotificationsListDataSource.swift:212",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/markers",
+      "caller": "Packages/Notifications/Sources/Notifications/List/NotificationsListDataSource.swift::markAsRead",
+      "at": "Packages/Notifications/Sources/Notifications/List/NotificationsListDataSource.swift:396",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v2/notifications",
+      "caller": "Packages/Notifications/Sources/Notifications/List/NotificationsListDataSource.swift::fetchGroupedNotifications",
+      "at": "Packages/Notifications/Sources/Notifications/List/NotificationsListDataSource.swift:456",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v2/notifications/policy",
+      "caller": "Packages/Notifications/Sources/Notifications/List/NotificationsPolicyView.swift::getPolicy",
+      "at": "Packages/Notifications/Sources/Notifications/List/NotificationsPolicyView.swift:150",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "PUT",
+      "url": "/api/v2/notifications/policy",
+      "caller": "Packages/Notifications/Sources/Notifications/List/NotificationsPolicyView.swift::updatePolicy",
+      "at": "Packages/Notifications/Sources/Notifications/List/NotificationsPolicyView.swift:164",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/notifications/requests",
+      "caller": "Packages/Notifications/Sources/Notifications/Requests/NotificationsRequestsListView.swift::fetchRequests",
+      "at": "Packages/Notifications/Sources/Notifications/Requests/NotificationsRequestsListView.swift:189",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/notifications/requests/accept",
+      "caller": "Packages/Notifications/Sources/Notifications/Requests/NotificationsRequestsListView.swift::acceptRequest",
+      "at": "Packages/Notifications/Sources/Notifications/Requests/NotificationsRequestsListView.swift:196",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/notifications/requests/dismiss",
+      "caller": "Packages/Notifications/Sources/Notifications/Requests/NotificationsRequestsListView.swift::dismissRequest",
+      "at": "Packages/Notifications/Sources/Notifications/Requests/NotificationsRequestsListView.swift:201",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/notifications/requests/accept",
+      "caller": "Packages/Notifications/Sources/Notifications/Requests/NotificationsRequestsListView.swift::acceptSelectedRequests",
+      "at": "Packages/Notifications/Sources/Notifications/Requests/NotificationsRequestsListView.swift:208",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/notifications/requests/dismiss",
+      "caller": "Packages/Notifications/Sources/Notifications/Requests/NotificationsRequestsListView.swift::rejectSelectedRequests",
+      "at": "Packages/Notifications/Sources/Notifications/Requests/NotificationsRequestsListView.swift:216",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v2/search",
+      "caller": "Packages/StatusKit/Sources/StatusKit/Detail/StatusDetailViewModel.swift::fetchRemoteStatus",
+      "at": "Packages/StatusKit/Sources/StatusKit/Detail/StatusDetailViewModel.swift:63",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/statuses/{id}",
+      "caller": "Packages/StatusKit/Sources/StatusKit/Detail/StatusDetailViewModel.swift::fetchContextData",
+      "at": "Packages/StatusKit/Sources/StatusKit/Detail/StatusDetailViewModel.swift:112",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/statuses/{id}/context",
+      "caller": "Packages/StatusKit/Sources/StatusKit/Detail/StatusDetailViewModel.swift::fetchContextData",
+      "at": "Packages/StatusKit/Sources/StatusKit/Detail/StatusDetailViewModel.swift:113",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v2/search",
+      "caller": "Packages/StatusKit/Sources/StatusKit/Editor/Services/AutocompleteService.swift::searchHashtags",
+      "at": "Packages/StatusKit/Sources/StatusKit/Editor/Services/AutocompleteService.swift:46",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/search",
+      "caller": "Packages/StatusKit/Sources/StatusKit/Editor/Services/AutocompleteService.swift::searchAccounts",
+      "at": "Packages/StatusKit/Sources/StatusKit/Editor/Services/AutocompleteService.swift:59",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/custom_emojis",
+      "caller": "Packages/StatusKit/Sources/StatusKit/Editor/Services/CustomEmojiService.swift::fetchCustomEmojis",
+      "at": "Packages/StatusKit/Sources/StatusKit/Editor/Services/CustomEmojiService.swift:43",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "PUT",
+      "url": "/api/v1/media/{id}",
+      "caller": "Packages/StatusKit/Sources/StatusKit/Editor/Services/MediaDescriptionService.swift::updateDescription",
+      "at": "Packages/StatusKit/Sources/StatusKit/Editor/Services/MediaDescriptionService.swift:69",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v2/media",
+      "caller": "Packages/StatusKit/Sources/StatusKit/Editor/Services/MediaUploadService.swift::uploadMedia",
+      "at": "Packages/StatusKit/Sources/StatusKit/Editor/Services/MediaUploadService.swift:266",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/media/{id}",
+      "caller": "Packages/StatusKit/Sources/StatusKit/Editor/Services/MediaUploadService.swift::fetchMedia",
+      "at": "Packages/StatusKit/Sources/StatusKit/Editor/Services/MediaUploadService.swift:277",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/statuses/{id}/history",
+      "caller": "Packages/StatusKit/Sources/StatusKit/History/StatusEditHistoryView.swift::StatusEditHistoryView",
+      "at": "Packages/StatusKit/Sources/StatusKit/History/StatusEditHistoryView.swift:57",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/polls/{id}",
+      "caller": "Packages/StatusKit/Sources/StatusKit/Poll/StatusPollViewModel.swift::fetchPoll",
+      "at": "Packages/StatusKit/Sources/StatusKit/Poll/StatusPollViewModel.swift:24",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/polls/{id}/votes",
+      "caller": "Packages/StatusKit/Sources/StatusKit/Poll/StatusPollViewModel.swift::postVotes",
+      "at": "Packages/StatusKit/Sources/StatusKit/Poll/StatusPollViewModel.swift:33",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/accounts/{id}/block",
+      "caller": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowView.swift::StatusRowView",
+      "at": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowView.swift:225",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/accounts/relationships",
+      "caller": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift::loadAuthorRelationship",
+      "at": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift:241",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/statuses/{id}",
+      "caller": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift::loadEmbeddedStatus",
+      "at": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift:283",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v2/search",
+      "caller": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift::loadEmbeddedStatus",
+      "at": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift:286",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/statuses/{id}",
+      "caller": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift::loadStatusById",
+      "at": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift:319",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/statuses/{id}/pin",
+      "caller": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift::pin",
+      "at": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift:334",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/statuses/{id}/unpin",
+      "caller": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift::unPin",
+      "at": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift:345",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "DELETE",
+      "url": "/api/v1/statuses/{id}",
+      "caller": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift::delete",
+      "at": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift:354",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/statuses/{id}/favourited_by",
+      "caller": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift::fetchActionsAccounts",
+      "at": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift:364",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/statuses/{id}/reblogged_by",
+      "caller": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift::fetchActionsAccounts",
+      "at": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift:366",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/statuses/{id}/quotes",
+      "caller": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift::fetchActionsAccounts",
+      "at": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift:370",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v2/search",
+      "caller": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift::fetchRemoteStatus",
+      "at": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift:490",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/accounts/{id}/unmute",
+      "caller": "Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowContextMenu.swift::StatusRowContextMenu",
+      "at": "Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowContextMenu.swift:232",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/accounts/{id}/mute",
+      "caller": "Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowContextMenu.swift::StatusRowContextMenu",
+      "at": "Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowContextMenu.swift:247",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "/api/v1/accounts/{id}/unblock",
+      "caller": "Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowContextMenu.swift::StatusRowContextMenu",
+      "at": "Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowContextMenu.swift:313",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/tags/{id}",
+      "caller": "Packages/Timeline/Sources/Timeline/View/TimelineViewModel.swift::fetchTag",
+      "at": "Packages/Timeline/Sources/Timeline/View/TimelineViewModel.swift:140",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/timelines/{home,public,list/{id},tag/{tag},link}",
+      "caller": "Packages/Timeline/Sources/Timeline/actors/TimelineStatusFetcher.swift::fetchNewPages",
+      "at": "Packages/Timeline/Sources/Timeline/actors/TimelineStatusFetcher.swift:51",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/timelines/{home,public,list/{id},tag/{tag},link}",
+      "caller": "Packages/Timeline/Sources/Timeline/actors/TimelineStatusFetcher.swift::fetchNextPage",
+      "at": "Packages/Timeline/Sources/Timeline/actors/TimelineStatusFetcher.swift:73",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/timelines/{home,public,list/{id},tag/{tag},link}",
+      "caller": "Packages/Timeline/Sources/Timeline/View/TimelineViewModel.swift::fetchStatuses",
+      "at": "Packages/Timeline/Sources/Timeline/View/TimelineViewModel.swift:214",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/timelines/{home,public,list/{id},tag/{tag},link}",
+      "caller": "Packages/Timeline/Sources/Timeline/View/TimelineViewModel.swift::loadGap",
+      "at": "Packages/Timeline/Sources/Timeline/View/TimelineViewModel.swift:472",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/{bookmarks,favourites}",
+      "caller": "Packages/Account/Sources/Account/StatusesLists/AccountStatusesFetcher.swift::fetchNewestStatuses",
+      "at": "Packages/Account/Sources/Account/StatusesLists/AccountStatusesFetcher.swift:24",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "/api/v1/{bookmarks,favourites}",
+      "caller": "Packages/Account/Sources/Account/StatusesLists/AccountStatusesFetcher.swift::fetchNextPage",
+      "at": "Packages/Account/Sources/Account/StatusesLists/AccountStatusesFetcher.swift:37",
+      "to": "Mastodon server"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "<media URL given by the server>",
+      "caller": "IceCubesNotifications/NotificationService.swift::NotificationService",
+      "at": "IceCubesNotifications/NotificationService.swift:113",
+      "to": "Mastodon server",
+      "note": "avatar of the sender"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "<media URL given by the server>",
+      "caller": "IceCubesAppWidgetsExtension/Shared/SharedUtils.swift::loadImages",
+      "at": "IceCubesAppWidgetsExtension/Shared/SharedUtils.swift:47",
+      "to": "Mastodon server",
+      "note": "avatar of a post"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "<media URL given by the server>",
+      "caller": "IceCubesAppWidgetsExtension/LatestPostsWidget/LatestPostsWidget.swift::loadImages",
+      "at": "IceCubesAppWidgetsExtension/LatestPostsWidget/LatestPostsWidget.swift:81",
+      "to": "Mastodon server",
+      "note": "avatar of a post"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "<media URL given by the server>",
+      "caller": "Packages/MediaUI/Sources/MediaUI/MediaUIView.swift::imageData",
+      "at": "Packages/MediaUI/Sources/MediaUI/MediaUIView.swift:181",
+      "to": "Mastodon server",
+      "note": "image of a post"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "<media URL given by the server>",
+      "caller": "Packages/MediaUI/Sources/MediaUI/QuickLookToolbarItem.swift::imageData",
+      "at": "Packages/MediaUI/Sources/MediaUI/QuickLookToolbarItem.swift:32",
+      "to": "Mastodon server",
+      "note": "image of a post"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "<media URL given by the server>",
+      "caller": "Packages/MediaUI/Sources/MediaUI/MediaUITransferableImage.swift::fetchData",
+      "at": "Packages/MediaUI/Sources/MediaUI/MediaUITransferableImage.swift:14",
+      "to": "Mastodon server",
+      "note": "image of a post"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "https://instances.social/api/1.0/instances/list",
+      "caller": "IceCubesApp/App/Tabs/Settings/AddAccountsView.swift::AddAccountView",
+      "at": "IceCubesApp/App/Tabs/Settings/AddAccountsView.swift:98",
+      "to": "instances.social"
+    },
+    {
+      "kind": "sdk",
+      "what": "Purchases.shared.getProducts: tips and subscription on sale",
+      "caller": "IceCubesApp/App/Tabs/Settings/SupportAppView.swift::fetchStoreProducts",
+      "at": "IceCubesApp/App/Tabs/Settings/SupportAppView.swift:124",
+      "to": "RevenueCat"
+    },
+    {
+      "kind": "sdk",
+      "what": "Purchases.shared.getCustomerInfo: supporter entitlement",
+      "caller": "IceCubesApp/App/Tabs/Settings/SupportAppView.swift::refreshUserInfo",
+      "at": "IceCubesApp/App/Tabs/Settings/SupportAppView.swift:135",
+      "to": "RevenueCat"
+    },
+    {
+      "kind": "sdk",
+      "what": "Purchases.shared.restorePurchases",
+      "caller": "IceCubesApp/App/Tabs/Settings/SupportAppView.swift::restorePurchase",
+      "at": "IceCubesApp/App/Tabs/Settings/SupportAppView.swift:248",
+      "to": "RevenueCat"
+    },
+    {
+      "kind": "http",
+      "method": "PUT",
+      "url": "<uploadURL of the answer>",
+      "caller": "ci_scripts/ci_post_xcodebuild.sh",
+      "at": "ci_scripts/ci_post_xcodebuild.sh:65",
+      "to": "Emerge Tools",
+      "note": "curl -T sends the zipped archive"
+    },
+    {
+      "kind": "sdk",
+      "what": "LanguageModelSession: rewriting of a post and hashtag suggestions",
+      "caller": "Packages/StatusKit/Sources/StatusKit/Editor/Components/AIPrompt.swift::correct",
+      "at": "Packages/StatusKit/Sources/StatusKit/Editor/Components/AIPrompt.swift:65",
+      "to": "Apple Foundation Models"
     }
   ],
   "stores": {
@@ -1958,21 +3619,29 @@
         "Packages/AppAccount/Sources/AppAccount/AppAccount.swift:19",
         "Packages/Env/Sources/Env/PushNotificationsService.swift:39",
         "Packages/Env/Sources/Env/PushNotificationsService.swift:72",
-        "Packages/Env/Sources/Env/DeepLUserAPIHandler.swift:20"
+        "Packages/Env/Sources/Env/DeepLUserAPIHandler.swift:20",
+        "Packages/AppAccount/Sources/AppAccount/AppAccount.swift:23",
+        "Packages/AppAccount/Sources/AppAccount/AppAccount.swift:35",
+        "Packages/AppAccount/Sources/AppAccount/AppAccount.swift:46",
+        "Packages/Env/Sources/Env/PushNotificationsService.swift:47",
+        "Packages/Env/Sources/Env/DeepLUserAPIHandler.swift:22"
       ],
       "reads": [
         "Packages/AppAccount/Sources/AppAccount/AppAccount.swift:32",
         "Packages/Env/Sources/Env/PushNotificationsService.swift:32",
         "Packages/Env/Sources/Env/PushNotificationsService.swift:66",
         "Packages/Env/Sources/Env/DeepLUserAPIHandler.swift:38",
-        "IceCubesNotifications/NotificationService.swift:41"
+        "IceCubesNotifications/NotificationService.swift:41",
+        "Packages/Env/Sources/Env/PushNotificationsService.swift:56",
+        "Packages/Env/Sources/Env/PushNotificationsService.swift:81"
       ]
     },
     "swiftdata": {
       "kind": "SwiftData store (SQLite) of the app",
       "declared_in": [
         "IceCubesApp/App/Router/AppRegistry.swift:261",
-        "Packages/Models/Sources/Models/SwiftData"
+        "Packages/Models/Sources/Models/SwiftData",
+        "IceCubesShareExtension/ShareViewController.swift:39"
       ],
       "holds": "Draft, LocalTimeline, TagGroup, RecentTag, MetricsNotificationGroup",
       "writes": [
@@ -1980,14 +3649,35 @@
         "IceCubesApp/App/Tabs/TagGroup/EditTagGroupView.swift:89",
         "IceCubesApp/App/Tabs/Timeline/AddRemoteTimelineView.swift:48",
         "Packages/StatusKit/Sources/StatusKit/Editor/Components/AutoComplete/ExpandedView.swift:79",
-        "Packages/Account/Sources/Account/Metrics/AccountMetricsStore.swift:52"
+        "Packages/Account/Sources/Account/Metrics/AccountMetricsStore.swift:52",
+        "Packages/StatusKit/Sources/StatusKit/Editor/ToolbarItems.swift:190",
+        "Packages/StatusKit/Sources/StatusKit/Editor/Drafts/DraftsListView.swift:43",
+        "Packages/StatusKit/Sources/StatusKit/Editor/Components/AutoComplete/SuggestedTagsView.swift:51",
+        "Packages/StatusKit/Sources/StatusKit/Editor/Components/AutoComplete/RemoteTagsView.swift:30",
+        "IceCubesApp/App/Tabs/Settings/RemoteTimelinesSettingView.swift:21",
+        "IceCubesApp/App/Tabs/Settings/TagsGroupSettingView.swift:25",
+        "IceCubesApp/App/Tabs/Settings/RecenTagsSettingView.swift:28",
+        "Packages/Account/Sources/Account/Metrics/AccountMetricsStore.swift:74"
       ],
       "reads": [
         "Packages/StatusKit/Sources/StatusKit/Editor/Drafts/DraftsListView.swift:13",
         "IceCubesApp/App/Tabs/Timeline/TimelineTab.swift:30",
         "IceCubesApp/App/Tabs/Timeline/TimelineTab.swift:31",
         "IceCubesApp/App/Main/AppView.swift:36",
-        "Packages/StatusKit/Sources/StatusKit/Editor/Components/AutoComplete/RecentTagsView.swift:15"
+        "Packages/StatusKit/Sources/StatusKit/Editor/Components/AutoComplete/RecentTagsView.swift:15",
+        "IceCubesApp/App/Main/AppView.swift:37",
+        "IceCubesApp/App/Tabs/TagGroup/EditTagGroupView.swift:122",
+        "Packages/Timeline/Sources/Timeline/View/TimelineToolbarTagGroupButton.swift:8",
+        "Packages/StatusKit/Sources/StatusKit/Editor/Components/AutoComplete/ExpandedView.swift:19",
+        "Packages/StatusKit/Sources/StatusKit/Editor/Components/AutoComplete/SuggestedTagsView.swift:25",
+        "Packages/StatusKit/Sources/StatusKit/Editor/Components/AutoComplete/RemoteTagsView.swift:16",
+        "Packages/StatusKit/Sources/StatusKit/Editor/Components/AutoComplete/AutoCompleteView.swift:19",
+        "IceCubesApp/App/Tabs/Settings/RemoteTimelinesSettingView.swift:13",
+        "IceCubesApp/App/Tabs/Settings/TagsGroupSettingView.swift:13",
+        "IceCubesApp/App/Tabs/Settings/RecenTagsSettingView.swift:13",
+        "Packages/Account/Sources/Account/Metrics/AccountMetricsStore.swift:33",
+        "Packages/Account/Sources/Account/Metrics/AccountMetricsStore.swift:73",
+        "Packages/Account/Sources/Account/Metrics/AccountMetricsView.swift:150"
       ]
     },
     "timeline-cache": {
@@ -1998,7 +3688,10 @@
       "holds": "the last loaded items of each timeline, with gaps",
       "writes": [
         "Packages/Timeline/Sources/Timeline/actors/TimelineCache.swift:68",
-        "Packages/Timeline/Sources/Timeline/View/TimelineViewModel.swift:168"
+        "Packages/Timeline/Sources/Timeline/View/TimelineViewModel.swift:168",
+        "Packages/Timeline/Sources/Timeline/actors/TimelineCache.swift:52",
+        "Packages/Timeline/Sources/Timeline/actors/TimelineCache.swift:58",
+        "Packages/Timeline/Sources/Timeline/actors/TimelineCache.swift:66"
       ],
       "reads": [
         "Packages/Timeline/Sources/Timeline/actors/TimelineCache.swift:75",
@@ -2009,19 +3702,113 @@
       "kind": "UserDefaults through @AppStorage, standard and the app group suite",
       "declared_in": [
         "Packages/Env/Sources/Env/UserPreferences.swift:10",
-        "IceCubesApp/App/IceCubesApp.entitlements:21"
+        "IceCubesApp/App/IceCubesApp.entitlements:21",
+        "Packages/Env/Sources/Env/UserPreferences.swift:109",
+        "IceCubesApp/App/Main/AppView.swift:34",
+        "IceCubesApp/App/Tabs/Tabs.swift:389",
+        "IceCubesApp/App/Tabs/Tabs.swift:390",
+        "IceCubesApp/App/Tabs/Tabs.swift:391",
+        "IceCubesApp/App/Tabs/Tabs.swift:392",
+        "IceCubesApp/App/Tabs/Tabs.swift:393",
+        "IceCubesApp/App/Tabs/Timeline/TimelineTab.swift:28",
+        "Packages/AppAccount/Sources/AppAccount/AppAccountsManager.swift:10",
+        "Packages/DesignSystem/Sources/DesignSystem/Theme.swift:21",
+        "Packages/DesignSystem/Sources/DesignSystem/Theme.swift:22",
+        "Packages/DesignSystem/Sources/DesignSystem/Theme.swift:23",
+        "Packages/DesignSystem/Sources/DesignSystem/Theme.swift:24",
+        "Packages/DesignSystem/Sources/DesignSystem/Theme.swift:26",
+        "Packages/DesignSystem/Sources/DesignSystem/Theme.swift:28",
+        "Packages/DesignSystem/Sources/DesignSystem/Theme.swift:29",
+        "Packages/DesignSystem/Sources/DesignSystem/Theme.swift:30",
+        "Packages/DesignSystem/Sources/DesignSystem/Theme.swift:31",
+        "Packages/DesignSystem/Sources/DesignSystem/Theme.swift:32",
+        "Packages/DesignSystem/Sources/DesignSystem/Theme.swift:34",
+        "Packages/DesignSystem/Sources/DesignSystem/Theme.swift:36",
+        "Packages/DesignSystem/Sources/DesignSystem/Theme.swift:38",
+        "Packages/DesignSystem/Sources/DesignSystem/Theme.swift:40",
+        "Packages/DesignSystem/Sources/DesignSystem/Theme.swift:41",
+        "Packages/DesignSystem/Sources/DesignSystem/Theme.swift:43",
+        "Packages/DesignSystem/Sources/DesignSystem/Theme.swift:44",
+        "Packages/DesignSystem/Sources/DesignSystem/Theme.swift:45",
+        "Packages/DesignSystem/Sources/DesignSystem/Theme.swift:46",
+        "Packages/Env/Sources/Env/UserPreferences.swift:11",
+        "Packages/Env/Sources/Env/UserPreferences.swift:12",
+        "Packages/Env/Sources/Env/UserPreferences.swift:13",
+        "Packages/Env/Sources/Env/UserPreferences.swift:15",
+        "Packages/Env/Sources/Env/UserPreferences.swift:16",
+        "Packages/Env/Sources/Env/UserPreferences.swift:18",
+        "Packages/Env/Sources/Env/UserPreferences.swift:19",
+        "Packages/Env/Sources/Env/UserPreferences.swift:20",
+        "Packages/Env/Sources/Env/UserPreferences.swift:22",
+        "Packages/Env/Sources/Env/UserPreferences.swift:24",
+        "Packages/Env/Sources/Env/UserPreferences.swift:26",
+        "Packages/Env/Sources/Env/UserPreferences.swift:27",
+        "Packages/Env/Sources/Env/UserPreferences.swift:28",
+        "Packages/Env/Sources/Env/UserPreferences.swift:29",
+        "Packages/Env/Sources/Env/UserPreferences.swift:30",
+        "Packages/Env/Sources/Env/UserPreferences.swift:31",
+        "Packages/Env/Sources/Env/UserPreferences.swift:33",
+        "Packages/Env/Sources/Env/UserPreferences.swift:34",
+        "Packages/Env/Sources/Env/UserPreferences.swift:36",
+        "Packages/Env/Sources/Env/UserPreferences.swift:38",
+        "Packages/Env/Sources/Env/UserPreferences.swift:39",
+        "Packages/Env/Sources/Env/UserPreferences.swift:40",
+        "Packages/Env/Sources/Env/UserPreferences.swift:41",
+        "Packages/Env/Sources/Env/UserPreferences.swift:43",
+        "Packages/Env/Sources/Env/UserPreferences.swift:45",
+        "Packages/Env/Sources/Env/UserPreferences.swift:47",
+        "Packages/Env/Sources/Env/UserPreferences.swift:49",
+        "Packages/Env/Sources/Env/UserPreferences.swift:51",
+        "Packages/Env/Sources/Env/UserPreferences.swift:53",
+        "Packages/Env/Sources/Env/UserPreferences.swift:55",
+        "Packages/Env/Sources/Env/UserPreferences.swift:56",
+        "Packages/Env/Sources/Env/UserPreferences.swift:59",
+        "Packages/Env/Sources/Env/UserPreferences.swift:61",
+        "Packages/Env/Sources/Env/UserPreferences.swift:63",
+        "Packages/Env/Sources/Env/UserPreferences.swift:66",
+        "Packages/Env/Sources/Env/UserPreferences.swift:69",
+        "Packages/Env/Sources/Env/UserPreferences.swift:70",
+        "Packages/Env/Sources/Env/UserPreferences.swift:72",
+        "Packages/Env/Sources/Env/UserPreferences.swift:74",
+        "Packages/Env/Sources/Env/UserPreferences.swift:76",
+        "Packages/Env/Sources/Env/UserPreferences.swift:77",
+        "Packages/Env/Sources/Env/UserPreferences.swift:80",
+        "Packages/Timeline/Sources/Timeline/TimelineContentFilter.swift:32",
+        "Packages/Timeline/Sources/Timeline/TimelineContentFilter.swift:33",
+        "Packages/Timeline/Sources/Timeline/TimelineContentFilter.swift:34",
+        "Packages/Timeline/Sources/Timeline/TimelineContentFilter.swift:35",
+        "Packages/Timeline/Sources/Timeline/TimelineContentFilter.swift:36",
+        "Packages/Timeline/Sources/Timeline/TimelineContentFilter.swift:37"
       ],
-      "holds": "preferences, theme, tab order, last timeline filter, the current account id",
+      "holds": "preferences, theme, tab order, last timeline filter, the current account id, the last seen post ids of each timeline and the unread notification count of each account",
       "writes": [
         "Packages/Env/Sources/Env/UserPreferences.swift:10",
         "Packages/DesignSystem/Sources/DesignSystem/Theme.swift:22",
-        "Packages/AppAccount/Sources/AppAccount/AppAccountsManager.swift:10"
+        "Packages/AppAccount/Sources/AppAccount/AppAccountsManager.swift:10",
+        "Packages/Env/Sources/Env/UserPreferences.swift:476",
+        "Packages/Env/Sources/Env/UserPreferences.swift:93",
+        "IceCubesApp/App/Main/IceCubesApp.swift:45",
+        "Packages/Timeline/Sources/Timeline/actors/TimelineCache.swift:86",
+        "Packages/Timeline/Sources/Timeline/actors/TimelineCache.swift:88",
+        "IceCubesApp/App/Main/AppView.swift:34",
+        "IceCubesApp/App/Tabs/Tabs.swift:389",
+        "IceCubesApp/App/Tabs/Timeline/TimelineTab.swift:28",
+        "Packages/Timeline/Sources/Timeline/TimelineContentFilter.swift:32"
       ],
       "reads": [
         "Packages/Env/Sources/Env/UserPreferences.swift:10",
         "IceCubesApp/App/Tabs/Timeline/TimelineTab.swift:28",
-        "IceCubesApp/App/Tabs/Tabs.swift:389"
-      ]
+        "IceCubesApp/App/Tabs/Tabs.swift:389",
+        "Packages/Env/Sources/Env/UserPreferences.swift:489",
+        "Packages/Env/Sources/Env/UserPreferences.swift:89",
+        "Packages/Timeline/Sources/Timeline/actors/TimelineCache.swift:95",
+        "Packages/Timeline/Sources/Timeline/actors/TimelineCache.swift:97",
+        "Packages/DesignSystem/Sources/DesignSystem/Theme.swift:22",
+        "Packages/AppAccount/Sources/AppAccount/AppAccountsManager.swift:10",
+        "IceCubesApp/App/Main/AppView.swift:34",
+        "Packages/Timeline/Sources/Timeline/TimelineContentFilter.swift:32"
+      ],
+      "note": "every @AppStorage property is both read and written where the views use it, so the properties are listed once under declared_in; reads and writes hold one place for each type and every direct UserDefaults call"
     }
   },
   "config": [
@@ -2087,20 +3874,8 @@
       "why": "all HTTP traffic goes out to the user's Mastodon server and to external services, listed under external_calls; entry points are the app, its scenes, App Intents, widgets and extensions"
     },
     {
-      "what": "Mastodon endpoints not enumerated one by one",
-      "why": "about 110 endpoint cases in 23 files of Packages/NetworkClient/Sources/NetworkClient/Endpoint (Accounts 26, Statuses 18, Notifications 14, and others) and their callers in the feature packages; external_calls lists the calls of the drawn flows"
-    },
-    {
       "what": "the relay's own routes (/push/<token>/<account>, /openai)",
       "why": "the relay's code is outside the repository; only the URLs the client builds are known"
-    },
-    {
-      "what": "credentials written in the source",
-      "why": "a RevenueCat public API key (Packages/Models/Sources/Models/App/App.swift:9), a WishKit key (IceCubesApp/App/Main/IceCubesApp.swift:100), a TelemetryDeck app id (Packages/Env/Sources/Env/Telemetry.swift:7) and an instances.social bearer token (Packages/NetworkClient/Sources/NetworkClient/InstanceSocialClient.swift:6); values not copied"
-    },
-    {
-      "what": "user-defaults readers and writers not enumerated",
-      "why": "about 60 @AppStorage properties across Env, DesignSystem and the app; only the declaring places are listed"
     }
   ]
 }

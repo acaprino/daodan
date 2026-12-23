@@ -3,7 +3,7 @@
  "root": "icecubesapp",
  "scope": "sistema",
  "commit": "98098b9c4b5928f89f338203193c2bf40ab7f38c",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {"name": "Ice Cubes", "type": "altro",
    "members": ["IceCubesApp", "IceCubesAppIntents", "IceCubesNotifications", "IceCubesShareExtension", "IceCubesActionExtension", "IceCubesAppWidgetsExtension", "Packages", "IceCubesApp.xcodeproj", "AlternateIcons", "AppIcon.icon", "ci_scripts", "scripts", ".github"],
@@ -106,7 +106,7 @@
    "proof": [{"at": "IceCubesApp/App/Tabs/TagGroup/EditTagGroupView.swift:12", "has": "struct EditTagGroupView: View"}]},
   {"name": "Shortcuts and Siri actions", "type": "funzionalità", "inside": "App",
    "members": ["IceCubesAppIntents"],
-   "what": "App Intents and App Shortcuts: post text or images, open a tab, and the account, list and timeline entities that widgets also use.",
+   "what": "App Intents and App Shortcuts: post text or images, open a tab, and the account and timeline entities that the widgets also use. The list entity of the same folder is compiled only into the widgets.",
    "proof": [{"at": "IceCubesAppIntents/AppShortcuts.swift:3", "has": "struct AppShortcuts: AppShortcutsProvider"}]},
   {"name": "Mastodon API client", "type": "funzionalità", "inside": "App",
    "members": ["Packages/NetworkClient/Sources/NetworkClient"],
@@ -149,6 +149,38 @@
    "members": ["Packages/Models/Sources/Models/SwiftData/RecentTag.swift"],
    "what": "A hashtag recently used in the editor, offered again by autocomplete.",
    "proof": [{"at": "Packages/Models/Sources/Models/SwiftData/RecentTag.swift:5", "has": "@Model public class RecentTag"}]},
+  {"name": "Notification metrics group", "type": "entità", "inside": "SwiftData store", "on": ["SwiftData store"],
+   "members": ["Packages/Models/Sources/Models/SwiftData/MetricsNotificationGroup.swift"],
+   "what": "A count of notifications of one kind, for one post and one day, from which the metrics of the profile are drawn.",
+   "proof": [{"at": "Packages/Models/Sources/Models/SwiftData/MetricsNotificationGroup.swift:4", "has": "@Model public class MetricsNotificationGroup"}]},
+  {"name": "Preferences", "type": "filesystem", "inside": "Ice Cubes", "on": ["iPhone and iPad", "Mac", "Apple Vision Pro"],
+   "members": ["Packages/Env/Sources/Env/UserPreferences.swift", "Packages/DesignSystem/Sources/DesignSystem/Theme.swift"],
+   "what": "User defaults of the app: preferences, theme, current account and last seen posts, with an app group part that the extensions share for the unread counts.",
+   "proof": [{"at": "Packages/Env/Sources/Env/UserPreferences.swift:109", "has": "UserDefaults(suiteName:"}]},
+  {"name": "Current account state", "type": "funzionalità", "inside": "App",
+   "members": ["Packages/Env/Sources/Env/CurrentAccount.swift", "Packages/Env/Sources/Env/CurrentInstance.swift"],
+   "what": "Account in use with its lists, followed hashtags and follow requests, and the features of its server.",
+   "proof": [{"at": "Packages/Env/Sources/Env/CurrentAccount.swift:8", "has": "class CurrentAccount"}]},
+  {"name": "Post actions", "type": "funzionalità", "inside": "App",
+   "members": ["Packages/Env/Sources/Env/StatusDataController.swift"],
+   "what": "State and counts of a post, changed at once on favourite, boost and bookmark and put back when the server refuses.",
+   "proof": [{"at": "Packages/Env/Sources/Env/StatusDataController.swift:55", "has": "class StatusDataController"}]},
+  {"name": "Report form", "type": "schermata", "inside": "App", "on": ["iPhone and iPad", "Mac", "Apple Vision Pro"],
+   "members": ["IceCubesApp/App/Report"],
+   "what": "Form that reports a post to the moderators with a comment.",
+   "proof": [{"at": "IceCubesApp/App/Report/ReportView.swift:8", "has": "struct ReportView: View"}]},
+  {"name": "Simulator launch script", "type": "altro", "inside": "Ice Cubes",
+   "members": ["scripts/launch_sim.sh"],
+   "what": "Script that builds the app, installs it on an iPhone simulator and launches it.",
+   "proof": [{"at": "scripts/launch_sim.sh:64", "has": "xcrun simctl launch booted"}]},
+  {"name": "Xcode Cloud hooks", "type": "altro", "inside": "Ice Cubes",
+   "members": ["ci_scripts"],
+   "what": "Scripts that Xcode Cloud runs around xcodebuild: one writes the service keys into Secret.plist, one uploads the archive to Emerge Tools.",
+   "proof": [{"at": "ci_scripts/ci_post_xcodebuild.sh:5", "has": "EmergeTools Upload"}]},
+  {"name": "Dependency update settings", "type": "altro", "inside": "Ice Cubes",
+   "members": [".github/dependabot.yml"],
+   "what": "Weekly schedule of the version updates of the Swift packages.",
+   "proof": [{"at": ".github/dependabot.yml:8", "has": "package-ecosystem: \"swift\""}]},
 
   {"name": "Mastodon user", "type": "attore", "position": "external", "evidence": ["IceCubesApp/App/Tabs/Settings/AddAccountsView.swift:188"],
    "what": "A person with an account on a Mastodon server who reads, posts and manages it with Ice Cubes.",
@@ -220,18 +252,33 @@
   {"name": "GitHub Actions", "registry": "github.actions", "type": "servizio o API", "position": "external", "evidence": [".github/workflows/validate_translations.yml:1"],
    "family": "provider", "role": "translation check on pull requests", "mode": "workflow on pull request events",
    "what": "GitHub's CI, which runs SwiftPolyglot on the string catalogues of every pull request.",
-   "proof": [{"at": ".github/workflows/validate_translations.yml:1", "has": "name: Validate Translations"}]}
+   "proof": [{"at": ".github/workflows/validate_translations.yml:1", "has": "name: Validate Translations"}]},
+  {"name": "Photo library", "type": "filesystem", "position": "external", "evidence": ["Packages/MediaUI/Sources/MediaUI/MediaUIView.swift:204", "IceCubesApp.xcodeproj/project.pbxproj:1083"],
+   "what": "The user's photos on the device, from which media are chosen and where images are saved.",
+   "proof": [{"at": "Packages/MediaUI/Sources/MediaUI/MediaUIView.swift:204", "has": "UIImageWriteToSavedPhotosAlbum("}]},
+  {"name": "Apple Foundation Models", "type": "altro", "position": "external", "evidence": ["Packages/StatusKit/Sources/StatusKit/Editor/Components/AIPrompt.swift:31"],
+   "family": "provider", "role": "correction, shortening and rewriting of posts, hashtag suggestions", "mode": "language model of the system, run on the device",
+   "what": "The language model of Apple's Foundation Models framework, present on iOS 26 devices with Apple Intelligence.",
+   "proof": [{"at": "Packages/StatusKit/Sources/StatusKit/Editor/Components/AIPrompt.swift:31", "has": "SystemLanguageModel.default"}]},
+  {"name": "Dependabot", "registry": "dependabot", "type": "servizio o API", "position": "external", "evidence": [".github/dependabot.yml:6"],
+   "family": "provider", "role": "automated dependency updates", "mode": "settings file read by GitHub every week",
+   "what": "GitHub's bot that opens the pull requests for the updates of the Swift packages.",
+   "proof": [{"at": ".github/dependabot.yml:6", "has": "version: 2"}]}
  ],
  "flows": [
   {"name": "Mastodon account sign-in", "area": "accesso e identità", "types": ["funzionale"],
-   "nodes": ["Mastodon user", "Add account", "instances.social", "Mastodon API client", "Mastodon server", "Account manager", "Keychain"],
+   "nodes": ["Mastodon user", "Add account", "instances.social", "Mastodon API client", "Mastodon server", "Account manager", "Keychain", "Push subscriptions"],
    "arrows": [
     {"from": "Mastodon user", "to": "Add account", "data": "server name and tap on Sign in", "kind": "attiva", "cite": "IceCubesApp/App/Tabs/Settings/AddAccountsView.swift:179", "has": "await signIn()"},
     {"from": "Add account", "to": "instances.social", "data": "typed server name, matching servers back", "kind": "chiama", "cite": "IceCubesApp/App/Tabs/Settings/AddAccountsView.swift:113", "has": "instanceSocialClient.fetchInstances(keyword: instanceName)"},
+    {"from": "Add account", "to": "Mastodon API client", "data": "server name, to read the description of the instance", "kind": "chiama", "cite": "IceCubesApp/App/Tabs/Settings/AddAccountsView.swift:130", "has": "instanceDetailClient.get("},
     {"from": "Add account", "to": "Mastodon API client", "data": "server name; authorization URL and then the callback URL", "kind": "chiama", "cite": "IceCubesApp/App/Tabs/Settings/AddAccountsView.swift:287", "has": "signInClient?.oauthURL()"},
     {"from": "Mastodon API client", "to": "Mastodon server", "data": "app registration, then the authorization code exchanged for an OAuth token", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:241", "has": "endpoint: Oauth.token("},
+    {"from": "Add account", "to": "Mastodon server", "data": "authorization page in a web session; callback URL with the code back", "kind": "chiama", "cite": "IceCubesApp/App/Tabs/Settings/AddAccountsView.swift:288", "has": "webAuthenticationSession.authenticate("},
+    {"from": "Add account", "to": "Mastodon API client", "data": "the new token, to read the account it belongs to", "kind": "chiama", "cite": "IceCubesApp/App/Tabs/Settings/AddAccountsView.swift:306", "has": "Accounts.verifyCredentials"},
     {"from": "Add account", "to": "Account manager", "data": "new account: server, account name, OAuth token", "kind": "chiama", "cite": "IceCubesApp/App/Tabs/Settings/AddAccountsView.swift:308", "has": "appAccountsManager.add("},
-    {"from": "Account manager", "to": "Keychain", "data": "account JSON with its OAuth token", "kind": "scrive", "cite": "Packages/AppAccount/Sources/AppAccount/AppAccount.swift:19", "has": "withAccess: .accessibleAfterFirstUnlock"}
+    {"from": "Account manager", "to": "Keychain", "data": "account JSON with its OAuth token", "kind": "scrive", "cite": "Packages/AppAccount/Sources/AppAccount/AppAccount.swift:19", "has": "withAccess: .accessibleAfterFirstUnlock"},
+    {"from": "Add account", "to": "Push subscriptions", "data": "push subscriptions of every account, created anew", "kind": "chiama", "cite": "IceCubesApp/App/Tabs/Settings/AddAccountsView.swift:315", "has": "updateSubscriptions(forceCreate: true)"}
    ],
    "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "Sign in button of the add account screen"}],
    "effects": [{"node": "Keychain", "kind": "cambio di stato", "what": "account saved and made current"}, {"node": "Mastodon server", "kind": "cambio di stato", "what": "OAuth token issued to Ice Cubes"}]},
@@ -242,53 +289,69 @@
     {"from": "Mastodon user", "to": "Timeline", "data": "opening the tab or pulling to refresh", "kind": "attiva", "cite": "Packages/Timeline/Sources/Timeline/View/TimelineView.swift:141", "has": "viewModel.pullToRefresh()"},
     {"from": "Timeline cache", "to": "Timeline", "data": "cached timeline items shown first", "kind": "legge", "cite": "Packages/Timeline/Sources/Timeline/View/TimelineViewModel.swift:174", "has": "cache.getItems(for: client.id"},
     {"from": "Timeline", "to": "Mastodon API client", "data": "timeline endpoint with since, max and min ids", "kind": "chiama", "cite": "Packages/Timeline/Sources/Timeline/actors/TimelineStatusFetcher.swift:31", "has": "return try await client.get("},
-    {"from": "Mastodon API client", "to": "Mastodon server", "data": "GET timelines/home with the bearer token; posts back", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:153", "has": "urlSession.data(for: request)"},
-    {"from": "Timeline", "to": "Timeline cache", "data": "loaded timeline items", "kind": "scrive", "cite": "Packages/Timeline/Sources/Timeline/View/TimelineViewModel.swift:168", "has": "cache.set(items: items"}
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "GET timelines/home with the bearer token; posts back", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"},
+    {"from": "Timeline", "to": "Timeline cache", "data": "loaded timeline items", "kind": "scrive", "cite": "Packages/Timeline/Sources/Timeline/View/TimelineViewModel.swift:168", "has": "cache.set(items: items"},
+    {"from": "Mastodon user", "to": "Timeline", "data": "scrolling to the end of the list", "kind": "attiva", "cite": "Packages/StatusKit/Sources/StatusKit/List/StatusesListView.swift:142", "has": "fetcher.fetchNextPage()"},
+    {"from": "Timeline", "to": "Mastodon API client", "data": "timeline endpoint with the id of the last post, for the older page", "kind": "chiama", "cite": "Packages/Timeline/Sources/Timeline/actors/TimelineStatusFetcher.swift:73", "has": "return try await client.get("},
+    {"from": "Mastodon user", "to": "Timeline", "data": "tap on a gap between two groups of posts", "kind": "attiva", "cite": "Packages/StatusKit/Sources/StatusKit/List/StatusesListView.swift:103", "has": "gapLoader.loadGap(gap: gap)"},
+    {"from": "Timeline", "to": "Mastodon API client", "data": "timeline endpoint with the two ids at the ends of the gap", "kind": "chiama", "cite": "Packages/Timeline/Sources/Timeline/View/TimelineViewModel.swift:472", "has": "try await client.get("}
    ],
-   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "timeline tab or pull to refresh"}],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "timeline tab, pull to refresh, end of the list or a gap marker"}],
    "effects": [{"node": "Timeline", "kind": "valore mostrato", "what": "newest posts with a gap marker for older ones"}, {"node": "Timeline cache", "kind": "cambio di stato", "what": "timeline cached for the next launch"}]},
 
   {"name": "Timeline position sync", "area": "dati dell'utente", "types": ["tecnico", "dati"],
-   "nodes": ["Timeline", "Timeline cache", "Mastodon API client", "Mastodon server"],
+   "nodes": ["Timeline", "Preferences", "Mastodon API client", "Mastodon server", "Mastodon user"],
    "arrows": [
-    {"from": "Timeline cache", "to": "Timeline", "data": "id of the latest seen home post", "kind": "legge", "cite": "Packages/Timeline/Sources/Timeline/View/TimelineViewModel.swift:610", "has": "cache.getLatestSeenStatus(for: client"},
+    {"from": "Timeline", "to": "Preferences", "data": "ids of the latest seen posts", "kind": "scrive", "cite": "Packages/Timeline/Sources/Timeline/View/TimelineViewModel.swift:452", "has": "cache.setLatestSeenStatuses(visibleStatuses"},
+    {"from": "Preferences", "to": "Timeline", "data": "id of the latest seen home post", "kind": "legge", "cite": "Packages/Timeline/Sources/Timeline/View/TimelineViewModel.swift:610", "has": "cache.getLatestSeenStatus(for: client"},
+    {"from": "Timeline", "to": "Timeline", "data": "the background of the app asks for the marker to be saved", "kind": "trasforma", "cite": "Packages/Timeline/Sources/Timeline/View/TimelineView.swift:216", "has": "viewModel.saveMarker()"},
     {"from": "Timeline", "to": "Mastodon API client", "data": "home marker with the last read id", "kind": "chiama", "cite": "Packages/Timeline/Sources/Timeline/View/TimelineViewModel.swift:614", "has": "Markers.markHome(lastReadId: id)"},
-    {"from": "Mastodon API client", "to": "Mastodon server", "data": "POST markers", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"}
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "POST markers", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"},
+    {"from": "Mastodon user", "to": "Timeline", "data": "tap on Resume", "kind": "attiva", "cite": "IceCubesApp/App/Tabs/Timeline/TimelineTab.swift:209", "has": "timeline = .resume"},
+    {"from": "Timeline", "to": "Mastodon API client", "data": "home marker asked back", "kind": "chiama", "cite": "Packages/Timeline/Sources/Timeline/View/TimelineViewModel.swift:600", "has": "Markers.markers"}
    ],
-   "entries": [{"node": "Timeline", "kind": "controllo dell'interfaccia", "what": "the home timeline disappears from screen"}],
-   "effects": [{"node": "Mastodon server", "kind": "cambio di stato", "what": "home marker saved, so another device can resume at the same post"}]},
+   "entries": [{"node": "Timeline", "kind": "controllo dell'interfaccia", "what": "the home timeline disappears from screen or gives way to another timeline"}, {"node": "Timeline", "kind": "evento del sistema operativo", "what": "the app goes to the background"}, {"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "Resume in the timeline menu, on this or another device"}],
+   "effects": [{"node": "Mastodon server", "kind": "cambio di stato", "what": "home marker saved, so another device can resume at the same post"}, {"node": "Timeline", "kind": "valore mostrato", "what": "home timeline loaded from the saved marker"}]},
 
   {"name": "Live timeline and notification updates", "area": "funzioni principali", "types": ["tecnico"],
-   "nodes": ["App lifecycle", "Stream watcher", "Mastodon API client", "Mastodon server", "Timeline", "Notifications"],
+   "nodes": ["App lifecycle", "Stream watcher", "Mastodon API client", "Mastodon server", "Timeline", "Notifications", "Messages", "Profile", "Mastodon user"],
    "arrows": [
+    {"from": "Mastodon user", "to": "Timeline", "data": "antenna button of the local or federated timeline", "kind": "attiva", "cite": "Packages/Timeline/Sources/Timeline/View/TimelineView.swift:109", "has": "viewModel.isStreamingTimeline.toggle()"},
+    {"from": "Timeline", "to": "Stream watcher", "data": "streams to watch: user and direct, with the local or federated one", "kind": "chiama", "cite": "Packages/Timeline/Sources/Timeline/View/TimelineViewModel.swift:655", "has": "watcher.watch(streams: streams)"},
     {"from": "App lifecycle", "to": "Stream watcher", "data": "streams to watch: user and direct", "kind": "chiama", "cite": "IceCubesApp/App/Main/IceCubesApp.swift:62", "has": "watcher.watch(streams: [.user, .direct])"},
     {"from": "Stream watcher", "to": "Mastodon API client", "data": "streaming endpoint and the server's streaming URL", "kind": "chiama", "cite": "Packages/Env/Sources/Env/StreamWatcher.swift:48", "has": "client?.makeWebSocketTask("},
     {"from": "Mastodon API client", "to": "Mastodon server", "data": "WebSocket opened with the access token as subprotocol", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:258", "has": "webSocketTask(with: url, protocols: subprotocols)"},
     {"from": "Mastodon server", "to": "Stream watcher", "data": "stream events: new posts, notifications, conversations, edits, deletions", "kind": "trasferisce", "cite": "Packages/Env/Sources/Env/StreamWatcher.swift:87", "has": "task?.receive(completionHandler:"},
     {"from": "Stream watcher", "to": "Timeline", "data": "latest stream event", "kind": "legge", "cite": "Packages/Timeline/Sources/Timeline/View/TimelineView.swift:148", "has": "viewModel.handleEvent(event: latestEvent)"},
-    {"from": "Stream watcher", "to": "Notifications", "data": "latest stream event", "kind": "legge", "cite": "Packages/Notifications/Sources/Notifications/List/NotificationsListView.swift:143", "has": "watcher.latestEvent"}
+    {"from": "Stream watcher", "to": "Notifications", "data": "latest stream event", "kind": "legge", "cite": "Packages/Notifications/Sources/Notifications/List/NotificationsListView.swift:143", "has": "watcher.latestEvent"},
+    {"from": "Stream watcher", "to": "Messages", "data": "latest stream event", "kind": "legge", "cite": "Packages/Conversations/Sources/Conversations/List/ConversationsListView.swift:34", "has": "handleStreamEvent(latestEvent)"},
+    {"from": "Stream watcher", "to": "Profile", "data": "latest stream event, on the user's own profile", "kind": "legge", "cite": "Packages/Account/Sources/Account/Detail/AccountDetailView.swift:156", "has": "fetcher.handleEvent(event: latestEvent"},
+    {"from": "Stream watcher", "to": "Stream watcher", "data": "after an error: a wait of 10 seconds, 30 more each time, then the same streams again", "kind": "trasforma", "cite": "Packages/Env/Sources/Env/StreamWatcher.swift:129", "has": "Task.sleep(for: .seconds(self.retryDelay))"}
    ],
-   "entries": [{"node": "App lifecycle", "kind": "evento del sistema operativo", "what": "the scene becomes active"}],
-   "effects": [{"node": "Timeline", "kind": "valore mostrato", "what": "new posts inserted live"}, {"node": "Notifications", "kind": "valore mostrato", "what": "new notifications inserted live"}]},
+   "entries": [{"node": "App lifecycle", "kind": "evento del sistema operativo", "what": "the scene becomes active"}, {"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "antenna button of the local or federated timeline"}],
+   "effects": [{"node": "Timeline", "kind": "valore mostrato", "what": "new posts inserted live"}, {"node": "Notifications", "kind": "valore mostrato", "what": "new notifications inserted live"}, {"node": "Messages", "kind": "valore mostrato", "what": "conversations updated live"}]},
 
   {"name": "Post publication", "area": "funzioni principali", "types": ["funzionale"],
-   "nodes": ["Mastodon user", "Post editor", "Mastodon API client", "Mastodon server"],
+   "nodes": ["Mastodon user", "Post editor", "Mastodon API client", "Mastodon server", "Stream watcher"],
    "arrows": [
     {"from": "Mastodon user", "to": "Post editor", "data": "tap on Post", "kind": "attiva", "cite": "Packages/StatusKit/Sources/StatusKit/Editor/ToolbarItems.swift:195", "has": "model.postStatus()"},
     {"from": "Post editor", "to": "Mastodon API client", "data": "post text, media ids, poll, visibility, language", "kind": "chiama", "cite": "Packages/StatusKit/Sources/StatusKit/Editor/Services/PostingService.swift:80", "has": "Statuses.postStatus(json: data)"},
-    {"from": "Mastodon API client", "to": "Mastodon server", "data": "POST statuses", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"}
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "POST statuses", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"},
+    {"from": "Post editor", "to": "Post editor", "data": "the posts of a thread sent one after the other, each as a reply to the one before", "kind": "trasforma", "cite": "Packages/StatusKit/Sources/StatusKit/Editor/ToolbarItems.swift:218", "has": "p.mode = .replyTo(status: latestPost)"},
+    {"from": "Post editor", "to": "Stream watcher", "data": "published post for the open timelines", "kind": "invia", "cite": "Packages/StatusKit/Sources/StatusKit/Editor/Services/PostingService.swift:66", "has": "emmitPostEvent(for: status)"}
    ],
    "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "Post button of the editor"}],
-   "effects": [{"node": "Mastodon server", "kind": "cambio di stato", "what": "post published"}]},
+   "effects": [{"node": "Mastodon server", "kind": "cambio di stato", "what": "post published"}, {"node": "Stream watcher", "kind": "cambio di stato", "what": "the new post reaches the open timelines without the server"}]},
 
   {"name": "Draft saving", "area": "dati dell'utente", "types": ["funzionale", "dati"],
    "nodes": ["Mastodon user", "Post editor", "Draft"],
    "arrows": [
     {"from": "Mastodon user", "to": "Post editor", "data": "choice to save the text as a draft", "kind": "attiva", "cite": "Packages/StatusKit/Sources/StatusKit/Editor/ToolbarItems.swift:93", "has": "status.draft.save"},
     {"from": "Post editor", "to": "Draft", "data": "text of the post", "kind": "scrive", "cite": "Packages/StatusKit/Sources/StatusKit/Editor/ToolbarItems.swift:94", "has": "context.insert(Draft("},
+    {"from": "Post editor", "to": "Draft", "data": "text of a post that could not be sent", "kind": "scrive", "cite": "Packages/StatusKit/Sources/StatusKit/Editor/ToolbarItems.swift:190", "has": "context.insert(Draft(content: content))"},
     {"from": "Draft", "to": "Post editor", "data": "saved drafts offered in the editor", "kind": "legge", "cite": "Packages/StatusKit/Sources/StatusKit/Editor/Drafts/DraftsListView.swift:13", "has": "Draft.creationDate"}
    ],
-   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "save draft when closing the editor"}],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "save draft when closing the editor"}, {"node": "Post editor", "kind": "cambio di un dato", "what": "the server refuses a post or cannot be reached"}],
    "effects": [{"node": "Draft", "kind": "cambio di stato", "what": "draft stored on the device"}]},
 
   {"name": "Image description generation", "area": "integrazioni esterne", "types": ["funzionale"],
@@ -303,14 +366,15 @@
    "effects": [{"node": "Post editor", "kind": "valore mostrato", "what": "alt text filled with the generated description"}]},
 
   {"name": "Post translation", "area": "funzioni principali", "types": ["funzionale"],
-   "nodes": ["Mastodon user", "Post detail", "Keychain", "Mastodon API client", "DeepL", "Mastodon server"],
+   "nodes": ["Mastodon user", "Post detail", "Mastodon API client", "Mastodon server", "Keychain", "DeepL"],
    "arrows": [
     {"from": "Mastodon user", "to": "Post detail", "data": "tap on Translate", "kind": "attiva", "cite": "Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowTranslateView.swift:47", "has": "viewModel.translate(userLang: userLang)"},
+    {"from": "Post detail", "to": "Mastodon API client", "data": "post id and language for the server's own translation, asked first unless DeepL is preferred", "kind": "chiama", "cite": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift:456", "has": "Statuses.translate("},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "POST statuses/:id/translate", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"},
     {"from": "Keychain", "to": "Post detail", "data": "the user's DeepL key", "kind": "legge", "cite": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift:473", "has": "DeepLUserAPIHandler.readKey()"},
-    {"from": "Post detail", "to": "Mastodon API client", "data": "post text and target language", "kind": "chiama", "cite": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift:441", "has": "deepLClient.request("},
+    {"from": "Post detail", "to": "Mastodon API client", "data": "post text and target language, when DeepL is preferred or the server gave no translation", "kind": "chiama", "cite": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift:441", "has": "deepLClient.request("},
     {"from": "Mastodon API client", "to": "DeepL", "data": "POST v2/translate with the key; translation back", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/DeepLClient.swift:49", "has": "URLSession.shared.data(for: request)"},
-    {"from": "Post detail", "to": "Mastodon API client", "data": "post id and language for the server's own translation", "kind": "chiama", "cite": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift:456", "has": "Statuses.translate("},
-    {"from": "Mastodon API client", "to": "Mastodon server", "data": "POST statuses/:id/translate", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"}
+    {"from": "Post detail", "to": "Post detail", "data": "text translated on the device by Apple's translation sheet, when preferred or when the services gave nothing", "kind": "trasforma", "cite": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift:419", "has": "showAppleTranslation = true"}
    ],
    "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "Translate button of a post"}],
    "effects": [{"node": "Post detail", "kind": "valore mostrato", "what": "translated text under the post"}]},
@@ -318,68 +382,89 @@
   {"name": "Link card favicon", "area": "funzioni principali", "types": ["funzionale"],
    "nodes": ["Post detail", "DuckDuckGo Icons"],
    "arrows": [
-    {"from": "Post detail", "to": "DuckDuckGo Icons", "data": "host of the linked page; favicon back", "kind": "chiama", "cite": "Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowCardView.swift:42", "has": "icons.duckduckgo.com/ip3/"}
+    {"from": "Post detail", "to": "DuckDuckGo Icons", "data": "host of the linked page; favicon back", "kind": "chiama", "cite": "Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowCardView.swift:173", "has": "LazyImage(url: faviconURL)"}
    ],
    "entries": [{"node": "Post detail", "kind": "cambio di un dato", "what": "a post with a link card is shown"}],
    "effects": [{"node": "Post detail", "kind": "valore mostrato", "what": "favicon of the linked site on the card"}]},
 
   {"name": "Tag group timeline", "area": "funzioni principali", "types": ["funzionale", "dati"],
-   "nodes": ["Mastodon user", "Tag group editor", "Tag group", "Timeline"],
+   "nodes": ["Mastodon user", "Tag group editor", "Tag group", "Timeline", "Mastodon API client", "Mastodon server"],
    "arrows": [
     {"from": "Mastodon user", "to": "Tag group editor", "data": "title, symbol and hashtags, then Save", "kind": "attiva", "cite": "IceCubesApp/App/Tabs/TagGroup/EditTagGroupView.swift:71", "has": "action: { save() }"},
     {"from": "Tag group editor", "to": "Tag group", "data": "the tag group", "kind": "scrive", "cite": "IceCubesApp/App/Tabs/TagGroup/EditTagGroupView.swift:89", "has": "context.insert(tagGroup)"},
-    {"from": "Tag group", "to": "Timeline", "data": "tag groups offered as timelines", "kind": "legge", "cite": "IceCubesApp/App/Tabs/Timeline/TimelineTab.swift:31", "has": "TagGroup.creationDate"}
+    {"from": "Tag group", "to": "Timeline", "data": "tag groups offered as timelines", "kind": "legge", "cite": "IceCubesApp/App/Tabs/Timeline/TimelineTab.swift:31", "has": "TagGroup.creationDate"},
+    {"from": "Timeline", "to": "Mastodon API client", "data": "timeline of the first hashtag of the group, with the others as additional ones", "kind": "chiama", "cite": "Packages/Timeline/Sources/Timeline/TimelineFilter.swift:244", "has": "Timelines.hashtag(tag: tag, additional: tags"},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "GET timelines/tag/:tag; posts back", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"}
    ],
    "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "Save in the tag group editor"}],
    "effects": [{"node": "Timeline", "kind": "valore mostrato", "what": "one timeline of the group's hashtags"}]},
 
   {"name": "Remote server timeline", "area": "funzioni principali", "types": ["funzionale", "dati"],
-   "nodes": ["Mastodon user", "Timeline", "instances.social", "Local timeline"],
+   "nodes": ["Timeline", "instances.social", "Mastodon user", "Mastodon API client", "Local timeline", "Mastodon server"],
    "arrows": [
-    {"from": "Mastodon user", "to": "Timeline", "data": "name of another server to follow", "kind": "attiva", "cite": "IceCubesApp/App/Tabs/Timeline/AddRemoteTimelineView.swift:46", "has": "Button {"},
-    {"from": "Timeline", "to": "instances.social", "data": "typed server name; suggestions back", "kind": "chiama", "cite": "IceCubesApp/App/Tabs/Timeline/AddRemoteTimelineView.swift:85", "has": "client.fetchInstances(keyword: instanceName)"},
+    {"from": "Timeline", "to": "instances.social", "data": "known servers asked when the screen opens, filtered on the device while the person types", "kind": "chiama", "cite": "IceCubesApp/App/Tabs/Timeline/AddRemoteTimelineView.swift:85", "has": "client.fetchInstances(keyword: instanceName)"},
+    {"from": "Mastodon user", "to": "Timeline", "data": "name of another server, typed or chosen", "kind": "attiva", "cite": "IceCubesApp/App/Tabs/Timeline/AddRemoteTimelineView.swift:70", "has": "instanceNamePublisher.send(newValue)"},
+    {"from": "Timeline", "to": "Mastodon API client", "data": "typed server, to read its description: without it the add button stays off", "kind": "chiama", "cite": "IceCubesApp/App/Tabs/Timeline/AddRemoteTimelineView.swift:77", "has": "client.get(endpoint: Instances.instance)"},
     {"from": "Timeline", "to": "Local timeline", "data": "the server's name", "kind": "scrive", "cite": "IceCubesApp/App/Tabs/Timeline/AddRemoteTimelineView.swift:48", "has": "context.insert(LocalTimeline(instance: instanceName))"},
-    {"from": "Local timeline", "to": "Timeline", "data": "saved remote servers offered as timelines", "kind": "legge", "cite": "IceCubesApp/App/Tabs/Timeline/TimelineTab.swift:30", "has": "LocalTimeline.creationDate"}
+    {"from": "Local timeline", "to": "Timeline", "data": "saved remote servers offered as timelines", "kind": "legge", "cite": "IceCubesApp/App/Tabs/Timeline/TimelineTab.swift:30", "has": "LocalTimeline.creationDate"},
+    {"from": "Timeline", "to": "Mastodon API client", "data": "client of the other server, without the account of the person", "kind": "chiama", "cite": "Packages/Timeline/Sources/Timeline/View/TimelineView.swift:170", "has": "MastodonClient(server: server)"},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "GET v2/instance, then timelines/public or trends/statuses of the other server; posts back", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"}
    ],
-   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "add button of the remote timeline screen"}],
-   "effects": [{"node": "Timeline", "kind": "valore mostrato", "what": "the other server's local timeline in the timeline menu"}]},
+   "entries": [{"node": "Timeline", "kind": "controllo dell'interfaccia", "what": "the screen that adds a server opens"}, {"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "add button of the remote timeline screen"}],
+   "effects": [{"node": "Timeline", "kind": "valore mostrato", "what": "the other server's local, federated or trending timeline"}]},
 
   {"name": "Push notification subscription", "area": "comunicazioni", "types": ["tecnico"],
-   "nodes": ["Apple Push Notification service", "App lifecycle", "Push subscriptions", "Keychain", "Mastodon API client", "Mastodon server"],
+   "nodes": ["App lifecycle", "Push subscriptions", "Apple Push Notification service", "Add account", "Mastodon user", "Settings", "Keychain", "Mastodon API client", "Mastodon server"],
    "arrows": [
+    {"from": "App lifecycle", "to": "Push subscriptions", "data": "request to register the device", "kind": "chiama", "cite": "IceCubesApp/App/Main/IceCubesApp.swift:85", "has": "requestPushNotifications()"},
+    {"from": "Push subscriptions", "to": "Apple Push Notification service", "data": "registration of the device for remote notifications", "kind": "chiama", "cite": "Packages/Env/Sources/Env/PushNotificationsService.swift:145", "has": "registerForRemoteNotifications()"},
     {"from": "Apple Push Notification service", "to": "App lifecycle", "data": "device token", "kind": "trasferisce", "cite": "IceCubesApp/App/Main/IceCubesApp.swift:109", "has": "PushNotificationsService.shared.pushToken = deviceToken"},
-    {"from": "App lifecycle", "to": "Push subscriptions", "data": "accounts to subscribe", "kind": "chiama", "cite": "IceCubesApp/App/Main/IceCubesApp.swift:112", "has": "updateSubscriptions(forceCreate: false)"},
+    {"from": "App lifecycle", "to": "Push subscriptions", "data": "new device token for the subscriptions that already exist: this call creates none", "kind": "chiama", "cite": "IceCubesApp/App/Main/IceCubesApp.swift:112", "has": "updateSubscriptions(forceCreate: false)"},
+    {"from": "Add account", "to": "Push subscriptions", "data": "subscription of the account just added", "kind": "chiama", "cite": "IceCubesApp/App/Tabs/Settings/AddAccountsView.swift:315", "has": "updateSubscriptions(forceCreate: true)"},
+    {"from": "Mastodon user", "to": "Settings", "data": "push notifications or one kind of alert switched on or off", "kind": "attiva", "cite": "IceCubesApp/App/Tabs/Settings/PushNotificationsView.swift:28", "has": "if newValue {"},
+    {"from": "Settings", "to": "Push subscriptions", "data": "subscription to create, change or delete", "kind": "chiama", "cite": "IceCubesApp/App/Tabs/Settings/PushNotificationsView.swift:152", "has": "subscription.updateSubscription()"},
     {"from": "Keychain", "to": "Push subscriptions", "data": "push private key and auth secret", "kind": "legge", "cite": "Packages/Env/Sources/Env/PushNotificationsService.swift:32", "has": "keychain.get(Constants.keychainPrivateKey)"},
+    {"from": "Push subscriptions", "to": "Keychain", "data": "push private key made on the device when there is none; the auth secret follows the same way", "kind": "scrive", "cite": "Packages/Env/Sources/Env/PushNotificationsService.swift:47", "has": "keychain.set("},
+    {"from": "Push subscriptions", "to": "Mastodon API client", "data": "subscription already on the server, read first: a new device token renews only the ones that exist", "kind": "chiama", "cite": "Packages/Env/Sources/Env/PushNotificationsService.swift:303", "has": "client.get(endpoint: Push.subscription)"},
+    {"from": "Push subscriptions", "to": "Mastodon API client", "data": "subscription to delete, when switched off or before it is made again", "kind": "chiama", "cite": "Packages/Env/Sources/Env/PushNotificationsService.swift:289", "has": "client.delete(endpoint: Push.subscription)"},
     {"from": "Push subscriptions", "to": "Mastodon API client", "data": "relay listener URL with the device token, public key, auth and alert choices", "kind": "chiama", "cite": "Packages/Env/Sources/Env/PushNotificationsService.swift:268", "has": "endpoint: Push.createSub("},
-    {"from": "Mastodon API client", "to": "Mastodon server", "data": "POST push/subscription", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"}
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "POST push/subscription", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "DELETE push/subscription", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:198", "has": "urlSession.data(for: request)"}
    ],
-   "entries": [{"node": "Apple Push Notification service", "kind": "messaggio", "what": "the device registers for remote notifications"}],
+   "entries": [{"node": "App lifecycle", "kind": "avvio di un processo", "what": "the app starts"}, {"node": "Add account", "kind": "cambio di un dato", "what": "a new account is signed in"}, {"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "switches of the push notification settings"}],
    "effects": [{"node": "Mastodon server", "kind": "cambio di stato", "what": "Web Push subscription pointing at the relay"}]},
 
   {"name": "Push notification delivery", "area": "comunicazioni", "types": ["operativo", "hardware"],
-   "nodes": ["Mastodon server", "Ice Cubes relay", "Apple Push Notification service", "Notification service extension", "Keychain", "Mastodon API client", "iPhone and iPad"],
+   "nodes": ["Mastodon server", "Ice Cubes relay", "Apple Push Notification service", "Notification service extension", "Keychain", "Mastodon API client", "Preferences", "iPhone and iPad"],
    "arrows": [
     {"from": "Mastodon server", "to": "Ice Cubes relay", "data": "encrypted Web Push payload", "kind": "trasferisce", "cite": "Packages/Env/Sources/Env/PushNotificationsService.swift:260", "has": "listenerURL += \"/push/\""},
     {"from": "Ice Cubes relay", "to": "Apple Push Notification service", "data": "the encrypted payload for the device token", "kind": "trasferisce", "cite": "README.md:60", "has": "proxy between Mastodon and APNS"},
     {"from": "Apple Push Notification service", "to": "Notification service extension", "data": "remote notification with the payload", "kind": "attiva", "cite": "IceCubesNotifications/NotificationService.swift:19", "has": "override func didReceive("},
     {"from": "Keychain", "to": "Notification service extension", "data": "push keys and signed-in accounts", "kind": "legge", "cite": "IceCubesNotifications/NotificationService.swift:41", "has": "AppAccount.retrieveAll()"},
+    {"from": "Notification service extension", "to": "Notification service extension", "data": "payload decrypted with the keys of the device", "kind": "trasforma", "cite": "IceCubesNotifications/NotificationService.swift:75", "has": "NotificationService.decrypt("},
     {"from": "Notification service extension", "to": "Mastodon API client", "data": "notification id with the account's token", "kind": "chiama", "cite": "IceCubesNotifications/NotificationService.swift:167", "has": "try await client.get("},
-    {"from": "Mastodon API client", "to": "Mastodon server", "data": "GET notifications/:id", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:153", "has": "urlSession.data(for: request)"},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "GET notifications/:id", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"},
+    {"from": "Notification service extension", "to": "Mastodon server", "data": "URL of the sender's avatar; image back", "kind": "chiama", "cite": "IceCubesNotifications/NotificationService.swift:113", "has": "URLSession.shared.data(for: .init(url: url))"},
+    {"from": "Notification service extension", "to": "Preferences", "data": "unread count of the account, one more", "kind": "scrive", "cite": "IceCubesNotifications/NotificationService.swift:233", "has": "preferences.notificationsCount[token] = currentCount"},
     {"from": "Notification service extension", "to": "iPhone and iPad", "data": "rich notification content", "kind": "trasferisce", "cite": "IceCubesNotifications/NotificationService.swift:31", "has": "casted(content)"}
    ],
    "entries": [{"node": "Mastodon server", "kind": "messaggio", "what": "a new mention, boost, favourite, follow, poll or post"}],
-   "effects": [{"node": "iPhone and iPad", "kind": "comando a un dispositivo", "what": "notification shown with the sender's avatar"}]},
+   "effects": [{"node": "iPhone and iPad", "kind": "comando a un dispositivo", "what": "notification shown with the sender's avatar"}, {"node": "Preferences", "kind": "cambio di stato", "what": "unread count kept for the badge of the app"}]},
 
   {"name": "Home screen widget refresh", "area": "funzioni principali", "types": ["operativo"],
    "nodes": ["iPhone and iPad", "Widgets", "Account manager", "Mastodon API client", "Mastodon server"],
    "arrows": [
     {"from": "iPhone and iPad", "to": "Widgets", "data": "WidgetKit timeline request", "kind": "attiva", "cite": "IceCubesAppWidgetsExtension/LatestPostsWidget/LatestPostsWidget.swift:30", "has": "func timeline(for configuration"},
     {"from": "Account manager", "to": "Widgets", "data": "signed-in accounts for the widget configuration", "kind": "legge", "cite": "IceCubesAppIntents/AppAccountEntity.swift:26", "has": "AppAccountsManager.shared.availableAccounts"},
+    {"from": "Widgets", "to": "Mastodon API client", "data": "lists of the chosen account, for the widget configuration", "kind": "chiama", "cite": "IceCubesAppIntents/ListEntity.swift:49", "has": "client.get(endpoint: Lists.lists)"},
     {"from": "Widgets", "to": "Mastodon API client", "data": "timeline endpoint with limit 6", "kind": "chiama", "cite": "IceCubesAppWidgetsExtension/Shared/SharedUtils.swift:17", "has": "try await client.get("},
-    {"from": "Mastodon API client", "to": "Mastodon server", "data": "GET timelines", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:153", "has": "urlSession.data(for: request)"}
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "GET timelines, lists, notifications or accounts/verify_credentials", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"},
+    {"from": "Widgets", "to": "Mastodon API client", "data": "mentions of the account", "kind": "chiama", "cite": "IceCubesAppWidgetsExtension/MentionWidget/MentionWidget.swift:58", "has": "endpoint: Notifications.notifications("},
+    {"from": "Widgets", "to": "Mastodon API client", "data": "account of the token, for the account widget", "kind": "chiama", "cite": "IceCubesAppWidgetsExtension/AccountWidget/AccountWidget.swift:38", "has": "client.get(endpoint: Accounts.verifyCredentials)"},
+    {"from": "Widgets", "to": "Mastodon server", "data": "URL of each avatar; image back", "kind": "chiama", "cite": "IceCubesAppWidgetsExtension/LatestPostsWidget/LatestPostsWidget.swift:81", "has": "URLSession.shared.data(from: url)"}
    ],
    "entries": [{"node": "iPhone and iPad", "kind": "orario", "what": "WidgetKit reloads the timeline at the end of the previous one"}],
-   "effects": [{"node": "Widgets", "kind": "valore mostrato", "what": "latest posts on the home screen"}]},
+   "effects": [{"node": "Widgets", "kind": "valore mostrato", "what": "latest posts, mentions or account on the home screen"}]},
 
   {"name": "Sharing to Ice Cubes", "area": "funzioni principali", "types": ["funzionale"],
    "nodes": ["Mastodon user", "Share extension", "Account manager", "Post editor", "Mastodon API client", "Mastodon server"],
@@ -398,8 +483,8 @@
    "arrows": [
     {"from": "Mastodon user", "to": "Safari action extension", "data": "URL of the page open in Safari", "kind": "attiva", "cite": "IceCubesActionExtension/Action.js:12", "has": "document.URL"},
     {"from": "Safari action extension", "to": "Mastodon API client", "data": "host of the page to verify it is a Mastodon server", "kind": "chiama", "cite": "IceCubesActionExtension/ActionRequestHandler.swift:55", "has": "MastodonClient(server: host, version: .v2).get("},
-    {"from": "Mastodon API client", "to": "Mastodon server", "data": "GET /api/v2/instance", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:153", "has": "urlSession.data(for: request)"},
-    {"from": "Safari action extension", "to": "Router", "data": "icecubesapp deep link to the post or profile", "kind": "chiama", "cite": "IceCubesActionExtension/ActionRequestHandler.swift:35", "has": "url.iceCubesAppDeepLink"}
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "GET /api/v2/instance", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"},
+    {"from": "Safari action extension", "to": "Router", "data": "icecubesapp deep link to the post or profile", "kind": "chiama", "cite": "IceCubesActionExtension/Action.js:17", "has": "document.location.href = openingUrl"}
    ],
    "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "Ice Cubes action in Safari's share sheet"}],
    "effects": [{"node": "Router", "kind": "valore mostrato", "what": "the post or profile opened in the app"}]},
@@ -415,13 +500,17 @@
    "effects": [{"node": "Mastodon server", "kind": "cambio di stato", "what": "post published without opening the app"}]},
 
   {"name": "Supporter tip purchase", "area": "pagamenti e abbonamenti", "types": ["funzionale"],
-   "nodes": ["Mastodon user", "Support Ice Cubes", "RevenueCat"],
+   "nodes": ["Support Ice Cubes", "RevenueCat", "Mastodon user", "App lifecycle", "Profile"],
    "arrows": [
+    {"from": "Support Ice Cubes", "to": "RevenueCat", "data": "ids of the tips and of the subscription; products with prices back", "kind": "chiama", "cite": "IceCubesApp/App/Tabs/Settings/SupportAppView.swift:124", "has": "Purchases.shared.getProducts("},
     {"from": "Mastodon user", "to": "Support Ice Cubes", "data": "tap on a tip or the supporter subscription", "kind": "attiva", "cite": "IceCubesApp/App/Tabs/Settings/SupportAppView.swift:143", "has": "await purchase(product: product)"},
-    {"from": "Support Ice Cubes", "to": "RevenueCat", "data": "store product to buy; purchase result back", "kind": "chiama", "cite": "IceCubesApp/App/Tabs/Settings/SupportAppView.swift:112", "has": "Purchases.shared.purchase(product: product)"}
+    {"from": "Support Ice Cubes", "to": "RevenueCat", "data": "store product to buy; purchase result back", "kind": "chiama", "cite": "IceCubesApp/App/Tabs/Settings/SupportAppView.swift:112", "has": "Purchases.shared.purchase(product: product)"},
+    {"from": "Support Ice Cubes", "to": "RevenueCat", "data": "restore of earlier purchases; customer information back", "kind": "chiama", "cite": "IceCubesApp/App/Tabs/Settings/SupportAppView.swift:248", "has": "Purchases.shared.restorePurchases"},
+    {"from": "App lifecycle", "to": "RevenueCat", "data": "customer information, asked at the start of the app", "kind": "chiama", "cite": "IceCubesApp/App/Main/IceCubesApp.swift:77", "has": "Purchases.shared.getCustomerInfo"},
+    {"from": "App lifecycle", "to": "Profile", "data": "supporter state, for the mark on the own avatar", "kind": "trasferisce", "cite": "IceCubesApp/App/Main/IceCubesApp+Scene.swift:28", "has": "isSupporter: isSupporter"}
    ],
-   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "a purchase button of the support screen"}],
-   "effects": [{"node": "Support Ice Cubes", "kind": "valore mostrato", "what": "thank-you message after the purchase"}]},
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "a purchase button of the support screen"}, {"node": "Support Ice Cubes", "kind": "controllo dell'interfaccia", "what": "the support screen opens"}, {"node": "App lifecycle", "kind": "avvio di un processo", "what": "the app starts"}],
+   "effects": [{"node": "Support Ice Cubes", "kind": "valore mostrato", "what": "thank-you message after the purchase"}, {"node": "Profile", "kind": "valore mostrato", "what": "supporter mark on the own avatar"}]},
 
   {"name": "Feature wish submission", "area": "comunicazioni", "types": ["funzionale"],
    "nodes": ["Mastodon user", "Wishlist", "WishKit"],
@@ -433,12 +522,16 @@
    "effects": [{"node": "WishKit", "kind": "cambio di stato", "what": "wish or vote recorded"}]},
 
   {"name": "Usage analytics", "area": "esercizio", "types": ["tecnico"],
-   "nodes": ["App lifecycle", "Analytics", "TelemetryDeck"],
+   "nodes": ["App lifecycle", "Analytics", "TelemetryDeck", "Add account", "Settings", "Timeline"],
    "arrows": [
     {"from": "App lifecycle", "to": "Analytics", "data": "app.launched signal", "kind": "chiama", "cite": "IceCubesApp/App/Main/IceCubesApp.swift:98", "has": "Telemetry.signal(\"app.launched\")"},
+    {"from": "Add account", "to": "Analytics", "data": "account.added signal", "kind": "chiama", "cite": "IceCubesApp/App/Tabs/Settings/AddAccountsView.swift:307", "has": "Telemetry.signal(\"account.added\")"},
+    {"from": "Settings", "to": "Analytics", "data": "account.removed signal", "kind": "chiama", "cite": "IceCubesApp/App/Tabs/Settings/SettingsTab.swift:157", "has": "Telemetry.signal(\"account.removed\")"},
+    {"from": "Timeline", "to": "Analytics", "data": "signal with the timeline just chosen", "kind": "chiama", "cite": "Packages/Timeline/Sources/Timeline/View/TimelineViewModel.swift:36", "has": "Telemetry.signal("},
+    {"from": "Timeline", "to": "Analytics", "data": "signal with the timeline just pinned; another one when it is unpinned", "kind": "chiama", "cite": "IceCubesApp/App/Tabs/Timeline/TimelineTab.swift:232", "has": "timeline.pin.added"},
     {"from": "Analytics", "to": "TelemetryDeck", "data": "event name and parameters", "kind": "chiama", "cite": "Packages/Env/Sources/Env/Telemetry.swift:12", "has": "TelemetryDeck.signal(event, parameters: parameters)"}
    ],
-   "entries": [{"node": "App lifecycle", "kind": "avvio di un processo", "what": "application did finish launching"}],
+   "entries": [{"node": "App lifecycle", "kind": "avvio di un processo", "what": "application did finish launching"}, {"node": "Add account", "kind": "cambio di un dato", "what": "an account is added"}, {"node": "Settings", "kind": "cambio di un dato", "what": "an account is removed"}, {"node": "Timeline", "kind": "controllo dell'interfaccia", "what": "a timeline is chosen, pinned or unpinned"}],
    "effects": [{"node": "TelemetryDeck", "kind": "cambio di stato", "what": "signal counted"}]},
 
   {"name": "Translation catalogue check", "area": "esercizio", "types": ["devops"],
@@ -451,12 +544,519 @@
    "effects": [{"node": "GitHub Actions", "kind": "valore mostrato", "what": "check passes or fails on missing translations"}]},
 
   {"name": "Release archive size upload", "area": "esercizio", "types": ["devops"],
-   "nodes": ["Xcode Cloud", "Emerge Tools"],
+   "nodes": ["Xcode Cloud", "Xcode Cloud hooks", "Emerge Tools"],
    "arrows": [
-    {"from": "Xcode Cloud", "to": "Emerge Tools", "data": "zipped release archive with branch, commit and pull request", "kind": "chiama", "cite": "ci_scripts/ci_post_xcodebuild.sh:56", "has": "https://api.emergetools.com/upload"}
+    {"from": "Xcode Cloud", "to": "Xcode Cloud hooks", "data": "name of the workflow, path of the archive, branch and commit", "kind": "attiva", "cite": "ci_scripts/ci_post_xcodebuild.sh:5", "has": "EmergeTools Upload"},
+    {"from": "Xcode Cloud hooks", "to": "Emerge Tools", "data": "branch, commit and pull request; address for the upload back", "kind": "chiama", "cite": "ci_scripts/ci_post_xcodebuild.sh:56", "has": "https://api.emergetools.com/upload"},
+    {"from": "Xcode Cloud hooks", "to": "Emerge Tools", "data": "zipped release archive", "kind": "trasferisce", "cite": "ci_scripts/ci_post_xcodebuild.sh:65", "has": "-T \"$zip_path\" \"$upload_url\""}
    ],
    "entries": [{"node": "Xcode Cloud", "kind": "evento del repository", "what": "the EmergeTools Upload workflow finishes xcodebuild"}],
-   "effects": [{"node": "Emerge Tools", "kind": "cambio di stato", "what": "size analysis of the build"}]}
+   "effects": [{"node": "Emerge Tools", "kind": "cambio di stato", "what": "size analysis of the build"}]},
+
+  {"name": "Account switch", "area": "accesso e identità", "types": ["funzionale"],
+   "nodes": ["App account", "Account manager", "Mastodon user", "Preferences", "Current account state", "Stream watcher", "Mastodon API client", "Mastodon server"],
+   "arrows": [
+    {"from": "App account", "to": "Account manager", "data": "signed-in accounts for the account picker", "kind": "legge", "cite": "Packages/AppAccount/Sources/AppAccount/AppAccountsManager.swift:35", "has": "AppAccount.retrieveAll()"},
+    {"from": "Mastodon user", "to": "Account manager", "data": "account chosen in the picker", "kind": "attiva", "cite": "Packages/AppAccount/Sources/AppAccount/AppAccountView.swift:66", "has": "appAccounts.currentAccount = viewModel.appAccount"},
+    {"from": "Account manager", "to": "Preferences", "data": "id of the current account", "kind": "scrive", "cite": "Packages/AppAccount/Sources/AppAccount/AppAccountsManager.swift:15", "has": "Self.latestCurrentAccountKey = currentAccount.id"},
+    {"from": "Account manager", "to": "Current account state", "data": "client of the chosen account", "kind": "chiama", "cite": "IceCubesApp/App/Router/AppRegistry.swift:47", "has": "currentAccount.setClient(client: client)"},
+    {"from": "Account manager", "to": "Stream watcher", "data": "client and streaming address of the chosen account", "kind": "chiama", "cite": "IceCubesApp/App/Router/AppRegistry.swift:51", "has": "watcher.setClient("},
+    {"from": "Current account state", "to": "Mastodon API client", "data": "account, lists, followed hashtags and follow requests of the new client", "kind": "chiama", "cite": "Packages/Env/Sources/Env/CurrentAccount.swift:68", "has": "Accounts.verifyCredentials"},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "GET accounts/verify_credentials and the lists of the account", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "account picker"}],
+   "effects": [{"node": "Preferences", "kind": "cambio di stato", "what": "chosen account kept for the next launch"}, {"node": "Current account state", "kind": "cambio di stato", "what": "account, server and live streams of the chosen account"}]},
+
+  {"name": "Account removal", "area": "accesso e identità", "types": ["funzionale"],
+   "nodes": ["Mastodon user", "Settings", "Timeline cache", "Push subscriptions", "Mastodon API client", "Mastodon server", "Account manager", "Keychain"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Settings", "data": "account to sign out", "kind": "attiva", "cite": "IceCubesApp/App/Tabs/Settings/SettingsTab.swift:120", "has": "await logoutAccount(account: account)"},
+    {"from": "Settings", "to": "Timeline cache", "data": "deletion of the cached timelines of the account", "kind": "scrive", "cite": "IceCubesApp/App/Tabs/Settings/SettingsTab.swift:154", "has": "timelineCache.clearCache(for: client.id)"},
+    {"from": "Settings", "to": "Push subscriptions", "data": "push subscription to delete", "kind": "chiama", "cite": "IceCubesApp/App/Tabs/Settings/SettingsTab.swift:155", "has": "sub.deleteSubscription()"},
+    {"from": "Push subscriptions", "to": "Mastodon API client", "data": "deletion with the token of the account", "kind": "chiama", "cite": "Packages/Env/Sources/Env/PushNotificationsService.swift:289", "has": "client.delete(endpoint: Push.subscription)"},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "DELETE push/subscription", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:198", "has": "urlSession.data(for: request)"},
+    {"from": "Settings", "to": "Account manager", "data": "account to remove", "kind": "chiama", "cite": "IceCubesApp/App/Tabs/Settings/SettingsTab.swift:156", "has": "appAccountsManager.delete(account: account)"},
+    {"from": "Account manager", "to": "Keychain", "data": "deletion of the account and of its token", "kind": "scrive", "cite": "Packages/AppAccount/Sources/AppAccount/AppAccount.swift:23", "has": "Self.keychain.delete(key)"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "delete button in the account list of the settings, or sign out in the account settings"}],
+   "effects": [{"node": "Keychain", "kind": "cambio di stato", "what": "account and token deleted"}, {"node": "Timeline cache", "kind": "cambio di stato", "what": "cached posts of the account deleted"}, {"node": "Mastodon server", "kind": "cambio di stato", "what": "Web Push subscription deleted"}]},
+
+  {"name": "Notification opening", "area": "comunicazioni", "types": ["funzionale"],
+   "nodes": ["Mastodon user", "Push subscriptions", "Mastodon API client", "Mastodon server", "App lifecycle", "Account manager", "Notifications"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Push subscriptions", "data": "tap on a notification", "kind": "attiva", "cite": "Packages/Env/Sources/Env/PushNotificationsService.swift:183", "has": "didReceive response: UNNotificationResponse"},
+    {"from": "Push subscriptions", "to": "Mastodon API client", "data": "id of the notification with the token of its account", "kind": "chiama", "cite": "Packages/Env/Sources/Env/PushNotificationsService.swift:198", "has": "Notifications.notification(id:"},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "GET notifications/:id", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"},
+    {"from": "Push subscriptions", "to": "App lifecycle", "data": "notification and account to open", "kind": "trasferisce", "cite": "IceCubesApp/App/Main/IceCubesApp+Scene.swift:44", "has": "pushNotificationsService.handledNotification"},
+    {"from": "App lifecycle", "to": "Account manager", "data": "account of the notification, when it is not the current one", "kind": "chiama", "cite": "IceCubesApp/App/Main/IceCubesApp+Scene.swift:53", "has": "appAccountsManager.currentAccount = account"},
+    {"from": "App lifecycle", "to": "Notifications", "data": "notifications tab selected", "kind": "attiva", "cite": "IceCubesApp/App/Main/IceCubesApp+Scene.swift:55", "has": "selectedTab = .notifications"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "a notification of the system"}],
+   "effects": [{"node": "Notifications", "kind": "valore mostrato", "what": "the notification opened under its own account"}]},
+
+  {"name": "Post favourite, boost and bookmark", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["Mastodon user", "Post detail", "Mastodon API client", "Post actions", "Mastodon server"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Post detail", "data": "tap on favourite, boost or bookmark", "kind": "attiva", "cite": "Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowActionsView.swift:337", "has": "handleAction: handleAction(action:)"},
+    {"from": "Post detail", "to": "Mastodon API client", "data": "URL of a post of another server, to find its copy on the user's server", "kind": "chiama", "cite": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift:491", "has": "query: remoteStatusURL.absoluteString"},
+    {"from": "Post detail", "to": "Post actions", "data": "action on the post", "kind": "chiama", "cite": "Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowActionsView.swift:377", "has": "statusDataController.toggleFavorite("},
+    {"from": "Post actions", "to": "Mastodon API client", "data": "favourite or unfavourite; boost and bookmark are sent the same way", "kind": "chiama", "cite": "Packages/Env/Sources/Env/StatusDataController.swift:105", "has": "client.post(endpoint: endpoint)"},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "POST statuses/:id/favourite, reblog or bookmark, or the opposite; updated post back", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"},
+    {"from": "Post actions", "to": "Post actions", "data": "state and count put back when the server refuses", "kind": "trasforma", "cite": "Packages/Env/Sources/Env/StatusDataController.swift:109", "has": "favoritesCount += isFavorited ? -1 : 1"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "buttons under a post, swipe or context menu"}],
+   "effects": [{"node": "Post detail", "kind": "valore mostrato", "what": "new state and count of the post"}, {"node": "Mastodon server", "kind": "cambio di stato", "what": "post favourited, boosted or bookmarked"}]},
+
+  {"name": "Post editing", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["Mastodon user", "Post detail", "Post editor", "Mastodon API client", "Mastodon server", "Stream watcher"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Post detail", "data": "Edit in the menu of an own post", "kind": "attiva", "cite": "Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowContextMenu.swift:207", "has": "viewModel.routerPath.presentedSheet = .editStatusEditor("},
+    {"from": "Post detail", "to": "Post editor", "data": "post to change", "kind": "attiva", "cite": "Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowContextMenu.swift:208", "has": "status: viewModel.status.reblogAsAsStatus"},
+    {"from": "Post editor", "to": "Mastodon API client", "data": "post id and new content", "kind": "chiama", "cite": "Packages/StatusKit/Sources/StatusKit/Editor/Services/PostingService.swift:84", "has": "Statuses.editStatus(id: id, json: data)"},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "PUT statuses/:id", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"},
+    {"from": "Post editor", "to": "Stream watcher", "data": "edited post for the open timelines", "kind": "invia", "cite": "Packages/StatusKit/Sources/StatusKit/Editor/Services/PostingService.swift:70", "has": "emmitEditEvent(for: updated)"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "Edit in the menu of an own post"}],
+   "effects": [{"node": "Mastodon server", "kind": "cambio di stato", "what": "post changed"}, {"node": "Stream watcher", "kind": "cambio di stato", "what": "the edit reaches the open timelines without the server"}]},
+
+  {"name": "Post deletion", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["Mastodon user", "Post detail", "Stream watcher", "Mastodon API client", "Mastodon server"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Post detail", "data": "confirmed deletion of an own post", "kind": "attiva", "cite": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowView.swift:279", "has": "viewModel.delete()"},
+    {"from": "Post detail", "to": "Stream watcher", "data": "id of the deleted post for the open timelines", "kind": "invia", "cite": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift:353", "has": "emmitDeleteEvent(for: status.id)"},
+    {"from": "Post detail", "to": "Mastodon API client", "data": "post id", "kind": "chiama", "cite": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift:354", "has": "client.delete(endpoint: Statuses.status(id: status.id))"},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "DELETE statuses/:id", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:198", "has": "urlSession.data(for: request)"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "Delete in the menu of an own post"}],
+   "effects": [{"node": "Mastodon server", "kind": "cambio di stato", "what": "post deleted"}]},
+
+  {"name": "Thread reading", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["Mastodon user", "Post detail", "Mastodon API client", "Mastodon server"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Post detail", "data": "tap on a post", "kind": "attiva", "cite": "Packages/StatusKit/Sources/StatusKit/Detail/StatusDetailView.swift:88", "has": "await viewModel.fetch()"},
+    {"from": "Post detail", "to": "Mastodon API client", "data": "URL of a post of another server, to find its copy on the user's server", "kind": "chiama", "cite": "Packages/StatusKit/Sources/StatusKit/Detail/StatusDetailViewModel.swift:64", "has": "query: remoteStatusURL.absoluteString"},
+    {"from": "Post detail", "to": "Mastodon API client", "data": "post id, for the post and for its ancestors and replies", "kind": "chiama", "cite": "Packages/StatusKit/Sources/StatusKit/Detail/StatusDetailViewModel.swift:113", "has": "Statuses.context(id: statusId)"},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "GET statuses/:id and statuses/:id/context", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "a post in a list"}],
+   "effects": [{"node": "Post detail", "kind": "valore mostrato", "what": "post with its thread, replies indented"}]},
+
+  {"name": "Poll vote", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["Mastodon user", "Post detail", "Mastodon API client", "Mastodon server"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Post detail", "data": "chosen options and tap on Send", "kind": "attiva", "cite": "Packages/StatusKit/Sources/StatusKit/Poll/StatusPollView.swift:96", "has": "viewModel.postVotes()"},
+    {"from": "Post detail", "to": "Mastodon API client", "data": "poll id and choices", "kind": "chiama", "cite": "Packages/StatusKit/Sources/StatusKit/Poll/StatusPollViewModel.swift:33", "has": "Polls.vote(id: poll.id, votes: votes)"},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "POST polls/:id/votes; poll with the results back", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "Send button of a poll"}],
+   "effects": [{"node": "Mastodon server", "kind": "cambio di stato", "what": "vote recorded"}, {"node": "Post detail", "kind": "valore mostrato", "what": "results of the poll"}]},
+
+  {"name": "Media upload", "area": "funzioni principali", "types": ["funzionale", "tecnico"],
+   "nodes": ["Mastodon user", "Post editor", "Photo library", "Mastodon API client", "Mastodon server"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Post editor", "data": "photo button of the editor", "kind": "attiva", "cite": "Packages/StatusKit/Sources/StatusKit/Editor/Components/AccessoryView.swift:101", "has": "isPhotosPickerPresented = true"},
+    {"from": "Photo library", "to": "Post editor", "data": "chosen images and videos", "kind": "legge", "cite": "Packages/StatusKit/Sources/StatusKit/Editor/Components/AccessoryView.swift:128", "has": ".photosPicker("},
+    {"from": "Post editor", "to": "Mastodon API client", "data": "file data and type, with the progress back", "kind": "chiama", "cite": "Packages/StatusKit/Sources/StatusKit/Editor/Services/MediaUploadService.swift:208", "has": "client.uploadMedia("},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "POST v2/media as form data; attachment id back", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:305", "has": "urlSession.upload(for: request"},
+    {"from": "Post editor", "to": "Post editor", "data": "a refused upload tried again after a growing wait", "kind": "trasforma", "cite": "Packages/StatusKit/Sources/StatusKit/Editor/Services/MediaUploadService.swift:228", "has": "Task.sleep(for: .seconds(delaySeconds))"},
+    {"from": "Post editor", "to": "Mastodon API client", "data": "attachment id, asked again until the server has processed the file", "kind": "chiama", "cite": "Packages/StatusKit/Sources/StatusKit/Editor/Services/MediaUploadService.swift:139", "has": "client.fetchMedia(id: attachment.id)"},
+    {"from": "Post editor", "to": "Mastodon API client", "data": "alt text of the attachment", "kind": "chiama", "cite": "Packages/StatusKit/Sources/StatusKit/Editor/Services/MediaDescriptionService.swift:69", "has": "endpoint: Media.media("}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "photo picker, camera, file or paste in the editor"}],
+   "effects": [{"node": "Mastodon server", "kind": "cambio di stato", "what": "media stored, ready to be named by a post"}, {"node": "Post editor", "kind": "valore mostrato", "what": "preview and progress of each file"}]},
+
+  {"name": "Mention and hashtag suggestions", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["Mastodon user", "Post editor", "Recent tag", "Mastodon API client", "Mastodon server"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Post editor", "data": "a word that starts with @ or #", "kind": "attiva", "cite": "Packages/StatusKit/Sources/StatusKit/Editor/Services/TextEditingService.swift:108", "has": "store.loadAutoCompleteResults(query: query)"},
+    {"from": "Recent tag", "to": "Post editor", "data": "recent hashtags, shown for a lone #", "kind": "legge", "cite": "Packages/StatusKit/Sources/StatusKit/Editor/Components/AutoComplete/RecentTagsView.swift:15", "has": "@Query(sort: \\RecentTag.lastUse"},
+    {"from": "Post editor", "to": "Mastodon API client", "data": "typed letters, for hashtags or for accounts", "kind": "chiama", "cite": "Packages/StatusKit/Sources/StatusKit/Editor/Services/AutocompleteService.swift:28", "has": "client.searchHashtags(query:"},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "GET v2/search for hashtags, GET accounts/search for accounts", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"},
+    {"from": "Post editor", "to": "Recent tag", "data": "chosen hashtag with the time of its use", "kind": "scrive", "cite": "Packages/StatusKit/Sources/StatusKit/Editor/Components/AutoComplete/RemoteTagsView.swift:30", "has": "context.insert(RecentTag(title: tag.name))"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "text field of the editor"}],
+   "effects": [{"node": "Post editor", "kind": "valore mostrato", "what": "matching accounts or hashtags over the keyboard"}, {"node": "Recent tag", "kind": "cambio di stato", "what": "hashtag kept for the next time"}]},
+
+  {"name": "On-device writing assistant", "area": "integrazioni esterne", "types": ["funzionale"],
+   "nodes": ["Mastodon user", "Post editor", "Apple Foundation Models"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Post editor", "data": "correct, shorten, emphasize or change tone", "kind": "attiva", "cite": "Packages/StatusKit/Sources/StatusKit/Editor/Components/AccessoryView.swift:258", "has": "focusedStore.runAssistant(prompt: prompt)"},
+    {"from": "Post editor", "to": "Apple Foundation Models", "data": "instruction with the text of the post; rewritten text back in pieces", "kind": "chiama", "cite": "Packages/StatusKit/Sources/StatusKit/Editor/Components/AIPrompt.swift:65", "has": "Self.session.streamResponse("},
+    {"from": "Post editor", "to": "Apple Foundation Models", "data": "text of the post; five hashtags back", "kind": "chiama", "cite": "Packages/StatusKit/Sources/StatusKit/Editor/Components/AIPrompt.swift:57", "has": "Self.session.respond(to:"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "assistant menu of the editor, on iOS 26 devices that have the model"}],
+   "effects": [{"node": "Post editor", "kind": "valore mostrato", "what": "text replaced, the earlier one kept to restore it"}]},
+
+  {"name": "Trends reading", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["Mastodon user", "Explore", "Mastodon API client", "Mastodon server"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Explore", "data": "opening the Explore tab or pulling to refresh", "kind": "attiva", "cite": "Packages/Explore/Sources/Explore/ExploreView.swift:112", "has": "await fetchTrending()"},
+    {"from": "Explore", "to": "Mastodon API client", "data": "suggested accounts, trending hashtags, posts and links", "kind": "chiama", "cite": "Packages/Explore/Sources/Explore/ExploreView.swift:205", "has": "client.get(endpoint: Trends.tags)"},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "GET suggestions, trends/tags, trends/statuses and trends/links", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "Explore tab"}],
+   "effects": [{"node": "Explore", "kind": "valore mostrato", "what": "trends of the server and accounts to follow"}]},
+
+  {"name": "Search", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["Mastodon user", "Explore", "Mastodon API client", "Mastodon server"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Explore", "data": "typed words", "kind": "attiva", "cite": "Packages/Explore/Sources/Explore/ExploreView.swift:141", "has": ".task(id: searchQuery)"},
+    {"from": "Explore", "to": "Mastodon API client", "data": "words, after a quarter of a second without typing; then the relationships of the accounts found", "kind": "chiama", "cite": "Packages/Explore/Sources/Explore/ExploreView.swift:222", "has": "query: searchQuery"},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "GET v2/search and accounts/relationships", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "search field of Explore"}],
+   "effects": [{"node": "Explore", "kind": "valore mostrato", "what": "accounts, hashtags and posts found"}]},
+
+  {"name": "Profile reading", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["Mastodon user", "Profile", "Mastodon API client", "Mastodon server"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Profile", "data": "profile tab or tap on an account", "kind": "attiva", "cite": "Packages/Account/Sources/Account/Detail/AccountDetailView.swift:163", "has": "await fetchAccount()"},
+    {"from": "Profile", "to": "Mastodon API client", "data": "account id: profile, featured hashtags, relationship, familiar followers and collections", "kind": "chiama", "cite": "Packages/Account/Sources/Account/Detail/AccountDetailView.swift:325", "has": "Accounts.accounts(id: accountId)"},
+    {"from": "Profile", "to": "Mastodon API client", "data": "account id: posts, by page and by tab", "kind": "chiama", "cite": "Packages/Account/Sources/Account/Detail/Tabs/StatusesTab.swift:39", "has": "Accounts.statuses("},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "GET accounts/:id and its sub-resources", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "profile tab, avatar or name of an account"}],
+   "effects": [{"node": "Profile", "kind": "valore mostrato", "what": "profile, relationship and posts"}]},
+
+  {"name": "Follow, mute and block", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["Mastodon user", "Profile", "Mastodon API client", "Post detail", "Mastodon server"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Profile", "data": "tap on Follow", "kind": "attiva", "cite": "Packages/Account/Sources/Account/Follow/FollowButton.swift:111", "has": "try await viewModel.follow()"},
+    {"from": "Profile", "to": "Mastodon API client", "data": "account to follow", "kind": "chiama", "cite": "Packages/Account/Sources/Account/Follow/FollowButton.swift:36", "has": "Accounts.follow(id: accountId"},
+    {"from": "Profile", "to": "Mastodon API client", "data": "followed account whose new posts are announced or not, and whose boosts are shown or hidden", "kind": "chiama", "cite": "Packages/Account/Sources/Account/Follow/FollowButton.swift:73", "has": "notify: !relationship.notifying"},
+    {"from": "Profile", "to": "Mastodon API client", "data": "account to block", "kind": "chiama", "cite": "Packages/Account/Sources/Account/Detail/Components/AccountDetailToolbar.swift:100", "has": "Accounts.block(id: account.id)"},
+    {"from": "Mastodon user", "to": "Post detail", "data": "mute with a duration, or block, in the menu of a post", "kind": "attiva", "cite": "Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowContextMenu.swift:241", "has": "Button(duration.description)"},
+    {"from": "Post detail", "to": "Mastodon API client", "data": "author to mute and duration", "kind": "chiama", "cite": "Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowContextMenu.swift:247", "has": "Accounts.mute("},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "POST accounts/:id/follow, unfollow, mute, unmute, block or unblock; new relationship back", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "Follow button, menu of a profile or of a post"}],
+   "effects": [{"node": "Mastodon server", "kind": "cambio di stato", "what": "relationship between the two accounts changed"}, {"node": "Profile", "kind": "valore mostrato", "what": "new relationship"}]},
+
+  {"name": "Profile editing", "area": "dati dell'utente", "types": ["funzionale"],
+   "nodes": ["Mastodon user", "Profile", "Mastodon API client", "Mastodon server"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Profile", "data": "Save in the edit form", "kind": "attiva", "cite": "Packages/Account/Sources/Account/Edit/EditAccountView.swift:250", "has": "await viewModel.save()"},
+    {"from": "Profile", "to": "Mastodon API client", "data": "name, bio, fields, privacy and other account options", "kind": "chiama", "cite": "Packages/Account/Sources/Account/Edit/EditAccountViewModel.swift:105", "has": "Accounts.updateCredentials(json: data)"},
+    {"from": "Profile", "to": "Mastodon API client", "data": "new avatar or header image", "kind": "chiama", "cite": "Packages/Account/Sources/Account/Edit/EditAccountViewModel.swift:158", "has": "Accounts.updateCredentialsMedia"},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "PATCH accounts/update_credentials", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:183", "has": "urlSession.data(for: request)"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "edit form of the own profile"}],
+   "effects": [{"node": "Mastodon server", "kind": "cambio di stato", "what": "profile changed"}]},
+
+  {"name": "Server filter management", "area": "dati dell'utente", "types": ["funzionale"],
+   "nodes": ["Mastodon user", "Profile", "Mastodon API client", "Mastodon server"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Profile", "data": "filter opened or added", "kind": "attiva", "cite": "Packages/Account/Sources/Account/Filters/FiltersListView.swift:63", "has": "NavigationLink(destination: EditFilterView(filter: nil))"},
+    {"from": "Profile", "to": "Mastodon API client", "data": "filters of the account", "kind": "chiama", "cite": "Packages/Account/Sources/Account/Filters/FiltersListView.swift:83", "has": "ServerFilters.filters"},
+    {"from": "Profile", "to": "Mastodon API client", "data": "title, contexts, expiry and action of a filter; keywords one by one", "kind": "chiama", "cite": "Packages/Account/Sources/Account/Filters/EditFilterView.swift:293", "has": "ServerFilters.createFilter(json: data)"},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "GET, POST and PUT v2/filters", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"},
+    {"from": "Profile", "to": "Mastodon API client", "data": "filter to delete", "kind": "chiama", "cite": "Packages/Account/Sources/Account/Filters/FiltersListView.swift:97", "has": "ServerFilters.filter(id:"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "filter screen of the account"}],
+   "effects": [{"node": "Mastodon server", "kind": "cambio di stato", "what": "filter saved or deleted, applied by the server"}]},
+
+  {"name": "List management", "area": "dati dell'utente", "types": ["funzionale"],
+   "nodes": ["Mastodon user", "Lists", "Mastodon API client", "Current account state", "Mastodon server", "Timeline"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Lists", "data": "title and options of a new list", "kind": "attiva", "cite": "Packages/Lists/Sources/Lists/Create/ListCreateView.swift:46", "has": "Button(action: createList)"},
+    {"from": "Lists", "to": "Mastodon API client", "data": "title, replies policy and exclusive option", "kind": "chiama", "cite": "Packages/Lists/Sources/Lists/Create/ListCreateView.swift:68", "has": "Lists.createList("},
+    {"from": "Lists", "to": "Current account state", "data": "lists to read again", "kind": "chiama", "cite": "Packages/Lists/Sources/Lists/Create/ListCreateView.swift:72", "has": "currentAccount.fetchLists()"},
+    {"from": "Current account state", "to": "Mastodon API client", "data": "lists of the account", "kind": "chiama", "cite": "Packages/Env/Sources/Env/CurrentAccount.swift:76", "has": "Lists.lists"},
+    {"from": "Lists", "to": "Mastodon API client", "data": "account to add to or remove from a list", "kind": "chiama", "cite": "Packages/Lists/Sources/Lists/AddAccounts/ListAddAccountViewModel.swift:35", "has": "Lists.updateAccounts("},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "POST lists, PUT lists/:id, GET lists", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"},
+    {"from": "Mastodon user", "to": "Timeline", "data": "list chosen in the timeline menu", "kind": "attiva", "cite": "IceCubesApp/App/Tabs/Timeline/TimelineTab.swift:264", "has": "timeline = .list(list: list)"},
+    {"from": "Current account state", "to": "Timeline", "data": "lists offered as timelines", "kind": "legge", "cite": "IceCubesApp/App/Tabs/Timeline/TimelineTab.swift:262", "has": "ForEach(currentAccount.sortedLists)"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "list screens, or Add to list in a profile"}],
+   "effects": [{"node": "Mastodon server", "kind": "cambio di stato", "what": "list and its members saved"}, {"node": "Timeline", "kind": "valore mostrato", "what": "one timeline for each list"}]},
+
+  {"name": "Hashtag follow", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["Mastodon user", "Timeline", "Current account state", "Mastodon API client", "Mastodon server"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Timeline", "data": "Follow in the header of a hashtag timeline", "kind": "attiva", "cite": "Packages/Timeline/Sources/Timeline/View/TimelineTagHeaderView.swift:32", "has": "if tag.following {"},
+    {"from": "Timeline", "to": "Current account state", "data": "name of the hashtag", "kind": "chiama", "cite": "Packages/Timeline/Sources/Timeline/View/TimelineTagHeaderView.swift:35", "has": "account.followTag(id: tag.name)"},
+    {"from": "Current account state", "to": "Mastodon API client", "data": "hashtag to follow or to leave", "kind": "chiama", "cite": "Packages/Env/Sources/Env/CurrentAccount.swift:103", "has": "Tags.follow(id: id)"},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "POST tags/:id/follow or tags/:id/unfollow", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "follow button of a hashtag"}],
+   "effects": [{"node": "Mastodon server", "kind": "cambio di stato", "what": "hashtag followed: its posts enter the home timeline"}]},
+
+  {"name": "Direct messages", "area": "comunicazioni", "types": ["funzionale"],
+   "nodes": ["Mastodon user", "Messages", "Mastodon API client", "Mastodon server"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Messages", "data": "opening the tab, a conversation, or sending a message", "kind": "attiva", "cite": "Packages/Conversations/Sources/Conversations/Detail/ConversationDetailView.swift:56", "has": "await postMessage()"},
+    {"from": "Messages", "to": "Mastodon API client", "data": "conversations by page", "kind": "chiama", "cite": "Packages/Conversations/Sources/Conversations/List/ConversationsListDataSource.swift:27", "has": "Conversations.conversations(maxId: nil)"},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "GET conversations with the link to the next page", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:153", "has": "urlSession.data(for: request)"},
+    {"from": "Messages", "to": "Mastodon API client", "data": "id of the last message, for the whole thread", "kind": "chiama", "cite": "Packages/Conversations/Sources/Conversations/Detail/ConversationDetailDataSource.swift:30", "has": "Statuses.context(id: lastMessageId)"},
+    {"from": "Messages", "to": "Mastodon API client", "data": "conversation read", "kind": "chiama", "cite": "Packages/Conversations/Sources/Conversations/List/ConversationsListDataSource.swift:68", "has": "Conversations.read(id: conversation.id)"},
+    {"from": "Messages", "to": "Mastodon API client", "data": "text with the people of the conversation mentioned, direct visibility", "kind": "chiama", "cite": "Packages/Conversations/Sources/Conversations/Detail/ConversationDetailDataSource.swift:72", "has": "Statuses.postStatus(json: data)"},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "POST statuses and conversations/:id/read", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"},
+    {"from": "Messages", "to": "Mastodon API client", "data": "conversation to delete from the list", "kind": "chiama", "cite": "Packages/Conversations/Sources/Conversations/List/ConversationsListDataSource.swift:86", "has": "Conversations.delete(id: conversation.id)"},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "DELETE conversations/:id", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:198", "has": "urlSession.data(for: request)"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "Messages tab, a conversation and its menu"}],
+   "effects": [{"node": "Mastodon server", "kind": "cambio di stato", "what": "direct post published, conversation marked as read"}, {"node": "Messages", "kind": "valore mostrato", "what": "conversations and messages"}]},
+
+  {"name": "Notification reading", "area": "comunicazioni", "types": ["funzionale"],
+   "nodes": ["Mastodon user", "Notifications", "Mastodon API client", "Mastodon server"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Notifications", "data": "opening the tab or pulling to refresh", "kind": "attiva", "cite": "Packages/Notifications/Sources/Notifications/List/NotificationsListView.swift:137", "has": "await fetchNotifications()"},
+    {"from": "Notifications", "to": "Mastodon API client", "data": "groups of notifications, or single ones on a server without groups", "kind": "chiama", "cite": "Packages/Notifications/Sources/Notifications/List/NotificationsListDataSource.swift:456", "has": "Notifications.notificationsV2("},
+    {"from": "Notifications", "to": "Mastodon API client", "data": "id of the newest notification seen", "kind": "chiama", "cite": "Packages/Notifications/Sources/Notifications/List/NotificationsListDataSource.swift:396", "has": "Markers.markNotifications(lastReadId: id)"},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "GET v2/notifications or notifications, POST markers", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "Notifications tab"}],
+   "effects": [{"node": "Notifications", "kind": "valore mostrato", "what": "mentions, boosts, favourites, follows and polls, grouped"}, {"node": "Mastodon server", "kind": "cambio di stato", "what": "notification marker moved"}]},
+
+  {"name": "Notification policy and requests", "area": "comunicazioni", "types": ["funzionale"],
+   "nodes": ["Mastodon user", "Notifications", "Mastodon API client", "Mastodon server"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Notifications", "data": "who may notify, and answer to filtered requests", "kind": "attiva", "cite": "Packages/Notifications/Sources/Notifications/List/NotificationsPolicyView.swift:25", "has": "await updatePolicy()"},
+    {"from": "Notifications", "to": "Mastodon API client", "data": "policy for people not followed, new accounts and private mentions", "kind": "chiama", "cite": "Packages/Notifications/Sources/Notifications/List/NotificationsPolicyView.swift:164", "has": "Notifications.putPolicy(policy: policy)"},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "PUT v2/notifications/policy, GET notifications/requests", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"},
+    {"from": "Notifications", "to": "Mastodon API client", "data": "request accepted or dismissed", "kind": "chiama", "cite": "Packages/Notifications/Sources/Notifications/Requests/NotificationsRequestsListView.swift:196", "has": "Notifications.acceptRequests(ids: [request.id])"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "content filter and filtered requests of the notifications"}],
+   "effects": [{"node": "Mastodon server", "kind": "cambio di stato", "what": "policy saved, requests accepted or dismissed"}]},
+
+  {"name": "Follow request answer", "area": "comunicazioni", "types": ["funzionale"],
+   "nodes": ["Mastodon user", "Notifications", "Current account state", "Mastodon API client", "Mastodon server"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Notifications", "data": "accept or reject on a follow request", "kind": "attiva", "cite": "Packages/Notifications/Sources/Notifications/Row/NotificationRowView.swift:74", "has": "FollowRequestButtons(account:"},
+    {"from": "Notifications", "to": "Current account state", "data": "account that asks to follow", "kind": "chiama", "cite": "Packages/DesignSystem/Sources/DesignSystem/Views/FollowRequestButtons.swift:20", "has": "currentAccount.acceptFollowerRequest(id: account.id)"},
+    {"from": "Current account state", "to": "Mastodon API client", "data": "request to accept or to reject", "kind": "chiama", "cite": "Packages/Env/Sources/Env/CurrentAccount.swift:138", "has": "FollowRequests.accept(id: id)"},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "POST follow_requests/:id/authorize or reject", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:176", "has": "urlSession.data(for: request)"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "buttons of a follow request"}],
+   "effects": [{"node": "Mastodon server", "kind": "cambio di stato", "what": "follower accepted or refused"}]},
+
+  {"name": "Profile metrics", "area": "dati dell'utente", "types": ["funzionale", "dati"],
+   "nodes": ["Mastodon user", "Profile", "Notification metrics group", "Mastodon API client", "Mastodon server"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Profile", "data": "opening the metrics screen", "kind": "attiva", "cite": "Packages/Account/Sources/Account/Metrics/AccountMetricsView.swift:114", "has": "refreshMetrics(forceBackfill: true)"},
+    {"from": "Notification metrics group", "to": "Profile", "data": "newest notification already counted", "kind": "legge", "cite": "Packages/Account/Sources/Account/Metrics/AccountMetricsStore.swift:89", "has": "mostRecentNotificationId"},
+    {"from": "Profile", "to": "Mastodon API client", "data": "groups of notifications after it", "kind": "chiama", "cite": "Packages/Account/Sources/Account/Metrics/AccountMetricsView.swift:363", "has": "Notifications.notificationsV2("},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "GET v2/notifications", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"},
+    {"from": "Profile", "to": "Notification metrics group", "data": "one record for each group and day", "kind": "scrive", "cite": "Packages/Account/Sources/Account/Metrics/AccountMetricsStore.swift:52", "has": "modelContext.insert(newGroup)"},
+    {"from": "Profile", "to": "Notification metrics group", "data": "deletion of the records older than 90 days", "kind": "scrive", "cite": "Packages/Account/Sources/Account/Metrics/AccountMetricsStore.swift:74", "has": "modelContext.delete($0)"},
+    {"from": "Notification metrics group", "to": "Profile", "data": "records of the chosen period", "kind": "legge", "cite": "Packages/Account/Sources/Account/Metrics/AccountMetricsView.swift:150", "has": "modelContext.fetch(descriptor)"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "metrics of the own profile"}],
+   "effects": [{"node": "Profile", "kind": "valore mostrato", "what": "charts of follows, boosts, favourites and mentions by day"}, {"node": "Notification metrics group", "kind": "cambio di stato", "what": "counts kept on the device"}]},
+
+  {"name": "Post report", "area": "comunicazioni", "types": ["funzionale"],
+   "nodes": ["Mastodon user", "Post detail", "Report form", "Mastodon API client", "Mastodon server"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Post detail", "data": "Report in the menu of a post", "kind": "attiva", "cite": "Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowContextMenu.swift:269", "has": "presentedSheet = .report("},
+    {"from": "Post detail", "to": "Report form", "data": "post to report", "kind": "attiva", "cite": "IceCubesApp/App/Router/AppRegistry.swift:225", "has": "ReportView(status: status)"},
+    {"from": "Report form", "to": "Mastodon API client", "data": "account, post and comment", "kind": "chiama", "cite": "IceCubesApp/App/Report/ReportView.swift:47", "has": "Statuses.report("},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "POST reports", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "Report in the menu of a post"}],
+   "effects": [{"node": "Mastodon server", "kind": "cambio di stato", "what": "report sent to the moderators of the server"}]},
+
+  {"name": "Media viewing and saving", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["Mastodon user", "Post detail", "Media viewer", "Mastodon server", "Photo library"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Post detail", "data": "tap on an image or a video", "kind": "attiva", "cite": "Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowMediaPreviewView.swift:103", "has": "quickLook.prepareFor("},
+    {"from": "Post detail", "to": "Media viewer", "data": "attachments and the chosen one", "kind": "attiva", "cite": "IceCubesApp/App/Main/IceCubesApp+Scene.swift:33", "has": "attachments: quickLook.mediaAttachments"},
+    {"from": "Media viewer", "to": "Mastodon server", "data": "URL of the image, when it is not in the image cache", "kind": "chiama", "cite": "Packages/MediaUI/Sources/MediaUI/MediaUIView.swift:181", "has": "URLSession.shared.data(from: url)"},
+    {"from": "Media viewer", "to": "Photo library", "data": "the image", "kind": "scrive", "cite": "Packages/MediaUI/Sources/MediaUI/MediaUIView.swift:204", "has": "UIImageWriteToSavedPhotosAlbum(image"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "media of a post, then Save"}],
+   "effects": [{"node": "Media viewer", "kind": "valore mostrato", "what": "image or video in full"}, {"node": "Photo library", "kind": "cambio di stato", "what": "image saved"}]},
+
+  {"name": "Preference change", "area": "dati dell'utente", "types": ["funzionale", "dati"],
+   "nodes": ["Mastodon user", "Settings", "Preferences", "Timeline", "Router"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Settings", "data": "a switch or a choice of the settings", "kind": "attiva", "cite": "IceCubesApp/App/Tabs/Settings/ContentSettingsView.swift:22", "has": "Toggle(isOn: $userPreferences.autoPlayVideo)"},
+    {"from": "Settings", "to": "Preferences", "data": "new value of the preference or of the theme", "kind": "scrive", "cite": "Packages/Env/Sources/Env/UserPreferences.swift:117", "has": "storage.preferredBrowser = preferredBrowser"},
+    {"from": "Preferences", "to": "Timeline", "data": "posts to hide: boosts, replies, threads, quotes, media, bots", "kind": "legge", "cite": "Packages/Timeline/Sources/Timeline/View/TimelineView.swift:189", "has": ".onChange(of: contentFilter.showReplies)"},
+    {"from": "Preferences", "to": "Router", "data": "browser chosen for the links", "kind": "legge", "cite": "IceCubesApp/App/Router/SafariRouter.swift:59", "has": "preferences.preferredBrowser == .inAppSafari"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "settings screens"}],
+   "effects": [{"node": "Preferences", "kind": "cambio di stato", "what": "preference kept on the device"}, {"node": "Timeline", "kind": "valore mostrato", "what": "posts shown by the new filter"}]},
+
+  {"name": "Server preference reading", "area": "dati dell'utente", "types": ["tecnico"],
+   "nodes": ["App lifecycle", "Mastodon API client", "Mastodon server"],
+   "arrows": [
+    {"from": "App lifecycle", "to": "Mastodon API client", "data": "account of the current client, each time the app becomes active", "kind": "chiama", "cite": "Packages/Env/Sources/Env/UserPreferences.swift:504", "has": "Accounts.preferences"},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "GET preferences: visibility, language and media options of the account", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"}
+   ],
+   "entries": [{"node": "App lifecycle", "kind": "evento del sistema operativo", "what": "the scene becomes active"}],
+   "effects": [{"node": "App lifecycle", "kind": "cambio di stato", "what": "values of the server kept in memory and used where the user asked for them"}]},
+
+  {"name": "iCloud sync of drafts and saved timelines", "area": "dati dell'utente", "types": ["tecnico", "dati"],
+   "nodes": ["SwiftData store", "Apple CloudKit"],
+   "arrows": [
+    {"from": "SwiftData store", "to": "Apple CloudKit", "data": "drafts, tag groups, remote timelines, recent hashtags and metrics saved on this device", "kind": "trasferisce", "cite": "IceCubesApp/App/IceCubesApp.entitlements:13", "has": "CloudKit"},
+    {"from": "Apple CloudKit", "to": "SwiftData store", "data": "the same records saved on the user's other devices", "kind": "trasferisce", "cite": "README.md:32", "has": "iCloud sync of tag groups, remote timelines and drafts"}
+   ],
+   "entries": [{"node": "SwiftData store", "kind": "cambio di un dato", "what": "a record is saved or deleted"}],
+   "effects": [{"node": "SwiftData store", "kind": "cambio di stato", "what": "same records on every device of the user"}]},
+
+  {"name": "Deep link opening", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["iPhone and iPad", "Router", "Mastodon API client", "Mastodon server", "Post detail"],
+   "arrows": [
+    {"from": "iPhone and iPad", "to": "Router", "data": "icecubesapp link", "kind": "attiva", "cite": "IceCubesApp/App/Router/SafariRouter.swift:38", "has": ".onOpenURL { url in"},
+    {"from": "Router", "to": "Mastodon API client", "data": "servers the user's server federates with", "kind": "chiama", "cite": "Packages/Env/Sources/Env/Router.swift:245", "has": "Instances.peers"},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "GET instance/peers", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"},
+    {"from": "Router", "to": "Post detail", "data": "id or URL of the post", "kind": "attiva", "cite": "Packages/Env/Sources/Env/Router.swift:268", "has": "navigate(to: .remoteStatusDetail(url: url))"}
+   ],
+   "entries": [{"node": "iPhone and iPad", "kind": "evento del sistema operativo", "what": "a link with the scheme of the app is opened"}],
+   "effects": [{"node": "Post detail", "kind": "valore mostrato", "what": "the post in the app; the browser when the servers do not know each other"}]},
+
+  {"name": "Image posting from Shortcuts", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["Mastodon user", "Shortcuts and Siri actions", "Mastodon API client", "Mastodon server"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Shortcuts and Siri actions", "data": "images, caption, alt texts, account and visibility", "kind": "attiva", "cite": "IceCubesAppIntents/InlinePostImageIntent.swift:40", "has": "func perform()"},
+    {"from": "Shortcuts and Siri actions", "to": "Mastodon API client", "data": "each image", "kind": "chiama", "cite": "IceCubesAppIntents/InlinePostImageIntent.swift:66", "has": "client.mediaUpload("},
+    {"from": "Shortcuts and Siri actions", "to": "Mastodon API client", "data": "alt text of each image", "kind": "chiama", "cite": "IceCubesAppIntents/InlinePostImageIntent.swift:79", "has": "Media.media("},
+    {"from": "Shortcuts and Siri actions", "to": "Mastodon API client", "data": "caption, media ids and visibility", "kind": "chiama", "cite": "IceCubesAppIntents/InlinePostImageIntent.swift:96", "has": "Statuses.postStatus(json: statusData)"},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "POST v2/media", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:276", "has": "urlSession.data(for: request)"},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "PUT media/:id and POST statuses", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "comando", "what": "a Shortcuts action"}],
+   "effects": [{"node": "Mastodon server", "kind": "cambio di stato", "what": "post with its images published without opening the app"}]},
+
+  {"name": "App opening from Shortcuts", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["Mastodon user", "Shortcuts and Siri actions", "App lifecycle", "Post editor"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Shortcuts and Siri actions", "data": "text or images to compose, or a tab to open", "kind": "attiva", "cite": "IceCubesAppIntents/PostIntent.swift:12", "has": "func perform()"},
+    {"from": "Shortcuts and Siri actions", "to": "App lifecycle", "data": "the action, handed to the open app", "kind": "trasferisce", "cite": "IceCubesAppIntents/PostIntent.swift:14", "has": "AppIntentService.shared.handledIntent = .init(intent: self)"},
+    {"from": "App lifecycle", "to": "Post editor", "data": "text and visibility of the new post", "kind": "attiva", "cite": "IceCubesApp/App/Main/IceCubesApp+Scene.swift:146", "has": "appRouterPath.presentedSheet = .prefilledStatusEditor("}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "comando", "what": "a Shortcuts action or a Siri request"}],
+   "effects": [{"node": "Post editor", "kind": "valore mostrato", "what": "editor open with the given text or images"}]},
+
+  {"name": "Run on the simulator", "area": "esercizio", "types": ["devops"],
+   "nodes": ["Developer", "Simulator launch script", "iPhone and iPad"],
+   "arrows": [
+    {"from": "Developer", "to": "Simulator launch script", "data": "the script started by hand", "kind": "attiva", "cite": "scripts/launch_sim.sh:6", "has": "SCHEME=\"IceCubesApp\""},
+    {"from": "Simulator launch script", "to": "Simulator launch script", "data": "sources built for the simulator with xcodebuild", "kind": "trasforma", "cite": "scripts/launch_sim.sh:29", "has": "xcodebuild \\"},
+    {"from": "Simulator launch script", "to": "iPhone and iPad", "data": "built app installed on the simulated iPhone", "kind": "trasferisce", "cite": "scripts/launch_sim.sh:61", "has": "xcrun simctl install booted"},
+    {"from": "Simulator launch script", "to": "iPhone and iPad", "data": "bundle id of the app to launch", "kind": "attiva", "cite": "scripts/launch_sim.sh:64", "has": "xcrun simctl launch booted"}
+   ],
+   "entries": [{"node": "Developer", "kind": "comando", "what": "scripts/launch_sim.sh in a terminal"}],
+   "effects": [{"node": "iPhone and iPad", "kind": "comando a un dispositivo", "what": "the app running in the simulator"}]},
+
+  {"name": "Dependency update proposal", "area": "esercizio", "types": ["devops"],
+   "nodes": ["Dependency update settings", "Dependabot"],
+   "arrows": [
+    {"from": "Dependency update settings", "to": "Dependabot", "data": "ecosystem, folder and schedule", "kind": "legge", "cite": ".github/dependabot.yml:8", "has": "package-ecosystem: \"swift\""}
+   ],
+   "entries": [{"node": "Dependabot", "kind": "orario", "what": "every week"}],
+   "effects": [{"node": "Dependabot", "kind": "cambio di stato", "what": "pull requests that raise the Swift packages"}]},
+
+  {"name": "DeepL key saving", "area": "integrazioni esterne", "types": ["funzionale", "dati"],
+   "nodes": ["Mastodon user", "Settings", "Keychain"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Settings", "data": "DeepL key typed in the translation settings, or deleted there", "kind": "attiva", "cite": "IceCubesApp/App/Tabs/Settings/TranslationSettingsView.swift:18", "has": "SecureField("},
+    {"from": "Settings", "to": "Keychain", "data": "the key of the person", "kind": "scrive", "cite": "Packages/Env/Sources/Env/DeepLUserAPIHandler.swift:20", "has": "keychain.set(value, forKey: key)"},
+    {"from": "Settings", "to": "Keychain", "data": "deletion of the key, when the field is emptied", "kind": "scrive", "cite": "Packages/Env/Sources/Env/DeepLUserAPIHandler.swift:22", "has": "keychain.delete(key)"},
+    {"from": "Keychain", "to": "Settings", "data": "key already saved, shown when the screen opens", "kind": "legge", "cite": "Packages/Env/Sources/Env/DeepLUserAPIHandler.swift:38", "has": "keychain.get(key)"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "key field of the translation settings"}],
+   "effects": [{"node": "Keychain", "kind": "cambio di stato", "what": "DeepL key kept or deleted"}]},
+
+  {"name": "Link opening inside the app", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["Mastodon user", "Post detail", "Router", "Profile", "Mastodon API client", "Mastodon server", "Timeline", "Preferences"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Post detail", "data": "tap on a link, a mention or a hashtag of a post", "kind": "attiva", "cite": "Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowTextView.swift:42", "has": "OpenURLAction { url in"},
+    {"from": "Post detail", "to": "Router", "data": "post and URL of the link", "kind": "chiama", "cite": "Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowTextView.swift:43", "has": "routerPath.handleStatus("},
+    {"from": "Profile", "to": "Router", "data": "URL of a link in the text of a profile", "kind": "chiama", "cite": "Packages/Account/Sources/Account/Detail/Components/AccountInfoView.swift:156", "has": "routerPath.handle(url: url)"},
+    {"from": "Router", "to": "Mastodon API client", "data": "name of an account of another server, looked up on the server of the person", "kind": "chiama", "cite": "Packages/Env/Sources/Env/Router.swift:283", "has": "endpoint: Search.search("},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "GET v2/search; matching account back", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"},
+    {"from": "Router", "to": "Profile", "data": "account found: its profile opens in the app", "kind": "attiva", "cite": "Packages/Env/Sources/Env/Router.swift:290", "has": "navigate(to: .accountDetailWithAccount(account: account))"},
+    {"from": "Router", "to": "Post detail", "data": "URL of a post of a known server: the post opens in the app", "kind": "attiva", "cite": "Packages/Env/Sources/Env/Router.swift:189", "has": "navigate(to: .remoteStatusDetail(url: url))"},
+    {"from": "Router", "to": "Timeline", "data": "hashtag of the link: its timeline opens in the app", "kind": "attiva", "cite": "Packages/Env/Sources/Env/Router.swift:165", "has": "navigate(to: .hashTag(tag: tag, account: nil))"},
+    {"from": "Preferences", "to": "Router", "data": "for every other link, the browser inside the app or the one of the system", "kind": "legge", "cite": "IceCubesApp/App/Router/SafariRouter.swift:59", "has": "preferences.preferredBrowser == .inAppSafari"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "a link in a post or in a profile"}],
+   "effects": [{"node": "Router", "kind": "valore mostrato", "what": "profile, post, hashtag or web page of the link opened"}]},
+
+  {"name": "Bookmark and favourite list reading", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["Mastodon user", "Profile", "Mastodon API client", "Mastodon server"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Profile", "data": "opening the bookmarks; the favourites open the same way", "kind": "attiva", "cite": "IceCubesApp/App/Tabs/Tabs.swift:155", "has": "AccountStatusesListView(mode: .bookmarks)"},
+    {"from": "Profile", "to": "Mastodon API client", "data": "bookmarked or favourited posts, by page", "kind": "chiama", "cite": "Packages/Account/Sources/Account/StatusesLists/AccountStatusesFetcher.swift:24", "has": "client.getWithLink(endpoint: mode.endpoint(sinceId: nil))"},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "GET bookmarks or favourites; posts and link to the next page back", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:153", "has": "urlSession.data(for: request)"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "Bookmarks or Favorites tab"}],
+   "effects": [{"node": "Profile", "kind": "valore mostrato", "what": "posts the person bookmarked or favourited"}]},
+
+  {"name": "Account list reading", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["Mastodon user", "Post detail", "Profile", "Mastodon API client", "Mastodon server"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Post detail", "data": "tap on the count of the boosts; the favourites open the same way", "kind": "attiva", "cite": "Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowDetailView.swift:84", "has": ".rebloggedBy(id: viewModel.status.id)"},
+    {"from": "Post detail", "to": "Profile", "data": "post whose boosters are listed", "kind": "attiva", "cite": "IceCubesApp/App/Router/AppRegistry.swift:117", "has": "AccountsListView(mode: .rebloggedBy(statusId: id))"},
+    {"from": "Profile", "to": "Mastodon API client", "data": "boosters of the post; favouriters, followers, followed, blocked and muted accounts are asked the same way", "kind": "chiama", "cite": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift:92", "has": "endpoint: Statuses.rebloggedBy("},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "GET the list with the link to the next page", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:153", "has": "urlSession.data(for: request)"},
+    {"from": "Profile", "to": "Mastodon API client", "data": "ids of the accounts listed, for the relationship with each one", "kind": "chiama", "cite": "Packages/Account/Sources/Account/AccountsList/AccountsListViewModel.swift:113", "has": "Accounts.relationships(ids:"},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "GET accounts/relationships", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "counts of a post or of a profile, blocked and muted accounts in the menu of the own profile"}],
+   "effects": [{"node": "Profile", "kind": "valore mostrato", "what": "list of accounts, each with its follow button"}]},
+
+  {"name": "Private note on an account", "area": "dati dell'utente", "types": ["funzionale"],
+   "nodes": ["Mastodon user", "Profile", "Mastodon API client", "Mastodon server"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Profile", "data": "edit note in the menu of another account", "kind": "attiva", "cite": "Packages/Account/Sources/Account/Detail/Components/AccountDetailToolbar.swift:68", "has": "isEditingRelationshipNote = true"},
+    {"from": "Profile", "to": "Mastodon API client", "data": "account and text of the note", "kind": "chiama", "cite": "Packages/Account/Sources/Account/Edit/EditRelationshipNoteView.swift:86", "has": "endpoint: Accounts.relationshipNote("},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "POST accounts/:id/note", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "note editor of a profile"}],
+   "effects": [{"node": "Mastodon server", "kind": "cambio di stato", "what": "note saved with the relationship between the two accounts"}]},
+
+  {"name": "Post pinning to the profile", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["Mastodon user", "Post detail", "Mastodon API client", "Mastodon server"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Post detail", "data": "Pin in the menu of an own post", "kind": "attiva", "cite": "Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowContextMenu.swift:192", "has": "await viewModel.pin()"},
+    {"from": "Post detail", "to": "Mastodon API client", "data": "post to pin; unpinning is sent the same way", "kind": "chiama", "cite": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift:334", "has": "Statuses.pin(id: finalStatus.id)"},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "POST statuses/:id/pin or unpin; updated post back", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"},
+    {"from": "Post detail", "to": "Post detail", "data": "mark taken back when the server refuses", "kind": "trasforma", "cite": "Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift:337", "has": "isPinned = false"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "Pin in the menu of an own post"}],
+   "effects": [{"node": "Mastodon server", "kind": "cambio di stato", "what": "post pinned to the profile or removed from it"}]},
+
+  {"name": "Post edit history reading", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["Mastodon user", "Post detail", "Mastodon API client", "Mastodon server"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Post detail", "data": "tap on the date of the last edit", "kind": "attiva", "cite": "Packages/StatusKit/Sources/StatusKit/Row/Subviews/StatusRowDetailView.swift:54", "has": ".statusEditHistory(status: viewModel.status.id)"},
+    {"from": "Post detail", "to": "Mastodon API client", "data": "post id", "kind": "chiama", "cite": "Packages/StatusKit/Sources/StatusKit/History/StatusEditHistoryView.swift:57", "has": "Statuses.history(id: statusId)"},
+    {"from": "Mastodon API client", "to": "Mastodon server", "data": "GET statuses/:id/history; earlier versions back", "kind": "chiama", "cite": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:209", "has": "urlSession.data(for: request)"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "date of the last edit in the detail of a post"}],
+   "effects": [{"node": "Post detail", "kind": "valore mostrato", "what": "earlier versions of the post"}]},
+
+  {"name": "Timeline pinning", "area": "dati dell'utente", "types": ["funzionale", "dati"],
+   "nodes": ["Mastodon user", "Timeline", "Preferences"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Timeline", "data": "Pin in the timeline menu", "kind": "attiva", "cite": "IceCubesApp/App/Tabs/Timeline/TimelineTab.swift:231", "has": "pinnedFilters.append(timeline)"},
+    {"from": "Timeline", "to": "Preferences", "data": "pinned timelines", "kind": "scrive", "cite": "IceCubesApp/App/Main/AppView.swift:34", "has": "timeline_pinned_filters"},
+    {"from": "Preferences", "to": "Timeline", "data": "pinned timelines, shown as buttons over the posts", "kind": "legge", "cite": "Packages/Timeline/Sources/Timeline/View/TimelineQuickAccessPills.swift:26", "has": "ForEach(pinnedFilters)"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "Pin or Unpin in the timeline menu"}],
+   "effects": [{"node": "Preferences", "kind": "cambio di stato", "what": "pinned timelines kept on the device"}, {"node": "Timeline", "kind": "valore mostrato", "what": "one button for each pinned timeline"}]},
+
+  {"name": "Cache clearing", "area": "dati dell'utente", "types": ["funzionale", "dati"],
+   "nodes": ["Mastodon user", "Settings", "Timeline cache"],
+   "arrows": [
+    {"from": "Mastodon user", "to": "Settings", "data": "delete cache in the settings of the account", "kind": "attiva", "cite": "IceCubesApp/App/Tabs/Settings/AccountSettingView.swift:65", "has": "settings.account.action.delete-cache"},
+    {"from": "Settings", "to": "Timeline cache", "data": "deletion of the cached timelines of the account", "kind": "scrive", "cite": "IceCubesApp/App/Tabs/Settings/AccountSettingView.swift:67", "has": "timelineCache.clearCache("},
+    {"from": "Settings", "to": "Settings", "data": "cached images and videos removed, from the button of the general settings", "kind": "trasforma", "cite": "IceCubesApp/App/Tabs/Settings/SettingsTab.swift:391", "has": "ImagePipeline.shared.cache.removeAll()"}
+   ],
+   "entries": [{"node": "Mastodon user", "kind": "controllo dell'interfaccia", "what": "cache buttons of the settings"}],
+   "effects": [{"node": "Timeline cache", "kind": "cambio di stato", "what": "cached posts of the account deleted"}]},
+
+  {"name": "Service key writing before a cloud build", "area": "esercizio", "types": ["devops"],
+   "nodes": ["Xcode Cloud", "Xcode Cloud hooks"],
+   "arrows": [
+    {"from": "Xcode Cloud", "to": "Xcode Cloud hooks", "data": "start of xcodebuild, with the two service keys in the environment", "kind": "attiva", "cite": "ci_scripts/ci_pre_xcodebuild.sh:3", "has": "cd ../IceCubesApp/"},
+    {"from": "Xcode Cloud hooks", "to": "Xcode Cloud hooks", "data": "keys written into Secret.plist", "kind": "trasforma", "cite": "ci_scripts/ci_pre_xcodebuild.sh:4", "has": "plutil -replace OPENAI_SECRET"}
+   ],
+   "entries": [{"node": "Xcode Cloud", "kind": "evento del repository", "what": "a cloud workflow is about to run xcodebuild"}],
+   "effects": [{"node": "Xcode Cloud hooks", "kind": "cambio di stato", "what": "Secret.plist filled on the build machine; no Swift file reads it"}]}
  ],
  "areas": [
   {"name": "accesso e identità", "present": true},
@@ -491,10 +1091,10 @@
  "gaps": [
   {"what": "the code of Ice Cubes relay and its forwarding to APNs and to OpenAI", "why": "the relay at icecubesrelay.fly.dev is not in this repository; the arrows relay -> APNs and relay -> OpenAI are declared from README.md:60 and from the OpenAI model the client sends (OpenAIClient.swift:38), not from code"},
   {"what": "Xcode Cloud workflows: which workflows build, test or archive and with which schemes", "why": "they are configured in App Store Connect; only the ci_scripts hooks are in the repository"},
-  {"what": "the other Mastodon calls of Explore, Messages, Profile, Lists, Notifications and post actions (favourite, boost, bookmark, follow, report, polls, lists, filters)", "why": "each is one more GET or POST through the Mastodon API client like the flows drawn; about 110 endpoint cases in 23 files of Packages/NetworkClient/Sources/NetworkClient/Endpoint were not drawn one by one"},
   {"what": "Images/ and screenshots.pco/", "why": "images of the README and screenshot projects: documentation media, not code"},
   {"what": ".vscode/", "why": "editor configuration of the SweetPad extension (a debug launcher and the formatter), tooling"},
-  {"what": "the Secret.plist that ci_scripts/ci_pre_xcodebuild.sh fills with OPENAI_SECRET and DEEPL_SECRET", "why": "the file is not in the repository and no Swift file reads it at this commit; no flow uses it"},
-  {"what": "the shared app group user defaults (UserPreferences, Theme, AppStorage keys) and the notification metrics group of the SwiftData store", "why": "preferences are read and written by most screens and were not modelled as a node with flows"}
+  {"what": "the Secret.plist that ci_scripts/ci_pre_xcodebuild.sh fills with OPENAI_SECRET and DEEPL_SECRET", "why": "the file is not in the repository and no Swift file reads it at this commit: the flow of the pre-build hook ends at the written file"},
+  {"what": "whether SwiftData really syncs with iCloud and where the store sits for the share extension", "why": "the entitlements name the CloudKit service and README.md:32 announces the sync, but AppRegistry.swift:261 asks for a container without naming CloudKit or the app group: SwiftData decides by itself, and only a signed build on two devices can show it"},
+  {"what": "flows of their own for the Mac and the Apple Vision Pro", "why": "no arrow touches the two devices: the same app target runs there (IceCubesApp.xcodeproj/project.pbxproj:1105-1106) and the code only changes details of the interface, such as the windows of the editor and of the media (IceCubesApp/App/Main/IceCubesApp+Scene.swift:86). Which interfaces run on them is in the field on of the nodes"}
  ]
 }

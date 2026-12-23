@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "icecubesapp",
   "commit": "98098b9c4b5928f89f338203193c2bf40ab7f38c",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -78,7 +78,7 @@
         "files": [
           {
             "name": "IceCubesApp.xcodeproj/project.pbxproj",
-            "at": "IceCubesApp.xcodeproj/project.pbxproj:578"
+            "at": "IceCubesApp.xcodeproj/project.pbxproj:568"
           },
           {
             "name": "IceCubesApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
@@ -128,7 +128,7 @@
         ]
       },
       "what": "Writes OPENAI_SECRET into IceCubesApp/Secret.plist during the Xcode Cloud pre-xcodebuild hook.",
-      "note": "Secret.plist is not committed in the repository and no Swift file reads it at this commit; local builds do not run ci_pre_xcodebuild.sh.",
+      "note": "Secret.plist is not committed in the repository and no Swift file reads it at this commit; local builds do not run ci_pre_xcodebuild.sh. The hook then prints the whole file into the build log (ci_scripts/ci_pre_xcodebuild.sh:6) and always ends with exit 0 (line 7).",
       "in_daodan": "not measured"
     },
     {
@@ -164,7 +164,7 @@
         ]
       },
       "what": "Writes DEEPL_SECRET into IceCubesApp/Secret.plist during the Xcode Cloud pre-xcodebuild hook.",
-      "note": "Secret.plist is not committed in the repository and no Swift file reads it at this commit; the app reads a user-entered DeepL key from the keychain instead.",
+      "note": "Secret.plist is not committed in the repository and no Swift file reads it at this commit; the app reads a user-entered DeepL key from the keychain instead. The hook then prints the whole file into the build log (ci_scripts/ci_pre_xcodebuild.sh:6) and always ends with exit 0 (line 7).",
       "in_daodan": "not measured"
     },
     {
@@ -294,7 +294,7 @@
         "tools": [
           {
             "name": "xcodebuild",
-            "at": "IceCubesApp.xcodeproj/project.pbxproj:578"
+            "at": "scripts/launch_sim.sh:29"
           },
           {
             "name": "macOS 13.0+ (Mac Catalyst)",
@@ -345,7 +345,7 @@
         "tools": [
           {
             "name": "xcodebuild",
-            "at": "IceCubesApp.xcodeproj/project.pbxproj:578"
+            "at": "scripts/launch_sim.sh:29"
           }
         ]
       },
@@ -391,7 +391,7 @@
         "tools": [
           {
             "name": "xcodebuild",
-            "at": "IceCubesApp.xcodeproj/project.pbxproj:578"
+            "at": "scripts/launch_sim.sh:29"
           }
         ]
       },
@@ -437,7 +437,7 @@
         "tools": [
           {
             "name": "xcodebuild",
-            "at": "IceCubesApp.xcodeproj/project.pbxproj:578"
+            "at": "scripts/launch_sim.sh:29"
           }
         ]
       },
@@ -483,7 +483,7 @@
         "tools": [
           {
             "name": "xcodebuild",
-            "at": "IceCubesApp.xcodeproj/project.pbxproj:578"
+            "at": "scripts/launch_sim.sh:29"
           }
         ]
       },
@@ -522,7 +522,7 @@
         ]
       },
       "what": "Runs the AccountTests XCTest suite for the Account Swift package on an iOS Simulator.",
-      "note": "CLAUDE.md:26 runs the same scheme via XcodeBuildMCP; plain swift test fails on macOS because Package.swift:10-11 targets iOS 18 and visionOS 1 only.",
+      "note": "CLAUDE.md:26 runs the same scheme via XcodeBuildMCP. Package.swift:10-11 names iOS 18 and visionOS 1 only, so the tests are run on a simulator and not with swift test on the Mac.",
       "in_daodan": "not measured"
     },
     {
@@ -557,7 +557,7 @@
         ]
       },
       "what": "Runs the EnvTests Swift Testing suite for the Env Swift package on an iOS Simulator.",
-      "note": "RouterTests.swift imports Testing (and XCTest) and uses @Test, but sits directly under Packages/Env/Tests/ instead of Packages/Env/Tests/EnvTests/; no EnvTests.xcscheme is committed (only Env.xcscheme, whose TestAction at lines 25-31 has no Testables), though CLAUDE.md:30 names scheme EnvTests.",
+      "note": "RouterTests.swift imports Testing (and XCTest) and uses @Test. It sits directly under Packages/Env/Tests/, not in Tests/EnvTests/. The only shared scheme is Env.xcscheme, whose TestAction (lines 25-31) names no Testables and lets Xcode create the test plan; CLAUDE.md:30 names a scheme EnvTests that is not committed.",
       "in_daodan": "not measured"
     },
     {
@@ -627,7 +627,7 @@
         ]
       },
       "what": "Runs the NetworkClientTests XCTest suite (pagination and instance suggestions) on an iOS Simulator.",
-      "note": "Packages/NetworkClient/.swiftpm/xcode/xcshareddata/xcschemes/NetworkTests.xcscheme:22 references a non-existent BlueprintName NetworkTests instead of NetworkClientTests (declared in Package.swift:33), and CLAUDE.md:28 cites scheme NetworkTests.",
+      "note": "No shared scheme NetworkClient is committed: Xcode generates it from the package. The committed NetworkTests.xcscheme:22 references a BlueprintName NetworkTests instead of NetworkClientTests (declared in Package.swift:33), and CLAUDE.md:28 cites scheme NetworkTests.",
       "in_daodan": "not measured"
     },
     {
@@ -710,8 +710,8 @@
       ],
       "source": "project",
       "grade": "dichiarato",
-      "declared_in": "scripts/launch_sim.sh:1",
-      "has": "#!/usr/bin/env bash",
+      "declared_in": "scripts/launch_sim.sh:6",
+      "has": "SCHEME=\"IceCubesApp\"",
       "surface": "ios",
       "port": null,
       "before": [
@@ -748,7 +748,7 @@
         ]
       },
       "what": "Boots an iOS Simulator, builds IceCubesApp (with all four embedded extensions), installs the app bundle and launches it.",
-      "note": "Opens signed-out browsing public timelines on mastodon.social; interactive timelines, posting, notifications and extensions require signing in to a Mastodon account via OAuth.",
+      "note": "Signed out, the app opens on the trending timeline of mastodon.social with the Add account sheet in front (IceCubesApp/App/Tabs/Timeline/TimelineTab.swift:66-74). Home timeline, posting, notifications and extensions require signing in to a Mastodon account via OAuth.",
       "in_daodan": "not measured"
     },
     {
@@ -841,76 +841,8 @@
         ]
       },
       "what": "Runs the shared IceCubesApp Xcode scheme in Debug configuration on iPhone, iPad, Mac Catalyst or Apple Vision Pro.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "IceCubesApp",
-      "interface": "App",
-      "root": ".",
-      "argv": [
-        "open",
-        "build/mac/Build/Products/Debug-maccatalyst/Ice Cubes.app"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "surface": "desktop",
-      "port": null,
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "cp",
-            "IceCubesApp.xcconfig.template",
-            "IceCubesApp.xcconfig"
-          ],
-          "declared_in": "README.md:158"
-        },
-        {
-          "root": ".",
-          "argv": [
-            "xcodebuild",
-            "-project",
-            "IceCubesApp.xcodeproj",
-            "-scheme",
-            "IceCubesApp",
-            "-destination",
-            "platform=macOS,variant=Mac Catalyst",
-            "-configuration",
-            "Debug",
-            "-derivedDataPath",
-            "build/mac",
-            "build"
-          ],
-          "declared_in": "IceCubesApp.xcodeproj/xcshareddata/xcschemes/IceCubesApp.xcscheme:5"
-        }
-      ],
-      "needs": {
-        "files": [
-          {
-            "name": "IceCubesApp.xcconfig",
-            "at": "IceCubesApp.xcodeproj/project.pbxproj:929"
-          }
-        ],
-        "tools": [
-          {
-            "name": "xcodebuild",
-            "at": "IceCubesApp.xcodeproj/project.pbxproj:578"
-          },
-          {
-            "name": "macOS 13.0+",
-            "at": "IceCubesApp.xcodeproj/project.pbxproj:1099"
-          }
-        ]
-      },
-      "rests_on": [
-        "IceCubesApp.xcodeproj/project.pbxproj:1106",
-        "IceCubesApp.xcodeproj/xcshareddata/xcschemes/IceCubesApp.xcscheme:18",
-        "IceCubesApp/App/Main/IceCubesApp.swift:18"
-      ],
-      "why": "No CLI script launches the macOS build; project.pbxproj enables SUPPORTS_MACCATALYST = YES and IceCubesApp.xcscheme builds Ice Cubes.app, so building for Mac Catalyst into a derivedDataPath and opening the bundle starts the macOS desktop app.",
-      "what": "Builds and launches Ice Cubes as a macOS desktop application via Mac Catalyst.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "The Mac destination is Mac Catalyst (SUPPORTS_MACCATALYST = YES, IceCubesApp.xcodeproj/project.pbxproj:1106); the destination is chosen in Xcode."
     },
     {
       "kind": "starts",
@@ -923,8 +855,8 @@
       ],
       "source": "project",
       "grade": "dichiarato",
-      "declared_in": "scripts/launch_sim.sh:1",
-      "has": "#!/usr/bin/env bash",
+      "declared_in": "scripts/launch_sim.sh:6",
+      "has": "SCHEME=\"IceCubesApp\"",
       "surface": "ios",
       "port": null,
       "before": [
@@ -1114,7 +1046,9 @@
         ]
       },
       "what": "Launches the Safari action extension via Xcode by prompting for a host app (typically Safari) after installing Ice Cubes.app.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "interface": "Safari action extension",
+      "surface": "ios"
     },
     {
       "kind": "starts",
@@ -1229,8 +1163,8 @@
       },
       "source": "project",
       "grade": "dichiarato",
-      "declared_in": ".vscode/launch.json:8",
-      "has": "\"type\": \"sweetpad-lldb\"",
+      "declared_in": ".vscode/launch.json:10",
+      "has": "\"name\": \"Debug\"",
       "surface": "ios",
       "before": [
         {
@@ -1277,11 +1211,23 @@
         "platform=iOS Simulator,name=iPhone Air,OS=latest"
       ],
       "source": "convention",
-      "declared_in": "Packages/AppAccount/Package.swift:27",
-      "has": "name: \"AppAccount\"",
+      "declared_in": "Packages/AppAccount/.swiftpm/xcode/xcshareddata/xcschemes/AppAccount.xcscheme:5",
+      "has": "<BuildAction",
       "what": "Compiles the AppAccount Swift package for the iOS Simulator; it has no test target.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "xcodebuild",
+            "at": "Packages/AppAccount/Package.swift:10"
+          },
+          {
+            "name": "iOS Simulator",
+            "at": "Packages/AppAccount/Package.swift:10"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1296,11 +1242,23 @@
         "platform=iOS Simulator,name=iPhone Air,OS=latest"
       ],
       "source": "convention",
-      "declared_in": "Packages/Conversations/Package.swift:28",
-      "has": "name: \"Conversations\"",
+      "declared_in": "Packages/Conversations/.swiftpm/xcode/xcshareddata/xcschemes/Conversations.xcscheme:5",
+      "has": "<BuildAction",
       "what": "Compiles the Conversations Swift package for the iOS Simulator; it has no test target.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "xcodebuild",
+            "at": "Packages/Conversations/Package.swift:10"
+          },
+          {
+            "name": "iOS Simulator",
+            "at": "Packages/Conversations/Package.swift:10"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1315,11 +1273,23 @@
         "platform=iOS Simulator,name=iPhone Air,OS=latest"
       ],
       "source": "convention",
-      "declared_in": "Packages/DesignSystem/Package.swift:28",
-      "has": "name: \"DesignSystem\"",
+      "declared_in": "Packages/DesignSystem/.swiftpm/xcode/xcshareddata/xcschemes/DesignSystem.xcscheme:5",
+      "has": "<BuildAction",
       "what": "Compiles the DesignSystem Swift package for the iOS Simulator; it has no test target.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "xcodebuild",
+            "at": "Packages/DesignSystem/Package.swift:10"
+          },
+          {
+            "name": "iOS Simulator",
+            "at": "Packages/DesignSystem/Package.swift:10"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1334,11 +1304,23 @@
         "platform=iOS Simulator,name=iPhone Air,OS=latest"
       ],
       "source": "convention",
-      "declared_in": "Packages/Explore/Package.swift:29",
-      "has": "name: \"Explore\"",
+      "declared_in": "Packages/Explore/.swiftpm/xcode/xcshareddata/xcschemes/Explore.xcscheme:5",
+      "has": "<BuildAction",
       "what": "Compiles the Explore Swift package for the iOS Simulator; it has no test target.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "xcodebuild",
+            "at": "Packages/Explore/Package.swift:10"
+          },
+          {
+            "name": "iOS Simulator",
+            "at": "Packages/Explore/Package.swift:10"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1353,11 +1335,23 @@
         "platform=iOS Simulator,name=iPhone Air,OS=latest"
       ],
       "source": "convention",
-      "declared_in": "Packages/Lists/Package.swift:28",
-      "has": "name: \"Lists\"",
+      "declared_in": "Packages/Lists/.swiftpm/xcode/xcshareddata/xcschemes/Lists.xcscheme:5",
+      "has": "<BuildAction",
       "what": "Compiles the Lists Swift package for the iOS Simulator; it has no test target.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "xcodebuild",
+            "at": "Packages/Lists/Package.swift:10"
+          },
+          {
+            "name": "iOS Simulator",
+            "at": "Packages/Lists/Package.swift:10"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1376,7 +1370,20 @@
       "has": "name: \"MediaUI\"",
       "what": "Compiles the MediaUI Swift package for the iOS Simulator; it has no test target.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "xcodebuild",
+            "at": "Packages/MediaUI/Package.swift:10"
+          },
+          {
+            "name": "iOS Simulator",
+            "at": "Packages/MediaUI/Package.swift:10"
+          }
+        ]
+      },
+      "note": "No shared scheme is committed for this package: Xcode generates it from the library product."
     },
     {
       "kind": "builds",
@@ -1391,10 +1398,653 @@
         "platform=iOS Simulator,name=iPhone Air,OS=latest"
       ],
       "source": "convention",
-      "declared_in": "Packages/Notifications/Package.swift:28",
-      "has": "name: \"Notifications\"",
+      "declared_in": "Packages/Notifications/.swiftpm/xcode/xcshareddata/xcschemes/Notifications.xcscheme:5",
+      "has": "<BuildAction",
       "what": "Compiles the Notifications Swift package for the iOS Simulator; it has no test target.",
       "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "xcodebuild",
+            "at": "Packages/Notifications/Package.swift:10"
+          },
+          {
+            "name": "iOS Simulator",
+            "at": "Packages/Notifications/Package.swift:10"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Account",
+      "root": "Packages/Account",
+      "argv": [
+        "xcodebuild",
+        "build",
+        "-scheme",
+        "Account",
+        "-destination",
+        "platform=iOS Simulator,name=iPhone Air,OS=latest"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Packages/Account/.swiftpm/xcode/xcshareddata/xcschemes/Account.xcscheme:5",
+      "has": "<BuildAction",
+      "needs": {
+        "tools": [
+          {
+            "name": "xcodebuild",
+            "at": "Packages/Account/Package.swift:10"
+          },
+          {
+            "name": "iOS Simulator",
+            "at": "Packages/Account/Package.swift:10"
+          }
+        ]
+      },
+      "what": "Compiles the Account Swift package for the iOS Simulator from its shared scheme.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Env",
+      "root": "Packages/Env",
+      "argv": [
+        "xcodebuild",
+        "build",
+        "-scheme",
+        "Env",
+        "-destination",
+        "platform=iOS Simulator,name=iPhone Air,OS=latest"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Packages/Env/.swiftpm/xcode/xcshareddata/xcschemes/Env.xcscheme:5",
+      "has": "<BuildAction",
+      "needs": {
+        "tools": [
+          {
+            "name": "xcodebuild",
+            "at": "Packages/Env/Package.swift:10"
+          },
+          {
+            "name": "iOS Simulator",
+            "at": "Packages/Env/Package.swift:10"
+          }
+        ]
+      },
+      "what": "Compiles the Env Swift package for the iOS Simulator from its shared scheme.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Models",
+      "root": "Packages/Models",
+      "argv": [
+        "xcodebuild",
+        "build",
+        "-scheme",
+        "Models",
+        "-destination",
+        "platform=iOS Simulator,name=iPhone Air,OS=latest"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Packages/Models/.swiftpm/xcode/xcshareddata/xcschemes/Models.xcscheme:5",
+      "has": "<BuildAction",
+      "needs": {
+        "tools": [
+          {
+            "name": "xcodebuild",
+            "at": "Packages/Models/Package.swift:10"
+          },
+          {
+            "name": "iOS Simulator",
+            "at": "Packages/Models/Package.swift:10"
+          }
+        ]
+      },
+      "what": "Compiles the Models Swift package for the iOS Simulator from its shared scheme.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "StatusKit",
+      "root": "Packages/StatusKit",
+      "argv": [
+        "xcodebuild",
+        "build",
+        "-scheme",
+        "StatusKit",
+        "-destination",
+        "platform=iOS Simulator,name=iPhone Air,OS=latest"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Packages/StatusKit/.swiftpm/xcode/xcshareddata/xcschemes/StatusKit.xcscheme:5",
+      "has": "<BuildAction",
+      "needs": {
+        "tools": [
+          {
+            "name": "xcodebuild",
+            "at": "Packages/StatusKit/Package.swift:10"
+          },
+          {
+            "name": "iOS Simulator",
+            "at": "Packages/StatusKit/Package.swift:10"
+          }
+        ]
+      },
+      "what": "Compiles the StatusKit Swift package for the iOS Simulator from its shared scheme.",
+      "note": "A second shared scheme, Packages/StatusKit/.swiftpm/xcode/xcshareddata/xcschemes/StatusKit-Package.xcscheme, builds the same product.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Timeline",
+      "root": "Packages/Timeline",
+      "argv": [
+        "xcodebuild",
+        "build",
+        "-scheme",
+        "Timeline",
+        "-destination",
+        "platform=iOS Simulator,name=iPhone Air,OS=latest"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Packages/Timeline/.swiftpm/xcode/xcshareddata/xcschemes/Timeline.xcscheme:5",
+      "has": "<BuildAction",
+      "needs": {
+        "tools": [
+          {
+            "name": "xcodebuild",
+            "at": "Packages/Timeline/Package.swift:10"
+          },
+          {
+            "name": "iOS Simulator",
+            "at": "Packages/Timeline/Package.swift:10"
+          }
+        ]
+      },
+      "what": "Compiles the Timeline Swift package for the iOS Simulator from its shared scheme.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "IceCubesApp",
+      "targets": [
+        "IceCubesApp",
+        "IceCubesActionExtension",
+        "IceCubesNotifications",
+        "IceCubesShareExtension",
+        "IceCubesAppWidgetsExtensionExtension"
+      ],
+      "root": ".",
+      "argv": [
+        "xcodebuild",
+        "archive",
+        "-project",
+        "IceCubesApp.xcodeproj",
+        "-scheme",
+        "IceCubesApp",
+        "-destination",
+        "generic/platform=iOS"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "IceCubesApp.xcodeproj/xcshareddata/xcschemes/IceCubesApp.xcscheme:74",
+      "has": "<ArchiveAction",
+      "needs": {
+        "files": [
+          {
+            "name": "IceCubesApp-release.xcconfig",
+            "at": "IceCubesApp.xcodeproj/project.pbxproj:997"
+          }
+        ],
+        "tools": [
+          {
+            "name": "xcodebuild",
+            "at": "scripts/launch_sim.sh:29"
+          }
+        ]
+      },
+      "what": "Archives Ice Cubes.app with its four extensions in the Release configuration. It produces the archive that Xcode Cloud hands to ci_scripts/ci_post_xcodebuild.sh; it publishes nothing.",
+      "note": "The Release configuration reads the committed IceCubesApp-release.xcconfig, so the copy of the template is not needed. The signing needs the Apple team of the author (IceCubesApp.xcodeproj/project.pbxproj:1145).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "IceCubesApp",
+      "root": "ci_scripts",
+      "argv": [
+        "brew",
+        "install",
+        "jq"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "inside": "ci_scripts/ci_post_xcodebuild.sh",
+      "declared_in": "ci_scripts/ci_post_xcodebuild.sh:16",
+      "has": "brew install jq",
+      "needs": {
+        "env": [
+          {
+            "name": "CI_WORKFLOW",
+            "at": "ci_scripts/ci_post_xcodebuild.sh:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Homebrew",
+            "at": "ci_scripts/ci_post_xcodebuild.sh:16"
+          }
+        ]
+      },
+      "what": "Installs jq on the Xcode Cloud machine, to read the answer of Emerge Tools.",
+      "note": "The script leaves at line 6 unless the Xcode Cloud workflow is named EmergeTools Upload.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "IceCubesApp",
+      "root": "ci_scripts",
+      "argv": [
+        "zip",
+        "-r",
+        "--symlinks",
+        "\"$(basename $zip_path)\"",
+        "\"$(basename $CI_ARCHIVE_PATH)\""
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "inside": "ci_scripts/ci_post_xcodebuild.sh",
+      "declared_in": "ci_scripts/ci_post_xcodebuild.sh:20",
+      "has": "zip -r --symlinks \"$(basename $zip_path)\" \"$(basename $CI_ARCHIVE_PATH)\"",
+      "before": [
+        {
+          "root": "ci_scripts",
+          "argv": [
+            "pushd",
+            "$(dirname $CI_ARCHIVE_PATH)"
+          ],
+          "declared_in": "ci_scripts/ci_post_xcodebuild.sh:19"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "CI_ARCHIVE_PATH",
+            "at": "ci_scripts/ci_post_xcodebuild.sh:18"
+          },
+          {
+            "name": "CI_WORKFLOW",
+            "at": "ci_scripts/ci_post_xcodebuild.sh:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "zip",
+            "at": "ci_scripts/ci_post_xcodebuild.sh:20"
+          }
+        ]
+      },
+      "what": "Packs the Xcode archive into a zip for the size analysis of Emerge Tools. It is an internal package: the script publishes nothing.",
+      "note": "It runs in the folder of the archive (line 19), only in the Xcode Cloud workflow EmergeTools Upload (line 5). Lines 55-65 then send the zip to Emerge Tools.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "IceCubesApp",
+      "root": ".",
+      "argv": [
+        "xcrun",
+        "simctl",
+        "boot",
+        "\"${SIMULATOR_UDID}\""
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "inside": "scripts/launch_sim.sh",
+      "declared_in": "scripts/launch_sim.sh:21",
+      "has": "xcrun simctl boot \"${SIMULATOR_UDID}\"",
+      "needs": {
+        "tools": [
+          {
+            "name": "xcrun simctl",
+            "at": "scripts/launch_sim.sh:12"
+          },
+          {
+            "name": "iOS Simulator (iPhone Air)",
+            "at": "scripts/launch_sim.sh:7"
+          }
+        ]
+      },
+      "what": "Boots the iPhone Air simulator when no simulator is running yet, inside launch_sim.sh.",
+      "note": "Line 22 waits for the end of the boot and line 23 opens the Simulator app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "IceCubesApp",
+      "root": ".",
+      "argv": [
+        "xcrun",
+        "simctl",
+        "install",
+        "booted",
+        "\"${APP_PATH}\""
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "inside": "scripts/launch_sim.sh",
+      "declared_in": "scripts/launch_sim.sh:61",
+      "has": "xcrun simctl install booted \"${APP_PATH}\"",
+      "needs": {
+        "tools": [
+          {
+            "name": "xcrun simctl",
+            "at": "scripts/launch_sim.sh:12"
+          },
+          {
+            "name": "iOS Simulator (iPhone Air)",
+            "at": "scripts/launch_sim.sh:7"
+          }
+        ]
+      },
+      "what": "Installs the app just built on the booted simulator, inside launch_sim.sh.",
+      "note": "APP_PATH is the first .app found under build/sim/Build/Products/Debug-iphonesimulator (line 45).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "IceCubesApp",
+      "targets": [
+        "IceCubesApp",
+        "IceCubesActionExtension",
+        "IceCubesNotifications",
+        "IceCubesShareExtension",
+        "IceCubesAppWidgetsExtensionExtension"
+      ],
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "XcodeBuildMCP",
+        "type": "mcp tool",
+        "name": "mcp__XcodeBuildMCP__build_sim_name_proj",
+        "project": "IceCubesApp.xcodeproj",
+        "scheme": "IceCubesApp",
+        "simulatorName": "iPhone Air"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "CLAUDE.md:14",
+      "has": "mcp__XcodeBuildMCP__build_sim_name_proj",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cp",
+            "IceCubesApp.xcconfig.template",
+            "IceCubesApp.xcconfig"
+          ],
+          "declared_in": "README.md:158"
+        }
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "IceCubesApp.xcconfig",
+            "at": "IceCubesApp.xcodeproj/project.pbxproj:929"
+          }
+        ],
+        "tools": [
+          {
+            "name": "XcodeBuildMCP",
+            "at": "CLAUDE.md:14"
+          }
+        ]
+      },
+      "what": "Builds the app for the iPhone Air simulator through the MCP server XcodeBuildMCP, as the instructions for coding agents ask.",
+      "note": "CLAUDE.md:174 repeats the build in an example under another tool name, build_ios_sim_name_proj. The project path written there is a folder of the author.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "IceCubesApp",
+      "targets": [
+        "IceCubesApp",
+        "IceCubesActionExtension",
+        "IceCubesNotifications",
+        "IceCubesShareExtension",
+        "IceCubesAppWidgetsExtensionExtension"
+      ],
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "XcodeBuildMCP",
+        "type": "mcp tool",
+        "name": "mcp__XcodeBuildMCP__build_mac_proj",
+        "project": "IceCubesApp.xcodeproj",
+        "scheme": "IceCubesApp"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "CLAUDE.md:171",
+      "has": "mcp__XcodeBuildMCP__build_mac_proj",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cp",
+            "IceCubesApp.xcconfig.template",
+            "IceCubesApp.xcconfig"
+          ],
+          "declared_in": "README.md:158"
+        }
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "IceCubesApp.xcconfig",
+            "at": "IceCubesApp.xcodeproj/project.pbxproj:929"
+          }
+        ],
+        "tools": [
+          {
+            "name": "XcodeBuildMCP",
+            "at": "CLAUDE.md:171"
+          }
+        ]
+      },
+      "what": "Builds the app for the Mac (Mac Catalyst) through the MCP server XcodeBuildMCP.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Account",
+      "root": "Packages/Account",
+      "argv": [],
+      "launcher": {
+        "tool": "XcodeBuildMCP",
+        "type": "mcp tool",
+        "name": "mcp__XcodeBuildMCP__test_sim",
+        "scheme": "AccountTests",
+        "simulatorName": "iPhone Air"
+      },
+      "runner": "xctest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "CLAUDE.md:26",
+      "has": "mcp__XcodeBuildMCP__test_sim scheme: \"AccountTests\"",
+      "evidence": "Packages/Account/Tests/AccountTests/AccountMetricsStoreTests.swift:10",
+      "needs": {
+        "tools": [
+          {
+            "name": "XcodeBuildMCP",
+            "at": "CLAUDE.md:26"
+          },
+          {
+            "name": "iOS Simulator (iPhone Air)",
+            "at": "CLAUDE.md:23"
+          }
+        ]
+      },
+      "what": "Runs the test scheme AccountTests of the package Account on the simulator through the MCP server XcodeBuildMCP.",
+      "note": "CLAUDE.md:23 first sets the project and the simulator of the session.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Models",
+      "root": "Packages/Models",
+      "argv": [],
+      "launcher": {
+        "tool": "XcodeBuildMCP",
+        "type": "mcp tool",
+        "name": "mcp__XcodeBuildMCP__test_sim",
+        "scheme": "ModelsTests",
+        "simulatorName": "iPhone Air"
+      },
+      "runner": "swift-testing",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "CLAUDE.md:27",
+      "has": "mcp__XcodeBuildMCP__test_sim scheme: \"ModelsTests\"",
+      "evidence": "Packages/Models/Tests/ModelsTests/QuoteTests.swift:6",
+      "needs": {
+        "tools": [
+          {
+            "name": "XcodeBuildMCP",
+            "at": "CLAUDE.md:27"
+          },
+          {
+            "name": "iOS Simulator (iPhone Air)",
+            "at": "CLAUDE.md:23"
+          }
+        ]
+      },
+      "what": "Runs the test scheme ModelsTests of the package Models on the simulator through the MCP server XcodeBuildMCP.",
+      "note": "CLAUDE.md:23 first sets the project and the simulator of the session.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "NetworkClient",
+      "root": "Packages/NetworkClient",
+      "argv": [],
+      "launcher": {
+        "tool": "XcodeBuildMCP",
+        "type": "mcp tool",
+        "name": "mcp__XcodeBuildMCP__test_sim",
+        "scheme": "NetworkTests",
+        "simulatorName": "iPhone Air"
+      },
+      "runner": "xctest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "CLAUDE.md:28",
+      "has": "mcp__XcodeBuildMCP__test_sim scheme: \"NetworkTests\"",
+      "evidence": "Packages/NetworkClient/Tests/NetworkClientTests/AccountsPaginationTests.swift:5",
+      "needs": {
+        "tools": [
+          {
+            "name": "XcodeBuildMCP",
+            "at": "CLAUDE.md:28"
+          },
+          {
+            "name": "iOS Simulator (iPhone Air)",
+            "at": "CLAUDE.md:23"
+          }
+        ]
+      },
+      "what": "Runs the test scheme NetworkTests of the package NetworkClient on the simulator through the MCP server XcodeBuildMCP.",
+      "note": "CLAUDE.md:23 first sets the project and the simulator of the session. NetworkTests.xcscheme:22 names a target that Package.swift:33 does not declare (it declares NetworkClientTests).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Timeline",
+      "root": "Packages/Timeline",
+      "argv": [],
+      "launcher": {
+        "tool": "XcodeBuildMCP",
+        "type": "mcp tool",
+        "name": "mcp__XcodeBuildMCP__test_sim",
+        "scheme": "TimelineTests",
+        "simulatorName": "iPhone Air"
+      },
+      "runner": "swift-testing",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "CLAUDE.md:29",
+      "has": "mcp__XcodeBuildMCP__test_sim scheme: \"TimelineTests\"",
+      "evidence": "Packages/Timeline/Tests/TimelineTests/TimelineFilterTests.swift:11",
+      "needs": {
+        "tools": [
+          {
+            "name": "XcodeBuildMCP",
+            "at": "CLAUDE.md:29"
+          },
+          {
+            "name": "iOS Simulator (iPhone Air)",
+            "at": "CLAUDE.md:23"
+          }
+        ]
+      },
+      "what": "Runs the test scheme TimelineTests of the package Timeline on the simulator through the MCP server XcodeBuildMCP.",
+      "note": "CLAUDE.md:23 first sets the project and the simulator of the session.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Env",
+      "root": "Packages/Env",
+      "argv": [],
+      "launcher": {
+        "tool": "XcodeBuildMCP",
+        "type": "mcp tool",
+        "name": "mcp__XcodeBuildMCP__test_sim",
+        "scheme": "EnvTests",
+        "simulatorName": "iPhone Air"
+      },
+      "runner": "swift-testing",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "CLAUDE.md:30",
+      "has": "mcp__XcodeBuildMCP__test_sim scheme: \"EnvTests\"",
+      "evidence": "Packages/Env/Tests/RouterTests.swift:8",
+      "needs": {
+        "tools": [
+          {
+            "name": "XcodeBuildMCP",
+            "at": "CLAUDE.md:30"
+          },
+          {
+            "name": "iOS Simulator (iPhone Air)",
+            "at": "CLAUDE.md:23"
+          }
+        ]
+      },
+      "what": "Runs the test scheme EnvTests of the package Env on the simulator through the MCP server XcodeBuildMCP.",
+      "note": "CLAUDE.md:23 first sets the project and the simulator of the session. No shared scheme EnvTests is committed.",
       "in_daodan": "not measured"
     }
   ],
@@ -1443,13 +2093,198 @@
         "release"
       ],
       "read_in": [
-        "ci_scripts/ci_post_xcodebuild.sh:13",
         "ci_scripts/ci_post_xcodebuild.sh:59"
       ],
       "required": true,
       "default_in": null,
       "set_in": [],
       "what": "API token sent as X-API-Token to Emerge Tools when uploading the zipped release archive in the Xcode Cloud EmergeTools Upload workflow."
+    },
+    {
+      "name": "CI_WORKFLOW",
+      "secret": false,
+      "units": [
+        "IceCubesApp"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "ci_scripts/ci_post_xcodebuild.sh:5"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Name of the Xcode Cloud workflow. The hook does nothing unless it is EmergeTools Upload. Xcode Cloud sets it."
+    },
+    {
+      "name": "CI_ARCHIVE_PATH",
+      "secret": false,
+      "units": [
+        "IceCubesApp"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "ci_scripts/ci_post_xcodebuild.sh:18",
+        "ci_scripts/ci_post_xcodebuild.sh:19",
+        "ci_scripts/ci_post_xcodebuild.sh:20"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of the Xcode archive that the hook zips and uploads. Xcode Cloud sets it."
+    },
+    {
+      "name": "CI_BRANCH",
+      "secret": false,
+      "units": [
+        "IceCubesApp"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "ci_scripts/ci_post_xcodebuild.sh:27"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Branch sent to Emerge Tools with the archive. Xcode Cloud sets it."
+    },
+    {
+      "name": "CI_COMMIT",
+      "secret": false,
+      "units": [
+        "IceCubesApp"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "ci_scripts/ci_post_xcodebuild.sh:28"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Commit sent to Emerge Tools with the archive. Xcode Cloud sets it."
+    },
+    {
+      "name": "CI_PULL_REQUEST_NUMBER",
+      "secret": false,
+      "units": [
+        "IceCubesApp"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "ci_scripts/ci_post_xcodebuild.sh:34",
+        "ci_scripts/ci_post_xcodebuild.sh:49"
+      ],
+      "required": false,
+      "feature": "comparison of the size of a pull request",
+      "default_in": null,
+      "set_in": [],
+      "what": "Number of the pull request sent to Emerge Tools. When it is set the hook also requires CI_PULL_REQUEST_TARGET_COMMIT. Xcode Cloud sets it."
+    },
+    {
+      "name": "CI_PULL_REQUEST_TARGET_COMMIT",
+      "secret": false,
+      "units": [
+        "IceCubesApp"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "ci_scripts/ci_post_xcodebuild.sh:50"
+      ],
+      "required": false,
+      "feature": "comparison of the size of a pull request",
+      "default_in": null,
+      "set_in": [],
+      "what": "Base commit of the pull request sent to Emerge Tools. The hook stops when it is empty in a build of a pull request (lines 40-45). Xcode Cloud sets it."
+    },
+    {
+      "name": "DEVELOPMENT_TEAM",
+      "secret": false,
+      "units": [
+        "IceCubesActionExtension",
+        "IceCubesNotifications",
+        "IceCubesShareExtension",
+        "IceCubesAppWidgetsExtensionExtension"
+      ],
+      "used_for": [
+        "builds",
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "IceCubesApp.xcodeproj/project.pbxproj:711",
+        "IceCubesApp.xcodeproj/project.pbxproj:789",
+        "IceCubesApp.xcodeproj/project.pbxproj:863",
+        "IceCubesApp.xcodeproj/project.pbxproj:1210"
+      ],
+      "required": false,
+      "feature": "signing of the extensions for a device",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "IceCubesApp.xcconfig.template:1",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "IceCubesApp-release.xcconfig:1",
+          "how": "literal"
+        }
+      ],
+      "what": "Xcode build setting, not a process variable, which README.md:161 asks to fill in: Apple team that signs the four extensions. A Debug build takes it from the IceCubesApp.xcconfig that the person writes, a Release build from IceCubesApp-release.xcconfig. The app target does not read it: the project writes the team of the author there (IceCubesApp.xcodeproj/project.pbxproj:1073 and 1145)."
+    },
+    {
+      "name": "BUNDLE_ID_PREFIX",
+      "secret": false,
+      "units": [
+        "IceCubesApp",
+        "IceCubesActionExtension",
+        "IceCubesNotifications",
+        "IceCubesShareExtension",
+        "IceCubesAppWidgetsExtensionExtension"
+      ],
+      "used_for": [
+        "builds",
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "IceCubesApp.xcodeproj/project.pbxproj:723",
+        "IceCubesApp.xcodeproj/project.pbxproj:802",
+        "IceCubesApp.xcodeproj/project.pbxproj:875",
+        "IceCubesApp.xcodeproj/project.pbxproj:1101",
+        "IceCubesApp.xcodeproj/project.pbxproj:1222",
+        "IceCubesApp/App/IceCubesApp.entitlements:21",
+        "IceCubesNotifications/IceCubesNotifications.entitlements:9",
+        "IceCubesShareExtension/IceCubesShareExtension.entitlements:9",
+        "IceCubesAppWidgetsExtension/IceCubesAppWidgetsExtensionExtension.entitlements:13"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "IceCubesApp.xcconfig.template:2",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "IceCubesApp-release.xcconfig:2",
+          "how": "literal"
+        }
+      ],
+      "what": "Xcode build setting, not a process variable, which README.md:161 asks to fill in: prefix of the bundle identifiers, of the app group and of the keychain group. The code keeps the prefix of the author for the shared preferences (Packages/Env/Sources/Env/UserPreferences.swift:109) and for the keychain group (Packages/Models/Sources/Models/App/App.swift:11)."
     }
   ],
   "logins": [
@@ -1471,14 +2306,42 @@
         "Timeline position sync",
         "Live timeline and notification updates",
         "Post publication",
+        "Draft saving",
+        "Image description generation",
         "Push notification subscription",
         "Push notification delivery",
         "Home screen widget refresh",
         "Sharing to Ice Cubes",
-        "Posting from Shortcuts"
+        "Posting from Shortcuts",
+        "Account switch",
+        "Account removal",
+        "Notification opening",
+        "Post favourite, boost and bookmark",
+        "Post editing",
+        "Post deletion",
+        "Poll vote",
+        "Media upload",
+        "Mention and hashtag suggestions",
+        "Follow, mute and block",
+        "Profile editing",
+        "Server filter management",
+        "List management",
+        "Hashtag follow",
+        "Direct messages",
+        "Notification reading",
+        "Notification policy and requests",
+        "Follow request answer",
+        "Profile metrics",
+        "Post report",
+        "Server preference reading",
+        "Deep link opening",
+        "Image posting from Shortcuts",
+        "Bookmark and favourite list reading",
+        "Private note on an account",
+        "Post pinning to the profile"
       ],
       "what": "Mastodon OAuth 2.0 sign-in through ASWebAuthenticationSession (callback scheme icecubesapp://), exchanging the code for an access token stored in the shared keychain.",
-      "note": "Without signing in, the app still opens with signed-out public timelines on mastodon.social; personal timelines, posting, streaming, push notifications, widgets and extensions require a signed-in Mastodon account."
+      "note": "Without signing in, the app still opens with signed-out public timelines on mastodon.social; personal timelines, posting, streaming, push notifications, widgets and extensions require a signed-in Mastodon account. The access token goes in the Authorization header of each call (Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift:121) and as the subprotocol of the streaming WebSocket (line 256)."
     },
     {
       "interface": "Settings",
@@ -1498,6 +2361,26 @@
       ],
       "what": "Optional user-supplied DeepL Free or Pro API key entered in Translation settings and saved to the shared keychain for DeepL post translation.",
       "note": "Only required when DeepL is selected in Translation settings (or used as fallback); Mastodon instance translation and on-device Apple Translation work without a DeepL key (Packages/StatusKit/Sources/StatusKit/Row/StatusRowViewModel.swift:415-483)."
+    },
+    {
+      "interface": "Add account",
+      "unit": null,
+      "external": "instances.social",
+      "method": "token",
+      "at": "Packages/NetworkClient/Sources/NetworkClient/InstanceSocialClient.swift:25",
+      "has": "request.setValue(authorization, forHTTPHeaderField: \"Authorization\")",
+      "checked_at": "Packages/NetworkClient/Sources/NetworkClient/InstanceSocialClient.swift:27",
+      "account": {
+        "from": "none",
+        "env": [],
+        "at": "Packages/NetworkClient/Sources/NetworkClient/InstanceSocialClient.swift:5"
+      },
+      "needed_for": [
+        "Mastodon account sign-in",
+        "Remote server timeline"
+      ],
+      "what": "The app presents to instances.social a bearer token written in its source, to list and search the Mastodon servers it suggests.",
+      "note": "No person signs in here. Without an answer the list stays empty and a server name can still be typed."
     }
   ],
   "gaps": [
@@ -1523,19 +2406,19 @@
       "class": "no_debug",
       "unit": null,
       "what": "No standalone LLDB debug command or launch configuration exists for the four app extensions (IceCubesActionExtension, IceCubesNotifications, IceCubesShareExtension, IceCubesAppWidgetsExtensionExtension) or for the thirteen library SwiftPM packages.",
-      "why": "All four extension schemes leave selectedDebuggerIdentifier empty (PosixSpawn launcher without LLDB), and the thirteen Swift packages are libraries not started on their own."
+      "why": "All four extension schemes leave selectedDebuggerIdentifier empty (PosixSpawn launcher without LLDB). The shared schemes of the packages name LLDB in their LaunchAction, for example Env.xcscheme:32-34, but no product to run, because the packages are libraries."
     },
     {
       "class": "other_kind",
       "unit": "IceCubesApp",
-      "what": "Translation validation in .github/workflows/validate_translations.yml:30-35 (git clone SwiftPolyglot, swift build --package-path ./SwiftPolyglot --configuration release, swift run --package-path ./SwiftPolyglot swiftpolyglot \"en,eu,...\"), Emerge Tools release archive upload in ci_scripts/ci_post_xcodebuild.sh:16-65 (brew install jq, zip -r --symlinks, curl to https://api.emergetools.com/upload), and SwiftFormat formatting (.swiftformat:1, CLAUDE.md:34, .vscode/settings.json:3).",
-      "why": "Localization checks, release size uploads and code formatting are none of the five command kinds."
+      "what": "Checks, analysis and upkeep: the translation check of .github/workflows/validate_translations.yml:15-35 (tool versions, ruby/setup-ruby, git clone of SwiftPolyglot 0.2.0, swift build --package-path ./SwiftPolyglot --configuration release, swift run --package-path ./SwiftPolyglot swiftpolyglot with nineteen languages), the upload of the release archive to Emerge Tools with curl (ci_scripts/ci_post_xcodebuild.sh:55-65), SwiftFormat (.swiftformat:1, CLAUDE.md:34, .vscode/settings.json:3) and the weekly Dependabot updates of the Swift packages (.github/dependabot.yml:8).",
+      "why": "The check builds and runs an external tool and no module of the project. Emerge Tools measures the size of the archive and gives it to no user, so the upload is not a publication. Formatting and dependency updates have no kind."
     },
     {
       "class": "secret_in_source",
       "unit": null,
-      "what": "Third-party service credentials committed in Swift source: RevenueCat public API key (Packages/Models/Sources/Models/App/App.swift:9 and IceCubesApp/App/Main/IceCubesApp.swift:76), WishKit key (IceCubesApp/App/Main/IceCubesApp.swift:100), TelemetryDeck app ID (Packages/Env/Sources/Env/Telemetry.swift:7) and an instances.social bearer token (Packages/NetworkClient/Sources/NetworkClient/InstanceSocialClient.swift:6).",
-      "why": "Values are embedded in source files instead of being supplied via environment variables; no secret values were copied."
+      "what": "Credential committed in Swift source: the bearer token of instances.social (Packages/NetworkClient/Sources/NetworkClient/InstanceSocialClient.swift:6). The client keys of RevenueCat (IceCubesApp/App/Main/IceCubesApp.swift:76, repeated and unused in Packages/Models/Sources/Models/App/App.swift:9), WishKit (IceCubesApp/App/Main/IceCubesApp.swift:100) and TelemetryDeck (Packages/Env/Sources/Env/Telemetry.swift:7) are written there too.",
+      "why": "No variable replaces them, so a copy of the project uses the accounts of the author. The register of the places is secrets.json; no value was copied."
     },
     {
       "class": "no_test_account",
@@ -1547,13 +2430,13 @@
       "class": "external_account_required",
       "unit": "IceCubesApp",
       "what": "Interactive app flows require an external Mastodon account; signed local builds require an Apple Developer DEVELOPMENT_TEAM in IceCubesApp.xcconfig (README.md:161); the Xcode Cloud EmergeTools Upload workflow requires an Emerge Tools API key (EMERGE_API_KEY).",
-      "why": "None of these external accounts or team credentials can be provisioned from the checkout alone."
+      "why": "None of these external accounts or team credentials can be provisioned from the checkout alone. The app target names the Apple team of the author (IceCubesApp.xcodeproj/project.pbxproj:1073), so signing it for a device also needs a change of the project."
     },
     {
       "class": "outside_repository",
       "unit": "IceCubesApp",
       "what": "Xcode Cloud workflow definitions (triggers, schemes, archive steps and secret environment bindings for ci_scripts/ci_pre_xcodebuild.sh and ci_scripts/ci_post_xcodebuild.sh) and the Ice Cubes push/AI relay service at https://icecubesrelay.fly.dev.",
-      "why": "Xcode Cloud workflows are configured in App Store Connect and the relay code lives in a separate repository outside this checkout."
+      "why": "Xcode Cloud workflows are configured in App Store Connect: the repository only has the product manifest (IceCubesApp.xcodeproj/xcshareddata/xcodecloud/manifest.json:6) and the hooks. The relay code lives outside this checkout."
     },
     {
       "class": "not_established",
@@ -1562,22 +2445,28 @@
       "why": "All five Xcode targets (objectVersion 70, SWIFT_VERSION 6.0) and thirteen Swift packages (swift-tools-version 6.2) declare iOS 18+ / visionOS 1+ / Mac Catalyst platforms and import Apple frameworks (SwiftUI, UIKit, SwiftData, WidgetKit, AppIntents), requiring macOS with Xcode and iOS Simulator."
     },
     {
-      "class": "not_established",
-      "unit": "IceCubesApp",
-      "what": "Platform-supplied Xcode Cloud variables (CI_WORKFLOW, CI_ARCHIVE_PATH, CI_BRANCH, CI_COMMIT, CI_PULL_REQUEST_NUMBER, CI_PULL_REQUEST_TARGET_COMMIT in ci_scripts/ci_post_xcodebuild.sh) and Xcode WidgetKit preview variables (_XCWidgetKind, _XCWidgetDefaultView, _XCWidgetFamily in IceCubesAppWidgetsExtensionExtension.xcscheme:71-85).",
-      "why": "Xcode Cloud and Xcode supply these values automatically rather than a person running the project locally, so they are not listed in environment."
+      "class": "outside_repository",
+      "unit": "IceCubesAppWidgetsExtensionExtension",
+      "what": "Who reads _XCWidgetKind, _XCWidgetDefaultView and _XCWidgetFamily (IceCubesAppWidgetsExtensionExtension.xcscheme:71-85).",
+      "why": "The scheme sets them for the launch of the widget and no file of the repository reads them: a search of the three names finds only the scheme. They stand in the env of that start command and not among the variables."
     },
     {
       "class": "not_established",
       "unit": "Env",
-      "what": "Env test target layout and scheme are broken.",
-      "why": "Packages/Env/Tests/RouterTests.swift sits outside Tests/EnvTests declared at Package.swift:38-41, and Env.xcscheme:25-31 has a TestAction with no testables."
+      "what": "Whether xcodebuild finds and runs EnvTests.",
+      "why": "Packages/Env/Tests/RouterTests.swift sits outside a folder Tests/EnvTests and Package.swift:38-41 gives no path. Env.xcscheme:25-31 names no testables, and the scheme EnvTests of CLAUDE.md:30 is not committed. Only a run of Xcode can tell."
     },
     {
       "class": "not_established",
       "unit": "NetworkClient",
-      "what": "Shared test scheme names a missing target.",
-      "why": "NetworkTests.xcscheme:22 references NetworkTests while Package.swift:33 declares NetworkClientTests."
+      "what": "Whether the documented test scheme NetworkTests (CLAUDE.md:28) runs any test.",
+      "why": "NetworkTests.xcscheme:22 references a target NetworkTests, while Packages/NetworkClient/Package.swift:33 declares NetworkClientTests. Only a run of Xcode can tell whether it falls back on the target that exists."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "IceCubesApp",
+      "what": "How a version reaches TestFlight and the App Store.",
+      "why": "README.md:3 links the published app, but no workflow, script, fastlane file or export options file declares the upload: the search covered .github, ci_scripts, scripts, the schemes and the documentation. The Archive action of the scheme and the Xcode Cloud product are the only traces, so there is no deploys command."
     }
   ]
 }
