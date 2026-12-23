@@ -1251,6 +1251,201 @@
     {
       "at": "asset/spf.desktop:10",
       "what": "The desktop entry opens a folder with spf in a terminal; asset/io.github.yorukot.superfile.metainfo.xml:27 names it for software centres."
+    },
+    {
+      "key": "FORCE_COLOR",
+      "kind": "environment variable",
+      "declared_in": [
+        "Makefile:8",
+        "Makefile:12",
+        "Makefile:24"
+      ],
+      "reads": [
+        "dev.sh:13"
+      ]
+    },
+    {
+      "key": "MAKEFLAGS",
+      "kind": "environment variable",
+      "declared_in": [
+        "dev.sh:13"
+      ],
+      "reads": [
+        "dev.sh:13"
+      ]
+    },
+    {
+      "key": "VIRTUAL_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        "dev.sh:88"
+      ],
+      "reads": [
+        "dev.sh:88"
+      ]
+    },
+    {
+      "key": "EDITOR",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/internal/handle_file_operations.go:506"
+      ],
+      "reads": [
+        "src/internal/handle_file_operations.go:506"
+      ]
+    },
+    {
+      "key": "SYSTEMROOT",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/internal/handle_panel_movement.go:80"
+      ],
+      "reads": [
+        "src/internal/handle_panel_movement.go:80"
+      ]
+    },
+    {
+      "key": "TERM",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/pkg/file_preview/kitty.go:18"
+      ],
+      "reads": [
+        "src/pkg/file_preview/kitty.go:18"
+      ]
+    },
+    {
+      "key": "TERM_PROGRAM",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/pkg/file_preview/kitty.go:17"
+      ],
+      "reads": [
+        "src/pkg/file_preview/kitty.go:17"
+      ]
+    },
+    {
+      "key": "XDG_DATA_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "testsuite/core/fs_manager.py:20"
+      ],
+      "reads": [
+        "src/internal/trash/trash_linux.go:130"
+      ]
+    },
+    {
+      "key": "SHELL",
+      "kind": "environment variable",
+      "declared_in": [
+        "website/public/install.sh:110"
+      ],
+      "reads": [
+        "website/public/install.sh:110"
+      ]
+    },
+    {
+      "key": "PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "website/public/install.ps1:158"
+      ],
+      "reads": [
+        "website/public/install.sh:108"
+      ]
+    },
+    {
+      "key": "SPF_INSTALL_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "website/src/content/docs/getting-started/installation.mdx:48",
+        "website/src/content/docs/getting-started/installation.mdx:86"
+      ],
+      "reads": [
+        "website/public/install.sh:59"
+      ]
+    },
+    {
+      "key": "CI",
+      "kind": "environment variable",
+      "declared_in": [
+        "website/scripts/sync-versions.mjs:150"
+      ],
+      "reads": [
+        "website/scripts/sync-versions.mjs:150"
+      ]
+    },
+    {
+      "key": "DOCS_WITHOUT_VERSIONS",
+      "kind": "environment variable",
+      "declared_in": [
+        "website/scripts/sync-versions.mjs:150"
+      ],
+      "reads": [
+        "website/scripts/sync-versions.mjs:150"
+      ]
+    },
+    {
+      "key": "GITHUB_WORKSPACE",
+      "kind": "environment variable",
+      "declared_in": [
+        "website/src/lib/themes.ts:11"
+      ],
+      "reads": [
+        "website/src/lib/themes.ts:11"
+      ]
+    },
+    {
+      "key": "WINGET_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/winget.yml:19"
+      ],
+      "reads": [
+        ".github/workflows/winget.yml:19"
+      ]
+    },
+    {
+      "key": "CODEBERG_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/mirror.yml:23"
+      ],
+      "reads": [
+        ".github/workflows/mirror.yml:23"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/lint-pr-title.yml:22",
+        ".github/workflows/first-interaction.yml:19",
+        ".github/workflows/update-gomod2nix.yml:19"
+      ],
+      "reads": [
+        ".github/workflows/lint-pr-title.yml:22"
+      ]
+    },
+    {
+      "key": "PR_NUMBER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/default-pr-labels.yml:21"
+      ],
+      "reads": [
+        ".github/workflows/default-pr-labels.yml:23"
+      ]
+    },
+    {
+      "key": "REPO",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/default-pr-labels.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/default-pr-labels.yml:23"
+      ]
     }
   ],
   "gaps": [
