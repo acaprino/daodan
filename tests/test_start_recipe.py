@@ -242,13 +242,28 @@ def test_a_service_without_a_password_the_ci_computes_stays_a_doubt_whatever_the
     assert [(one["kind"], one["gap"]) for one in row["reasons"]] == [("companion_unresolved", "service_incomplete")]
 
 
-def test_a_chosen_private_file_that_git_no_longer_tracks_is_incomplete(tmp_path):
-    project = tracked_project(tmp_path, {"package.json": "{}"})
+def test_a_chosen_private_file_the_copy_does_not_carry_is_incomplete(tmp_path):
+    project = tracked_project(tmp_path, {"package.json": "{}", ".gitignore": ".env\n"})
+    write(project, {".env": "DB_PASSWORD=x\n"})  # ignored: it stays on the computer
     record = {"starts": [start(".", "start", port=3000)]}
     for choice, about in (({"env": {"DB_PASSWORD": "dotenv:.env"}}, "DB_PASSWORD"),
                           ({"env": {}, "file_env": {".env": ["DB_PASSWORD"]}}, ".env")):
         row = described(record, project, choices=[{**private("X")[0], **choice}])
         assert (row["state"], reasons(row)) == ("incomplete", [("private_settings_unavailable", about)])
+    (project / ".gitignore").unlink()  # neither tracked nor ignored: the copy carries it
+    for choice in ({"env": {"DB_PASSWORD": "dotenv:.env"}}, {"env": {}, "file_env": {".env": ["DB_PASSWORD"]}}):
+        assert described(record, project, choices=[{**private("X")[0], **choice}])["state"] == "ready"
+
+
+def test_the_text_of_a_saved_choice_nothing_confirms_stays_out(tmp_path):
+    project = tracked_project(tmp_path, {"package.json": "{}"})
+    chosen = {**private("X")[0], "env": {"DB_PASSWORD": f"dotenv:/home/{SECRET}/.env"},
+              "ci_steps": [f"API_KEY={SECRET} npm run x"]}
+    row = described({"starts": [start(".", "start", port=3000)]}, project, choices=[chosen])
+    assert ("companion_unresolved", "ci_steps") in reasons(row) and SECRET not in json.dumps(row)
+    assert row["recipe"]["variables"][0]["source"] == "dotenv:outside"
+    recipe.gone(tmp_path / "runs", {**chosen, "declared_in": SECRET})
+    assert SECRET not in (tmp_path / "runs" / recipe.FILE).read_text(encoding="utf-8")
 
 
 def chosen_image(entry: dict, **more) -> list[dict]:

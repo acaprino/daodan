@@ -97,7 +97,7 @@ def recipes(record: dict, planned: dict, project: Path | str | None = None, pick
             if name not in values:
                 reasons.append({"kind": "value_missing", "state": INCOMPLETE, "about": name})
                 halts[runner.missing_value(folder, name)] = ("value_missing", "preparation")
-        for text, about in _undeliverable(start, beside, tracked) if one else ():
+        for text, about in _undeliverable(start, beside, project) if one else ():
             reasons.append({"kind": "private_settings_unavailable", "state": INCOMPLETE, "about": about})
             halts[text] = ("private_settings_unavailable", "preparation")
         if one and any(container.outside(posixpath.normpath(path.replace("\\", "/"))) for path in _build_paths(start)):
@@ -112,7 +112,8 @@ def recipes(record: dict, planned: dict, project: Path | str | None = None, pick
             record, project, "starts", folder, choice=choice or None, user_values=values, tracked=tracked), choice,
             of_tests, plans[folder]["facts"], beside)
         reasons += doubts
-        reasons += [_doubt("companion_unresolved", gap.get("path") or gap.get("name"), gap=gap["kind"])
+        reasons += [_doubt("companion_unresolved", "ci_steps" if gap["kind"] == "chosen_step_gone"  # its path is the saved text
+                           else gap.get("path") or gap.get("name"), gap=gap["kind"])
                     for gap in (*_service_gaps(start, plans[folder]["facts"]),
                                 *(gap for gap in beside["gaps"] if gap["kind"] in COMPANIONS))]
         states = {reason["state"] for reason in reasons}
@@ -185,15 +186,20 @@ def _private_image(start: dict, beside: dict) -> bool:
         not secrets.is_env_example(path) for _, path in beside.get("dotenv_env") or ()))
 
 
-def _undeliverable(start: dict, beside: dict, tracked: dict) -> list[tuple[str, str | None]]:
-    """The private settings the run cannot give the start, `(how the run says it, what it is about)`: a chosen file Git
-    no longer tracks, an image beside the CI's steps, a chosen file that the image does not mount."""
+def _undeliverable(start: dict, beside: dict, project: Path | str | None) -> list[tuple[str, str | None]]:
+    """The private settings the run cannot give the start, `(how the run says it, what it is about)`: a chosen file its
+    copy of the project does not carry, an image beside the CI's steps, a chosen file that the image does not mount."""
     from daodan.core import container
     from daodan.core.dynamic import runner
-    files = beside.get("file_env") or {}
-    found = [(container.no_variable(path, name), name) for name, path in beside.get("dotenv_env") or ()
-             if name != "*" and tracked and path not in tracked]
-    found += [(container.no_selection(path), path) for path in files if tracked and path not in tracked]
+    files, named, found = beside.get("file_env") or {}, [pair for pair in beside.get("dotenv_env") or ()
+                                                         if pair[0] != "*"], []
+    if project is not None and (files or named):
+        try:
+            carried = {relative for relative, _, _ in container.carried(Path(project).resolve())[1]}
+        except (container.Gap, OSError):  # the run says it by itself
+            return []
+        found = [(container.no_variable(path, name), name) for name, path in named if path not in carried]
+        found += [(container.no_selection(path), path) for path in files if path not in carried]
     if _private_image(start, beside):
         service = "daodan-app-0"  # a private run has one start (`runner.image_service`)
         if beside.get("steps"):
@@ -241,7 +247,8 @@ def _variables(start: dict, bundle: dict, choice: dict, of_tests: set[str], fact
                 doubts[name] = "variable_not_delivered"
                 continue
             value = option["value"]
-            found[name] = {"name": name, "source": chosen,
+            found[name] = {"name": name, "source": f"dotenv:{_place(option['source'])}"
+                           if option["kind"] == "dotenv" else chosen,
                            "has_value": option.get("has_value", None if value is None else bool(value))}
         elif name not in settled:
             near = [one for one in item["options"] if not one["other_folder"] and one["id"] not in of_tests]
@@ -342,11 +349,12 @@ def ended(folder: Path | str, attempts: list[Attempt], planned: dict, seen: dict
 
 
 def gone(folder: Path | str, choice: dict) -> None:
-    """A start the person chose that this analysis no longer offers: refused before any plan holds it."""
+    """A start the person chose that this analysis no longer offers: refused before any plan holds it. Its saved
+    declaration is left out: nothing in the analysis confirms that text."""
     row = {"attempt": uuid.uuid4().hex, "run": uuid.uuid4().hex}
     try:
         _write(Path(folder), [
-            {**row, "event": "predicted", "root": _place(choice["root"]), "declared_in": choice.get("declared_in"),
+            {**row, "event": "predicted", "root": _place(choice["root"]), "declared_in": None,
              "source": choice.get("source"), "state": INCOMPLETE, "recipe": None, "snapshot": None,
              "reasons": [{"kind": "chosen_command_gone", "state": INCOMPLETE}]},
             {"event": "ended", "attempt": row["attempt"], "reused": False, "environment": [],

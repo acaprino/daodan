@@ -255,7 +255,7 @@ the project is written `outside`.
 | --- | --- |
 | `start_runner_not_supported`, `build_command_missing`, `ui_execution_deferred:<surface>` | the plan refuses it, with this gap |
 | `not_planned` | the plan leaves it out and gives no gap of its own |
-| `private_settings_unavailable` | the run cannot give it its private settings: they no longer match the choice, Git no longer tracks the chosen file, the image does not mount it, or the image runs beside CI steps; `about` names the file or the variable |
+| `private_settings_unavailable` | the run cannot give it its private settings: they no longer match the choice, the copy of the project does not carry the chosen file (Git ignores it, or it is gone), the image does not mount it, or the image runs beside CI steps; `about` names the file or the variable |
 | `image_outside_project` | the Dockerfile or the build context of its image lies outside the project |
 | `value_missing` | a variable the person chose to supply has no value; `about` names it |
 | `chosen_command_gone` | the project no longer offers the chosen start |
