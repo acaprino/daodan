@@ -19,6 +19,22 @@
     {
       "path": ".github/workflows/test.yml",
       "language": "YAML"
+    },
+    {
+      "path": "desktop-app/src/renderer/components/ToolBar/index.tsx",
+      "language": "TypeScript"
+    },
+    {
+      "path": "desktop-app/.erb/scripts/notarize.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "browser-extension/public/manifest.json",
+      "language": "JSON"
+    },
+    {
+      "path": "desktop-app/assets/entitlements.mac.plist",
+      "language": "XML"
     }
   ],
   "excluded": [
@@ -40,10 +56,20 @@
       "source_roots": [
         "desktop-app/src"
       ],
-      "depends_on": [],
+      "depends_on": [
+        "ResponsivelyApp"
+      ],
       "config": {
+        "tsconfig": [
+          "desktop-app/tsconfig.json",
+          "desktop-app/e2e/tsconfig.json"
+        ],
         "entry_files": [
-          "desktop-app/src/main/main.ts"
+          "desktop-app/src/main/main.ts",
+          "desktop-app/src/main/preload.ts",
+          "desktop-app/src/main/preload-webview.ts",
+          "desktop-app/src/renderer/index.tsx",
+          "desktop-app/src/mcp-cli/index.ts"
         ]
       }
     },
@@ -56,7 +82,11 @@
         "browser-extension/src"
       ],
       "depends_on": [],
-      "config": {}
+      "config": {
+        "entry_files": [
+          "browser-extension/src/popup.js"
+        ]
+      }
     },
     {
       "name": "@responsively/mcp",
@@ -67,7 +97,11 @@
         "responsively-mcp"
       ],
       "depends_on": [],
-      "config": {}
+      "config": {
+        "entry_files": [
+          "responsively-mcp/index.js"
+        ]
+      }
     },
     {
       "name": "ResponsivelyApp",
@@ -85,6 +119,21 @@
       "tool": "Node.js",
       "version": "24.19.0",
       "declared_in": ".tool-versions"
+    },
+    {
+      "tool": "Node.js",
+      "version": ">=24.x",
+      "declared_in": "desktop-app/package.json#engines"
+    },
+    {
+      "tool": "Node.js",
+      "version": ">=18",
+      "declared_in": "responsively-mcp/package.json#engines"
+    },
+    {
+      "tool": "Node.js",
+      "version": "24",
+      "declared_in": ".github/workflows/test.yml"
     }
   ],
   "dependencies": [
@@ -116,9 +165,489 @@
       "unit": "Responsively-App",
       "name": "react",
       "declared": "^19.3.1",
-      "resolved": null,
+      "resolved": "19.3.1",
       "scope": "runtime",
       "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "@fontsource/jetbrains-mono",
+      "declared": "^5.3.0",
+      "resolved": "5.3.0",
+      "scope": "runtime",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "@fontsource/lato",
+      "declared": "^5.3.0",
+      "resolved": "5.3.0",
+      "scope": "runtime",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "@headlessui/react",
+      "declared": "^2.2.10",
+      "resolved": "2.2.10",
+      "scope": "runtime",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "@iconify/react",
+      "declared": "^6.0.4",
+      "resolved": "6.0.4",
+      "scope": "runtime",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "@modelcontextprotocol/sdk",
+      "declared": "^1.32.2",
+      "resolved": "1.32.2",
+      "scope": "runtime",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "@reduxjs/toolkit",
+      "declared": "^2.15.0",
+      "resolved": "2.15.0",
+      "scope": "runtime",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "@scena/react-guides",
+      "declared": "^0.28.2",
+      "resolved": "0.28.2",
+      "scope": "runtime",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "browser-sync",
+      "declared": "^3.0.4",
+      "resolved": "3.0.4",
+      "scope": "runtime",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "classnames",
+      "declared": "^2.5.1",
+      "resolved": "2.5.1",
+      "scope": "runtime",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "electron-args",
+      "declared": "^0.1.0",
+      "resolved": "0.1.0",
+      "scope": "runtime",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "electron-debug",
+      "declared": "^5.0.0",
+      "resolved": "5.0.0",
+      "scope": "runtime",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "electron-log",
+      "declared": "^5.4.4",
+      "resolved": "5.4.4",
+      "scope": "runtime",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "electron-store",
+      "declared": "^11.0.2",
+      "resolved": "11.0.2",
+      "scope": "runtime",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "electron-updater",
+      "declared": "^6.8.12",
+      "resolved": "6.8.12",
+      "scope": "runtime",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "javascript-time-ago",
+      "declared": "^2.6.4",
+      "resolved": "2.6.4",
+      "scope": "runtime",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "mousetrap",
+      "declared": "^1.6.5",
+      "resolved": "1.6.5",
+      "scope": "runtime",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "re-resizable",
+      "declared": "^6.11.2",
+      "resolved": "6.11.2",
+      "scope": "runtime",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "react-dnd",
+      "declared": "^16.0.1",
+      "resolved": "16.0.1",
+      "scope": "runtime",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "react-dnd-html5-backend",
+      "declared": "^16.0.1",
+      "resolved": "16.0.1",
+      "scope": "runtime",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "react-dom",
+      "declared": "^19.3.1",
+      "resolved": "19.3.1",
+      "scope": "runtime",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "react-markdown",
+      "declared": "^10.1.0",
+      "resolved": "10.1.0",
+      "scope": "runtime",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "react-redux",
+      "declared": "^9.3.1",
+      "resolved": "9.3.1",
+      "scope": "runtime",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "react-tabs",
+      "declared": "^6.1.1",
+      "resolved": "6.1.1",
+      "scope": "runtime",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "redux",
+      "declared": "^5.0.1",
+      "resolved": "5.0.1",
+      "scope": "runtime",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "redux-thunk",
+      "declared": "^3.1.0",
+      "resolved": "3.1.0",
+      "scope": "runtime",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "use-sound",
+      "declared": "^5.0.0",
+      "resolved": "5.0.0",
+      "scope": "runtime",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "uuid",
+      "declared": "^14.0.3",
+      "resolved": "14.0.3",
+      "scope": "runtime",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "zod",
+      "declared": "^4.6.7",
+      "resolved": "4.6.7",
+      "scope": "runtime",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "@electron/notarize",
+      "declared": "^3.1.2",
+      "resolved": "3.1.2",
+      "scope": "dev",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "@electron/rebuild",
+      "declared": "^4.2.1",
+      "resolved": "4.2.1",
+      "scope": "dev",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "@playwright/test",
+      "declared": "^1.65.1",
+      "resolved": "1.65.1",
+      "scope": "dev",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "@testing-library/react",
+      "declared": "^16.3.3",
+      "resolved": "16.3.3",
+      "scope": "dev",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "concurrently",
+      "declared": "^10.0.7",
+      "resolved": "10.0.7",
+      "scope": "dev",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "cross-env",
+      "declared": "^10.1.0",
+      "resolved": "10.1.0",
+      "scope": "dev",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "electron-builder",
+      "declared": "^26.18.1",
+      "resolved": "26.18.1",
+      "scope": "dev",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "electron-devtools-installer",
+      "declared": "^4.0.0",
+      "resolved": "4.0.0",
+      "scope": "dev",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "electronmon",
+      "declared": "^2.0.4",
+      "resolved": "2.0.4",
+      "scope": "dev",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "eslint",
+      "declared": "^9.39.5",
+      "resolved": "9.39.5",
+      "scope": "dev",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "jsdom",
+      "declared": "^30.1.3",
+      "resolved": "30.1.3",
+      "scope": "dev",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "lefthook",
+      "declared": "^2.2.2",
+      "resolved": "2.2.2",
+      "scope": "dev",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "postcss",
+      "declared": "^8.5.33",
+      "resolved": "8.5.33",
+      "scope": "dev",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "prettier",
+      "declared": "^3.10.1",
+      "resolved": "3.10.1",
+      "scope": "dev",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "tailwindcss",
+      "declared": "^4.3.5",
+      "resolved": "4.3.5",
+      "scope": "dev",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "ts-node",
+      "declared": "^10.9.2",
+      "resolved": "10.9.2",
+      "scope": "dev",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "tsx",
+      "declared": "^4.23.15",
+      "resolved": "4.23.15",
+      "scope": "dev",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "typescript",
+      "declared": "^6.0.3",
+      "resolved": "6.0.3",
+      "scope": "dev",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "webpack-cli",
+      "declared": "^7.3.1",
+      "resolved": "7.3.1",
+      "scope": "dev",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "webpack-dev-server",
+      "declared": "^6.1.0",
+      "resolved": "6.1.0",
+      "scope": "dev",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-Helper",
+      "name": "custom-protocol-check",
+      "declared": "^1.4.0",
+      "resolved": "1.4.0",
+      "scope": "runtime",
+      "declared_in": "browser-extension/package.json"
+    },
+    {
+      "unit": "Responsively-Helper",
+      "name": "react",
+      "declared": "^18.3.1",
+      "resolved": "18.3.1",
+      "scope": "runtime",
+      "declared_in": "browser-extension/package.json"
+    },
+    {
+      "unit": "Responsively-Helper",
+      "name": "react-dom",
+      "declared": "^18.3.1",
+      "resolved": "18.3.1",
+      "scope": "runtime",
+      "declared_in": "browser-extension/package.json"
+    },
+    {
+      "unit": "Responsively-Helper",
+      "name": "webextension-polyfill",
+      "declared": "^0.12.0",
+      "resolved": "0.12.0",
+      "scope": "runtime",
+      "declared_in": "browser-extension/package.json"
+    },
+    {
+      "unit": "Responsively-Helper",
+      "name": "@babel/core",
+      "declared": "^7.29.13",
+      "resolved": "7.29.13",
+      "scope": "dev",
+      "declared_in": "browser-extension/package.json"
+    },
+    {
+      "unit": "Responsively-Helper",
+      "name": "@babel/preset-env",
+      "declared": "^7.29.14",
+      "resolved": "7.29.14",
+      "scope": "dev",
+      "declared_in": "browser-extension/package.json"
+    },
+    {
+      "unit": "Responsively-Helper",
+      "name": "@babel/preset-react",
+      "declared": "^7.29.7",
+      "resolved": "7.29.7",
+      "scope": "dev",
+      "declared_in": "browser-extension/package.json"
+    },
+    {
+      "unit": "Responsively-Helper",
+      "name": "babel-loader",
+      "declared": "^9.2.1",
+      "resolved": "9.2.1",
+      "scope": "dev",
+      "declared_in": "browser-extension/package.json"
+    },
+    {
+      "unit": "Responsively-Helper",
+      "name": "web-ext",
+      "declared": "^10.8.0",
+      "resolved": "10.8.0",
+      "scope": "dev",
+      "declared_in": "browser-extension/package.json"
+    },
+    {
+      "unit": "Responsively-Helper",
+      "name": "webpack",
+      "declared": "^5.112.2",
+      "resolved": "5.112.2",
+      "scope": "dev",
+      "declared_in": "browser-extension/package.json"
+    },
+    {
+      "unit": "Responsively-Helper",
+      "name": "webpack-cli",
+      "declared": "^5.1.4",
+      "resolved": "5.1.4",
+      "scope": "dev",
+      "declared_in": "browser-extension/package.json"
+    },
+    {
+      "unit": "ResponsivelyApp",
+      "name": "browser-sync",
+      "declared": "^3.0.4",
+      "resolved": "3.0.4",
+      "scope": "runtime",
+      "declared_in": "desktop-app/release/app/package.json"
     }
   ],
   "frameworks": [
@@ -131,6 +660,21 @@
       "name": "React",
       "unit": "Responsively-App",
       "evidence": "desktop-app/package.json"
+    },
+    {
+      "name": "Redux Toolkit",
+      "unit": "Responsively-App",
+      "evidence": "desktop-app/package.json"
+    },
+    {
+      "name": "Tailwind CSS",
+      "unit": "Responsively-App",
+      "evidence": "desktop-app/package.json"
+    },
+    {
+      "name": "React",
+      "unit": "Responsively-Helper",
+      "evidence": "browser-extension/package.json"
     }
   ],
   "services": [],
@@ -141,6 +685,12 @@
   "traps": [
     "The renderer dev server defaults to 1212 and also launches the desktop main and preload processes.",
     "The extension watch target builds files; loading them into the browser is a separate step.",
-    "The npm MCP bootstrap needs a desktop installation capable of supplying its packaged stdio bridge."
+    "The npm MCP bootstrap holds no bridge: it loads the one of an installed desktop app, and without it answers every request with an install message.",
+    "desktop-app holds both yarn.lock and package-lock.json. The workflows and CONTRIBUTING.md use yarn.",
+    "desktop-app/release/app is a second package with its own yarn.lock: its only dependency, browser-sync, is left out of the webpack bundles.",
+    "src/mcp-cli is no package of its own: webpack builds it into release/app/dist/mcp and electron-builder ships it as a resource of the app.",
+    "The end-to-end tests launch the built release/app, so they need yarn build first.",
+    "The README lists eight MCP tools, the code registers eleven.",
+    "The usage text of the app shows a plain file path as argument, but the code opens only http, https and file addresses."
   ]
 }
