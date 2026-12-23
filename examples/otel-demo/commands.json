@@ -11287,6 +11287,69 @@
       "documented_in": "src/recommendation/README.md:20",
       "set_in": [],
       "what": "Milliseconds the recommendation service waits for the product catalog; Spring binds it to recommendation.catalog-timeout-ms."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/workflows/component-build-images.yml:185",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/component-build-images.yml:216",
+        ".github/workflows/component-build-images.yml:236",
+        ".github/workflows/component-build-images.yml:246",
+        ".github/workflows/component-build-images.yml:254",
+        ".github/workflows/component-build-images.yml:261",
+        ".github/workflows/component-build-images.yml:264",
+        ".github/workflows/run-agentic-telemetry-tests.yml:78",
+        ".github/workflows/run-agentic-telemetry-tests.yml:86",
+        ".github/workflows/run-agentic-telemetry-tests.yml:88",
+        ".github/workflows/run-agentic-telemetry-tests.yml:103",
+        ".github/workflows/run-agentic-telemetry-tests.yml:105",
+        ".github/workflows/run-agentic-telemetry-tests.yml:110",
+        ".github/workflows/run-telemetry-tests.yml:69",
+        ".github/workflows/run-telemetry-tests.yml:71"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_EVENT_NAME",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/component-build-images.yml:225",
+        ".github/workflows/component-build-images.yml:228",
+        ".github/workflows/component-build-images.yml:245"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_EVENT_NAME provided to the job on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_REF_NAME",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/workflows/component-build-images.yml:233",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_REF_NAME provided to the job on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [

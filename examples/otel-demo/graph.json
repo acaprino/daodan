@@ -1309,7 +1309,8 @@
         "src/checkout/kafka/producer.go::CreateKafkaProducer",
         "src/accounting/Consumer.cs::Consumer",
         "src/fraud-detection/src/main/kotlin/frauddetection/main.kt::main",
-        "src/otel-collector/otelcol-config-full.yml:11"
+        "src/otel-collector/otelcol-config-full.yml:11",
+        "src/checkout/main.go"
       ]
     },
     {
@@ -1333,7 +1334,9 @@
         "src/load-generator/locustfile.py",
         "src/frontend/pages/_app.tsx",
         "src/flagd-ui/lib/flagd_ui/storage.ex::write_state",
-        "src/frontend-proxy/envoy.tmpl.yaml:72"
+        "src/frontend-proxy/envoy.tmpl.yaml:72",
+        "src/cart/src/services/CartService.cs",
+        "src/recommendation/src/main/java/oteldemo/recommendation/RecommendationService.java"
       ]
     },
     {
@@ -1363,7 +1366,8 @@
         "src/jaeger/config.yml:23",
         "src/flagd-ui/config/runtime.exs:65",
         "src/load-generator/locustfile.py",
-        "src/otel-collector/otelcol-ebpf-profiling.yml:20"
+        "src/otel-collector/otelcol-ebpf-profiling.yml:20",
+        "test/telemetry/test_collector.py"
       ]
     },
     {
@@ -1460,7 +1464,8 @@
         "src/product-catalog/opamp.go::startOpAMPClient",
         "src/chatbot/src/opamp.py::start_opamp_agent",
         "src/otel-collector/otelcol-config-observability.yml:47",
-        "src/frontend-proxy/envoy.tmpl.yaml:60"
+        "src/frontend-proxy/envoy.tmpl.yaml:60",
+        "src/cart/src/Program.cs"
       ]
     },
     {
@@ -4331,7 +4336,9 @@
         "src/cart/src/Dockerfile:53",
         ".env"
       ],
-      "reads": []
+      "reads": [
+        "compose.yaml:107"
+      ]
     },
     {
       "key": "CHECKOUT_PORT",
@@ -4614,7 +4621,8 @@
         "src/frontend-proxy/envoy.tmpl.yaml:197",
         "src/otel-collector/otelcol-config.yml:17",
         "src/otel-collector/otelcol-config.yml:283",
-        "src/otel-collector/otelcol-config.yml:291"
+        "src/otel-collector/otelcol-config.yml:291",
+        "compose.yaml:55"
       ]
     },
     {
@@ -4992,7 +5000,8 @@
       "reads": [
         "src/frontend-proxy/envoy.tmpl.yaml:316",
         "src/telemetry-docs/nginx.conf.template:34",
-        "src/telemetry-docs/nginx.conf.template:35"
+        "src/telemetry-docs/nginx.conf.template:35",
+        "src/telemetry-docs/Dockerfile:56"
       ]
     },
     {
@@ -5251,7 +5260,8 @@
         "compose.yaml:348"
       ],
       "reads": [
-        "src/frontend-proxy/envoy.tmpl.yaml:302"
+        "src/frontend-proxy/envoy.tmpl.yaml:302",
+        "compose.observability.yaml:207"
       ]
     },
     {
@@ -5305,7 +5315,8 @@
         "src/otel-collector/otelcol-config.yml:15",
         "src/otel-collector/otelcol-ebpf-profiling.yml:20",
         "src/telemetry-docs/nginx.conf.template:20",
-        "test/telemetry/conftest.py:59"
+        "test/telemetry/conftest.py:59",
+        "compose.yaml:867"
       ]
     },
     {
@@ -5321,7 +5332,8 @@
         "src/jaeger/config.yml:23",
         "src/otel-collector/otelcol-config.yml:17",
         "src/otel-collector/otelcol-config.yml:283",
-        "src/otel-collector/otelcol-config.yml:291"
+        "src/otel-collector/otelcol-config.yml:291",
+        "compose.yaml:868"
       ]
     },
     {
@@ -5409,7 +5421,9 @@
         "compose.yaml:879"
       ],
       "reads": [
-        "src/otel-collector/otelcol-config.yml:54"
+        "src/otel-collector/otelcol-config.yml:54",
+        "compose.yaml:548",
+        "compose.full.yaml:33"
       ]
     },
     {
@@ -5429,7 +5443,8 @@
         "compose.yaml:880"
       ],
       "reads": [
-        "src/otel-collector/otelcol-config.yml:54"
+        "src/otel-collector/otelcol-config.yml:54",
+        "compose.yaml:805"
       ]
     },
     {
@@ -5457,7 +5472,8 @@
         ".env"
       ],
       "reads": [
-        "test/telemetry/conftest.py:51"
+        "test/telemetry/conftest.py:51",
+        "compose.observability.yaml:86"
       ]
     },
     {
@@ -5556,6 +5572,640 @@
       "declared_in": [],
       "reads": [
         "test/telemetry/conftest.py:81"
+      ]
+    },
+    {
+      "key": "IMAGE_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:33"
+      ],
+      "reads": [
+        "compose.yaml:33"
+      ]
+    },
+    {
+      "key": "DEMO_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:33"
+      ],
+      "reads": [
+        "compose.yaml:33"
+      ]
+    },
+    {
+      "key": "IMAGE_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:39"
+      ],
+      "reads": [
+        "compose.yaml:39"
+      ]
+    },
+    {
+      "key": "OTEL_JAVA_AGENT_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/component-build-images.yml:300",
+        "compose.yaml:41",
+        "compose.full.yaml:56",
+        "compose.full.yaml:98"
+      ],
+      "reads": [
+        "compose.yaml:41"
+      ]
+    },
+    {
+      "key": "COLLECTOR_CONTRIB_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:847"
+      ],
+      "reads": [
+        "compose.yaml:847"
+      ]
+    },
+    {
+      "key": "COLLECTOR_EBPF_PROFILER_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.profiling.yaml:11"
+      ],
+      "reads": [
+        "compose.profiling.yaml:11"
+      ]
+    },
+    {
+      "key": "FIREPIT_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.profiling.yaml:32"
+      ],
+      "reads": [
+        "compose.profiling.yaml:32"
+      ]
+    },
+    {
+      "key": "FLAGD_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:702"
+      ],
+      "reads": [
+        "compose.yaml:702"
+      ]
+    },
+    {
+      "key": "GRAFANA_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.observability.yaml:44"
+      ],
+      "reads": [
+        "compose.observability.yaml:44"
+      ]
+    },
+    {
+      "key": "JAEGERTRACING_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.observability.yaml:14"
+      ],
+      "reads": [
+        "compose.observability.yaml:14"
+      ]
+    },
+    {
+      "key": "POSTGRES_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:797"
+      ],
+      "reads": [
+        "compose.yaml:797"
+      ]
+    },
+    {
+      "key": "PROMETHEUS_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.observability.yaml:66"
+      ],
+      "reads": [
+        "compose.observability.yaml:66"
+      ]
+    },
+    {
+      "key": "VALKEY_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:821"
+      ],
+      "reads": [
+        "compose.yaml:821"
+      ]
+    },
+    {
+      "key": "ACCOUNTING_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.full.yaml:17"
+      ],
+      "reads": [
+        "compose.full.yaml:17"
+      ]
+    },
+    {
+      "key": "AD_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:37"
+      ],
+      "reads": [
+        "compose.yaml:37"
+      ]
+    },
+    {
+      "key": "AGENT_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.agent.yaml:21"
+      ],
+      "reads": [
+        "compose.agent.yaml:21"
+      ]
+    },
+    {
+      "key": "CART_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:85"
+      ],
+      "reads": [
+        "compose.yaml:85"
+      ]
+    },
+    {
+      "key": "CHATBOT_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.agent.yaml:106"
+      ],
+      "reads": [
+        "compose.agent.yaml:106"
+      ]
+    },
+    {
+      "key": "CHECKOUT_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:123"
+      ],
+      "reads": [
+        "compose.yaml:123"
+      ]
+    },
+    {
+      "key": "CURRENCY_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:185"
+      ],
+      "reads": [
+        "compose.yaml:185"
+      ]
+    },
+    {
+      "key": "EMAIL_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:223"
+      ],
+      "reads": [
+        "compose.yaml:223"
+      ]
+    },
+    {
+      "key": "FLAGD_UI_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:733"
+      ],
+      "reads": [
+        "compose.yaml:733"
+      ]
+    },
+    {
+      "key": "FRAUD_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.full.yaml:52"
+      ],
+      "reads": [
+        "compose.full.yaml:52"
+      ]
+    },
+    {
+      "key": "FRONTEND_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:260"
+      ],
+      "reads": [
+        "compose.yaml:260"
+      ]
+    },
+    {
+      "key": "FRONTEND_PROXY_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:328"
+      ],
+      "reads": [
+        "compose.yaml:328"
+      ]
+    },
+    {
+      "key": "IMAGE_PROVIDER_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:394"
+      ],
+      "reads": [
+        "compose.yaml:394"
+      ]
+    },
+    {
+      "key": "KAFKA_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.full.yaml:94"
+      ],
+      "reads": [
+        "compose.full.yaml:94"
+      ]
+    },
+    {
+      "key": "LOAD_GENERATOR_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:427"
+      ],
+      "reads": [
+        "compose.yaml:427"
+      ]
+    },
+    {
+      "key": "MCP_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.agent.yaml:74"
+      ],
+      "reads": [
+        "compose.agent.yaml:74"
+      ]
+    },
+    {
+      "key": "OPAMP_SERVER_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.observability.yaml:146"
+      ],
+      "reads": [
+        "compose.observability.yaml:146"
+      ]
+    },
+    {
+      "key": "OPENSEARCH_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.observability.yaml:99"
+      ],
+      "reads": [
+        "compose.observability.yaml:99"
+      ]
+    },
+    {
+      "key": "PAYMENT_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:476"
+      ],
+      "reads": [
+        "compose.yaml:476"
+      ]
+    },
+    {
+      "key": "PRODUCT_CATALOG_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:525"
+      ],
+      "reads": [
+        "compose.yaml:525"
+      ]
+    },
+    {
+      "key": "QUOTE_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:575"
+      ],
+      "reads": [
+        "compose.yaml:575"
+      ]
+    },
+    {
+      "key": "RECOMMENDATION_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:612"
+      ],
+      "reads": [
+        "compose.yaml:612"
+      ]
+    },
+    {
+      "key": "SHIPPING_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:658"
+      ],
+      "reads": [
+        "compose.yaml:658"
+      ]
+    },
+    {
+      "key": "TELEMETRY_DOCS_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:772"
+      ],
+      "reads": [
+        "compose.yaml:772"
+      ]
+    },
+    {
+      "key": "HOST_FILESYSTEM",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:862"
+      ],
+      "reads": [
+        "compose.yaml:862"
+      ]
+    },
+    {
+      "key": "DOCKER_SOCK",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:863"
+      ],
+      "reads": [
+        "compose.yaml:863"
+      ]
+    },
+    {
+      "key": "OTEL_COLLECTOR_CONFIG",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:864"
+      ],
+      "reads": [
+        "compose.yaml:864"
+      ]
+    },
+    {
+      "key": "OTEL_COLLECTOR_CONFIG_FULL",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.full.yaml:147"
+      ],
+      "reads": [
+        "compose.full.yaml:147"
+      ]
+    },
+    {
+      "key": "OTEL_COLLECTOR_CONFIG_OBSERVABILITY",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.observability.yaml:193"
+      ],
+      "reads": [
+        "compose.observability.yaml:193"
+      ]
+    },
+    {
+      "key": "OTEL_COLLECTOR_CONFIG_EXTRAS",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:865"
+      ],
+      "reads": [
+        "compose.yaml:865"
+      ]
+    },
+    {
+      "key": "OTEL_COLLECTOR_SELINUX_LABEL",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:860"
+      ],
+      "reads": [
+        "compose.yaml:860"
+      ]
+    },
+    {
+      "key": "MIX_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/flagd-ui/Dockerfile:34",
+        "src/flagd-ui/Dockerfile:51"
+      ],
+      "reads": [
+        "src/flagd-ui/Dockerfile:37"
+      ]
+    },
+    {
+      "key": "KAFKA_HOST",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.full.yaml:105"
+      ],
+      "reads": [
+        "compose.full.yaml:105"
+      ]
+    },
+    {
+      "key": "VALKEY_PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:830"
+      ],
+      "reads": [
+        "compose.yaml:830"
+      ]
+    },
+    {
+      "key": "POSTGRES_ASTRONOMY_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:548"
+      ],
+      "reads": [
+        "compose.yaml:548"
+      ]
+    },
+    {
+      "key": "TARGETARCH",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/accounting/Dockerfile:10"
+      ],
+      "reads": [
+        "src/accounting/Dockerfile:10",
+        "src/accounting/Dockerfile:20",
+        "src/cart/src/Dockerfile:26",
+        "src/cart/src/Dockerfile:38"
+      ]
+    },
+    {
+      "key": "TARGETPLATFORM",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/shipping/Dockerfile:14"
+      ],
+      "reads": [
+        "src/shipping/Dockerfile:14",
+        "src/shipping/Dockerfile:26"
+      ]
+    },
+    {
+      "key": "BUILDPLATFORM",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/accounting/Dockerfile:4"
+      ],
+      "reads": [
+        "src/accounting/Dockerfile:4",
+        "src/ad/Dockerfile:5",
+        "src/cart/src/Dockerfile:18",
+        "src/fraud-detection/Dockerfile:5",
+        "src/recommendation/Dockerfile:5",
+        "src/shipping/Dockerfile:5",
+        "src/shipping/Dockerfile:14"
+      ]
+    },
+    {
+      "key": "BUILD_CONFIGURATION",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/accounting/Dockerfile:13"
+      ],
+      "reads": [
+        "src/accounting/Dockerfile:13"
+      ]
+    },
+    {
+      "key": "DOCKER_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:24",
+        ".github/workflows/checks.yml:34",
+        ".github/workflows/nightly-release.yml:25"
+      ],
+      "reads": [
+        ".github/workflows/component-build-images.yml:276"
+      ]
+    },
+    {
+      "key": "DOCKER_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:25",
+        ".github/workflows/checks.yml:35",
+        ".github/workflows/nightly-release.yml:26"
+      ],
+      "reads": [
+        ".github/workflows/component-build-images.yml:277"
+      ]
+    },
+    {
+      "key": "DEPENDABOT_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/dependabot-auto-update-protobuf-diff.yml:38"
+      ],
+      "reads": [
+        ".github/workflows/dependabot-auto-update-protobuf-diff.yml:31",
+        ".github/workflows/dependabot-auto-update-protobuf-diff.yml:38"
+      ]
+    },
+    {
+      "key": "FOSSA_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/fossa.yml:39"
+      ],
+      "reads": [
+        ".github/workflows/fossa.yml:39"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/component-build-images.yml:185"
+      ],
+      "reads": [
+        ".github/workflows/component-build-images.yml:185"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/component-build-images.yml:216"
+      ],
+      "reads": [
+        ".github/workflows/component-build-images.yml:216",
+        ".github/workflows/component-build-images.yml:236",
+        ".github/workflows/component-build-images.yml:246",
+        ".github/workflows/component-build-images.yml:254",
+        ".github/workflows/component-build-images.yml:261",
+        ".github/workflows/component-build-images.yml:264",
+        ".github/workflows/run-agentic-telemetry-tests.yml:78",
+        ".github/workflows/run-agentic-telemetry-tests.yml:86",
+        ".github/workflows/run-agentic-telemetry-tests.yml:88",
+        ".github/workflows/run-agentic-telemetry-tests.yml:103",
+        ".github/workflows/run-agentic-telemetry-tests.yml:105",
+        ".github/workflows/run-agentic-telemetry-tests.yml:110",
+        ".github/workflows/run-telemetry-tests.yml:69",
+        ".github/workflows/run-telemetry-tests.yml:71"
+      ]
+    },
+    {
+      "key": "GITHUB_EVENT_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/component-build-images.yml:225"
+      ],
+      "reads": [
+        ".github/workflows/component-build-images.yml:225",
+        ".github/workflows/component-build-images.yml:228",
+        ".github/workflows/component-build-images.yml:245"
+      ]
+    },
+    {
+      "key": "GITHUB_REF_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/component-build-images.yml:233"
+      ],
+      "reads": [
+        ".github/workflows/component-build-images.yml:233"
       ]
     }
   ],

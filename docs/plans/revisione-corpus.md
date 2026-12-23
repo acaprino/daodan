@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 169 di 238** · in corso 69 · da iniziare 0 · terzo passaggio fatto su 20 · aggiornato il 23/12/2026 alle 11:47, ora italiana
+**Chiusi 169 di 238** · in corso 69 · da iniziare 0 · terzo passaggio fatto su 21 · aggiornato il 23/12/2026 alle 11:47, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,7 +15,7 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 51221 voci aggiunte, 14579 corrette e 3878 rimosse. Una voce sostituita con una più precisa conta
+In tutto 51285 voci aggiunte, 14580 corrette e 3878 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
@@ -26,6 +26,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [ratatui-lib](../../examples/ratatui-lib/) | 656 | 132 | 15 | 3 → 34 | 13 → 118 | 1 → 1 | 3 → 22 | 23/12 11:47 |
 | [primer-react](../../examples/primer-react/) | 429 | 82 | 17 | 6 → 37 | 68 → 100 | 8 → 8 | 5 → 31 | 23/12 11:47 |
 | [owncast](../../examples/owncast/) | 287 | 110 | 33 | 123 → 150 | 115 → 149 | 0 → 9 | 55 → 51 | 23/12 11:47 |
+| [otel-demo](../../examples/otel-demo/) | 300 | 209 | 24 | 36 → 46 | 153 → 224 | 3 → 8 | 71 → 74 | 23/12 11:47 |
 | [hexpm](../../examples/hexpm/) | 552 | 129 | 9 | 91 → 134 | 42 → 46 | 1 → 1 | 37 → 40 | 23/12 11:47 |
 | [gh-dash](../../examples/gh-dash/) | 301 | 30 | 9 | 6 → 35 | 37 → 43 | 1 → 2 | 8 → 17 | 23/12 11:47 |
 | [eshop-support](../../examples/eshop-support/) | 133 | 90 | 11 | 23 → 25 | 36 → 39 | 0 → 0 | 24 → 34 | 23/12 11:47 |
@@ -132,7 +133,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [bandwhich](../../examples/bandwhich/) | 53 | 39 | 16 | 9 → 17 | 23 → 39 | 3 → 3 | 12 → 11 | 23/12 09:22 |
 | [monitorcontrol](../../examples/monitorcontrol/) | 82 | 42 | 6 | 16 → 27 | 5 → 7 | 0 → 0 | 19 → 20 | 23/12 09:21 |
 | [icecubesapp](../../examples/icecubesapp/) | 313 | 68 | 20 | 22 → 66 | 34 → 50 | 0 → 0 | 25 → 23 | 23/12 09:21 |
-| [otel-demo](../../examples/otel-demo/) | 236 | 208 | 24 | 36 → 46 | 153 → 224 | 3 → 8 | 71 → 74 | 23/12 09:20 |
 | [qwik-city-movies](../../examples/qwik-city-movies/) | 18 | 26 | 9 | 12 → 16 | 12 → 13 | 1 → 2 | 29 → 30 | 23/12 09:16 |
 | [ladle](../../examples/ladle/) | 247 | 126 | 12 | 8 → 29 | 102 → 114 | 4 → 6 | 5 → 22 | 23/12 09:15 |
 | [koa](../../examples/koa/) | 116 | 26 | 3 | 4 → 19 | 6 → 12 | 1 → 1 | 4 → 12 | 23/12 09:15 |
