@@ -6803,9 +6803,17 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "tools/deploy/docker/Dockerfile.distroless:80",
+      "read_in": [
+        "tools/deploy/docker/Dockerfile.distroless:111"
+      ],
       "required": false,
-      "set_in": [],
+      "set_in": [
+        {
+          "at": "tools/deploy/docker/Dockerfile.distroless:80",
+          "where": "deployment",
+          "how": "variable"
+        }
+      ],
       "default_in": null,
       "what": "Architecture argument supplied to the multi-platform Docker build."
     },
@@ -6903,9 +6911,10 @@
         "user": "superuser@example.com"
       },
       "needed_for": [
-        "tests of app"
+        "Password and MFA sign-in"
       ],
-      "what": "Integration test suite seeds superuser@example.com and standard users in data_fixtures.py and logs in via POST /api/access/login."
+      "what": "Integration test suite seeds superuser@example.com and standard users in data_fixtures.py and logs in via POST /api/access/login.",
+      "note": "Command context · tests of app."
     },
     {
       "interface": "Web app",
