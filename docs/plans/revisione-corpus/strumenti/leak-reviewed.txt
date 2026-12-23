@@ -1,4 +1,0 @@
-jasontaylor-cleanarchitecture|src/Infrastructure/Data/ApplicationDbContextInitialiser.cs:83|name of the variable, the password literal of the line is in no file
-mremoteng|mRemoteNGTests/Config/UserProfiles/SqliteUserProfileStoreTests.cs:62|expression of the code (a member access), not a value
-mremoteng|mRemoteNGTests/Config/UserProfiles/SqliteUserProfileStoreTests.cs:63|expression of the code (a member access), not a value
-atuin|crates/atuin-common/src/secrets/structural.rs:149|part of a made-up key name listed as the key of an entry
