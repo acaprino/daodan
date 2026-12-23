@@ -3111,16 +3111,16 @@
      "to": "Storybook",
      "data": "components rendered by the stories",
      "kind": "legge",
-     "cite": "packages/react/__stories__/button.stories.tsx:2",
-     "has": "import { Box } from \"../src\""
+     "cite": "packages/react/__stories__/button.stories.tsx:8",
+     "has": "<Box"
     },
     {
      "from": "Compositions",
      "to": "Storybook",
      "data": "color mode provider",
      "kind": "legge",
-     "cite": ".storybook/preview.tsx:4",
-     "has": "apps/compositions/src/ui/color-mode"
+     "cite": ".storybook/preview.tsx:50",
+     "has": "<ColorModeProvider"
     },
     {
      "from": "Storybook",
@@ -3200,8 +3200,8 @@
      "to": "Vite JSX sandbox",
      "data": "components",
      "kind": "legge",
-     "cite": "sandbox/vite-jsx/src/App.jsx:2",
-     "has": "from \"@chakra-ui/react\""
+     "cite": "sandbox/vite-jsx/src/App.jsx:7",
+     "has": "<Center"
     },
     {
      "from": "Developer",
@@ -3216,8 +3216,8 @@
      "to": "Iframe sandbox",
      "data": "components",
      "kind": "legge",
-     "cite": "sandbox/iframe/src/App.tsx:1",
-     "has": "from \"@chakra-ui/react\""
+     "cite": "sandbox/iframe/src/App.tsx:6",
+     "has": "<Container"
     },
     {
      "from": "Developer",
@@ -3232,8 +3232,8 @@
      "to": "Shadow DOM sandbox",
      "data": "components",
      "kind": "legge",
-     "cite": "sandbox/shadow-dom/src/App.tsx:1",
-     "has": "from \"@chakra-ui/react\""
+     "cite": "sandbox/shadow-dom/src/App.tsx:20",
+     "has": "<Button"
     },
     {
      "from": "Developer",
@@ -3264,8 +3264,8 @@
      "to": "Next.js streaming sandbox",
      "data": "components",
      "kind": "legge",
-     "cite": "sandbox/next-app-streaming/app/page.tsx:1",
-     "has": "from \"@chakra-ui/react\""
+     "cite": "sandbox/next-app-streaming/app/page.tsx:6",
+     "has": "<Container"
     },
     {
      "from": "Developer",
@@ -3296,8 +3296,8 @@
      "to": "Remix sandbox",
      "data": "the provider and default system",
      "kind": "legge",
-     "cite": "sandbox/remix-ts/app/components/chakra-provider.tsx:1",
-     "has": "from \"@chakra-ui/react\""
+     "cite": "sandbox/remix-ts/app/components/chakra-provider.tsx:4",
+     "has": "<Provider value={defaultSystem}"
     },
     {
      "from": "Developer",
@@ -3312,8 +3312,8 @@
      "to": "React Router sandbox",
      "data": "components",
      "kind": "legge",
-     "cite": "sandbox/react-router/app/components/ui/color-mode.tsx:3",
-     "has": "from \"@chakra-ui/react\""
+     "cite": "sandbox/react-router/app/components/ui/color-mode.tsx:57",
+     "has": "<IconButton"
     },
     {
      "from": "Developer",
@@ -3328,8 +3328,8 @@
      "to": "TanStack Router sandbox",
      "data": "components",
      "kind": "legge",
-     "cite": "sandbox/tanstack-router/src/components/color-mode-toggle.tsx:1",
-     "has": "from \"@chakra-ui/react\""
+     "cite": "sandbox/tanstack-router/src/components/color-mode-toggle.tsx:11",
+     "has": "<IconButton"
     },
     {
      "from": "Developer",
@@ -3360,8 +3360,8 @@
      "to": "Storybook sandbox",
      "data": "provider and system factory",
      "kind": "legge",
-     "cite": "sandbox/storybook-ts/.storybook/preview.tsx:1",
-     "has": "from \"@chakra-ui/react\""
+     "cite": "sandbox/storybook-ts/.storybook/preview.tsx:5",
+     "has": "createSystem(defaultConfig"
     }
    ],
    "entries": [

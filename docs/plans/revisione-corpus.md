@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63432 voci aggiunte, 16827 corrette e 4236 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63432 voci aggiunte, 16829 corrette e 4236 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [chakra-ui](../../examples/chakra-ui/) | 74 | 44 | 19 | 28 → 28 | 95 → 121 | 3 → 4 | 52 → 61 | 23/12 12:30 |
 | [auto-dark-mode](../../examples/auto-dark-mode/) | 89 | 74 | 13 | 19 → 50 | 29 → 37 | 0 → 0 | 32 → 34 | 23/12 12:30 |
 | [wikipedia-ios](../../examples/wikipedia-ios/) | 658 | 71 | 15 | 5 → 78 | 31 → 74 | 6 → 11 | 5 → 13 | 23/12 12:29 |
 | [solid-hackernews](../../examples/solid-hackernews/) | 24 | 29 | 12 | 8 → 8 | 6 → 7 | 0 → 1 | 23 → 23 | 23/12 12:29 |
@@ -119,7 +120,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [full-stack-fastapi](../../examples/full-stack-fastapi/) | 27 | 13 | 1 | 45 → 45 | 53 → 53 | 2 → 2 | 51 → 51 | 23/12 12:11 |
 | [ecopaste](../../examples/ecopaste/) | 127 | 2 | 4 | 8 → 8 | 22 → 24 | 8 → 5 | 8 → 8 | 23/12 12:11 |
 | [clap](../../examples/clap/) | 80 | 7 | 2 | 16 → 16 | 42 → 43 | 1 → 2 | 27 → 27 | 23/12 12:11 |
-| [chakra-ui](../../examples/chakra-ui/) | 74 | 42 | 19 | 28 → 28 | 95 → 121 | 3 → 4 | 52 → 61 | 23/12 12:11 |
 | [biff](../../examples/biff/) | 3 | 4 | 0 | 21 → 21 | 39 → 39 | 3 → 3 | 28 → 28 | 23/12 12:11 |
 | [axum](../../examples/axum/) | 423 | 6 | 70 | 9 → 10 | 81 → 82 | 1 → 1 | 12 → 11 | 23/12 12:11 |
 | [sveltekit-realworld](../../examples/sveltekit-realworld/) | 3 | 8 | 0 | 22 → 22 | 5 → 5 | 0 → 0 | 26 → 28 | 23/12 12:10 |
