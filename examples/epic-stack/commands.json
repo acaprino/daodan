@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "epic-stack",
   "commit": "893610db76127fb5a5f1ffa786bee6b050637429",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -1965,6 +1965,35 @@
       "has": "flyctl deploy",
       "what": "Deploy the application to Fly.io.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "epic-stack-template",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "validate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:29",
+      "has": "\"validate\"",
+      "what": "Run Vitest, lint, type checking and Playwright in parallel. The pretest hook builds the application before browser tests.",
+      "in_daodan": "not measured",
+      "runner": "Vitest and Playwright",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "package.json:29"
+          },
+          {
+            "name": "node",
+            "at": "package.json:29"
+          }
+        ]
+      }
     }
   ],
   "environment": [
@@ -3443,8 +3472,8 @@
     {
       "class": "other_kind",
       "unit": "epic-stack-template",
-      "what": "npm run lint (package.json:17), npm run typecheck (package.json:28, in CI with --if-present), npm run format (package.json:16), npm run validate (package.json:29, which runs together the Vitest script, lint, typecheck and test:e2e:run).",
-      "why": "Linting, type checks and formatting. The validate script also runs the test suites listed separately."
+      "what": "npm run lint, npm run typecheck and npm run format in package.json.",
+      "why": "Linting, type checks and formatting."
     },
     {
       "class": "other_kind",
@@ -3523,6 +3552,11 @@
       "unit": "epic-stack-template",
       "what": "How a Secure session cookie behaves in the end-to-end run in production mode over http://localhost.",
       "why": "It depends on Chromium: the project runs that way in CI (playwright.config.ts:31, app/utils/session.server.ts:10)."
+    },
+    {
+      "what": "No declared debugger launch or attach command.",
+      "why": "The package scripts and CI workflow contain no declared inspector or attach command. The existing debug entry is a proposal.",
+      "class": "no_debug"
     }
   ]
 }

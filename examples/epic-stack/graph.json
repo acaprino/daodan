@@ -163,7 +163,8 @@
         "server/index.ts:100",
         "app/utils/misc.tsx:73",
         "remix.init/index.mjs:197",
-        "remix.init/index.mjs:355"
+        "remix.init/index.mjs:355",
+        ".github/workflows/deploy.yml:182"
       ]
     },
     {
