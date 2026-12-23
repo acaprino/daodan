@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "clash-verge-rev",
   "commit": "186ec116fa93ed3fb55f97ffab1e63bb6ff43cd4",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -63,7 +63,13 @@
       "in_daodan": "not measured",
       "also_in": [
         "CONTRIBUTING.md:68",
-        ".github/workflows/contract-parity.yml:69"
+        ".github/workflows/contract-parity.yml:69",
+        ".github/workflows/autobuild.yml:57",
+        ".github/workflows/autobuild.yml:490",
+        ".github/workflows/release.yml:672",
+        ".github/workflows/signpath-test.yml:39",
+        ".github/workflows/telegram-notify.yml:45",
+        ".github/workflows/copilot-setup-steps.yml:57"
       ],
       "needs": {
         "tools": [
@@ -96,7 +102,7 @@
       "from_docs": true,
       "also_in": [
         "package.json:16",
-        ".github/workflows/release.yml:240"
+        "README.md:107"
       ],
       "before": [
         {
@@ -203,10 +209,25 @@
             "name": "pnpm 12.25.1",
             "at": ".tool-versions:2"
           }
+        ],
+        "env": [
+          {
+            "name": "CI",
+            "at": "scripts/prebuild.mjs:53"
+          }
         ]
       },
       "interface": "Tauri desktop application",
-      "whole_system": true
+      "whole_system": true,
+      "also_in": [
+        ".github/workflows/release.yml:339",
+        ".github/workflows/release.yml:470",
+        ".github/workflows/autobuild.yml:191",
+        ".github/workflows/autobuild.yml:271",
+        ".github/workflows/autobuild.yml:404",
+        ".github/workflows/dev.yml:114",
+        ".github/workflows/cross_check.yaml:56"
+      ]
     },
     {
       "kind": "prepares",
@@ -421,6 +442,7 @@
       "port_in": "src-tauri/tauri.conf.json:27",
       "also_in": [
         "CONTRIBUTING.md:93",
+        "README.md:108",
         "src-tauri/tauri.conf.json:26"
       ],
       "before": [
@@ -463,7 +485,11 @@
           }
         ]
       },
-      "whole_system": true
+      "whole_system": true,
+      "targets": [
+        "clash-verge@src-tauri",
+        "clash-verge@."
+      ]
     },
     {
       "kind": "debug",
@@ -485,7 +511,7 @@
       "port_in": "src-tauri/tauri.conf.json:27",
       "also_in": [
         "CONTRIBUTING.md:94",
-        "src-tauri/Cargo.toml:22"
+        "src-tauri/Cargo.toml:20"
       ],
       "before": [
         {
@@ -527,7 +553,11 @@
           }
         ]
       },
-      "whole_system": true
+      "whole_system": true,
+      "targets": [
+        "clash-verge@src-tauri",
+        "clash-verge@."
+      ]
     },
     {
       "kind": "builds",
@@ -630,7 +660,11 @@
           }
         ]
       },
-      "whole_system": true
+      "whole_system": true,
+      "targets": [
+        "clash-verge@src-tauri",
+        "clash-verge@."
+      ]
     },
     {
       "kind": "builds",
@@ -690,7 +724,11 @@
           }
         ]
       },
-      "whole_system": true
+      "whole_system": true,
+      "targets": [
+        "clash-verge@src-tauri",
+        "clash-verge@."
+      ]
     },
     {
       "kind": "builds",
@@ -748,7 +786,11 @@
         ]
       },
       "platform": "macos",
-      "whole_system": true
+      "whole_system": true,
+      "targets": [
+        "clash-verge@src-tauri",
+        "clash-verge@."
+      ]
     },
     {
       "kind": "builds",
@@ -764,7 +806,7 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:395",
       "has": "pnpm build --target",
-      "what": "Builds a Linux ARM release bundle for the CI matrix target.",
+      "what": "Cross-builds and signs the Linux ARM64 and ARMv7 bundles for the CI matrix target; a later step uploads them.",
       "in_daodan": "not measured",
       "interface": "Tauri desktop application",
       "before": [
@@ -805,10 +847,43 @@
             "name": "Platform Tauri prerequisites",
             "at": "CONTRIBUTING.md:31"
           }
+        ],
+        "env": [
+          {
+            "name": "NODE_OPTIONS",
+            "at": ".github/workflows/release.yml:397"
+          },
+          {
+            "name": "PKG_CONFIG_ALLOW_CROSS",
+            "at": ".github/workflows/release.yml:387"
+          },
+          {
+            "name": "PKG_CONFIG_PATH",
+            "at": ".github/workflows/release.yml:389"
+          },
+          {
+            "name": "PKG_CONFIG_SYSROOT_DIR",
+            "at": ".github/workflows/release.yml:390"
+          },
+          {
+            "name": "TAURI_SIGNING_PRIVATE_KEY",
+            "at": ".github/workflows/release.yml:398"
+          },
+          {
+            "name": "TAURI_SIGNING_PRIVATE_KEY_PASSWORD",
+            "at": ".github/workflows/release.yml:399"
+          }
         ]
       },
       "platform": "linux",
-      "whole_system": true
+      "whole_system": true,
+      "targets": [
+        "clash-verge@src-tauri",
+        "clash-verge@."
+      ],
+      "also_in": [
+        ".github/workflows/autobuild.yml:330"
+      ]
     },
     {
       "kind": "tests",
@@ -841,7 +916,7 @@
         ".github/workflows/frontend-check.yml:62",
         "CONTRIBUTING.md:160"
       ],
-      "configured_in": "vitest.config.mts:16",
+      "configured_in": "vitest.config.mts:17",
       "needs": {
         "tools": [
           {
@@ -882,7 +957,7 @@
           "declared_in": ".github/workflows/frontend-check.yml:42"
         }
       ],
-      "configured_in": "vitest.config.mts:16",
+      "configured_in": "vitest.config.mts:17",
       "needs": {
         "tools": [
           {
@@ -943,32 +1018,62 @@
       "root": ".",
       "argv": [],
       "launcher": {
-        "tool": "tauri-apps/tauri-action@v1.0.0",
-        "args": "--target ${{ matrix.target }}"
-      },
-      "source": "ci",
-      "grade": "dichiarato",
-      "declared_in": ".github/workflows/release.yml:243",
-      "has": "uses: tauri-apps/tauri-action@v1.0.0",
-      "what": "Packages the main release matrix through the Tauri GitHub Action.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "builds",
-      "unit": null,
-      "whole_system": true,
-      "root": ".",
-      "argv": [],
-      "launcher": {
-        "tool": "tauri-apps/tauri-action@v1.0.0",
-        "args": "--target ${{ matrix.target }}"
+        "tool": "github-actions",
+        "type": "tauri-apps/tauri-action@v1.0.0",
+        "job": "release-for-fixed-webview2",
+        "step": 8
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:480",
       "has": "uses: tauri-apps/tauri-action@v1.0.0",
-      "what": "Packages the Windows release variant that bundles a fixed WebView2 runtime.",
-      "in_daodan": "not measured"
+      "what": "Builds and signs the Windows installers that bundle a fixed WebView2 runtime, for x64 and arm64 (--target ${{ matrix.target }}). The step names no release: a later step uploads the files.",
+      "in_daodan": "not measured",
+      "targets": [
+        "clash-verge@src-tauri",
+        "clash-verge@."
+      ],
+      "platform": "windows",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:483"
+          },
+          {
+            "name": "NODE_OPTIONS",
+            "at": ".github/workflows/release.yml:482"
+          },
+          {
+            "name": "TAURI_SIGNING_PRIVATE_KEY",
+            "at": ".github/workflows/release.yml:484"
+          },
+          {
+            "name": "TAURI_SIGNING_PRIVATE_KEY_PASSWORD",
+            "at": ".github/workflows/release.yml:485"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "i"
+          ],
+          "declared_in": ".github/workflows/release.yml:469"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "prebuild",
+            "${{ matrix.target }}"
+          ],
+          "declared_in": ".github/workflows/release.yml:470"
+        }
+      ]
     },
     {
       "kind": "tests",
@@ -986,7 +1091,10 @@
       "evidence": "crates/clash-verge-draft/tests/test_me.rs:12",
       "what": "Unit and integration tests of the draft crate.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates/AGENTS.md:48"
+      ]
     },
     {
       "kind": "tests",
@@ -1004,7 +1112,10 @@
       "evidence": "crates/clash-verge-task/tests/drivers.rs:60",
       "what": "Integration tests of the task drivers.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates/AGENTS.md:48"
+      ]
     },
     {
       "kind": "tests",
@@ -1022,7 +1133,10 @@
       "evidence": "crates/clash-verge-limiter/src/lib.rs:77",
       "what": "Unit tests of the limiter.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates/AGENTS.md:48"
+      ]
     },
     {
       "kind": "tests",
@@ -1040,7 +1154,10 @@
       "evidence": "crates/clash-verge-signal/src/lib.rs:77",
       "what": "Unit tests of the signal bridge.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "crates/AGENTS.md:48"
+      ]
     },
     {
       "kind": "builds",
@@ -1119,8 +1236,55 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/autobuild.yml:111",
       "has": "softprops/action-gh-release@v3",
-      "what": "Create or update a GitHub release (prerelease).",
-      "in_daodan": "not measured"
+      "what": "Creates or updates the autobuild prerelease on GitHub with its notes, before the build jobs add their files. Runs every day or by hand, when the commit check asks for a build.",
+      "in_daodan": "not measured",
+      "targets": [
+        "clash-verge@src-tauri",
+        "clash-verge@."
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "bash",
+            "./scripts-workflow/group_platforms.sh"
+          ],
+          "declared_in": ".github/workflows/autobuild.yml:39"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "bash",
+            "./scripts/extract_update_logs.sh"
+          ],
+          "declared_in": ".github/workflows/autobuild.yml:43"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "release-version",
+            "autobuild-latest"
+          ],
+          "declared_in": ".github/workflows/autobuild.yml:60"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/autobuild.yml:118"
+          },
+          {
+            "name": "TAG_NAME",
+            "at": ".github/workflows/autobuild.yml:113"
+          },
+          {
+            "name": "TAG_CHANNEL",
+            "at": ".github/workflows/autobuild.yml:115"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -1139,8 +1303,85 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/autobuild.yml:197",
       "has": "tauri-apps/tauri-action@v1",
-      "what": "Attach Tauri builds to the GitHub release.",
-      "in_daodan": "not measured"
+      "what": "Builds and signs the Windows, macOS and Linux x64 bundles and attaches them to the autobuild prerelease.",
+      "in_daodan": "not measured",
+      "targets": [
+        "clash-verge@src-tauri",
+        "clash-verge@."
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "i"
+          ],
+          "declared_in": ".github/workflows/autobuild.yml:190"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "prebuild",
+            "${{ matrix.target }}"
+          ],
+          "declared_in": ".github/workflows/autobuild.yml:191"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "release-version",
+            "autobuild-latest"
+          ],
+          "declared_in": ".github/workflows/autobuild.yml:194"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/autobuild.yml:200"
+          },
+          {
+            "name": "NODE_OPTIONS",
+            "at": ".github/workflows/autobuild.yml:199"
+          },
+          {
+            "name": "TAURI_SIGNING_PRIVATE_KEY",
+            "at": ".github/workflows/autobuild.yml:201"
+          },
+          {
+            "name": "TAURI_SIGNING_PRIVATE_KEY_PASSWORD",
+            "at": ".github/workflows/autobuild.yml:202"
+          },
+          {
+            "name": "APPLE_CERTIFICATE",
+            "at": ".github/workflows/autobuild.yml:203"
+          },
+          {
+            "name": "APPLE_CERTIFICATE_PASSWORD",
+            "at": ".github/workflows/autobuild.yml:204"
+          },
+          {
+            "name": "APPLE_SIGNING_IDENTITY",
+            "at": ".github/workflows/autobuild.yml:205"
+          },
+          {
+            "name": "APPLE_ID",
+            "at": ".github/workflows/autobuild.yml:206"
+          },
+          {
+            "name": "APPLE_PASSWORD",
+            "at": ".github/workflows/autobuild.yml:207"
+          },
+          {
+            "name": "APPLE_TEAM_ID",
+            "at": ".github/workflows/autobuild.yml:208"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -1159,8 +1400,24 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/autobuild.yml:344",
       "has": "softprops/action-gh-release@v3",
-      "what": "Create or update a GitHub release (prerelease).",
-      "in_daodan": "not measured"
+      "what": "Uploads the Linux ARM64 and ARMv7 .deb and .rpm bundles to the autobuild prerelease.",
+      "in_daodan": "not measured",
+      "targets": [
+        "clash-verge@src-tauri",
+        "clash-verge@."
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/autobuild.yml:349"
+          },
+          {
+            "name": "TAG_NAME",
+            "at": ".github/workflows/autobuild.yml:346"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -1179,8 +1436,24 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/autobuild.yml:449",
       "has": "softprops/action-gh-release@v3",
-      "what": "Create or update a GitHub release (prerelease).",
-      "in_daodan": "not measured"
+      "what": "Uploads the Windows installers with a fixed WebView2 runtime to the autobuild prerelease.",
+      "in_daodan": "not measured",
+      "targets": [
+        "clash-verge@src-tauri",
+        "clash-verge@."
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/autobuild.yml:454"
+          },
+          {
+            "name": "TAG_NAME",
+            "at": ".github/workflows/autobuild.yml:451"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -1198,8 +1471,80 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:243",
       "has": "tauri-apps/tauri-action@v1.0.0",
-      "what": "Attach Tauri builds to the GitHub release as a draft.",
-      "in_daodan": "not measured"
+      "what": "Builds and signs the Windows, macOS and Linux x64 bundles and attaches them to the draft GitHub release that the first job prepared. The updater JSON is uploaded only for the stable channel.",
+      "in_daodan": "not measured",
+      "targets": [
+        "clash-verge@src-tauri",
+        "clash-verge@."
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "i"
+          ],
+          "declared_in": ".github/workflows/release.yml:239"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "prebuild",
+            "${{ matrix.target }}"
+          ],
+          "declared_in": ".github/workflows/release.yml:240"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:246"
+          },
+          {
+            "name": "NODE_OPTIONS",
+            "at": ".github/workflows/release.yml:245"
+          },
+          {
+            "name": "RELEASE_TAG",
+            "at": ".github/workflows/release.yml:257"
+          },
+          {
+            "name": "TAURI_SIGNING_PRIVATE_KEY",
+            "at": ".github/workflows/release.yml:247"
+          },
+          {
+            "name": "TAURI_SIGNING_PRIVATE_KEY_PASSWORD",
+            "at": ".github/workflows/release.yml:248"
+          },
+          {
+            "name": "APPLE_CERTIFICATE",
+            "at": ".github/workflows/release.yml:249"
+          },
+          {
+            "name": "APPLE_CERTIFICATE_PASSWORD",
+            "at": ".github/workflows/release.yml:250"
+          },
+          {
+            "name": "APPLE_SIGNING_IDENTITY",
+            "at": ".github/workflows/release.yml:251"
+          },
+          {
+            "name": "APPLE_ID",
+            "at": ".github/workflows/release.yml:252"
+          },
+          {
+            "name": "APPLE_PASSWORD",
+            "at": ".github/workflows/release.yml:253"
+          },
+          {
+            "name": "APPLE_TEAM_ID",
+            "at": ".github/workflows/release.yml:254"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -1218,8 +1563,24 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:412",
       "has": "gh release upload",
-      "what": "Upload assets to the GitHub release.",
-      "in_daodan": "not measured"
+      "what": "Uploads the Linux ARM64 and ARMv7 .deb and .rpm bundles to the draft GitHub release of the tag.",
+      "in_daodan": "not measured",
+      "targets": [
+        "clash-verge@src-tauri",
+        "clash-verge@."
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/release.yml:410"
+          },
+          {
+            "name": "RELEASE_TAG",
+            "at": ".github/workflows/release.yml:412"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -1238,8 +1599,1174 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:520",
       "has": "gh release upload",
-      "what": "Upload assets to the GitHub release.",
-      "in_daodan": "not measured"
+      "what": "Uploads the Windows installers with a fixed WebView2 runtime to the draft GitHub release of the tag.",
+      "in_daodan": "not measured",
+      "targets": [
+        "clash-verge@src-tauri",
+        "clash-verge@."
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/release.yml:517"
+          },
+          {
+            "name": "RELEASE_TAG",
+            "at": ".github/workflows/release.yml:520"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "i"
+      ],
+      "whole_system": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:106",
+      "has": "pnpm i",
+      "what": "Installs the JavaScript packages, the first of the three quick-start commands. The CI jobs that build bundles use the same form.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "also_in": [
+        ".github/workflows/release.yml:239",
+        ".github/workflows/release.yml:338",
+        ".github/workflows/release.yml:469",
+        ".github/workflows/release.yml:576",
+        ".github/workflows/release.yml:604",
+        ".github/workflows/autobuild.yml:190",
+        ".github/workflows/autobuild.yml:270",
+        ".github/workflows/autobuild.yml:403",
+        ".github/workflows/dev.yml:113",
+        ".github/workflows/cross_check.yaml:55",
+        ".github/workflows/updater.yml:26",
+        ".github/workflows/updater.yml:50"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 26.14.0",
+            "at": ".tool-versions:1"
+          },
+          {
+            "name": "pnpm 12.25.1",
+            "at": ".tool-versions:2"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "install",
+        "--frozen-lockfile",
+        "--ignore-scripts"
+      ],
+      "whole_system": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/prepare-release.yml:71",
+      "has": "pnpm install --frozen-lockfile --ignore-scripts",
+      "what": "Installs the locked packages without lifecycle scripts, for the jobs that open the version pull requests.",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/release.yml:551"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 26.14.0",
+            "at": ".tool-versions:1"
+          },
+          {
+            "name": "pnpm 12.25.1",
+            "at": ".tool-versions:2"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "prepare"
+      ],
+      "whole_system": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:6",
+      "has": "\"prepare\": \"husky || true\"",
+      "what": "Installs the Git hooks of .husky; pnpm runs it by itself at the end of an install. HUSKY=0 turns it off in CI.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 26.14.0",
+            "at": ".tool-versions:1"
+          },
+          {
+            "name": "pnpm 12.25.1",
+            "at": ".tool-versions:2"
+          }
+        ],
+        "env": [
+          {
+            "name": "HUSKY",
+            "at": ".github/workflows/release.yml:15"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "rustup",
+        "target",
+        "add",
+        "x86_64-pc-windows-msvc"
+      ],
+      "whole_system": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:48",
+      "has": "rustup target add x86_64-pc-windows-msvc",
+      "what": "Adds the MSVC target on Windows. The CI jobs add the target of their matrix.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "platform": "windows",
+      "also_in": [
+        ".github/workflows/lint-clippy.yml:44",
+        ".github/workflows/cross_check.yaml:41",
+        ".github/workflows/dev.yml:124"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "rustup",
+        "set",
+        "default-host",
+        "x86_64-pc-windows-msvc"
+      ],
+      "whole_system": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:49",
+      "has": "rustup set default-host x86_64-pc-windows-msvc",
+      "what": "Selects the MSVC host toolchain on Windows.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "platform": "windows"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "libxslt1.1",
+        "libwebkit2gtk-4.1-dev",
+        "libayatana-appindicator3-dev",
+        "librsvg2-dev",
+        "patchelf"
+      ],
+      "whole_system": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:74",
+      "has": "sudo apt-get install -y libxslt1.1",
+      "what": "Installs the system packages that Tauri needs to build on Ubuntu.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "platform": "linux",
+      "also_in": [
+        ".github/workflows/release.yml:224",
+        ".github/workflows/autobuild.yml:175",
+        ".github/workflows/dev.yml:95",
+        ".github/workflows/contract-parity.yml:57",
+        ".github/workflows/lint-clippy.yml:61",
+        ".github/workflows/copilot-setup-steps.yml:44"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "apt install",
+        "job": "release-for-linux-arm",
+        "step": 7
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:363",
+      "has": "sudo apt install -y",
+      "what": "Installs the ARM builds of the Tauri system packages after adding the foreign architecture; the two next steps add the cross compiler of the target (lines 374 and 381).",
+      "in_daodan": "not measured",
+      "platform": "linux",
+      "also_in": [
+        ".github/workflows/autobuild.yml:298"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "bash",
+        ".devcontainer/post-create.sh"
+      ],
+      "whole_system": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".devcontainer/devcontainer.json:79",
+      "has": "bash .devcontainer/post-create.sh",
+      "what": "Prepares the development container after its creation: system packages, then pnpm install.",
+      "in_daodan": "not measured",
+      "platform": "linux",
+      "also_in": [
+        ".devcontainer/post-create.sh:6",
+        ".devcontainer/post-create.sh:17"
+      ],
+      "note": "It runs inside the container of mcr.microsoft.com/devcontainers/base:ubuntu-24.04 (devcontainer.json:3), in /workspaces/clash-verge-rev."
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "invoke-webrequest",
+        "job": "release-for-fixed-webview2",
+        "step": 7
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:474",
+      "has": "invoke-webrequest",
+      "what": "Downloads the fixed WebView2 runtime, expands it in src-tauri and puts webview2.<arch>.json in the place of tauri.windows.conf.json.",
+      "in_daodan": "not measured",
+      "platform": "windows",
+      "also_in": [
+        ".github/workflows/autobuild.yml:411"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "release-version",
+        "<version>"
+      ],
+      "whole_system": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:19",
+      "has": "\"release-version\": \"node scripts/release-version.mjs\"",
+      "what": "Writes the given version, or the version made from a tag such as alpha, beta or rc, in package.json, src-tauri/Cargo.toml, Cargo.lock and src-tauri/tauri.conf.json.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "scripts/release-version.mjs:5"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 26.14.0",
+            "at": ".tool-versions:1"
+          },
+          {
+            "name": "pnpm 12.25.1",
+            "at": ".tool-versions:2"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "release:autobuild"
+      ],
+      "whole_system": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:20",
+      "has": "pnpm release-version autobuild",
+      "what": "Writes a version with a timestamped autobuild suffix in package.json, src-tauri/Cargo.toml, Cargo.lock and src-tauri/tauri.conf.json.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 26.14.0",
+            "at": ".tool-versions:1"
+          },
+          {
+            "name": "pnpm 12.25.1",
+            "at": ".tool-versions:2"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "release:deploytest"
+      ],
+      "whole_system": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:21",
+      "has": "pnpm release-version deploytest",
+      "what": "Writes a version with a timestamped deploytest suffix in package.json, src-tauri/Cargo.toml, Cargo.lock and src-tauri/tauri.conf.json. The Development Test workflow runs the same script.",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/dev.yml:118"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 26.14.0",
+            "at": ".tool-versions:1"
+          },
+          {
+            "name": "pnpm 12.25.1",
+            "at": ".tool-versions:2"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "release-version",
+        "autobuild-latest"
+      ],
+      "whole_system": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/autobuild.yml:60",
+      "has": "pnpm release-version autobuild-latest",
+      "what": "Writes the autobuild version, with the date and the last commit that touched the app, before each autobuild job builds or announces.",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/autobuild.yml:194",
+        ".github/workflows/autobuild.yml:274",
+        ".github/workflows/autobuild.yml:407",
+        ".github/workflows/autobuild.yml:493"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 26.14.0",
+            "at": ".tool-versions:1"
+          },
+          {
+            "name": "pnpm 12.25.1",
+            "at": ".tool-versions:2"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "node scripts-workflow/release.mjs \"$RELEASE_COMMAND\"",
+        "job": "prepare",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/prepare-release.yml:79",
+      "has": "node scripts-workflow/release.mjs",
+      "what": "Prepares a release from the dev branch: prepare opens or refreshes the version pull request, publish-pr opens the publication pull request to main, next-dev the pull request of the next version. It publishes nothing by itself.",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/release.yml:552"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--ignore-scripts"
+          ],
+          "declared_in": ".github/workflows/prepare-release.yml:71"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "RELEASE_COMMAND",
+            "at": ".github/workflows/prepare-release.yml:78"
+          },
+          {
+            "name": "RELEASE_CHANNEL",
+            "at": ".github/workflows/prepare-release.yml:77"
+          },
+          {
+            "name": "RELEASE_TAG",
+            "at": ".github/workflows/prepare-release.yml:76"
+          },
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/prepare-release.yml:45"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "tauri-apps/tauri-action@v1",
+        "job": "autobuild-x86-arm-windows_webview2",
+        "step": 9
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/autobuild.yml:418",
+      "has": "tauri-apps/tauri-action@v1",
+      "what": "Builds and signs the Windows installers with a fixed WebView2 runtime for the autobuild channel. The step names no release: a later step uploads the files.",
+      "in_daodan": "not measured",
+      "platform": "windows",
+      "targets": [
+        "clash-verge@src-tauri",
+        "clash-verge@."
+      ],
+      "interface": "Tauri desktop application",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "i"
+          ],
+          "declared_in": ".github/workflows/autobuild.yml:403"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "prebuild",
+            "${{ matrix.target }}"
+          ],
+          "declared_in": ".github/workflows/autobuild.yml:404"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "release-version",
+            "autobuild-latest"
+          ],
+          "declared_in": ".github/workflows/autobuild.yml:407"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/autobuild.yml:421"
+          },
+          {
+            "name": "NODE_OPTIONS",
+            "at": ".github/workflows/autobuild.yml:420"
+          },
+          {
+            "name": "TAURI_SIGNING_PRIVATE_KEY",
+            "at": ".github/workflows/autobuild.yml:422"
+          },
+          {
+            "name": "TAURI_SIGNING_PRIVATE_KEY_PASSWORD",
+            "at": ".github/workflows/autobuild.yml:423"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "tauri-apps/tauri-action@v1",
+        "job": "dev",
+        "step": 11,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/dev.yml:130",
+      "has": "tauri-apps/tauri-action@v1",
+      "what": "Builds the test bundles (--target ${{ matrix.target }} -b ${{ matrix.bundle }}) of the platforms chosen by hand. It only uploads CI artifacts, no release.",
+      "in_daodan": "not measured",
+      "targets": [
+        "clash-verge@src-tauri",
+        "clash-verge@."
+      ],
+      "interface": "Tauri desktop application",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "i"
+          ],
+          "declared_in": ".github/workflows/dev.yml:113"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "prebuild",
+            "${{ matrix.target }}"
+          ],
+          "declared_in": ".github/workflows/dev.yml:114"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "release-version",
+            "${{ env.TAG_NAME }}"
+          ],
+          "declared_in": ".github/workflows/dev.yml:118"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/dev.yml:133"
+          },
+          {
+            "name": "NODE_OPTIONS",
+            "at": ".github/workflows/dev.yml:132"
+          },
+          {
+            "name": "TAURI_SIGNING_PRIVATE_KEY",
+            "at": ".github/workflows/dev.yml:134"
+          },
+          {
+            "name": "TAURI_SIGNING_PRIVATE_KEY_PASSWORD",
+            "at": ".github/workflows/dev.yml:135"
+          },
+          {
+            "name": "APPLE_CERTIFICATE",
+            "at": ".github/workflows/dev.yml:136"
+          },
+          {
+            "name": "APPLE_CERTIFICATE_PASSWORD",
+            "at": ".github/workflows/dev.yml:137"
+          },
+          {
+            "name": "APPLE_SIGNING_IDENTITY",
+            "at": ".github/workflows/dev.yml:138"
+          },
+          {
+            "name": "APPLE_ID",
+            "at": ".github/workflows/dev.yml:139"
+          },
+          {
+            "name": "APPLE_PASSWORD",
+            "at": ".github/workflows/dev.yml:140"
+          },
+          {
+            "name": "APPLE_TEAM_ID",
+            "at": ".github/workflows/dev.yml:141"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "exec",
+        "tauri",
+        "build",
+        "--target",
+        "x86_64-pc-windows-msvc",
+        "--bundles",
+        "nsis",
+        "--config",
+        "$configPath"
+      ],
+      "whole_system": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/signpath-test.yml:52",
+      "has": "pnpm exec tauri build --target x86_64-pc-windows-msvc --bundles nsis --config $configPath",
+      "what": "Builds an unsigned NSIS installer without updater files. The next steps upload it as a CI artifact, have SignPath sign it with its test certificate (line 63) and upload the signed copy as an artifact.",
+      "in_daodan": "not measured",
+      "platform": "windows",
+      "targets": [
+        "clash-verge@src-tauri",
+        "clash-verge@."
+      ],
+      "interface": "Tauri desktop application",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/signpath-test.yml:39"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "prebuild",
+            "x86_64-pc-windows-msvc"
+          ],
+          "declared_in": ".github/workflows/signpath-test.yml:42"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 26.14.0",
+            "at": ".tool-versions:1"
+          },
+          {
+            "name": "pnpm 12.25.1",
+            "at": ".tool-versions:2"
+          },
+          {
+            "name": "Rust 1.100.1",
+            "at": "rust-toolchain.toml:2"
+          },
+          {
+            "name": "Platform Tauri prerequisites",
+            "at": "CONTRIBUTING.md:31"
+          }
+        ],
+        "env": [
+          {
+            "name": "NODE_OPTIONS",
+            "at": ".github/workflows/signpath-test.yml:47"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "clash-verge-draft",
+      "root": "crates/clash-verge-draft",
+      "argv": [
+        "cargo",
+        "bench"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "crates/clash-verge-draft/Cargo.toml:7",
+      "has": "name = \"draft_bench\"",
+      "what": "Benchmark: measures the draft state holder with criterion.",
+      "in_daodan": "not measured",
+      "runner": "criterion",
+      "evidence": "crates/clash-verge-draft/bench/benche_me.rs:115"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "node",
+        "$harness/build.mjs",
+        "--project",
+        "$project",
+        "--output",
+        "target/perf/build"
+      ],
+      "whole_system": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/perf/GUIDE.md:16",
+      "has": "node \"$harness/build.mjs\" --project",
+      "what": "Builds the app with the perf-harness entry of scripts/perf, through the build script of the external harness.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "platform": "macos",
+      "targets": [
+        "clash-verge@src-tauri",
+        "clash-verge@."
+      ],
+      "configured_in": "src-tauri/Cargo.toml:24",
+      "needs": {
+        "tools": [
+          {
+            "name": "clash-verge-rev-harness checkout",
+            "at": "scripts/perf/GUIDE.md:15"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "caffeinate",
+        "-di",
+        "node",
+        "$harness/run.mjs",
+        "--project",
+        "$project",
+        "--binary",
+        "target/perf/build/clash-verge",
+        "--output",
+        "target/perf/smoke",
+        "--repeat",
+        "1",
+        "--seconds",
+        "5",
+        "--warmup",
+        "2"
+      ],
+      "whole_system": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/perf/GUIDE.md:17",
+      "has": "node \"$harness/run.mjs\"",
+      "what": "Benchmark: measures the traffic, logs and connections pages in the isolated native app with the external harness. Line 18 compares two result folders.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "platform": "macos",
+      "runner": "clash-verge-rev-harness",
+      "targets": [
+        "clash-verge@src-tauri",
+        "clash-verge@."
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "node",
+            "$harness/build.mjs",
+            "--project",
+            "$project",
+            "--output",
+            "target/perf/build"
+          ],
+          "declared_in": "scripts/perf/GUIDE.md:16"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "clash-verge-rev-harness checkout",
+            "at": "scripts/perf/GUIDE.md:15"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "node scripts-workflow/release.mjs \"$RELEASE_COMMAND\"",
+        "job": "prepare_release",
+        "step": 3,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:54",
+      "has": "node scripts-workflow/release.mjs",
+      "what": "Publishes the approved snapshot: checks the approval, tags the commit and fast-forwards main with an atomic push. For a tag pushed by hand it only validates the tag.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "scripts-workflow/release.mjs:619"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "RELEASE_COMMAND",
+            "at": ".github/workflows/release.yml:53"
+          },
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/release.yml:35"
+          },
+          {
+            "name": "GITHUB_EVENT_PATH",
+            "at": "scripts-workflow/release.mjs:556"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "node scripts-workflow/release.mjs prepare-draft",
+        "job": "prepare_release",
+        "step": 4,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:61",
+      "has": "node scripts-workflow/release.mjs prepare-draft",
+      "what": "Creates the draft GitHub release of the tag, or reuses the one that exists, for the build jobs.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "RELEASE_TAG",
+            "at": ".github/workflows/release.yml:59"
+          },
+          {
+            "name": "SOURCE_SHA",
+            "at": ".github/workflows/release.yml:60"
+          },
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/release.yml:35"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh api --method PATCH",
+        "job": "update_tag",
+        "step": 7
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:169",
+      "has": "gh api --method PATCH",
+      "what": "Publishes the completed draft release with its notes, as a prerelease for a release candidate.",
+      "in_daodan": "not measured",
+      "targets": [
+        "clash-verge@src-tauri",
+        "clash-verge@."
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "bash",
+            "./scripts-workflow/group_platforms.sh"
+          ],
+          "declared_in": ".github/workflows/release.yml:85"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "bash",
+            "./scripts/extract_update_logs.sh"
+          ],
+          "declared_in": ".github/workflows/release.yml:89"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "node",
+            "scripts-workflow/release.mjs",
+            "verify-target"
+          ],
+          "declared_in": ".github/workflows/release.yml:145"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/release.yml:149"
+          },
+          {
+            "name": "PRERELEASE",
+            "at": ".github/workflows/release.yml:150"
+          },
+          {
+            "name": "RELEASE_TAG",
+            "at": ".github/workflows/release.yml:66"
+          },
+          {
+            "name": "TAG_NAME",
+            "at": ".github/workflows/release.yml:170"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "updater"
+      ],
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "pnpm updater",
+        "job": "release-update",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:579",
+      "has": "pnpm updater",
+      "what": "Builds update.json and update-proxy.json from the latest release and uploads them to the updater release that installed apps read. The Updater CI workflow runs it by hand.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "package.json:17",
+        ".github/workflows/updater.yml:29"
+      ],
+      "targets": [
+        "clash-verge@src-tauri",
+        "clash-verge@."
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "i"
+          ],
+          "declared_in": ".github/workflows/release.yml:576"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 26.14.0",
+            "at": ".tool-versions:1"
+          },
+          {
+            "name": "pnpm 12.25.1",
+            "at": ".tool-versions:2"
+          }
+        ],
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:581"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "updater-fixed-webview2"
+      ],
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "pnpm updater-fixed-webview2",
+        "job": "release-update-for-fixed-webview2",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:607",
+      "has": "pnpm updater-fixed-webview2",
+      "what": "Uploads to the updater release the update files of the Windows variant with a fixed WebView2 runtime. The Updater CI workflow runs it by hand.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "package.json:18",
+        ".github/workflows/updater.yml:53"
+      ],
+      "targets": [
+        "clash-verge@src-tauri",
+        "clash-verge@."
+      ],
+      "platform": "windows",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "i"
+          ],
+          "declared_in": ".github/workflows/release.yml:604"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 26.14.0",
+            "at": ".tool-versions:1"
+          },
+          {
+            "name": "pnpm 12.25.1",
+            "at": ".tool-versions:2"
+          }
+        ],
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:609"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "vedantmgoyal9/winget-releaser@main",
+        "job": "submit-to-winget",
+        "step": 3,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:628",
+      "has": "vedantmgoyal9/winget-releaser@main",
+      "what": "Submits the Windows installers of a stable release to WinGet as ClashVergeRev.ClashVergeRev.",
+      "in_daodan": "not measured",
+      "targets": [
+        "clash-verge@src-tauri",
+        "clash-verge@."
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "WINGET_TOKEN",
+            "at": ".github/workflows/release.yml:634"
+          },
+          {
+            "name": "VERSION",
+            "at": ".github/workflows/release.yml:631"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "whole_system": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release delete-asset",
+        "job": "clean_old_assets",
+        "step": 2,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/clean-old-assets.yml:185",
+      "has": "gh release delete-asset",
+      "what": "Deletes from the autobuild release the files of the older versions and keeps latest.json. The autobuild calls it after the release is updated; a dry run only lists them.",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/autobuild.yml:126"
+      ],
+      "targets": [
+        "clash-verge@src-tauri",
+        "clash-verge@."
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/clean-old-assets.yml:105"
+          },
+          {
+            "name": "TAG_NAME",
+            "at": ".github/workflows/clean-old-assets.yml:106"
+          },
+          {
+            "name": "DRY_RUN",
+            "at": ".github/workflows/clean-old-assets.yml:107"
+          }
+        ]
+      }
     }
   ],
   "environment": [
@@ -1247,61 +2774,211 @@
       "name": "RUST_BACKTRACE",
       "secret": false,
       "required": false,
-      "read_in": "package.json:7",
+      "read_in": [
+        "package.json:7",
+        "package.json:8"
+      ],
       "default_in": "package.json:7",
       "units": [
-        "clash-verge@."
+        "clash-verge@src-tauri"
       ],
       "used_for": [
         "starts",
-        "debug"
-      ],
-      "set_in": [
-        {
-          "where": "script",
-          "how": "literal",
-          "at": "package.json:7"
-        }
-      ],
-      "what": "Development scripts set full Rust backtraces in their own environment."
-    },
-    {
-      "name": "NODE_OPTIONS",
-      "secret": false,
-      "required": false,
-      "read_in": "package.json:9",
-      "default_in": "package.json:9",
-      "units": [
-        "clash-verge@."
-      ],
-      "used_for": [
+        "debug",
         "builds"
       ],
       "set_in": [
         {
           "where": "script",
           "how": "literal",
-          "at": "package.json:9"
+          "at": "package.json:7"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "package.json:8"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:13",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/dev.yml:32",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:14",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "how": "literal",
+          "at": ".devcontainer/devcontainer.json:89"
         }
       ],
-      "what": "Desktop packaging scripts set a larger Node heap for the frontend bundle."
+      "what": "Development scripts set full Rust backtraces in their own environment; CI sets short ones and the development container 1."
+    },
+    {
+      "name": "NODE_OPTIONS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "package.json:9",
+        "package.json:10",
+        "package.json:11"
+      ],
+      "default_in": "package.json:9",
+      "units": [
+        "clash-verge@."
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "package.json:9"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "package.json:10"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "package.json:11"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:199",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:332",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:420",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/dev.yml:132",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:245",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:397",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:482",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/signpath-test.yml:47",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "how": "literal",
+          "at": ".devcontainer/devcontainer.json:90"
+        }
+      ],
+      "what": "Desktop packaging scripts set a larger Node heap for the frontend bundle; the CI build steps and the development container set it too."
     },
     {
       "name": "GITHUB_TOKEN",
       "secret": true,
-      "required": false,
+      "required": true,
       "units": [],
-      "read_in": ".github/workflows/autobuild.yml:118",
+      "read_in": [
+        "scripts/updater.mjs:13",
+        "scripts/updater-fixed-webview2.mjs:10",
+        ".github/workflows/release.yml:246",
+        ".github/workflows/autobuild.yml:200",
+        ".github/workflows/clean-old-assets.yml:105",
+        ".github/workflows/check-commit-needs-build.yml:63"
+      ],
       "default_in": null,
+      "used_for": [
+        "builds",
+        "release"
+      ],
       "set_in": [
         {
           "where": "ci",
-          "at": ".github/workflows/autobuild.yml:118",
+          "at": ".github/workflows/autobuild.yml:200",
           "how": "secret"
         },
         {
           "where": "ci",
-          "at": ".github/workflows/autobuild.yml:200",
+          "at": ".github/workflows/autobuild.yml:421",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/check-commit-needs-build.yml:63",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/clean-old-assets.yml:105",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/dev.yml:133",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:246",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:483",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:581",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:609",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/updater.yml:31",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/updater.yml:55",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:118",
           "how": "secret"
         },
         {
@@ -1313,10 +2990,367 @@
           "where": "ci",
           "at": ".github/workflows/autobuild.yml:454",
           "how": "secret"
+        }
+      ],
+      "what": "Token of the workflow run. The updater scripts stop without it; the Tauri action and the gh command use it on the GitHub releases."
+    },
+    {
+      "name": "TAURI_PRIVATE_KEY",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": [
+        ".github/workflows/autobuild.yml:201",
+        ".github/workflows/autobuild.yml:333",
+        ".github/workflows/autobuild.yml:422",
+        ".github/workflows/dev.yml:134",
+        ".github/workflows/release.yml:247",
+        ".github/workflows/release.yml:398",
+        ".github/workflows/release.yml:484"
+      ],
+      "default_in": null,
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:201",
+          "how": "secret"
         },
         {
           "where": "ci",
-          "at": ".github/workflows/release.yml:246",
+          "at": ".github/workflows/autobuild.yml:333",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:422",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/dev.yml:134",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:247",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:398",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:484",
+          "how": "secret"
+        }
+      ],
+      "what": "Repository secret that holds the updater signing key; the build steps pass it on as TAURI_SIGNING_PRIVATE_KEY. No program reads this name."
+    },
+    {
+      "name": "TAURI_KEY_PASSWORD",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": [
+        ".github/workflows/autobuild.yml:202",
+        ".github/workflows/autobuild.yml:334",
+        ".github/workflows/autobuild.yml:423",
+        ".github/workflows/dev.yml:135",
+        ".github/workflows/release.yml:248",
+        ".github/workflows/release.yml:399",
+        ".github/workflows/release.yml:485"
+      ],
+      "default_in": null,
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:202",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:334",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:423",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/dev.yml:135",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:248",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:399",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:485",
+          "how": "secret"
+        }
+      ],
+      "what": "Repository secret that holds the password of the updater signing key; the build steps pass it on as TAURI_SIGNING_PRIVATE_KEY_PASSWORD. No program reads this name."
+    },
+    {
+      "name": "APPLE_CERTIFICATE",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": [
+        ".github/workflows/autobuild.yml:203",
+        ".github/workflows/dev.yml:136",
+        ".github/workflows/release.yml:249"
+      ],
+      "default_in": null,
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:203",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/dev.yml:136",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:249",
+          "how": "secret"
+        }
+      ],
+      "what": "Certificate, encoded, that signs the macOS bundles. The Tauri action receives it."
+    },
+    {
+      "name": "APPLE_CERTIFICATE_PASSWORD",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": [
+        ".github/workflows/autobuild.yml:204",
+        ".github/workflows/dev.yml:137",
+        ".github/workflows/release.yml:250"
+      ],
+      "default_in": null,
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:204",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/dev.yml:137",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:250",
+          "how": "secret"
+        }
+      ],
+      "what": "Password of the macOS signing certificate. The Tauri action receives it."
+    },
+    {
+      "name": "APPLE_SIGNING_IDENTITY",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": [
+        ".github/workflows/autobuild.yml:205",
+        ".github/workflows/dev.yml:138",
+        ".github/workflows/release.yml:251"
+      ],
+      "default_in": null,
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:205",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/dev.yml:138",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:251",
+          "how": "secret"
+        }
+      ],
+      "what": "Name of the macOS signing identity. The Tauri action receives it."
+    },
+    {
+      "name": "APPLE_ID",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": [
+        ".github/workflows/autobuild.yml:206",
+        ".github/workflows/dev.yml:139",
+        ".github/workflows/release.yml:252"
+      ],
+      "default_in": null,
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:206",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/dev.yml:139",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:252",
+          "how": "secret"
+        }
+      ],
+      "what": "Apple account that asks for the notarization of the macOS bundles. The Tauri action receives it."
+    },
+    {
+      "name": "APPLE_PASSWORD",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": [
+        ".github/workflows/autobuild.yml:207",
+        ".github/workflows/dev.yml:140",
+        ".github/workflows/release.yml:253"
+      ],
+      "default_in": null,
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:207",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/dev.yml:140",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:253",
+          "how": "secret"
+        }
+      ],
+      "what": "Password of the Apple account for the notarization. The Tauri action receives it."
+    },
+    {
+      "name": "APPLE_TEAM_ID",
+      "secret": true,
+      "required": false,
+      "units": [],
+      "read_in": [
+        ".github/workflows/autobuild.yml:208",
+        ".github/workflows/dev.yml:141",
+        ".github/workflows/release.yml:254"
+      ],
+      "default_in": null,
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:208",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/dev.yml:141",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:254",
+          "how": "secret"
+        }
+      ],
+      "what": "Apple developer team of the notarization. The Tauri action receives it."
+    },
+    {
+      "name": "GH_TOKEN",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        "scripts-workflow/release.mjs:42",
+        "scripts-workflow/release.mjs:57",
+        "scripts-workflow/release.mjs:657",
+        ".github/workflows/release.yml:169",
+        ".github/workflows/release.yml:412",
+        ".github/workflows/release.yml:520"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/prepare-release.yml:45",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:35",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:143",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:149",
           "how": "secret"
         },
         {
@@ -1328,20 +3362,34 @@
           "where": "ci",
           "at": ".github/workflows/release.yml:517",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:535",
+          "how": "secret"
         }
       ],
-      "used_for": [
-        "release"
-      ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "Token that the gh command uses for the release API: draft, upload, publication and version pull requests. It holds the token of the workflow run."
     },
     {
-      "name": "TAURI_PRIVATE_KEY",
+      "name": "TAURI_SIGNING_PRIVATE_KEY",
       "secret": true,
       "required": false,
-      "units": [],
-      "read_in": ".github/workflows/autobuild.yml:201",
+      "read_in": [
+        ".github/workflows/release.yml:247",
+        ".github/workflows/release.yml:398",
+        ".github/workflows/release.yml:484",
+        ".github/workflows/autobuild.yml:201",
+        ".github/workflows/autobuild.yml:333",
+        ".github/workflows/autobuild.yml:422",
+        ".github/workflows/dev.yml:134"
+      ],
       "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
       "set_in": [
         {
           "where": "ci",
@@ -1350,22 +3398,56 @@
         },
         {
           "where": "ci",
+          "at": ".github/workflows/autobuild.yml:333",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:422",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/dev.yml:134",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
           "at": ".github/workflows/release.yml:247",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:398",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:484",
           "how": "secret"
         }
       ],
-      "used_for": [
-        "release"
-      ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "Key with which the Tauri CLI signs the updater files of the bundles. The workflows fill it from the repository secret TAURI_PRIVATE_KEY."
     },
     {
-      "name": "TAURI_KEY_PASSWORD",
+      "name": "TAURI_SIGNING_PRIVATE_KEY_PASSWORD",
       "secret": true,
       "required": false,
-      "units": [],
-      "read_in": ".github/workflows/autobuild.yml:202",
+      "read_in": [
+        ".github/workflows/release.yml:248",
+        ".github/workflows/release.yml:399",
+        ".github/workflows/release.yml:485",
+        ".github/workflows/autobuild.yml:202",
+        ".github/workflows/autobuild.yml:334",
+        ".github/workflows/autobuild.yml:423",
+        ".github/workflows/dev.yml:135"
+      ],
       "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
       "set_in": [
         {
           "where": "ci",
@@ -1374,210 +3456,1962 @@
         },
         {
           "where": "ci",
+          "at": ".github/workflows/autobuild.yml:334",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:423",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/dev.yml:135",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
           "at": ".github/workflows/release.yml:248",
           "how": "secret"
-        }
-      ],
-      "used_for": [
-        "release"
-      ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
-    },
-    {
-      "name": "APPLE_CERTIFICATE",
-      "secret": true,
-      "required": false,
-      "units": [],
-      "read_in": ".github/workflows/autobuild.yml:203",
-      "default_in": null,
-      "set_in": [
+        },
         {
           "where": "ci",
-          "at": ".github/workflows/autobuild.yml:203",
+          "at": ".github/workflows/release.yml:399",
           "how": "secret"
         },
         {
           "where": "ci",
-          "at": ".github/workflows/release.yml:249",
+          "at": ".github/workflows/release.yml:485",
           "how": "secret"
         }
+      ],
+      "what": "Password of the updater signing key. The workflows fill it from the repository secret TAURI_KEY_PASSWORD."
+    },
+    {
+      "name": "RUST_LOG",
+      "secret": false,
+      "required": false,
+      "read_in": "crates/clash-verge-logging/src/lib.rs:181",
+      "default_in": "crates/clash-verge-logging/src/lib.rs:184",
+      "units": [
+        "clash-verge-logging",
+        "clash-verge@src-tauri"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "what": "Log level that takes the place of the configured one."
+    },
+    {
+      "name": "CLASH_VERGE_REV_IP",
+      "secret": false,
+      "required": false,
+      "read_in": "src-tauri/src/feat/proxy.rs:100",
+      "default_in": "src-tauri/src/feat/proxy.rs:104",
+      "units": [
+        "clash-verge@src-tauri"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Address written in the proxy commands that the app copies to the clipboard; without it the configured proxy host, then the loopback address."
+    },
+    {
+      "name": "WEBKIT_DISABLE_DMABUF_RENDERER",
+      "secret": false,
+      "required": false,
+      "read_in": "src-tauri/src/utils/linux/workarounds.rs:10",
+      "default_in": null,
+      "units": [
+        "clash-verge@src-tauri"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "src-tauri/src/utils/linux/workarounds.rs:16",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "src-tauri/src/utils/linux/workarounds.rs:44",
+          "how": "literal"
+        }
+      ],
+      "what": "WebKitGTK switch on Linux. A value given by the person is kept; the app sets it for NVIDIA cards and for some Wayland sessions."
+    },
+    {
+      "name": "XDG_SESSION_TYPE",
+      "secret": false,
+      "required": false,
+      "read_in": "src-tauri/src/utils/linux/workarounds.rs:28",
+      "default_in": "src-tauri/src/utils/linux/workarounds.rs:28",
+      "units": [
+        "clash-verge@src-tauri"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Tells a Wayland session from the others on Linux; the desktop session sets it."
+    },
+    {
+      "name": "XDG_CONFIG_HOME",
+      "secret": false,
+      "required": false,
+      "read_in": "src-tauri/src/utils/linux/mime.rs:101",
+      "default_in": "src-tauri/src/utils/linux/mime.rs:104",
+      "units": [
+        "clash-verge@src-tauri"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Folder of the user's MIME associations on Linux, for the clash: links; without it .config in the home folder."
+    },
+    {
+      "name": "XDG_DATA_HOME",
+      "secret": false,
+      "required": false,
+      "read_in": "src-tauri/src/utils/linux/mime.rs:118",
+      "default_in": "src-tauri/src/utils/linux/mime.rs:121",
+      "units": [
+        "clash-verge@src-tauri"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Folder of the user's application data on Linux, for the clash: links; without it the folder in the home."
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src-tauri/src/utils/linux/mime.rs:104",
+        "src-tauri/src/utils/linux/mime.rs:121"
+      ],
+      "default_in": null,
+      "units": [
+        "clash-verge@src-tauri"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Home folder on Linux, when the two XDG folders are not set."
+    },
+    {
+      "name": "APPDATA",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src-tauri/src/utils/schtasks.rs:57",
+        "scripts/prebuild.mjs:475",
+        "src-tauri/packages/windows/installer.nsi:31"
+      ],
+      "default_in": null,
+      "units": [
+        "clash-verge@src-tauri"
+      ],
+      "used_for": [
+        "starts",
+        "prepares",
+        "builds"
+      ],
+      "what": "Windows folder of the application data: the app finds the startup folder there and stops with an error without it; the preparation script puts the NSIS plugin there and the installer script loads it."
+    },
+    {
+      "name": "DPKG_MAINTSCRIPT_PACKAGE",
+      "secret": false,
+      "required": false,
+      "read_in": "src-tauri/packages/linux/post-install.sh:9",
+      "default_in": null,
+      "units": [
+        "clash-verge@src-tauri"
       ],
       "used_for": [
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "Name of the package that dpkg is installing, for the desktop file fix on deepin; dpkg sets it."
     },
     {
-      "name": "APPLE_CERTIFICATE_PASSWORD",
-      "secret": true,
+      "name": "LISTEN_NAMEDPIPE_SDDL",
+      "secret": false,
       "required": false,
-      "units": [],
-      "read_in": ".github/workflows/autobuild.yml:204",
+      "read_in": "src-tauri/src/core/manager/state.rs:243",
       "default_in": null,
+      "units": [
+        "clash-verge@src-tauri"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "src-tauri/src/core/manager/state.rs:243",
+          "how": "reference"
+        }
+      ],
+      "what": "Access rule of the named pipe on Windows. The app gives it to the mihomo sidecar it starts; it does not read it itself."
+    },
+    {
+      "name": "VITE_ENABLE_DEBUG_LOGS",
+      "secret": false,
+      "required": false,
+      "read_in": "src/utils/debug.ts:36",
+      "default_in": null,
+      "units": [
+        "clash-verge@."
+      ],
+      "used_for": [
+        "builds",
+        "debug"
+      ],
+      "what": "Turns on the debug log of the frontend outside development when it is 1, true or yes."
+    },
+    {
+      "name": "PERF_DISPLAY_MODE",
+      "secret": false,
+      "required": false,
+      "read_in": "scripts/perf/app.rs:19",
+      "default_in": "scripts/perf/app.rs:20",
+      "units": [
+        "clash-verge@src-tauri"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Display of the measurement window, physical or virtual, in the perf-harness build on macOS."
+    },
+    {
+      "name": "PERF_DISPLAY_ID",
+      "secret": false,
+      "required": false,
+      "read_in": "scripts/perf/app.rs:22",
+      "default_in": null,
+      "units": [
+        "clash-verge@src-tauri"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Identifier of the virtual display; required when the display mode is virtual."
+    },
+    {
+      "name": "PERF_TOKEN",
+      "secret": false,
+      "required": false,
+      "read_in": "scripts/perf/app.rs:197",
+      "default_in": null,
+      "units": [
+        "clash-verge@src-tauri"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Mark that the external harness gives to a run and finds again in the answer of the app."
+    },
+    {
+      "name": "PERF_SCENARIO",
+      "secret": false,
+      "required": false,
+      "read_in": "scripts/perf/app.rs:221",
+      "default_in": "scripts/perf/app.rs:221",
+      "units": [
+        "clash-verge@src-tauri"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Page that the perf-harness build measures."
+    },
+    {
+      "name": "PERF_LAYER",
+      "secret": false,
+      "required": false,
+      "read_in": "scripts/perf/app.rs:222",
+      "default_in": "scripts/perf/app.rs:222",
+      "units": [
+        "clash-verge@src-tauri"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Layer that the perf-harness build measures."
+    },
+    {
+      "name": "PERF_REPLAY_PORT",
+      "secret": false,
+      "required": true,
+      "read_in": "scripts/perf/app.rs:233",
+      "default_in": null,
+      "units": [
+        "clash-verge@src-tauri"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Port of the replay receiver of the external harness; the perf-harness build stops without it."
+    },
+    {
+      "name": "DEV",
+      "secret": false,
+      "required": false,
+      "read_in": "src/utils/debug.ts:35",
+      "default_in": null,
+      "units": [
+        "clash-verge@."
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "what": "Built-in flag of Vite, true in development: it turns on the debug log of the frontend."
+    },
+    {
+      "name": "MODE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/hooks/use-traffic-monitor.ts:66",
+        "src/components/home/enhanced-canvas-traffic-graph.tsx:883"
+      ],
+      "default_in": null,
+      "units": [
+        "clash-verge@."
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "what": "Built-in mode of Vite. Under perf the frontend writes counters on the page for the measures; nothing in this checkout sets that mode."
+    },
+    {
+      "name": "CARGO_CFG_TARGET_OS",
+      "secret": false,
+      "required": false,
+      "read_in": "src-tauri/build.rs:2",
+      "default_in": null,
+      "units": [
+        "clash-verge@src-tauri"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Target system of the build script, set by Cargo."
+    },
+    {
+      "name": "CARGO_CFG_TARGET_ENV",
+      "secret": false,
+      "required": false,
+      "read_in": "src-tauri/build.rs:3",
+      "default_in": null,
+      "units": [
+        "clash-verge@src-tauri"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Target ABI of the build script, set by Cargo; the Windows manifest is embedded only for MSVC."
+    },
+    {
+      "name": "OUT_DIR",
+      "secret": false,
+      "required": true,
+      "read_in": "src-tauri/build.rs:7",
+      "default_in": null,
+      "units": [
+        "clash-verge@src-tauri"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Output folder of the build script, set by Cargo."
+    },
+    {
+      "name": "CARGO_FEATURE_CLIPPY",
+      "secret": false,
+      "required": false,
+      "read_in": "src-tauri/build.rs:28",
+      "default_in": null,
+      "units": [
+        "clash-verge@src-tauri"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Set by Cargo when the clippy feature is on: the build script then skips the Tauri build step."
+    },
+    {
+      "name": "CARGO_PKG_VERSION",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        "src-tauri/src/core/backup.rs:20",
+        "src-tauri/src/utils/network.rs:279",
+        "src-tauri/src/core/tray/mod.rs:45"
+      ],
+      "default_in": null,
+      "units": [
+        "clash-verge@src-tauri"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Version of the app, written in the program at compile time by Cargo."
+    },
+    {
+      "name": "CARGO_MANIFEST_DIR",
+      "secret": false,
+      "required": true,
+      "read_in": "src-tauri/examples/frontend-contract.rs:6",
+      "default_in": null,
+      "units": [
+        "clash-verge@src-tauri"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "what": "Folder of the crate at compile time, from which the contract generator finds the TypeScript bindings."
+    },
+    {
+      "name": "CI",
+      "secret": false,
+      "required": false,
+      "read_in": "scripts/prebuild.mjs:53",
+      "default_in": null,
+      "units": [
+        "clash-verge@."
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "what": "When it is set, the preparation script refuses to run without a target triple. The CI runner sets it."
+    },
+    {
+      "name": "HTTP_PROXY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts/prebuild.mjs:211",
+        "scripts/prebuild.mjs:245",
+        "scripts/prebuild.mjs:303"
+      ],
+      "default_in": null,
+      "units": [
+        "clash-verge@."
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "what": "Proxy of the downloads of the preparation script; the first one set among HTTP_PROXY, http_proxy, HTTPS_PROXY and https_proxy is used."
+    },
+    {
+      "name": "http_proxy",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts/prebuild.mjs:212",
+        "scripts/prebuild.mjs:246",
+        "scripts/prebuild.mjs:304"
+      ],
+      "default_in": null,
+      "units": [
+        "clash-verge@."
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "what": "Proxy of the downloads of the preparation script; the first one set among HTTP_PROXY, http_proxy, HTTPS_PROXY and https_proxy is used."
+    },
+    {
+      "name": "HTTPS_PROXY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts/prebuild.mjs:213",
+        "scripts/prebuild.mjs:247",
+        "scripts/prebuild.mjs:305"
+      ],
+      "default_in": null,
+      "units": [
+        "clash-verge@."
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "what": "Proxy of the downloads of the preparation script; the first one set among HTTP_PROXY, http_proxy, HTTPS_PROXY and https_proxy is used."
+    },
+    {
+      "name": "https_proxy",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts/prebuild.mjs:214",
+        "scripts/prebuild.mjs:248",
+        "scripts/prebuild.mjs:306"
+      ],
+      "default_in": null,
+      "units": [
+        "clash-verge@."
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "what": "Proxy of the downloads of the preparation script; the first one set among HTTP_PROXY, http_proxy, HTTPS_PROXY and https_proxy is used."
+    },
+    {
+      "name": "PKG_CONFIG_ALLOW_CROSS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/release.yml:387",
+        ".github/workflows/autobuild.yml:322"
+      ],
+      "default_in": null,
+      "units": [
+        "clash-verge@src-tauri"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
       "set_in": [
         {
           "where": "ci",
-          "at": ".github/workflows/autobuild.yml:204",
+          "at": ".github/workflows/release.yml:387",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:322",
+          "how": "literal"
+        }
+      ],
+      "what": "Lets pkg-config work for another architecture in the Linux ARM builds."
+    },
+    {
+      "name": "PKG_CONFIG_PATH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/release.yml:389",
+        ".github/workflows/release.yml:392",
+        ".github/workflows/autobuild.yml:324",
+        ".github/workflows/autobuild.yml:327"
+      ],
+      "default_in": null,
+      "units": [
+        "clash-verge@src-tauri"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:389",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:392",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:324",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:327",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder of the ARM pkg-config files in the Linux ARM builds."
+    },
+    {
+      "name": "PKG_CONFIG_SYSROOT_DIR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/release.yml:390",
+        ".github/workflows/release.yml:393",
+        ".github/workflows/autobuild.yml:325",
+        ".github/workflows/autobuild.yml:328"
+      ],
+      "default_in": null,
+      "units": [
+        "clash-verge@src-tauri"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:390",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:393",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:325",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:328",
+          "how": "literal"
+        }
+      ],
+      "what": "Root of the ARM libraries for pkg-config in the Linux ARM builds."
+    },
+    {
+      "name": "CARGO_INCREMENTAL",
+      "secret": false,
+      "required": false,
+      "read_in": ".github/workflows/release.yml:13",
+      "default_in": null,
+      "units": [
+        "clash-verge@src-tauri"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:12",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/dev.yml:31",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:13",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/signpath-test.yml:11",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns off the incremental compilation of Cargo in the bundle workflows."
+    },
+    {
+      "name": "RUSTFLAGS",
+      "secret": false,
+      "required": false,
+      "read_in": ".github/workflows/cross_check.yaml:19",
+      "default_in": null,
+      "units": [
+        "clash-verge@src-tauri"
+      ],
+      "used_for": [],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cross_check.yaml:19",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes every compiler warning an error in the cross-platform cargo check."
+    },
+    {
+      "name": "HUSKY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "package.json:6",
+        ".github/workflows/release.yml:15"
+      ],
+      "default_in": null,
+      "units": [
+        "clash-verge@."
+      ],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:14",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cargo-audit.yml:10",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/contract-parity.yml:31",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/copilot-setup-steps.yml:56",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cross_check.yaml:13",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/dev.yml:33",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/frontend-check.yml:24",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/lint-clippy.yml:15",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:15",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/rustfmt.yml:20",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/signpath-test.yml:12",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/updater.yml:6",
+          "how": "literal"
+        }
+      ],
+      "what": "0 stops husky from installing the Git hooks during an install; the CI workflows set it."
+    },
+    {
+      "name": "TAURI_DEV_WATCHER_IGNORE_FILE",
+      "secret": false,
+      "required": false,
+      "read_in": ".devcontainer/devcontainer.json:91",
+      "default_in": null,
+      "units": [
+        "clash-verge@src-tauri"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": ".devcontainer/devcontainer.json:91",
+          "how": "literal"
+        }
+      ],
+      "what": "Ignore file of the watcher of tauri dev, set in the development container for the Tauri CLI. The checkout has no .taurignore."
+    },
+    {
+      "name": "GITHUB_REPOSITORY",
+      "secret": false,
+      "required": true,
+      "read_in": "scripts-workflow/release.mjs:5",
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "what": "Repository of the release API calls, set by the CI runner."
+    },
+    {
+      "name": "GITHUB_EVENT_NAME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts-workflow/release.mjs:164",
+        "scripts-workflow/release.mjs:695"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "what": "Tells a pull request event from a run by hand, set by the CI runner."
+    },
+    {
+      "name": "GITHUB_EVENT_PATH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts-workflow/release.mjs:165",
+        "scripts-workflow/release.mjs:478",
+        "scripts-workflow/release.mjs:556",
+        "scripts-workflow/release.mjs:696"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "what": "File with the pull request event that asks for a release step, set by the CI runner."
+    },
+    {
+      "name": "GITHUB_STEP_SUMMARY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts-workflow/release.mjs:38",
+        "scripts/sync-mihomo-version.mjs:73"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "what": "File of the summary of the run, set by the CI runner."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts-workflow/release.mjs:65",
+        "scripts/sync-mihomo-version.mjs:46"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "what": "File of the outputs of the step, set by the CI runner."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "required": false,
+      "read_in": "scripts/extract_update_logs.sh:41",
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "File of the variables for the next steps, set by the CI runner; the script writes the notes there only when it is set."
+    },
+    {
+      "name": "GITHUB_REF_NAME",
+      "secret": false,
+      "required": false,
+      "read_in": "scripts-workflow/release.mjs:635",
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Tag that started the release, set by the CI runner."
+    },
+    {
+      "name": "GITHUB_SHA",
+      "secret": false,
+      "required": false,
+      "read_in": "scripts-workflow/release.mjs:638",
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Commit of the pushed tag, set by the CI runner."
+    },
+    {
+      "name": "GITHUB_RUN_ID",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts-workflow/release.mjs:263",
+        "scripts-workflow/release.mjs:580",
+        "scripts-workflow/release.mjs:786"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "what": "Number of the run, in the message of the tag and in the names of the refresh branches; the CI runner sets it."
+    },
+    {
+      "name": "GITHUB_RUN_ATTEMPT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts-workflow/release.mjs:263",
+        "scripts-workflow/release.mjs:591",
+        "scripts-workflow/release.mjs:786"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "what": "Attempt of the run; only a repeated run can resume a tag that exists. The CI runner sets it."
+    },
+    {
+      "name": "GITHUB_SERVER_URL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts-workflow/release.mjs:280",
+        "scripts-workflow/release.mjs:770"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "what": "Address of GitHub for the links of the notes, set by the CI runner."
+    },
+    {
+      "name": "RELEASE_COMMAND",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/prepare-release.yml:79",
+        ".github/workflows/release.yml:54"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/prepare-release.yml:78",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:53",
+          "how": "reference"
+        }
+      ],
+      "what": "Subcommand of release.mjs, chosen by the workflow from the event."
+    },
+    {
+      "name": "RELEASE_CHANNEL",
+      "secret": false,
+      "required": false,
+      "read_in": "scripts-workflow/release.mjs:180",
+      "default_in": "scripts-workflow/release.mjs:180",
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/prepare-release.yml:77",
+          "how": "reference"
+        }
+      ],
+      "what": "Channel of the release, rc or stable, from the input of the workflow."
+    },
+    {
+      "name": "RELEASE_TAG",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts-workflow/release.mjs:185",
+        "scripts-workflow/release.mjs:655",
+        "scripts-workflow/release.mjs:680",
+        "scripts-workflow/release.mjs:692",
+        ".github/workflows/release.yml:412",
+        ".github/workflows/release.yml:520"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/prepare-release.yml:76",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:59",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:66",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:180",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:290",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:421",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:536",
+          "how": "reference"
+        }
+      ],
+      "what": "Tag of the release that the jobs prepare, fill and publish; optional only when a person prepares a release."
+    },
+    {
+      "name": "SOURCE_SHA",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts-workflow/release.mjs:671",
+        "scripts-workflow/release.mjs:680",
+        "scripts-workflow/release.mjs:693"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:60",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:144",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:537",
+          "how": "reference"
+        }
+      ],
+      "what": "Approved commit of the release."
+    },
+    {
+      "name": "SOURCE_REF",
+      "secret": false,
+      "required": false,
+      "read_in": ".github/workflows/prepare-release.yml:52",
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/prepare-release.yml:50",
+          "how": "reference"
+        }
+      ],
+      "what": "Branch of a run by hand; the job stops when it is not dev."
+    },
+    {
+      "name": "PRERELEASE",
+      "secret": false,
+      "required": false,
+      "read_in": ".github/workflows/release.yml:173",
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:150",
+          "how": "reference"
+        }
+      ],
+      "what": "Whether the published release is a prerelease: true for the tags with -rc."
+    },
+    {
+      "name": "TAG_NAME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/autobuild.yml:113",
+        ".github/workflows/autobuild.yml:211",
+        ".github/workflows/clean-old-assets.yml:119",
+        ".github/workflows/check-commit-needs-build.yml:112",
+        ".github/workflows/dev.yml:118",
+        ".github/workflows/release.yml:162"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:10",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/check-commit-needs-build.yml:44",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/clean-old-assets.yml:32",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/clean-old-assets.yml:106",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/dev.yml:29",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:96",
+          "how": "reference"
+        }
+      ],
+      "what": "Tag of the release or of the test channel on which a workflow works."
+    },
+    {
+      "name": "TAG_CHANNEL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/autobuild.yml:115",
+        ".github/workflows/autobuild.yml:212"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:11",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/clean-old-assets.yml:33",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/dev.yml:30",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the channel in the title of the autobuild release and of the steps."
+    },
+    {
+      "name": "VERSION",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts/telegram.mjs:16",
+        ".github/workflows/release.yml:631"
+      ],
+      "default_in": "scripts/telegram.mjs:19",
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:548",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:727",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/telegram-notify.yml:103",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:66",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:340",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:499",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:98",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:626",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:678",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/telegram-notify.yml:54",
+          "how": "reference"
+        }
+      ],
+      "what": "Version in the release notes, in the Telegram message and in the WinGet submission; the Telegram script falls back to package.json."
+    },
+    {
+      "name": "DOWNLOAD_URL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts/telegram.mjs:23",
+        ".github/workflows/release.yml:120",
+        ".github/workflows/autobuild.yml:88"
+      ],
+      "default_in": "scripts/telegram.mjs:24",
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:549",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:728",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/telegram-notify.yml:104",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:67",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:500",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:99",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:679",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/telegram-notify.yml:55",
+          "how": "reference"
+        }
+      ],
+      "what": "Address of the files of the release in the notes and in the Telegram message; the script falls back to the release of the version."
+    },
+    {
+      "name": "BUILDTIME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/release.yml:138",
+        ".github/workflows/release.yml:719",
+        ".github/workflows/autobuild.yml:106",
+        ".github/workflows/autobuild.yml:540",
+        ".github/workflows/telegram-notify.yml:95"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:64",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:341",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:501",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:94",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:680",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/telegram-notify.yml:56",
+          "how": "reference"
+        }
+      ],
+      "what": "Date and hour of the build at the foot of the release notes."
+    },
+    {
+      "name": "UPDATE_LOGS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/release.yml:103",
+        ".github/workflows/release.yml:684",
+        ".github/workflows/autobuild.yml:71",
+        ".github/workflows/autobuild.yml:505",
+        ".github/workflows/telegram-notify.yml:60"
+      ],
+      "default_in": ".github/workflows/release.yml:105",
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/extract_update_logs.sh:43",
+          "how": "reference"
+        }
+      ],
+      "what": "Notes of the version, taken from the changelog by extract_update_logs.sh; the steps use a default sentence without it."
+    },
+    {
+      "name": "BUILD_TYPE",
+      "secret": false,
+      "required": false,
+      "read_in": "scripts/telegram.mjs:27",
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:547",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:726",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/telegram-notify.yml:102",
+          "how": "reference"
+        }
+      ],
+      "what": "autobuild sends the message to the test channel, any other value to the release channel."
+    },
+    {
+      "name": "TELEGRAM_BOT_TOKEN",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        "scripts/telegram.mjs:11",
+        "scripts/telegram.mjs:114"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/autobuild.yml:546",
           "how": "secret"
         },
         {
           "where": "ci",
-          "at": ".github/workflows/release.yml:250",
-          "how": "secret"
-        }
-      ],
-      "used_for": [
-        "release"
-      ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
-    },
-    {
-      "name": "APPLE_SIGNING_IDENTITY",
-      "secret": true,
-      "required": false,
-      "units": [],
-      "read_in": ".github/workflows/autobuild.yml:205",
-      "default_in": null,
-      "set_in": [
-        {
-          "where": "ci",
-          "at": ".github/workflows/autobuild.yml:205",
+          "at": ".github/workflows/release.yml:725",
           "how": "secret"
         },
         {
           "where": "ci",
-          "at": ".github/workflows/release.yml:251",
+          "at": ".github/workflows/telegram-notify.yml:101",
           "how": "secret"
         }
       ],
+      "what": "Token of the Telegram bot that announces a build; the script stops without it."
+    },
+    {
+      "name": "DRY_RUN",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/clean-old-assets.yml:168",
+        ".github/workflows/sync-mihomo-changelog.yml:42"
+      ],
+      "default_in": null,
+      "units": [],
       "used_for": [
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
-    },
-    {
-      "name": "APPLE_ID",
-      "secret": true,
-      "required": false,
-      "units": [],
-      "read_in": ".github/workflows/autobuild.yml:206",
-      "default_in": null,
       "set_in": [
         {
           "where": "ci",
-          "at": ".github/workflows/autobuild.yml:206",
+          "at": ".github/workflows/clean-old-assets.yml:107",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/sync-mihomo-changelog.yml:39",
+          "how": "reference"
+        }
+      ],
+      "what": "true makes the cleaning of the old files and the changelog sync only show what they would do."
+    },
+    {
+      "name": "MIHOMO_VERSION",
+      "secret": false,
+      "required": false,
+      "read_in": ".github/workflows/sync-mihomo-changelog.yml:56",
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/sync-mihomo-changelog.yml:49",
+          "how": "reference"
+        }
+      ],
+      "what": "Version of the core for the title and the branch of the changelog pull request."
+    },
+    {
+      "name": "WINGET_TOKEN",
+      "secret": true,
+      "required": true,
+      "read_in": ".github/workflows/release.yml:634",
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:634",
+          "how": "secret"
+        }
+      ],
+      "what": "Repository secret with the GitHub token that the WinGet action receives as its token input."
+    },
+    {
+      "name": "SIGNPATH_API_TOKEN",
+      "secret": true,
+      "required": false,
+      "read_in": ".github/workflows/signpath-test.yml:65",
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/signpath-test.yml:65",
+          "how": "secret"
+        }
+      ],
+      "what": "Repository secret that the SignPath test signing receives as its api-token input."
+    },
+    {
+      "name": "WORKFLOW_AUDIT_TOKEN",
+      "secret": true,
+      "required": false,
+      "read_in": ".github/workflows/cargo-audit.yml:38",
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cargo-audit.yml:38",
+          "how": "secret"
+        }
+      ],
+      "what": "Repository secret that the cargo audit action receives as its token input."
+    },
+    {
+      "name": "GH_AW_AGENT_TOKEN",
+      "secret": true,
+      "required": false,
+      "read_in": "scripts-workflow/renovate-assist.mjs:142",
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/renovate-assist.yml:45",
+          "how": "secret"
+        }
+      ],
+      "what": "Token with which the Renovate helper assigns the Copilot agent to a pull request; the script stops without it."
+    },
+    {
+      "name": "PR_NUMBER",
+      "secret": false,
+      "required": false,
+      "read_in": "scripts-workflow/renovate-assist.mjs:144",
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/renovate-assist.yml:46",
+          "how": "reference"
+        }
+      ],
+      "what": "Pull request that the Renovate helper assigns to the agent."
+    },
+    {
+      "name": "HEAD_SHA",
+      "secret": false,
+      "required": false,
+      "read_in": "scripts-workflow/renovate-assist.mjs:155",
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/renovate-assist.yml:47",
+          "how": "reference"
+        }
+      ],
+      "what": "Commit of the pull request; the helper stops when the pull request has moved."
+    },
+    {
+      "name": "RUN_URL",
+      "secret": false,
+      "required": false,
+      "read_in": "scripts-workflow/renovate-assist.mjs:193",
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/renovate-assist.yml:48",
+          "how": "reference"
+        }
+      ],
+      "what": "Address of the failed run, in the request to the agent."
+    },
+    {
+      "name": "FAILED_CHECKS",
+      "secret": false,
+      "required": false,
+      "read_in": "scripts-workflow/renovate-assist.mjs:193",
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/renovate-assist.yml:49",
+          "how": "reference"
+        }
+      ],
+      "what": "Failed checks, in the request to the agent."
+    },
+    {
+      "name": "GITHUB_WORKSPACE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/renovate-assist.yml:39",
+        ".github/workflows/renovate-assist.yml:53"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "what": "Folder of the checkout, from which the workflow loads the helper; the CI runner sets it."
+    },
+    {
+      "name": "COPILOT_GITHUB_TOKEN",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/pr-ai-slop-review.lock.yml:234",
+        ".github/workflows/pr-verify-fix.lock.yml:247",
+        ".github/workflows/renovate-minor-review.lock.yml:237"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/pr-ai-slop-review.lock.yml:234",
           "how": "secret"
         },
         {
           "where": "ci",
-          "at": ".github/workflows/release.yml:252",
-          "how": "secret"
-        }
-      ],
-      "used_for": [
-        "release"
-      ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
-    },
-    {
-      "name": "APPLE_PASSWORD",
-      "secret": true,
-      "required": false,
-      "units": [],
-      "read_in": ".github/workflows/autobuild.yml:207",
-      "default_in": null,
-      "set_in": [
-        {
-          "where": "ci",
-          "at": ".github/workflows/autobuild.yml:207",
+          "at": ".github/workflows/pr-verify-fix.lock.yml:247",
           "how": "secret"
         },
         {
           "where": "ci",
-          "at": ".github/workflows/release.yml:253",
+          "at": ".github/workflows/renovate-minor-review.lock.yml:237",
           "how": "secret"
         }
       ],
-      "used_for": [
-        "release"
-      ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "Repository secret with which the three generated agent workflows run the Copilot CLI."
     },
     {
-      "name": "APPLE_TEAM_ID",
+      "name": "GH_AW_GITHUB_TOKEN",
       "secret": true,
       "required": false,
-      "units": [],
-      "read_in": ".github/workflows/autobuild.yml:208",
+      "read_in": [
+        ".github/workflows/pr-ai-slop-review.lock.yml:240",
+        ".github/workflows/pr-verify-fix.lock.yml:253",
+        ".github/workflows/renovate-minor-review.lock.yml:243"
+      ],
       "default_in": null,
+      "units": [],
+      "used_for": [],
       "set_in": [
         {
           "where": "ci",
-          "at": ".github/workflows/autobuild.yml:208",
+          "at": ".github/workflows/pr-ai-slop-review.lock.yml:240",
           "how": "secret"
         },
         {
           "where": "ci",
-          "at": ".github/workflows/release.yml:254",
+          "at": ".github/workflows/pr-verify-fix.lock.yml:253",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/renovate-minor-review.lock.yml:243",
           "how": "secret"
         }
       ],
-      "used_for": [
-        "release"
+      "what": "Repository secret, optional, with which the generated agent workflows write on GitHub in the place of the token of the run."
+    },
+    {
+      "name": "GH_AW_GITHUB_MCP_SERVER_TOKEN",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/pr-ai-slop-review.lock.yml:241",
+        ".github/workflows/pr-verify-fix.lock.yml:254",
+        ".github/workflows/renovate-minor-review.lock.yml:244"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/pr-ai-slop-review.lock.yml:241",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pr-verify-fix.lock.yml:254",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/renovate-minor-review.lock.yml:244",
+          "how": "secret"
+        }
+      ],
+      "what": "Repository secret, optional, of the GitHub MCP server of the generated agent workflows."
+    },
+    {
+      "name": "GH_AW_DEFAULT_OTLP_ENDPOINT",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/pr-ai-slop-review.lock.yml:88",
+        ".github/workflows/pr-verify-fix.lock.yml:93",
+        ".github/workflows/renovate-minor-review.lock.yml:91"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/pr-ai-slop-review.lock.yml:88",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pr-verify-fix.lock.yml:93",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/renovate-minor-review.lock.yml:91",
+          "how": "secret"
+        }
+      ],
+      "what": "Repository secret, optional, with the address that receives the traces of the generated agent workflows."
+    },
+    {
+      "name": "GH_AW_DEFAULT_OTLP_HEADERS",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/pr-ai-slop-review.lock.yml:93",
+        ".github/workflows/pr-verify-fix.lock.yml:98",
+        ".github/workflows/renovate-minor-review.lock.yml:96"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/pr-ai-slop-review.lock.yml:93",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pr-verify-fix.lock.yml:98",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/renovate-minor-review.lock.yml:96",
+          "how": "secret"
+        }
+      ],
+      "what": "Repository secret, optional, with the headers of the trace address of the generated agent workflows."
     }
   ],
   "logins": [
     {
-      "unit": "clash-verge@.",
+      "unit": "clash-verge@src-tauri",
       "interface": "React webview",
       "external": "WebDAV server",
-      "method": "external provider",
+      "method": "basic",
       "account": {
         "from": "external"
       },
-      "at": "src-tauri/src/cmd/webdav.rs:11",
-      "has": "pub async fn save_webdav_config",
-      "what": "Stores user-supplied WebDAV connection settings for optional remote backup. The desktop application itself has no login prerequisite."
+      "at": "src-tauri/src/core/backup.rs:121",
+      "has": "reqwest_dav::Auth::Basic",
+      "needed_for": [
+        "Backup to configured WebDAV"
+      ],
+      "what": "HTTP Basic authentication of the remote backup with the address, user and password that the person saves in the settings (src-tauri/src/cmd/webdav.rs:11). The password is stored encrypted. The desktop application itself has no login prerequisite."
+    },
+    {
+      "unit": "clash-verge@src-tauri",
+      "method": "basic",
+      "account": {
+        "from": "external"
+      },
+      "at": "src-tauri/src/utils/network.rs:201",
+      "has": "format!(\"Basic {}\", encoded)",
+      "external": "Subscription server",
+      "needed_for": [
+        "Import a subscription",
+        "Scheduled profile refresh"
+      ],
+      "what": "HTTP Basic authentication of a profile download when the subscription address holds a user and a password; the app takes them out of the address and sends them as a header. Without them no login."
+    },
+    {
+      "unit": "clash-verge@.",
+      "interface": "React webview",
+      "external": "Mihomo sidecar",
+      "method": "token",
+      "account": {
+        "from": "none"
+      },
+      "at": "src/components/setting/mods/web-ui-viewer.tsx:98",
+      "has": "'%secret'",
+      "what": "Secret of the external controller of mihomo: the person sets it in the settings and the app writes it in the address of the web dashboards it opens. The app itself reaches the core over a local socket (src-tauri/src/lib.rs:66).",
+      "needed_for": [
+        "Open a web dashboard of the core"
+      ]
+    },
+    {
+      "unit": "clash-verge@src-tauri",
+      "interface": "Embedded local server",
+      "needed_for": [
+        "Hand over to the running instance"
+      ],
+      "method": "token",
+      "account": {
+        "from": "none"
+      },
+      "at": "src-tauri/src/utils/server.rs:151",
+      "has": "INSTANCE_TOKEN_HEADER",
+      "what": "A second start of the app talks to the first one over a loopback server and proves itself with a random token, kept in the instance record of the data folder."
+    },
+    {
+      "unit": "clash-verge@src-tauri",
+      "interface": "Service management",
+      "external": "Clash Verge service",
+      "method": "token",
+      "account": {
+        "from": "none"
+      },
+      "at": "src-tauri/src/core/owner_identity.rs:34",
+      "has": "OwnerCredentials",
+      "what": "The app presents to the privileged service the identity of the system user and its data folder, with a token on Windows. The service that checks them is a separate program."
     }
   ],
   "gaps": [
     {
       "class": "outside_repository",
       "unit": null,
-      "what": "The specialized macOS performance runner is maintained separately.",
-      "why": "scripts/perf/GUIDE.md documents a local adapter and an external harness repository that owns its build and run commands."
+      "what": "The harness that runs the macOS performance measures is maintained separately.",
+      "why": "scripts/perf/GUIDE.md:8 names the clash-verge-rev-harness repository as the owner of build.mjs, run.mjs and compare.mjs. This checkout holds only the adapter and the perf-harness feature, so their build steps, arguments and variables cannot be checked here."
     },
     {
       "class": "not_established",
       "unit": "clash-verge@.",
       "what": "The clean and portable commands in CONTRIBUTING.md have no corresponding package scripts.",
-      "why": "The guide lists pnpm clean and pnpm portable, but the pinned package.json does not declare either script."
+      "why": "CONTRIBUTING.md:116 and 122 list pnpm clean and pnpm portable, but package.json declares neither, and no file of scripts, scripts-workflow, the workflows or Makefile.toml implements them."
     },
     {
       "class": "outside_repository",
       "unit": null,
       "what": "Native helper and sidecar runtime internals are external.",
-      "why": "Prebuild stages these assets and Tauri bundles them; platform behavior is not executed in this reference."
+      "why": "scripts/prebuild.mjs downloads the mihomo core and the service as released binaries and Tauri bundles them; how they are built, started as a service and checked is in other repositories."
     },
     {
       "class": "external_account_required",
-      "unit": "clash-verge@.",
-      "what": "Optional remote backup requires WebDAV connection settings.",
-      "why": "save_webdav_config receives settings through the UI rather than bootstrap environment variables; a standard local dev run does not require an account."
+      "unit": "clash-verge@src-tauri",
+      "what": "Remote backup can be tried only with a WebDAV server and an account of the person.",
+      "why": "src-tauri/src/core/backup.rs:82 stops without the address, user and password saved from the settings; the repository declares no test server. A normal local start does not need it."
+    },
+    {
+      "class": "external_account_required",
+      "unit": null,
+      "what": "A signed build and every publication need accounts and secrets of the project: Apple, the updater signing key, GitHub, WinGet, Telegram and SignPath.",
+      "why": "The workflows take them from the repository secrets (release.yml:246-254, 634 and 725; signpath-test.yml:65); the repository declares no substitute."
     },
     {
       "class": "other_kind",
       "unit": null,
-      "what": "Linters, formatting, publication, and signing are distinct from the lifecycle commands; so is pnpm gen:contract --check (.github/workflows/contract-parity.yml:80), which checks that the generated IPC bindings are up to date.",
-      "why": "package.json and release workflows declare these tasks; they are outside starts, prepares, builds, tests, and debug."
+      "what": "Checks of the code: eslint, biome format, knip, typecheck with tsrs, i18n check and i18n:format, architecture check (package.json:22-36; frontend-check.yml:53-68), cargo clippy-all and the logging check (lint-clippy.yml:65 and 76), rustfmt (rustfmt.yml:34), cargo check of the workspace (cross_check.yaml:67), cargo audit (cargo-audit.yml:36), pnpm gen:contract --check with its sidecar placeholders (contract-parity.yml:73 and 80), the grep guards (backend-guardrails.yml:20-26), docs-consistency.yml, and the pre-commit and pre-push tasks of .husky with Makefile.toml. The tauri script (package.json:12) is the bare command line of Tauri.",
+      "why": "Lint, format, type and dependency checks have no kind of command, and the bare tauri script has no fixed action."
     },
     {
-      "class": "not_started",
-      "unit": "clash-verge@src-tauri",
-      "what": "No dedicated starts command declared for clash-verge@src-tauri.",
-      "why": "Root orchestration or workspace commands run at whole_system level; no module-scoped command is declared."
+      "class": "other_kind",
+      "unit": null,
+      "what": "Steps around the publication: the Telegram message (release.yml:723, autobuild.yml:544, telegram-notify.yml:99), the provenance attestations of the bundles (release.yml:268, 274, 280, 402 and 511), the SignPath test signing (signpath-test.yml:63), the check that decides whether an autobuild runs (check-commit-needs-build.yml:64, tried by autobuild-check-test.yml:21) and the changelog scripts group_platforms.sh, extract_update_logs.sh and bump_changelog.sh.",
+      "why": "They announce, attest, sign or decide, and publish no program by themselves. The changelog scripts that a release step needs are in its before."
+    },
+    {
+      "class": "other_kind",
+      "unit": null,
+      "what": "Upkeep of the repository: the weekly mihomo changelog pull request (sync-mihomo-changelog.yml:43 and 47), the Renovate helper (renovate-assist.yml:43), pr-ownership-trigger.yml, ai-slop-gate.yml with its six PR variables (lines 29-34), copilot-setup-steps.yml, and the three agent workflows compiled from Markdown to .lock.yml files, whose GH_AW_ and runner variables are generated: about 265 names, of which only the five repository secrets are listed.",
+      "why": "They work on pull requests and not on the program; the generated variables come from the gh aw compiler and nobody sets them."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "clash-verge@.",
+      "what": "Port of pnpm web:serve.",
+      "why": "vite.config.mts:10 sets only server.port, for the development server; there is no preview section and no --port argument, so Vite chooses its default."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "clash-verge@.",
+      "what": "No test drives the interface.",
+      "why": "vitest.config.mts:17 runs in the node environment, and package.json holds no DOM or browser test library. The only driver of the native window is the optional perf-harness feature (src-tauri/Cargo.toml:24), used to measure."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "clash-verge-media-unlock",
+      "what": "Two fixed provider tokens in the code: the authorization header for Disney+ (src/disney_plus.rs:11) and the token in the Fast.com address (src/netflix.rs:100).",
+      "why": "They are literals of the service checks. The source does not say who issued them, and the values are not copied here."
     }
   ]
 }

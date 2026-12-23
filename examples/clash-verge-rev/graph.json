@@ -31,7 +31,11 @@
     "eslint",
     "husky",
     "lint-staged",
-    "sass"
+    "sass",
+    "React Router",
+    "SWR",
+    "Monaco Editor",
+    "knip"
    ],
    "toolchains": [
     {
@@ -72,7 +76,14 @@
     "warp",
     "reqwest",
     "tracing",
-    "rustls"
+    "rustls",
+    "boa_engine",
+    "tauri-specta",
+    "sysproxy",
+    "reqwest_dav",
+    "aes-gcm",
+    "tauri-plugin-mihomo",
+    "clash_verge_service_ipc"
    ],
    "toolchains": [
     {
@@ -108,7 +119,8 @@
     "Cargo",
     "parking_lot",
     "anyhow",
-    "tokio"
+    "tokio",
+    "criterion"
    ],
    "toolchains": [
     {
@@ -165,7 +177,6 @@
     "Rust",
     "Cargo",
     "specta",
-    "clash-verge-logging",
     "chrono",
     "log",
     "reqwest",
@@ -230,7 +241,6 @@
    "technologies": [
     "Rust",
     "Cargo",
-    "clash-verge-logging",
     "log",
     "tokio"
    ],
@@ -349,7 +359,14 @@
    "description": "Cargo workspace for the Tauri backend and its local crates. It shares dependency versions and lint settings.",
    "category": "support",
    "kind": "workspace",
-   "surfaces": []
+   "surfaces": [],
+   "toolchains": [
+    {
+     "tool": "rust",
+     "version": "1.100.1",
+     "declared_in": "rust-toolchain.toml:2"
+    }
+   ]
   }
  ],
  "module_edges": [
@@ -362,10 +379,56 @@
    "via": "invoke"
   },
   {
+   "from": "clash-verge@.",
+   "to": "tauri-plugin-clash-verge-sysinfo",
+   "kind": "ipc",
+   "at": "src/services/bindings.ts:7",
+   "what": "The webview calls the three system information commands of the plugin.",
+   "via": "invoke",
+   "declared_in": [
+    "src-tauri/src/ipc.rs:7",
+    "src-tauri/src/ipc.rs:9"
+   ]
+  },
+  {
+   "from": "clash-verge@src-tauri",
+   "to": "clash-verge@.",
+   "kind": "embeds",
+   "at": "src-tauri/tauri.conf.json:25",
+   "what": "The native bundle embeds the built frontend, which its beforeBuildCommand produces.",
+   "via": "frontendDist",
+   "declared_in": [
+    "src-tauri/tauri.conf.json:24"
+   ]
+  },
+  {
+   "from": "clash-verge@src-tauri",
+   "to": "clash-verge@.",
+   "kind": "message",
+   "at": "src-tauri/src/core/notify/notification.rs:325",
+   "what": "The Rust application pushes verge:// events to the window, where the event bus listens to them.",
+   "via": "Tauri events",
+   "declared_in": [
+    "src/services/bus/use-event-bus.ts:43"
+   ]
+  },
+  {
+   "from": "clash-verge@src-tauri",
+   "to": "clash-verge@.",
+   "kind": "codegen",
+   "at": "src-tauri/examples/frontend-contract.rs:12",
+   "what": "The frontend-contract example exports the command types to src/services/bindings.ts, a file kept in the repository.",
+   "via": "tauri-specta",
+   "declared_in": [
+    "scripts/gen-contract.mjs:26",
+    ".github/workflows/contract-parity.yml:80"
+   ]
+  },
+  {
    "from": "src-tauri",
    "to": "clash-verge-draft",
    "kind": "dependency",
-   "at": "src-tauri/Cargo.toml",
+   "at": "src-tauri/Cargo.toml:33",
    "target_platform": null,
    "via": "uses"
   },
@@ -373,7 +436,7 @@
    "from": "src-tauri",
    "to": "clash-verge-task",
    "kind": "dependency",
-   "at": "src-tauri/Cargo.toml",
+   "at": "src-tauri/Cargo.toml:34",
    "target_platform": null,
    "via": "uses"
   },
@@ -381,7 +444,7 @@
    "from": "src-tauri",
    "to": "clash-verge-media-unlock",
    "kind": "dependency",
-   "at": "src-tauri/Cargo.toml",
+   "at": "src-tauri/Cargo.toml:35",
    "target_platform": null,
    "via": "uses"
   },
@@ -389,7 +452,7 @@
    "from": "src-tauri",
    "to": "clash-verge-logging",
    "kind": "dependency",
-   "at": "src-tauri/Cargo.toml",
+   "at": "src-tauri/Cargo.toml:36",
    "target_platform": null,
    "via": "uses"
   },
@@ -397,7 +460,7 @@
    "from": "src-tauri",
    "to": "clash-verge-i18n",
    "kind": "dependency",
-   "at": "src-tauri/Cargo.toml",
+   "at": "src-tauri/Cargo.toml:37",
    "target_platform": null,
    "via": "uses"
   },
@@ -405,7 +468,7 @@
    "from": "src-tauri",
    "to": "clash-verge-limiter",
    "kind": "dependency",
-   "at": "src-tauri/Cargo.toml",
+   "at": "src-tauri/Cargo.toml:38",
    "target_platform": null,
    "via": "uses"
   },
@@ -413,7 +476,7 @@
    "from": "src-tauri",
    "to": "tauri-plugin-clash-verge-sysinfo",
    "kind": "dependency",
-   "at": "src-tauri/Cargo.toml",
+   "at": "src-tauri/Cargo.toml:39",
    "target_platform": null,
    "via": "uses"
   },
@@ -421,7 +484,7 @@
    "from": "src-tauri",
    "to": "clash-verge-signal",
    "kind": "dependency",
-   "at": "src-tauri/Cargo.toml",
+   "at": "src-tauri/Cargo.toml:114",
    "target_platform": "linux",
    "via": "uses"
   },
@@ -429,7 +492,7 @@
    "from": "crates/clash-verge-media-unlock",
    "to": "clash-verge-logging",
    "kind": "dependency",
-   "at": "crates/clash-verge-media-unlock/Cargo.toml",
+   "at": "crates/clash-verge-media-unlock/Cargo.toml:8",
    "target_platform": null,
    "via": "uses"
   },
@@ -437,7 +500,7 @@
    "from": "crates/clash-verge-signal",
    "to": "clash-verge-logging",
    "kind": "dependency",
-   "at": "crates/clash-verge-signal/Cargo.toml",
+   "at": "crates/clash-verge-signal/Cargo.toml:8",
    "target_platform": null,
    "via": "uses"
   },
@@ -503,7 +566,20 @@
    "type": "servizio o API",
    "declared_in": "src-tauri/tauri.conf.json:36",
    "used_by": [
-    "src-tauri/src/core/updater.rs:378"
+    "src-tauri/src/core/updater.rs:378",
+    "src-tauri/src/feat/core_upgrade.rs:231",
+    "src-tauri/src/feat/core_upgrade.rs:286",
+    "scripts/prebuild.mjs:218",
+    "scripts/prebuild.mjs:252",
+    "scripts/prebuild.mjs:309",
+    "scripts/sync-mihomo-version.mjs:17",
+    "scripts/updater.mjs:328",
+    ".github/workflows/release.yml:412",
+    ".github/workflows/release.yml:474",
+    ".github/workflows/autobuild.yml:111",
+    "scripts/updater-fixed-webview2.mjs:106",
+    ".github/workflows/clean-old-assets.yml:185",
+    ".github/workflows/autobuild.yml:449"
    ]
   },
   {
@@ -511,7 +587,11 @@
    "type": "servizio o API",
    "declared_in": "src-tauri/src/core/backup.rs:197",
    "used_by": [
-    "src-tauri/src/core/backup.rs:197"
+    "src-tauri/src/core/backup.rs:125",
+    "src-tauri/src/core/backup.rs:197",
+    "src-tauri/src/core/backup.rs:214",
+    "src-tauri/src/core/backup.rs:229",
+    "src-tauri/src/core/backup.rs:258"
    ]
   },
   {
@@ -519,16 +599,33 @@
    "type": "servizio o API",
    "declared_in": "src-tauri/tauri.conf.json:17",
    "used_by": [
-    "src-tauri/src/core/manager/lifecycle.rs:661"
+    "src-tauri/src/core/manager/state.rs:246",
+    "src-tauri/src/core/validate.rs:366",
+    "src-tauri/src/core/manager/config.rs:467",
+    "src-tauri/src/feat/profile.rs:131",
+    "src/hooks/use-traffic-data.ts:37",
+    "src/hooks/use-log-data.ts:62",
+    "src/hooks/use-memory-data.ts:38",
+    "src/hooks/use-connection-data.ts:400",
+    "src/services/delay.ts:273",
+    "src-tauri/src/feat/clash.rs:64",
+    "src/components/proxy/provider-button.tsx:61",
+    "src/components/rule/provider-button.tsx:59",
+    "src/pages/connections.tsx:179"
    ]
   },
   {
+   "name": "Github Actions",
    "registry": "github.actions",
    "type": "servizio o API",
    "declared_in": [
     ".github/workflows/frontend-check.yml:33"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/release.yml:7",
+    ".github/workflows/autobuild.yml:7",
+    ".github/workflows/frontend-check.yml:4"
+   ]
   },
   {
    "name": "Bahamut Anime",
@@ -614,6 +711,212 @@
    "used_by": [
     "crates/clash-verge-media-unlock/src/youtube.rs:10"
    ]
+  },
+  {
+   "name": "Subscription server",
+   "type": "servizio o API",
+   "declared_in": [
+    "src-tauri/src/config/prfitem.rs:273"
+   ],
+   "used_by": [
+    "src-tauri/src/config/prfitem.rs:271",
+    "src-tauri/src/utils/network.rs:286"
+   ]
+  },
+  {
+   "name": "Clash Verge service",
+   "type": "servizio o API",
+   "declared_in": [
+    "src-tauri/Cargo.toml:95"
+   ],
+   "used_by": [
+    "src-tauri/src/core/service.rs:548",
+    "src-tauri/src/core/service.rs:636",
+    "src-tauri/src/core/service.rs:703",
+    "src-tauri/src/core/service.rs:1369",
+    "src-tauri/src/core/service.rs:1435"
+   ]
+  },
+  {
+   "name": "Update download mirrors",
+   "type": "servizio o API",
+   "declared_in": [
+    "src-tauri/tauri.conf.json:37",
+    "src-tauri/tauri.conf.json:38"
+   ],
+   "used_by": [
+    "src-tauri/src/core/updater.rs:178",
+    "src-tauri/src/core/updater.rs:240"
+   ]
+  },
+  {
+   "name": "IP geolocation services",
+   "type": "servizio o API",
+   "declared_in": [
+    "src/services/api.ts:70",
+    "src/services/api.ts:86",
+    "src/services/api.ts:102",
+    "src/services/api.ts:118",
+    "src/services/api.ts:134",
+    "src/services/api.ts:150"
+   ],
+   "used_by": [
+    "src/services/api.ts:285"
+   ]
+  },
+  {
+   "name": "Latency test sites",
+   "type": "servizio o API",
+   "declared_in": [
+    "src/components/home/test-card.tsx:47",
+    "src/components/home/test-card.tsx:53",
+    "src/components/home/test-card.tsx:59",
+    "src/components/home/test-card.tsx:65"
+   ],
+   "used_by": [
+    "src-tauri/src/feat/clash.rs:137",
+    "src-tauri/src/feat/clash.rs:151"
+   ]
+  },
+  {
+   "name": "Icon hosts",
+   "type": "servizio o API",
+   "declared_in": [
+    "src-tauri/src/cmd/app.rs:91"
+   ],
+   "used_by": [
+    "src-tauri/src/feat/icon.rs:89"
+   ]
+  },
+  {
+   "name": "OpenAI (ChatGPT)",
+   "registry": "openai",
+   "type": "servizio o API",
+   "declared_in": [
+    "crates/clash-verge-media-unlock/src/chatgpt.rs:10"
+   ],
+   "used_by": [
+    "crates/clash-verge-media-unlock/src/chatgpt.rs:10",
+    "crates/clash-verge-media-unlock/src/chatgpt.rs:14"
+   ]
+  },
+  {
+   "name": "Anthropic (Claude)",
+   "registry": "anthropic",
+   "type": "servizio o API",
+   "declared_in": [
+    "crates/clash-verge-media-unlock/src/claude.rs:12"
+   ],
+   "used_by": [
+    "crates/clash-verge-media-unlock/src/claude.rs:12"
+   ]
+  },
+  {
+   "name": "TikTok",
+   "type": "servizio o API",
+   "declared_in": [
+    "crates/clash-verge-media-unlock/src/tiktok.rs:10"
+   ],
+   "used_by": [
+    "crates/clash-verge-media-unlock/src/tiktok.rs:10",
+    "crates/clash-verge-media-unlock/src/tiktok.rs:13"
+   ]
+  },
+  {
+   "name": "Bilibili",
+   "type": "servizio o API",
+   "declared_in": [
+    "crates/clash-verge-media-unlock/src/bilibili.rs:7",
+    "crates/clash-verge-media-unlock/src/bilibili.rs:10"
+   ],
+   "used_by": [
+    "crates/clash-verge-media-unlock/src/bilibili.rs:18"
+   ]
+  },
+  {
+   "name": "Muse AI",
+   "type": "servizio o API",
+   "declared_in": [
+    "crates/clash-verge-media-unlock/src/muse.rs:9"
+   ],
+   "used_by": [
+    "crates/clash-verge-media-unlock/src/muse.rs:19"
+   ]
+  },
+  {
+   "name": "Telegram",
+   "registry": "telegram",
+   "type": "servizio o API",
+   "declared_in": [
+    ".github/workflows/release.yml:723"
+   ],
+   "used_by": [
+    "scripts/telegram.mjs:114"
+   ]
+  },
+  {
+   "name": "WinGet",
+   "type": "servizio o API",
+   "declared_in": [
+    ".github/workflows/release.yml:628"
+   ],
+   "used_by": [
+    ".github/workflows/release.yml:628"
+   ]
+  },
+  {
+   "name": "SignPath",
+   "type": "servizio o API",
+   "declared_in": [
+    ".github/workflows/signpath-test.yml:63"
+   ],
+   "used_by": [
+    ".github/workflows/signpath-test.yml:63"
+   ]
+  },
+  {
+   "name": "GitHub Copilot",
+   "type": "servizio o API",
+   "declared_in": [
+    ".github/workflows/pr-ai-slop-review.md:35"
+   ],
+   "used_by": [
+    ".github/workflows/pr-ai-slop-review.lock.yml:1090",
+    ".github/workflows/renovate-assist.yml:54"
+   ]
+  },
+  {
+   "name": "Renovate",
+   "registry": "renovate",
+   "type": "servizio o API",
+   "declared_in": [
+    "renovate.json:2"
+   ],
+   "used_by": [
+    ".github/workflows/renovate-assist.yml:23"
+   ]
+  },
+  {
+   "name": "SourceForge (NSIS)",
+   "type": "servizio o API",
+   "declared_in": [
+    "scripts/prebuild.mjs:468"
+   ],
+   "used_by": [
+    "scripts/prebuild.mjs:482"
+   ]
+  },
+  {
+   "name": "Web dashboards of the core",
+   "type": "servizio o API",
+   "declared_in": [
+    "src/components/setting/mods/web-ui-viewer.tsx:18",
+    "src/components/setting/mods/web-ui-viewer.tsx:19",
+    "src/components/setting/mods/web-ui-viewer.tsx:20"
+   ],
+   "used_by": [
+    "src/components/setting/mods/web-ui-viewer.tsx:103"
+   ]
   }
  ],
  "entry_points": {
@@ -625,36 +928,79 @@
     "how": "React renderer bootstrap in the Tauri webview."
    },
    {
-    "module": "clash-verge@.",
+    "module": "clash-verge@src-tauri",
     "symbol": "src-tauri/src/main.rs::main",
     "at": "src-tauri/src/main.rs:17",
     "how": "Native application delegates to app_lib::run."
    },
    {
-    "module": "clash-verge@.",
+    "module": "clash-verge@src-tauri",
     "symbol": "src-tauri/src/lib.rs::generate_handlers",
     "at": "src-tauri/src/lib.rs:240",
     "how": "Registers the Rust side of generated Tauri commands."
+   },
+   {
+    "module": "clash-verge@src-tauri",
+    "symbol": "src-tauri/src/lib.rs::run",
+    "at": "src-tauri/src/lib.rs:155",
+    "how": "Checks for a running instance, builds the Tauri application and starts its event loop."
    }
   ],
   "scheduled": [
    {
-    "module": "clash-verge@.",
+    "module": "clash-verge@src-tauri",
     "symbol": "src-tauri/src/core/updater.rs::start_background_check",
     "at": "src-tauri/src/core/updater.rs:441",
-    "what": "Update check task waits briefly after startup and then wakes daily."
+    "what": "Update check task that waits ten seconds after startup and then runs every 24 hours."
    },
    {
-    "module": "clash-verge@.",
+    "module": "clash-verge@src-tauri",
     "symbol": "src-tauri/src/core/timer.rs::spawn_update_task",
     "at": "src-tauri/src/core/timer.rs:324",
     "what": "Starts a scheduler task for a profile configured for refresh."
    },
    {
-    "module": "clash-verge@.",
+    "module": "clash-verge@src-tauri",
     "symbol": "src-tauri/src/core/auto_backup.rs::execute_backup",
     "at": "src-tauri/src/core/auto_backup.rs:201",
     "what": "Creates a scheduled local ZIP backup and applies retention cleanup."
+   },
+   {
+    "module": "clash-verge@src-tauri",
+    "at": "src-tauri/src/core/sysopt.rs:335",
+    "what": "System proxy guard: writes the proxy settings again when another program changes them, every 30 seconds unless set otherwise."
+   },
+   {
+    "module": "clash-verge@src-tauri",
+    "at": "src-tauri/src/core/service.rs:1473",
+    "what": "Service owner monitor: samples the state of the service every 5 seconds."
+   },
+   {
+    "module": "clash-verge@src-tauri",
+    "at": "src-tauri/src/core/lightweight.rs:226",
+    "what": "Countdown that enters lightweight mode some time after the window is closed."
+   },
+   {
+    "module": "clash-verge@.",
+    "at": "src/providers/app-data-provider.tsx:65",
+    "what": "Polls the proxy groups every 15 seconds while the window is visible."
+   },
+   {
+    "module": "clash-verge@.",
+    "at": "src/hooks/use-update.ts:40",
+    "what": "Checks for a new version every 24 hours while the window is open."
+   },
+   {
+    "module": "clash-verge@.",
+    "at": ".github/workflows/autobuild.yml:7",
+    "schedule": "0 10,22 * * *",
+    "what": "Workflow that builds and publishes the autobuild pre-release twice a day when there are new commits."
+   },
+   {
+    "module": "clash-verge@.",
+    "at": ".github/workflows/sync-mihomo-changelog.yml:12",
+    "schedule": "30 3 * * 1",
+    "what": "Workflow that proposes the new Mihomo version in the changelog every Monday."
    }
   ],
   "test": [
@@ -663,10 +1009,10 @@
     "at": "vitest.config.mts:16",
     "runner": "vitest",
     "scope": "unit",
-    "what": "Node unit tests in src and tests."
+    "what": "Node unit tests: nine files in src. The pattern also names a tests folder, which holds none."
    },
    {
-    "module": "clash-verge@.",
+    "module": "clash-verge@src-tauri",
     "at": "src-tauri/src/core/updater.rs:457",
     "runner": "cargo test",
     "scope": "unit",
@@ -683,51 +1029,1137 @@
     "at": "crates/clash-verge-task/tests/drivers.rs",
     "runner": "cargo test",
     "scope": "integration"
+   },
+   {
+    "module": "clash-verge-limiter",
+    "at": "crates/clash-verge-limiter/src/lib.rs:77",
+    "runner": "cargo test",
+    "scope": "unit"
+   },
+   {
+    "module": "clash-verge-signal",
+    "at": "crates/clash-verge-signal/src/lib.rs:77",
+    "runner": "cargo test",
+    "scope": "unit"
+   },
+   {
+    "module": "clash-verge@src-tauri",
+    "at": "src-tauri/src/core/runstate/mod.rs:500",
+    "runner": "cargo test",
+    "scope": "unit",
+    "what": "One of the 43 source files of the application that hold unit tests."
+   }
+  ],
+  "page": [
+   {
+    "module": "clash-verge@.",
+    "route": "/",
+    "at": "src/pages/_navigation-meta.ts:2",
+    "title": "Home dashboard",
+    "declared_in": "src/pages/_routers.tsx:6"
+   },
+   {
+    "module": "clash-verge@.",
+    "route": "/proxies",
+    "at": "src/pages/_navigation-meta.ts:5",
+    "title": "Proxy groups and nodes",
+    "declared_in": "src/pages/_routers.tsx:6"
+   },
+   {
+    "module": "clash-verge@.",
+    "route": "/profile",
+    "at": "src/pages/_navigation-meta.ts:9",
+    "title": "Profiles and subscriptions",
+    "declared_in": "src/pages/_routers.tsx:6"
+   },
+   {
+    "module": "clash-verge@.",
+    "route": "/connections",
+    "at": "src/pages/_navigation-meta.ts:13",
+    "title": "Live connections",
+    "declared_in": "src/pages/_routers.tsx:6"
+   },
+   {
+    "module": "clash-verge@.",
+    "route": "/rules",
+    "at": "src/pages/_navigation-meta.ts:15",
+    "title": "Rules and rule providers",
+    "declared_in": "src/pages/_routers.tsx:6"
+   },
+   {
+    "module": "clash-verge@.",
+    "route": "/logs",
+    "at": "src/pages/_navigation-meta.ts:16",
+    "title": "Core logs",
+    "declared_in": "src/pages/_routers.tsx:6"
+   },
+   {
+    "module": "clash-verge@.",
+    "route": "/unlock",
+    "at": "src/pages/_navigation-meta.ts:19",
+    "title": "Service availability checks",
+    "declared_in": "src/pages/_routers.tsx:6"
+   },
+   {
+    "module": "clash-verge@.",
+    "route": "/settings",
+    "at": "src/pages/_navigation-meta.ts:23",
+    "title": "Settings",
+    "declared_in": "src/pages/_routers.tsx:6"
+   }
+  ],
+  "event": [
+   {
+    "module": "clash-verge@.",
+    "event": "verge://refresh-clash-config",
+    "at": "src-tauri/src/core/notify/notification.rs:452",
+    "what": "The core configuration changed: the page reads it again."
+   },
+   {
+    "module": "clash-verge@.",
+    "event": "verge://refresh-verge-config",
+    "at": "src-tauri/src/core/notify/notification.rs:453",
+    "what": "The settings changed: the page reads them again."
+   },
+   {
+    "module": "clash-verge@.",
+    "event": "verge://refresh-profiles",
+    "at": "src-tauri/src/core/notify/notification.rs:454",
+    "what": "The profile list changed."
+   },
+   {
+    "module": "clash-verge@.",
+    "event": "verge://refresh-proxy-config",
+    "at": "src-tauri/src/core/notify/notification.rs:455",
+    "what": "The proxy groups changed."
+   },
+   {
+    "module": "clash-verge@.",
+    "event": "verge://notice-message",
+    "at": "src-tauri/src/core/notify/notification.rs:456",
+    "what": "A message to show to the user."
+   },
+   {
+    "module": "clash-verge@.",
+    "event": "verge://timer-updated",
+    "at": "src-tauri/src/core/notify/notification.rs:458",
+    "what": "The next refresh time of a profile changed."
+   },
+   {
+    "module": "clash-verge@.",
+    "event": "verge://run-state-changed",
+    "at": "src-tauri/src/core/notify/notification.rs:461",
+    "what": "The running state of the core or of the service changed."
+   },
+   {
+    "module": "clash-verge@.",
+    "event": "verge://pending-failures-changed",
+    "at": "src-tauri/src/core/notify/notification.rs:462",
+    "what": "There are new failures to show."
+   },
+   {
+    "module": "clash-verge@.",
+    "event": "verge://test-all",
+    "at": "src/services/bus/create-bus-handlers.ts:6",
+    "what": "Event of the frontend only, sent by src/services/bus/index.ts:9 to run all the site tests."
+   },
+   {
+    "module": "clash-verge@.",
+    "event": "profile-changed",
+    "at": "src-tauri/src/core/notify/notification.rs:457",
+    "what": "Another profile is active or the list changed."
+   },
+   {
+    "module": "clash-verge@.",
+    "event": "profile-update-started",
+    "at": "src-tauri/src/core/notify/notification.rs:459",
+    "what": "The refresh of a profile started."
+   },
+   {
+    "module": "clash-verge@.",
+    "event": "profile-update-completed",
+    "at": "src-tauri/src/core/notify/notification.rs:460",
+    "what": "The refresh of a profile ended."
+   }
+  ],
+  "deeplink": [
+   {
+    "module": "clash-verge@src-tauri",
+    "schemes": [
+     "clash",
+     "clash-verge"
+    ],
+    "at": "src-tauri/src/lib.rs:88",
+    "declared_in": "src-tauri/tauri.conf.json:46",
+    "handler": "src-tauri/src/utils/resolve/scheme.rs::resolve_scheme"
+   }
+  ],
+  "worker": [
+   {
+    "module": "clash-verge@.",
+    "at": "src/hooks/use-traffic-monitor.ts:56",
+    "handler": "src/services/traffic-monitor-worker.ts",
+    "what": "Web Worker that aggregates the traffic samples of the chart."
+   },
+   {
+    "module": "clash-verge@.",
+    "at": "src/services/monaco.ts:59",
+    "handler": "src/utils/yaml.worker.ts",
+    "what": "Web Worker of the YAML language service of the editor."
+   }
+  ],
+  "tray": [
+   {
+    "module": "clash-verge@src-tauri",
+    "at": "src-tauri/src/core/tray/mod.rs:158",
+    "what": "Tray icon with its menu for the window, the mode, the profiles, the nodes, the system proxy, TUN, the core restart and quit."
+   }
+  ],
+  "hotkey": [
+   {
+    "module": "clash-verge@src-tauri",
+    "at": "src-tauri/src/core/hotkey.rs:313",
+    "what": "Registers the global shortcuts chosen in the settings."
+   }
+  ],
+  "signal": [
+   {
+    "module": "clash-verge-signal",
+    "at": "crates/clash-verge-signal/src/unix.rs:6",
+    "what": "Runs the cleanup when the session of a Linux desktop ends."
+   },
+   {
+    "module": "clash-verge@src-tauri",
+    "at": "src-tauri/src/core/network_watch.rs:32",
+    "what": "macOS notice that the primary network service has changed: the system proxy is applied again."
+   }
+  ],
+  "benchmark": [
+   {
+    "module": "clash-verge-draft",
+    "name": "draft_bench",
+    "at": "crates/clash-verge-draft/bench/benche_me.rs:21",
+    "declared_in": "crates/clash-verge-draft/Cargo.toml:7",
+    "runner": "criterion"
+   }
+  ],
+  "codegen": [
+   {
+    "module": "clash-verge@src-tauri",
+    "symbol": "src-tauri/examples/frontend-contract.rs::main",
+    "at": "src-tauri/examples/frontend-contract.rs:3",
+    "what": "Writes the TypeScript bindings of the commands."
+   }
+  ],
+  "build_script": [
+   {
+    "module": "clash-verge@src-tauri",
+    "at": "src-tauri/build.rs:1",
+    "what": "Cargo build script: Tauri code generation and the Windows manifest."
+   }
+  ],
+  "workflow": [
+   {
+    "module": "clash-verge@.",
+    "at": ".github/workflows/release.yml:3",
+    "triggers": "push of a version tag, or the publish box ticked in the approved publication pull request",
+    "what": "Builds and publishes a release."
+   },
+   {
+    "module": "clash-verge@.",
+    "at": ".github/workflows/prepare-release.yml:3",
+    "triggers": "manual start, or a change of the release pull request",
+    "what": "Prepares the version and publication pull requests."
+   },
+   {
+    "module": "clash-verge@.",
+    "at": ".github/workflows/dev.yml:3",
+    "triggers": "manual start",
+    "what": "Builds test packages of the chosen platforms."
+   },
+   {
+    "module": "clash-verge@.",
+    "at": ".github/workflows/signpath-test.yml:3",
+    "triggers": "manual start",
+    "what": "Builds a Windows installer and signs it with a test certificate."
+   },
+   {
+    "module": "clash-verge@.",
+    "at": ".github/workflows/updater.yml:3",
+    "triggers": "manual start",
+    "what": "Publishes the update manifests again."
+   },
+   {
+    "module": "clash-verge@.",
+    "at": ".github/workflows/telegram-notify.yml:3",
+    "triggers": "manual start",
+    "what": "Sends the release message again."
+   },
+   {
+    "module": "clash-verge@.",
+    "at": ".github/workflows/clean-old-assets.yml:3",
+    "triggers": "manual start or call from another workflow",
+    "what": "Deletes the old files of the autobuild release."
+   },
+   {
+    "module": "clash-verge@.",
+    "at": ".github/workflows/check-commit-needs-build.yml:3",
+    "triggers": "manual start or call from another workflow",
+    "what": "Decides whether an autobuild is needed."
+   },
+   {
+    "module": "clash-verge@.",
+    "at": ".github/workflows/autobuild-check-test.yml:3",
+    "triggers": "manual start",
+    "what": "Tries the check above alone."
+   },
+   {
+    "module": "clash-verge@.",
+    "at": ".github/workflows/frontend-check.yml:3",
+    "triggers": "pull request",
+    "what": "Checks and tests the frontend."
+   },
+   {
+    "module": "clash-verge@.",
+    "at": ".github/workflows/lint-clippy.yml:3",
+    "triggers": "pull request",
+    "what": "Runs Clippy on three systems and the native tests on Windows."
+   },
+   {
+    "module": "clash-verge@.",
+    "at": ".github/workflows/contract-parity.yml:3",
+    "triggers": "pull request",
+    "what": "Checks that the generated bindings are up to date."
+   },
+   {
+    "module": "clash-verge@.",
+    "at": ".github/workflows/backend-guardrails.yml:3",
+    "triggers": "pull request",
+    "what": "Checks the structure rules of the native code."
+   },
+   {
+    "module": "clash-verge@.",
+    "at": ".github/workflows/docs-consistency.yml:5",
+    "triggers": "pull request and push",
+    "what": "Checks the consistency of the documents."
+   },
+   {
+    "module": "clash-verge@.",
+    "at": ".github/workflows/rustfmt.yml:7",
+    "triggers": "pull request",
+    "what": "Checks the format."
+   },
+   {
+    "module": "clash-verge@.",
+    "at": ".github/workflows/cross_check.yaml:3",
+    "triggers": "manual start",
+    "what": "Checks the native code for other targets."
+   },
+   {
+    "module": "clash-verge@.",
+    "at": ".github/workflows/cargo-audit.yml:3",
+    "triggers": "manual start",
+    "what": "Looks for known vulnerabilities in the Rust dependencies."
+   },
+   {
+    "module": "clash-verge@.",
+    "at": ".github/workflows/ai-slop-gate.yml:6",
+    "triggers": "pull_request_target",
+    "what": "Applies the result of the AI review to a pull request."
+   },
+   {
+    "module": "clash-verge@.",
+    "at": ".github/workflows/pr-ownership-trigger.yml:4",
+    "triggers": "pull_request_target",
+    "what": "Starts the AI review for an outside contributor."
+   },
+   {
+    "module": "clash-verge@.",
+    "at": ".github/workflows/renovate-assist.yml:3",
+    "triggers": "pull_request_target and workflow_run",
+    "what": "Hands a Renovate pull request to an AI agent."
+   },
+   {
+    "module": "clash-verge@.",
+    "at": ".github/workflows/copilot-setup-steps.yml:4",
+    "triggers": "manual start and push",
+    "what": "Prepares the environment of the Copilot agent."
+   },
+   {
+    "module": "clash-verge@.",
+    "at": ".github/workflows/pr-ai-slop-review.lock.yml:60",
+    "triggers": "manual start or dispatch by another workflow",
+    "what": "AI review of the ownership of a pull request.",
+    "declared_in": ".github/workflows/pr-ai-slop-review.md:1"
+   },
+   {
+    "module": "clash-verge@.",
+    "at": ".github/workflows/pr-verify-fix.lock.yml:59",
+    "triggers": "comment with the verify-fix command, or manual start",
+    "what": "AI check that a pull request solved the findings of an earlier review.",
+    "declared_in": ".github/workflows/pr-verify-fix.md:1"
+   },
+   {
+    "module": "clash-verge@.",
+    "at": ".github/workflows/renovate-minor-review.lock.yml:59",
+    "triggers": "manual start or dispatch by another workflow",
+    "what": "AI review of a minor dependency update.",
+    "declared_in": ".github/workflows/renovate-minor-review.md:1"
    }
   ]
  },
  "routes": [
   {
    "method": "INVOKE",
+   "path": "get_system_info",
+   "caller": "src/services/bindings.ts:7",
+   "handler": "crates/tauri-plugin-clash-verge-sysinfo/src/commands.rs:25",
+   "what": "Returns the operating system, architecture and application data shown on the home page.",
+   "registered_at": "src-tauri/src/ipc.rs:7"
+  },
+  {
+   "method": "INVOKE",
+   "path": "get_app_uptime",
+   "caller": "src/services/bindings.ts:9",
+   "handler": "crates/tauri-plugin-clash-verge-sysinfo/src/commands.rs:33",
+   "what": "Returns how long the application has been running.",
+   "registered_at": "src-tauri/src/ipc.rs:8"
+  },
+  {
+   "method": "INVOKE",
+   "path": "export_diagnostic_info",
+   "caller": "src/services/bindings.ts:10",
+   "handler": "crates/tauri-plugin-clash-verge-sysinfo/src/commands.rs:39",
+   "what": "Copies the diagnostic information to the clipboard.",
+   "registered_at": "src-tauri/src/ipc.rs:9"
+  },
+  {
+   "method": "INVOKE",
+   "path": "probe_listener",
+   "caller": "src/services/bindings.ts:12",
+   "handler": "src-tauri/src/cmd/listener.rs:9",
+   "what": "Checks whether a listener port can be used before it is saved.",
+   "registered_at": "src-tauri/src/ipc.rs:10"
+  },
+  {
+   "method": "INVOKE",
+   "path": "save_proxy_ports",
+   "caller": "src/services/bindings.ts:14",
+   "handler": "src-tauri/src/cmd/listener.rs:15",
+   "what": "Saves the proxy listener ports and applies them.",
+   "registered_at": "src-tauri/src/ipc.rs:11"
+  },
+  {
+   "method": "INVOKE",
+   "path": "get_sys_proxy",
+   "caller": "src/services/bindings.ts:15",
+   "handler": "src-tauri/src/cmd/network.rs:11",
+   "what": "Reads the system proxy set in the operating system.",
+   "registered_at": "src-tauri/src/ipc.rs:12"
+  },
+  {
+   "method": "INVOKE",
+   "path": "get_auto_proxy",
+   "caller": "src/services/bindings.ts:16",
+   "handler": "src-tauri/src/cmd/network.rs:34",
+   "what": "Reads the automatic proxy (PAC) setting of the operating system.",
+   "registered_at": "src-tauri/src/ipc.rs:13"
+  },
+  {
+   "method": "INVOKE",
+   "path": "get_embedded_server_port",
+   "caller": "src/services/bindings.ts:18",
+   "handler": "src-tauri/src/cmd/network.rs:47",
+   "what": "Returns the port of the embedded local server.",
+   "registered_at": "src-tauri/src/ipc.rs:14"
+  },
+  {
+   "method": "INVOKE",
+   "path": "open_app_dir",
+   "caller": "src/services/bindings.ts:19",
+   "handler": "src-tauri/src/cmd/app.rs:16",
+   "what": "Opens the application data directory.",
+   "registered_at": "src-tauri/src/ipc.rs:15"
+  },
+  {
+   "method": "INVOKE",
+   "path": "open_logs_dir",
+   "caller": "src/services/bindings.ts:20",
+   "handler": "src-tauri/src/cmd/app.rs:31",
+   "what": "Opens the log directory.",
+   "registered_at": "src-tauri/src/ipc.rs:16"
+  },
+  {
+   "method": "INVOKE",
+   "path": "open_core_dir",
+   "caller": "src/services/bindings.ts:21",
+   "handler": "src-tauri/src/cmd/app.rs:23",
+   "what": "Opens the directory that holds the core executables.",
+   "registered_at": "src-tauri/src/ipc.rs:17"
+  },
+  {
+   "method": "INVOKE",
+   "path": "get_network_interfaces",
+   "caller": "src/services/bindings.ts:23",
+   "handler": "src-tauri/src/cmd/network.rs:65",
+   "what": "Lists the names of the network interfaces.",
+   "registered_at": "src-tauri/src/ipc.rs:18"
+  },
+  {
+   "method": "INVOKE",
+   "path": "get_system_hostname",
+   "caller": "src/services/bindings.ts:24",
+   "handler": "src-tauri/src/cmd/network.rs:53",
+   "what": "Returns the host name of the machine.",
+   "registered_at": "src-tauri/src/ipc.rs:19"
+  },
+  {
+   "method": "INVOKE",
+   "path": "restart_app",
+   "caller": "src/services/bindings.ts:25",
+   "handler": "src-tauri/src/cmd/app.rs:56",
+   "what": "Restarts the application.",
+   "registered_at": "src-tauri/src/ipc.rs:20"
+  },
+  {
+   "method": "INVOKE",
+   "path": "install_update",
+   "caller": "src/services/bindings.ts:30",
+   "handler": "src-tauri/src/cmd/app.rs:63",
+   "what": "Downloads and installs the offered application version, with progress on a channel.",
+   "registered_at": "src-tauri/src/ipc.rs:21"
+  },
+  {
+   "method": "INVOKE",
+   "path": "cancel_update_download",
+   "caller": "src/services/bindings.ts:34",
+   "handler": "src-tauri/src/cmd/app.rs:78",
+   "what": "Cancels an update download in progress.",
+   "registered_at": "src-tauri/src/ipc.rs:22"
+  },
+  {
+   "method": "INVOKE",
+   "path": "restart_core",
+   "caller": "src/services/bindings.ts:35",
+   "handler": "src-tauri/src/cmd/clash.rs:90",
+   "what": "Restarts the Mihomo core.",
+   "registered_at": "src-tauri/src/ipc.rs:23"
+  },
+  {
+   "method": "INVOKE",
+   "path": "upgrade_clash_core",
+   "caller": "src/services/bindings.ts:38",
+   "handler": "src-tauri/src/cmd/clash.rs:105",
+   "what": "Downloads the latest Mihomo core, replaces the managed one and restarts it.",
+   "registered_at": "src-tauri/src/ipc.rs:24"
+  },
+  {
+   "method": "INVOKE",
+   "path": "get_runtime_state",
+   "caller": "src/services/bindings.ts:41",
+   "handler": "src-tauri/src/cmd/system.rs:9",
+   "what": "Returns the running state of the core and of the service.",
+   "registered_at": "src-tauri/src/ipc.rs:25"
+  },
+  {
+   "method": "INVOKE",
+   "path": "get_pending_failures",
+   "caller": "src/services/bindings.ts:43",
+   "handler": "src-tauri/src/cmd/system.rs:15",
+   "what": "Returns the failures waiting for the user to see them.",
+   "registered_at": "src-tauri/src/ipc.rs:26"
+  },
+  {
+   "method": "INVOKE",
+   "path": "get_sidecar_failure",
+   "caller": "src/services/bindings.ts:45",
+   "handler": "src-tauri/src/cmd/service.rs:121",
+   "what": "Returns the last failure of the sidecar core.",
+   "registered_at": "src-tauri/src/ipc.rs:27"
+  },
+  {
+   "method": "INVOKE",
+   "path": "entry_lightweight_mode",
+   "caller": "src/services/bindings.ts:46",
+   "handler": "src-tauri/src/cmd/lightweight.rs:7",
+   "what": "Enters lightweight mode, which destroys the main window.",
+   "registered_at": "src-tauri/src/ipc.rs:28"
+  },
+  {
+   "method": "INVOKE",
+   "path": "install_service",
+   "caller": "src/services/bindings.ts:48",
+   "handler": "src-tauri/src/cmd/service.rs:85",
+   "what": "Installs the privileged system service.",
+   "registered_at": "src-tauri/src/ipc.rs:29"
+  },
+  {
+   "method": "INVOKE",
+   "path": "uninstall_service",
+   "caller": "src/services/bindings.ts:49",
+   "handler": "src-tauri/src/cmd/service.rs:91",
+   "what": "Removes the privileged system service.",
+   "registered_at": "src-tauri/src/ipc.rs:30"
+  },
+  {
+   "method": "INVOKE",
+   "path": "reinstall_service",
+   "caller": "src/services/bindings.ts:51",
+   "handler": "src-tauri/src/cmd/service.rs:100",
+   "what": "Reinstalls the privileged system service.",
+   "registered_at": "src-tauri/src/ipc.rs:31"
+  },
+  {
+   "method": "INVOKE",
+   "path": "repair_service",
+   "caller": "src/services/bindings.ts:52",
+   "handler": "src-tauri/src/cmd/service.rs:106",
+   "what": "Repairs the privileged system service.",
+   "registered_at": "src-tauri/src/ipc.rs:32"
+  },
+  {
+   "method": "INVOKE",
+   "path": "continue_with_sidecar",
+   "caller": "src/services/bindings.ts:53",
+   "handler": "src-tauri/src/cmd/service.rs:112",
+   "what": "Lets the core run as a sidecar when the service is not available.",
+   "registered_at": "src-tauri/src/ipc.rs:33"
+  },
+  {
+   "method": "INVOKE",
+   "path": "sync_runtime_providers",
+   "caller": "src/services/bindings.ts:54",
+   "handler": "src-tauri/src/cmd/service.rs:151",
+   "what": "Copies the provider data of the running core back to the application.",
+   "registered_at": "src-tauri/src/ipc.rs:34"
+  },
+  {
+   "method": "INVOKE",
+   "path": "get_clash_info",
+   "caller": "src/services/bindings.ts:55",
+   "handler": "src-tauri/src/cmd/clash.rs:26",
+   "what": "Returns the ports and controller settings of the core.",
+   "registered_at": "src-tauri/src/ipc.rs:35"
+  },
+  {
+   "method": "INVOKE",
+   "path": "patch_clash_config",
+   "caller": "src/services/bindings.ts:57",
+   "handler": "src-tauri/src/cmd/clash.rs:32",
+   "what": "Applies a patch to the base core configuration.",
+   "registered_at": "src-tauri/src/ipc.rs:36"
+  },
+  {
+   "method": "INVOKE",
+   "path": "patch_clash_mode",
+   "caller": "src/services/bindings.ts:59",
+   "handler": "src-tauri/src/cmd/clash.rs:40",
+   "what": "Changes the rule, global or direct mode of the core.",
+   "registered_at": "src-tauri/src/ipc.rs:37"
+  },
+  {
+   "method": "INVOKE",
+   "path": "get_clash_mode",
+   "caller": "src/services/bindings.ts:61",
+   "handler": "src-tauri/src/cmd/clash.rs:50",
+   "what": "Reads the saved core mode.",
+   "registered_at": "src-tauri/src/ipc.rs:38"
+  },
+  {
+   "method": "INVOKE",
+   "path": "change_clash_core",
+   "caller": "src/services/bindings.ts:63",
+   "handler": "src-tauri/src/cmd/clash.rs:56",
+   "what": "Switches between the stable and the alpha core.",
+   "registered_at": "src-tauri/src/ipc.rs:39"
+  },
+  {
+   "method": "INVOKE",
+   "path": "get_runtime_config",
+   "caller": "src/services/bindings.ts:67",
+   "handler": "src-tauri/src/cmd/runtime.rs:9",
+   "what": "Returns the generated runtime configuration as an object.",
+   "registered_at": "src-tauri/src/ipc.rs:40"
+  },
+  {
+   "method": "INVOKE",
+   "path": "get_proxy_view",
+   "caller": "src/services/bindings.ts:68",
+   "handler": "src-tauri/src/cmd/proxy.rs:100",
+   "what": "Returns the proxy groups and nodes prepared for the proxies page.",
+   "registered_at": "src-tauri/src/ipc.rs:41"
+  },
+  {
+   "method": "INVOKE",
+   "path": "get_runtime_yaml",
+   "caller": "src/services/bindings.ts:69",
+   "handler": "src-tauri/src/cmd/runtime.rs:20",
+   "what": "Returns the generated runtime configuration as YAML.",
+   "registered_at": "src-tauri/src/ipc.rs:42"
+  },
+  {
+   "method": "INVOKE",
+   "path": "get_runtime_logs",
+   "caller": "src/services/bindings.ts:70",
+   "handler": "src-tauri/src/cmd/runtime.rs:33",
+   "what": "Returns the logs of the profile scripts.",
+   "registered_at": "src-tauri/src/ipc.rs:43"
+  },
+  {
+   "method": "INVOKE",
+   "path": "get_runtime_proxy_chain_config",
+   "caller": "src/services/bindings.ts:72",
+   "handler": "src-tauri/src/cmd/runtime.rs:49",
+   "what": "Returns the proxy chain configuration for an exit node.",
+   "registered_at": "src-tauri/src/ipc.rs:44"
+  },
+  {
+   "method": "INVOKE",
+   "path": "update_proxy_chain_config_in_runtime",
+   "caller": "src/services/bindings.ts:76",
+   "handler": "src-tauri/src/cmd/runtime.rs:100",
+   "what": "Writes a proxy chain into the runtime configuration and applies it.",
+   "registered_at": "src-tauri/src/ipc.rs:45"
+  },
+  {
+   "method": "INVOKE",
+   "path": "invoke_uwp_tool",
+   "caller": "src/services/bindings.ts:79",
+   "handler": "src-tauri/src/cmd/uwp.rs:9",
+   "what": "Starts the Windows UWP loopback tool.",
+   "registered_at": "src-tauri/src/ipc.rs:46"
+  },
+  {
+   "method": "INVOKE",
+   "path": "copy_clash_env",
+   "caller": "src/services/bindings.ts:80",
+   "handler": "src-tauri/src/cmd/clash.rs:20",
+   "what": "Copies the proxy environment variables to the clipboard.",
+   "registered_at": "src-tauri/src/ipc.rs:47"
+  },
+  {
+   "method": "INVOKE",
+   "path": "record_selected_node",
+   "caller": "src/services/bindings.ts:83",
+   "handler": "src-tauri/src/cmd/proxy.rs:16",
+   "what": "Saves the node chosen in a group of the current profile.",
+   "registered_at": "src-tauri/src/ipc.rs:48"
+  },
+  {
+   "method": "INVOKE",
+   "path": "switch_proxy_node",
+   "caller": "src/services/bindings.ts:85",
+   "handler": "src-tauri/src/cmd/proxy.rs:24",
+   "what": "Selects a node of a group in the core and saves the choice.",
+   "registered_at": "src-tauri/src/ipc.rs:49"
+  },
+  {
+   "method": "INVOKE",
+   "path": "save_dns_config",
+   "caller": "src/services/bindings.ts:87",
+   "handler": "src-tauri/src/cmd/clash.rs:129",
+   "what": "Saves the DNS configuration file.",
+   "registered_at": "src-tauri/src/ipc.rs:50"
+  },
+  {
+   "method": "INVOKE",
+   "path": "apply_dns_config",
+   "caller": "src/services/bindings.ts:89",
+   "handler": "src-tauri/src/cmd/clash.rs:164",
+   "what": "Turns the saved DNS configuration on or off in the running core.",
+   "registered_at": "src-tauri/src/ipc.rs:51"
+  },
+  {
+   "method": "INVOKE",
+   "path": "set_dns_override",
+   "caller": "src/services/bindings.ts:95",
+   "handler": "src-tauri/src/cmd/clash.rs:150",
+   "what": "Enables or disables the DNS override of a profile.",
+   "registered_at": "src-tauri/src/ipc.rs:52"
+  },
+  {
+   "method": "INVOKE",
+   "path": "take_dns_override_notice",
+   "caller": "src/services/bindings.ts:101",
+   "handler": "src-tauri/src/cmd/clash.rs:144",
+   "what": "Reads once the notice about the DNS override.",
+   "registered_at": "src-tauri/src/ipc.rs:53"
+  },
+  {
+   "method": "INVOKE",
+   "path": "take_service_fallback_notice",
+   "caller": "src/services/bindings.ts:104",
+   "handler": "src-tauri/src/cmd/service.rs:127",
+   "what": "Reads once the notice that the core fell back from the service to the sidecar.",
+   "registered_at": "src-tauri/src/ipc.rs:54"
+  },
+  {
+   "method": "INVOKE",
+   "path": "get_core_startup_error",
+   "caller": "src/services/bindings.ts:107",
+   "handler": "src-tauri/src/cmd/service.rs:133",
+   "what": "Returns the error of the last core start.",
+   "registered_at": "src-tauri/src/ipc.rs:55"
+  },
+  {
+   "method": "INVOKE",
+   "path": "take_service_repair_notice",
+   "caller": "src/services/bindings.ts:109",
+   "handler": "src-tauri/src/cmd/service.rs:139",
+   "what": "Reads once the notice that the service needs a repair.",
+   "registered_at": "src-tauri/src/ipc.rs:56"
+  },
+  {
+   "method": "INVOKE",
+   "path": "take_service_owner_notice",
+   "caller": "src/services/bindings.ts:111",
+   "handler": "src-tauri/src/cmd/service.rs:145",
+   "what": "Reads once the notice about another owner of the service.",
+   "registered_at": "src-tauri/src/ipc.rs:57"
+  },
+  {
+   "method": "INVOKE",
+   "path": "take_discarded_keys_notice",
+   "caller": "src/services/bindings.ts:113",
+   "handler": "src-tauri/src/cmd/runtime.rs:43",
+   "what": "Reads once the notice about configuration keys that were dropped.",
+   "registered_at": "src-tauri/src/ipc.rs:58"
+  },
+  {
+   "method": "INVOKE",
+   "path": "get_dns_config_content",
+   "caller": "src/services/bindings.ts:115",
+   "handler": "src-tauri/src/cmd/clash.rs:214",
+   "what": "Returns the text of the DNS configuration file.",
+   "registered_at": "src-tauri/src/ipc.rs:59"
+  },
+  {
+   "method": "INVOKE",
+   "path": "validate_dns_config",
+   "caller": "src/services/bindings.ts:117",
+   "handler": "src-tauri/src/cmd/clash.rs:229",
+   "what": "Checks the DNS configuration file with the core.",
+   "registered_at": "src-tauri/src/ipc.rs:60"
+  },
+  {
+   "method": "INVOKE",
+   "path": "get_clash_logs",
+   "caller": "src/services/bindings.ts:118",
+   "handler": "src-tauri/src/cmd/clash.rs:246",
+   "what": "Returns the core logs kept by the application.",
+   "registered_at": "src-tauri/src/ipc.rs:61"
+  },
+  {
+   "method": "INVOKE",
    "path": "get_verge_config",
    "caller": "src/services/bindings.ts:120",
    "handler": "src-tauri/src/cmd/verge.rs:13",
-   "what": "Reads the current desktop settings."
+   "what": "Reads the current desktop settings.",
+   "registered_at": "src-tauri/src/ipc.rs:62"
   },
   {
    "method": "INVOKE",
    "path": "patch_verge_config",
    "caller": "src/services/bindings.ts:123",
    "handler": "src-tauri/src/cmd/verge.rs:20",
-   "what": "Applies a settings patch."
+   "what": "Applies a settings patch.",
+   "registered_at": "src-tauri/src/ipc.rs:63"
+  },
+  {
+   "method": "INVOKE",
+   "path": "test_delay",
+   "caller": "src/services/bindings.ts:124",
+   "handler": "src-tauri/src/cmd/clash.rs:115",
+   "what": "Measures the response time of a test site, through the proxy when it is on.",
+   "registered_at": "src-tauri/src/ipc.rs:64"
+  },
+  {
+   "method": "INVOKE",
+   "path": "get_app_dir",
+   "caller": "src/services/bindings.ts:125",
+   "handler": "src-tauri/src/cmd/app.rs:84",
+   "what": "Returns the application data directory.",
+   "registered_at": "src-tauri/src/ipc.rs:65"
+  },
+  {
+   "method": "INVOKE",
+   "path": "copy_icon_file",
+   "caller": "src/services/bindings.ts:127",
+   "handler": "src-tauri/src/cmd/app.rs:102",
+   "what": "Copies a custom tray icon into the application data.",
+   "registered_at": "src-tauri/src/ipc.rs:66"
+  },
+  {
+   "method": "INVOKE",
+   "path": "download_icon_cache",
+   "caller": "src/services/bindings.ts:129",
+   "handler": "src-tauri/src/cmd/app.rs:91",
+   "what": "Downloads an icon and keeps it in the icon cache.",
+   "registered_at": "src-tauri/src/ipc.rs:67"
+  },
+  {
+   "method": "INVOKE",
+   "path": "open_devtools",
+   "caller": "src/services/bindings.ts:130",
+   "handler": "src-tauri/src/cmd/app.rs:38",
+   "what": "Opens the developer tools of the webview.",
+   "registered_at": "src-tauri/src/ipc.rs:68"
+  },
+  {
+   "method": "INVOKE",
+   "path": "exit_app",
+   "caller": "src/services/bindings.ts:131",
+   "handler": "src-tauri/src/cmd/app.rs:50",
+   "what": "Quits the application.",
+   "registered_at": "src-tauri/src/ipc.rs:69"
+  },
+  {
+   "method": "INVOKE",
+   "path": "get_network_interfaces_info",
+   "caller": "src/services/bindings.ts:134",
+   "handler": "src-tauri/src/cmd/network.rs:71",
+   "what": "Returns the network interfaces with their addresses.",
+   "registered_at": "src-tauri/src/ipc.rs:70"
   },
   {
    "method": "INVOKE",
    "path": "get_profiles",
    "caller": "src/services/bindings.ts:136",
    "handler": "src-tauri/src/cmd/profile.rs:39",
-   "what": "Reads the profile list."
+   "what": "Reads the profile list.",
+   "registered_at": "src-tauri/src/ipc.rs:71"
+  },
+  {
+   "method": "INVOKE",
+   "path": "enhance_profiles",
+   "caller": "src/services/bindings.ts:137",
+   "handler": "src-tauri/src/cmd/profile.rs:47",
+   "what": "Generates and applies the runtime configuration again.",
+   "registered_at": "src-tauri/src/ipc.rs:72"
+  },
+  {
+   "method": "INVOKE",
+   "path": "patch_profiles_config",
+   "caller": "src/services/bindings.ts:139",
+   "handler": "src-tauri/src/cmd/profile.rs:387",
+   "what": "Activates another profile and applies its configuration.",
+   "registered_at": "src-tauri/src/ipc.rs:73"
+  },
+  {
+   "method": "INVOKE",
+   "path": "view_profile",
+   "caller": "src/services/bindings.ts:141",
+   "handler": "src-tauri/src/cmd/profile.rs:469",
+   "what": "Opens the file of a profile in the system editor.",
+   "registered_at": "src-tauri/src/ipc.rs:74"
+  },
+  {
+   "method": "INVOKE",
+   "path": "patch_profile",
+   "caller": "src/services/bindings.ts:143",
+   "handler": "src-tauri/src/cmd/profile.rs:426",
+   "what": "Changes the metadata and options of a profile.",
+   "registered_at": "src-tauri/src/ipc.rs:75"
+  },
+  {
+   "method": "INVOKE",
+   "path": "create_profile",
+   "caller": "src/services/bindings.ts:145",
+   "handler": "src-tauri/src/cmd/profile.rs:126",
+   "what": "Creates a local or remote profile.",
+   "registered_at": "src-tauri/src/ipc.rs:76"
+  },
+  {
+   "method": "INVOKE",
+   "path": "import_profile",
+   "caller": "src/services/bindings.ts:147",
+   "handler": "src-tauri/src/cmd/profile.rs:73",
+   "what": "Downloads a subscription and adds it to the profiles.",
+   "registered_at": "src-tauri/src/ipc.rs:77"
+  },
+  {
+   "method": "INVOKE",
+   "path": "reorder_profile",
+   "caller": "src/services/bindings.ts:149",
+   "handler": "src-tauri/src/cmd/profile.rs:103",
+   "what": "Moves a profile in the list.",
+   "registered_at": "src-tauri/src/ipc.rs:78"
   },
   {
    "method": "INVOKE",
    "path": "update_profile",
    "caller": "src/services/bindings.ts:151",
    "handler": "src-tauri/src/cmd/profile.rs:143",
-   "what": "Updates the selected profile from its configured source."
+   "what": "Updates the selected profile from its configured source.",
+   "registered_at": "src-tauri/src/ipc.rs:79"
+  },
+  {
+   "method": "INVOKE",
+   "path": "delete_profile",
+   "caller": "src/services/bindings.ts:153",
+   "handler": "src-tauri/src/cmd/profile.rs:156",
+   "what": "Deletes a profile and its file.",
+   "registered_at": "src-tauri/src/ipc.rs:80"
+  },
+  {
+   "method": "INVOKE",
+   "path": "read_profile_file",
+   "caller": "src/services/bindings.ts:155",
+   "handler": "src-tauri/src/cmd/profile.rs:494",
+   "what": "Returns the text of a profile file.",
+   "registered_at": "src-tauri/src/ipc.rs:81"
+  },
+  {
+   "method": "INVOKE",
+   "path": "save_profile_file",
+   "caller": "src/services/bindings.ts:158",
+   "handler": "src-tauri/src/cmd/save_profile.rs:20",
+   "what": "Checks and saves the text of a profile file.",
+   "registered_at": "src-tauri/src/ipc.rs:82"
+  },
+  {
+   "method": "INVOKE",
+   "path": "get_next_update_time",
+   "caller": "src/services/bindings.ts:160",
+   "handler": "src-tauri/src/cmd/profile.rs:530",
+   "what": "Returns when a profile is refreshed next.",
+   "registered_at": "src-tauri/src/ipc.rs:83"
   },
   {
    "method": "INVOKE",
    "path": "create_local_backup",
    "caller": "src/services/bindings.ts:161",
    "handler": "src-tauri/src/cmd/backup.rs:8",
-   "what": "Creates a local backup."
+   "what": "Creates a local backup.",
+   "registered_at": "src-tauri/src/ipc.rs:84"
+  },
+  {
+   "method": "INVOKE",
+   "path": "list_local_backup",
+   "caller": "src/services/bindings.ts:162",
+   "handler": "src-tauri/src/cmd/backup.rs:14",
+   "what": "Lists the local backup archives.",
+   "registered_at": "src-tauri/src/ipc.rs:85"
+  },
+  {
+   "method": "INVOKE",
+   "path": "delete_local_backup",
+   "caller": "src/services/bindings.ts:164",
+   "handler": "src-tauri/src/cmd/backup.rs:20",
+   "what": "Deletes a local backup archive.",
+   "registered_at": "src-tauri/src/ipc.rs:86"
+  },
+  {
+   "method": "INVOKE",
+   "path": "restore_local_backup",
+   "caller": "src/services/bindings.ts:166",
+   "handler": "src-tauri/src/cmd/backup.rs:27",
+   "what": "Restores the application data from a local archive.",
+   "registered_at": "src-tauri/src/ipc.rs:87"
+  },
+  {
+   "method": "INVOKE",
+   "path": "import_local_backup",
+   "caller": "src/services/bindings.ts:168",
+   "handler": "src-tauri/src/cmd/backup.rs:36",
+   "what": "Copies an archive chosen by the user into the local backups.",
+   "registered_at": "src-tauri/src/ipc.rs:88"
+  },
+  {
+   "method": "INVOKE",
+   "path": "export_local_backup",
+   "caller": "src/services/bindings.ts:170",
+   "handler": "src-tauri/src/cmd/backup.rs:43",
+   "what": "Copies a local archive to a place chosen by the user.",
+   "registered_at": "src-tauri/src/ipc.rs:89"
   },
   {
    "method": "INVOKE",
    "path": "create_webdav_backup",
    "caller": "src/services/bindings.ts:171",
    "handler": "src-tauri/src/cmd/webdav.rs:36",
-   "what": "Creates and uploads a backup to the configured WebDAV server."
+   "what": "Creates and uploads a backup to the configured WebDAV server.",
+   "registered_at": "src-tauri/src/ipc.rs:90"
+  },
+  {
+   "method": "INVOKE",
+   "path": "save_webdav_config",
+   "caller": "src/services/bindings.ts:173",
+   "handler": "src-tauri/src/cmd/webdav.rs:11",
+   "what": "Saves the address and the account of the WebDAV server.",
+   "registered_at": "src-tauri/src/ipc.rs:91"
+  },
+  {
+   "method": "INVOKE",
+   "path": "list_webdav_backup",
+   "caller": "src/services/bindings.ts:174",
+   "handler": "src-tauri/src/cmd/webdav.rs:42",
+   "what": "Lists the archives on the WebDAV server.",
+   "registered_at": "src-tauri/src/ipc.rs:92"
+  },
+  {
+   "method": "INVOKE",
+   "path": "delete_webdav_backup",
+   "caller": "src/services/bindings.ts:176",
+   "handler": "src-tauri/src/cmd/webdav.rs:51",
+   "what": "Deletes an archive from the WebDAV server.",
+   "registered_at": "src-tauri/src/ipc.rs:93"
+  },
+  {
+   "method": "INVOKE",
+   "path": "restore_webdav_backup",
+   "caller": "src/services/bindings.ts:178",
+   "handler": "src-tauri/src/cmd/webdav.rs:58",
+   "what": "Downloads an archive from the WebDAV server and restores it.",
+   "registered_at": "src-tauri/src/ipc.rs:94"
+  },
+  {
+   "method": "INVOKE",
+   "path": "get_unlock_items",
+   "caller": "src/services/bindings.ts:180",
+   "handler": "src-tauri/src/cmd/media_unlock_checker/mod.rs:8",
+   "what": "Returns the list of service checks before they run.",
+   "registered_at": "src-tauri/src/ipc.rs:95"
+  },
+  {
+   "method": "INVOKE",
+   "path": "check_media_unlock",
+   "caller": "src/services/bindings.ts:182",
+   "handler": "src-tauri/src/cmd/media_unlock_checker/mod.rs:31",
+   "what": "Runs all the service checks and streams each result.",
+   "registered_at": "src-tauri/src/ipc.rs:96"
+  },
+  {
+   "method": "INVOKE",
+   "path": "check_media_unlock_item",
+   "caller": "src/services/bindings.ts:186",
+   "handler": "src-tauri/src/cmd/media_unlock_checker/mod.rs:41",
+   "what": "Runs one service check.",
+   "registered_at": "src-tauri/src/ipc.rs:97"
+  },
+  {
+   "method": "GET",
+   "path": "/commands/visible",
+   "literal": "\"commands\" / \"visible\"",
+   "caller": "src-tauri/src/utils/server.rs:138",
+   "handler": "src-tauri/src/utils/server.rs:171",
+   "what": "A second instance asks the running one to show its window. The call needs the token of the instance record."
+  },
+  {
+   "method": "GET",
+   "path": "/commands/scheme",
+   "literal": "\"commands\" / \"scheme\"",
+   "caller": "src-tauri/src/utils/server.rs:132",
+   "handler": "src-tauri/src/utils/server.rs:217",
+   "what": "A second instance hands over the deep link it was opened with. The call needs the token of the instance record."
+  },
+  {
+   "method": "GET",
+   "path": "/commands/pac",
+   "literal": "\"commands\" / \"pac\"",
+   "caller": "src-tauri/src/core/sysopt.rs:403",
+   "handler": "src-tauri/src/utils/server.rs:194",
+   "what": "Serves the PAC script that the operating system reads when the automatic proxy is on. The address is written in the system proxy settings and needs no token."
   }
  ],
  "external_calls": [
@@ -804,6 +2236,336 @@
    "to": "YouTube",
    "kind": "http",
    "what": "Check YouTube Premium availability"
+  },
+  {
+   "caller": "src-tauri/src/core/updater.rs:240",
+   "to": "GitHub Releases",
+   "kind": "http",
+   "what": "Downloads the update package when both mirrors fail or are slow"
+  },
+  {
+   "caller": "src-tauri/src/core/updater.rs:240",
+   "to": "Update download mirrors",
+   "kind": "http",
+   "what": "Downloads the update package from the mirrors before GitHub itself"
+  },
+  {
+   "caller": "src-tauri/src/feat/core_upgrade.rs:231",
+   "to": "GitHub Releases",
+   "kind": "http",
+   "what": "Reads the latest Mihomo core version"
+  },
+  {
+   "caller": "src-tauri/src/feat/core_upgrade.rs:286",
+   "to": "GitHub Releases",
+   "kind": "http",
+   "what": "Downloads the Mihomo core package"
+  },
+  {
+   "caller": "scripts/prebuild.mjs:218",
+   "to": "GitHub Releases",
+   "kind": "http",
+   "what": "Reads the version of the alpha core during prebuild"
+  },
+  {
+   "caller": "scripts/prebuild.mjs:252",
+   "to": "GitHub Releases",
+   "kind": "http",
+   "what": "Reads the version of the stable core during prebuild"
+  },
+  {
+   "caller": "scripts/prebuild.mjs:309",
+   "to": "GitHub Releases",
+   "kind": "http",
+   "what": "Downloads the cores, the rule databases and the loopback tool during prebuild"
+  },
+  {
+   "caller": "scripts/prebuild.mjs:482",
+   "to": "SourceForge (NSIS)",
+   "kind": "http",
+   "what": "Downloads the NSIS service plugin of the Windows installer"
+  },
+  {
+   "caller": "scripts/sync-mihomo-version.mjs:17",
+   "to": "GitHub Releases",
+   "kind": "http",
+   "what": "Reads the latest stable core version for the changelog"
+  },
+  {
+   "caller": "scripts/updater.mjs:328",
+   "to": "GitHub Releases",
+   "kind": "http",
+   "what": "Publishes the update manifest"
+  },
+  {
+   "caller": "scripts/updater.mjs:335",
+   "to": "GitHub Releases",
+   "kind": "http",
+   "what": "Publishes the update manifest that points to a mirror"
+  },
+  {
+   "caller": ".github/workflows/release.yml:412",
+   "to": "GitHub Releases",
+   "kind": "cli",
+   "what": "Uploads the Linux ARM packages to the release"
+  },
+  {
+   "caller": ".github/workflows/release.yml:520",
+   "to": "GitHub Releases",
+   "kind": "cli",
+   "what": "Uploads the installers with a fixed WebView2 to the release"
+  },
+  {
+   "caller": ".github/workflows/release.yml:474",
+   "to": "GitHub Releases",
+   "kind": "http",
+   "what": "Downloads the fixed WebView2 runtime"
+  },
+  {
+   "caller": "src-tauri/src/core/backup.rs:125",
+   "to": "WebDAV server",
+   "kind": "webdav",
+   "what": "Creates the backup folder"
+  },
+  {
+   "caller": "src-tauri/src/core/backup.rs:214",
+   "to": "WebDAV server",
+   "kind": "webdav",
+   "what": "Downloads a backup archive"
+  },
+  {
+   "caller": "src-tauri/src/core/backup.rs:229",
+   "to": "WebDAV server",
+   "kind": "webdav",
+   "what": "Lists the backup archives"
+  },
+  {
+   "caller": "src-tauri/src/core/backup.rs:258",
+   "to": "WebDAV server",
+   "kind": "webdav",
+   "what": "Deletes a backup archive"
+  },
+  {
+   "caller": "src-tauri/src/core/manager/state.rs:246",
+   "to": "Mihomo sidecar",
+   "kind": "process",
+   "what": "Starts the core as a child process"
+  },
+  {
+   "caller": "src-tauri/src/core/validate.rs:366",
+   "to": "Mihomo sidecar",
+   "kind": "process",
+   "what": "Runs the core with -t to check a configuration"
+  },
+  {
+   "caller": "src-tauri/src/core/manager/config.rs:467",
+   "to": "Mihomo sidecar",
+   "kind": "local socket",
+   "what": "Asks the running core to load the new configuration"
+  },
+  {
+   "caller": "src-tauri/src/feat/profile.rs:131",
+   "to": "Mihomo sidecar",
+   "kind": "local socket",
+   "what": "Selects a node of a proxy group"
+  },
+  {
+   "caller": "src/hooks/use-traffic-data.ts:37",
+   "to": "Mihomo sidecar",
+   "kind": "websocket",
+   "what": "Streams the traffic rates"
+  },
+  {
+   "caller": "src/hooks/use-log-data.ts:62",
+   "to": "Mihomo sidecar",
+   "kind": "websocket",
+   "what": "Streams the core logs"
+  },
+  {
+   "caller": "src/hooks/use-memory-data.ts:38",
+   "to": "Mihomo sidecar",
+   "kind": "websocket",
+   "what": "Streams the memory use"
+  },
+  {
+   "caller": "src/hooks/use-connection-data.ts:400",
+   "to": "Mihomo sidecar",
+   "kind": "websocket",
+   "what": "Streams the open connections"
+  },
+  {
+   "caller": "src/hooks/use-connection-data.ts:408",
+   "to": "Mihomo sidecar",
+   "kind": "websocket",
+   "what": "Streams the connection count"
+  },
+  {
+   "caller": "src/services/delay.ts:273",
+   "to": "Mihomo sidecar",
+   "kind": "local socket",
+   "what": "Asks the core to measure the delay of a node"
+  },
+  {
+   "caller": "src/services/delay.ts:272",
+   "to": "Mihomo sidecar",
+   "kind": "local socket",
+   "what": "Asks the core to check a node of a provider"
+  },
+  {
+   "caller": "src-tauri/src/core/service.rs:548",
+   "to": "Clash Verge service",
+   "kind": "process",
+   "what": "Installs the service with its approved cores"
+  },
+  {
+   "caller": "src-tauri/src/core/service.rs:636",
+   "to": "Clash Verge service",
+   "kind": "ipc",
+   "what": "Hands the runtime configuration to the service"
+  },
+  {
+   "caller": "src-tauri/src/core/service.rs:703",
+   "to": "Clash Verge service",
+   "kind": "ipc",
+   "what": "Asks the service to start the core"
+  },
+  {
+   "caller": "src-tauri/src/core/service.rs:1369",
+   "to": "Clash Verge service",
+   "kind": "ipc",
+   "what": "Asks the service to stop the core"
+  },
+  {
+   "caller": "src-tauri/src/core/service.rs:1435",
+   "to": "Clash Verge service",
+   "kind": "ipc",
+   "what": "Asks the service to set the system proxy"
+  },
+  {
+   "caller": "src-tauri/src/config/prfitem.rs:271",
+   "to": "Subscription server",
+   "kind": "http",
+   "what": "Downloads the profile of a subscription"
+  },
+  {
+   "caller": "src/services/api.ts:285",
+   "to": "IP geolocation services",
+   "kind": "http",
+   "what": "Looks up the public address and its country, one service after another"
+  },
+  {
+   "caller": "src-tauri/src/feat/clash.rs:137",
+   "to": "Latency test sites",
+   "kind": "tls",
+   "what": "Times the TLS handshake with a test site"
+  },
+  {
+   "caller": "src-tauri/src/feat/clash.rs:151",
+   "to": "Latency test sites",
+   "kind": "http",
+   "what": "Times a HEAD request to a test site"
+  },
+  {
+   "caller": "src-tauri/src/feat/icon.rs:89",
+   "to": "Icon hosts",
+   "kind": "http",
+   "what": "Downloads the icon of a proxy group or of the navigation"
+  },
+  {
+   "caller": "crates/clash-verge-media-unlock/src/chatgpt.rs:10",
+   "to": "OpenAI (ChatGPT)",
+   "kind": "http",
+   "what": "Reads the region seen by ChatGPT"
+  },
+  {
+   "caller": "crates/clash-verge-media-unlock/src/chatgpt.rs:14",
+   "to": "OpenAI (ChatGPT)",
+   "kind": "http",
+   "what": "Checks whether ChatGPT is available"
+  },
+  {
+   "caller": "crates/clash-verge-media-unlock/src/claude.rs:12",
+   "to": "Anthropic (Claude)",
+   "kind": "http",
+   "what": "Reads the region seen by Claude"
+  },
+  {
+   "caller": "crates/clash-verge-media-unlock/src/tiktok.rs:10",
+   "to": "TikTok",
+   "kind": "http",
+   "what": "Checks TikTok availability and region"
+  },
+  {
+   "caller": "crates/clash-verge-media-unlock/src/tiktok.rs:13",
+   "to": "TikTok",
+   "kind": "http",
+   "what": "Checks TikTok again with its home page"
+  },
+  {
+   "caller": "crates/clash-verge-media-unlock/src/bilibili.rs:18",
+   "to": "Bilibili",
+   "kind": "http",
+   "what": "Checks access to the mainland and the Hong Kong, Macau and Taiwan catalogues"
+  },
+  {
+   "caller": "crates/clash-verge-media-unlock/src/muse.rs:19",
+   "to": "Muse AI",
+   "kind": "http",
+   "what": "Checks access to Muse AI"
+  },
+  {
+   "caller": "crates/clash-verge-media-unlock/src/netflix.rs:65",
+   "to": "Netflix",
+   "kind": "http",
+   "what": "Checks access to a Netflix title"
+  },
+  {
+   "caller": "crates/clash-verge-media-unlock/src/disney_plus.rs:101",
+   "to": "Disney+",
+   "kind": "http",
+   "what": "Registers a device to read the region"
+  },
+  {
+   "caller": "crates/clash-verge-media-unlock/src/disney_plus.rs:45",
+   "to": "Disney+",
+   "kind": "http",
+   "what": "Asks for the region and the support of the location"
+  },
+  {
+   "caller": "scripts/telegram.mjs:114",
+   "to": "Telegram",
+   "kind": "http",
+   "what": "Announces a release or an automatic build"
+  },
+  {
+   "caller": ".github/workflows/release.yml:628",
+   "to": "WinGet",
+   "kind": "action",
+   "what": "Submits the new version to the Windows package manager"
+  },
+  {
+   "caller": ".github/workflows/signpath-test.yml:63",
+   "to": "SignPath",
+   "kind": "action",
+   "what": "Signs a test installer"
+  },
+  {
+   "caller": ".github/workflows/renovate-assist.yml:54",
+   "to": "GitHub Copilot",
+   "kind": "action",
+   "what": "Assigns the repair of a Renovate pull request"
+  },
+  {
+   "caller": ".github/workflows/pr-ai-slop-review.lock.yml:1090",
+   "to": "GitHub Copilot",
+   "kind": "cli",
+   "what": "Reviews a pull request with an AI agent"
+  },
+  {
+   "caller": "src/components/setting/mods/web-ui-viewer.tsx:103",
+   "to": "Web dashboards of the core",
+   "kind": "browser link",
+   "what": "Opens the chosen dashboard in the browser with the port and the secret of the core controller in its address"
   }
  ],
  "stores": {
@@ -811,7 +2573,8 @@
    "kind": "yaml",
    "declared_in": "src-tauri/src/utils/dirs.rs:23",
    "reads": [
-    "src-tauri/src/config/profiles.rs:104"
+    "src-tauri/src/config/profiles.rs:104",
+    "src-tauri/src/core/backup.rs:317"
    ],
    "writes": [
     "src-tauri/src/config/profiles.rs:142"
@@ -821,10 +2584,169 @@
    "kind": "yaml",
    "declared_in": "src-tauri/src/utils/dirs.rs:22",
    "reads": [
-    "src-tauri/src/config/verge.rs:302"
+    "src-tauri/src/config/verge.rs:302",
+    "src-tauri/src/core/backup.rs:300"
    ],
    "writes": [
     "src-tauri/src/config/verge.rs:398"
+   ]
+  },
+  "config.yaml": {
+   "kind": "yaml",
+   "declared_in": "src-tauri/src/utils/dirs.rs:21",
+   "reads": [
+    "src-tauri/src/config/clash.rs:21",
+    "src-tauri/src/core/backup.rs:298"
+   ],
+   "writes": [
+    "src-tauri/src/config/clash.rs:153"
+   ]
+  },
+  "profiles": {
+   "kind": "directory",
+   "declared_in": "src-tauri/src/utils/dirs.rs:51",
+   "reads": [
+    "src-tauri/src/core/backup.rs:282"
+   ],
+   "writes": [
+    "src-tauri/src/config/profiles.rs:194",
+    "src-tauri/src/config/profiles.rs:298"
+   ]
+  },
+  "dns_config.yaml": {
+   "kind": "yaml",
+   "declared_in": "src-tauri/src/constants.rs:60",
+   "reads": [
+    "src-tauri/src/enhance/mod.rs:836",
+    "src-tauri/src/feat/dns.rs:46",
+    "src-tauri/src/core/backup.rs:313"
+   ],
+   "writes": [
+    "src-tauri/src/utils/init.rs:423",
+    "src-tauri/src/cmd/clash.rs:136"
+   ]
+  },
+  "clash-verge.yaml": {
+   "kind": "yaml",
+   "declared_in": "src-tauri/src/constants.rs:58",
+   "reads": [
+    "src-tauri/src/core/service.rs:634",
+    "src-tauri/src/core/manager/state.rs:233"
+   ],
+   "writes": [
+    "src-tauri/src/config/config.rs:239"
+   ]
+  },
+  "clash-verge-check.yaml": {
+   "kind": "yaml",
+   "declared_in": "src-tauri/src/constants.rs:59",
+   "reads": [
+    "src-tauri/src/core/validate.rs:433"
+   ],
+   "writes": [
+    "src-tauri/src/core/validate.rs:432"
+   ]
+  },
+  "window_state.json": {
+   "kind": "json",
+   "declared_in": "src-tauri/src/constants.rs:61",
+   "reads": [
+    "src-tauri/src/lib.rs:119"
+   ],
+   "writes": [
+    "src-tauri/src/lib.rs:119"
+   ]
+  },
+  "clash-verge-rev-backup": {
+   "kind": "directory",
+   "declared_in": "src-tauri/src/utils/dirs.rs:14",
+   "reads": [
+    "src-tauri/src/feat/backup.rs:346"
+   ],
+   "writes": [
+    "src-tauri/src/feat/backup.rs:203"
+   ]
+  },
+  "update_cache": {
+   "kind": "directory",
+   "declared_in": "src-tauri/src/core/updater.rs:47",
+   "reads": [
+    "src-tauri/src/core/updater.rs:340",
+    "src-tauri/src/core/updater.rs:399"
+   ],
+   "writes": [
+    "src-tauri/src/core/updater.rs:61",
+    "src-tauri/src/core/updater.rs:68"
+   ]
+  },
+  "icons": {
+   "kind": "directory",
+   "declared_in": "src-tauri/src/utils/dirs.rs:55",
+   "reads": [
+    "src-tauri/src/feat/icon.rs:78"
+   ],
+   "writes": [
+    "src-tauri/src/feat/icon.rs:108"
+   ]
+  },
+  "singleton-instance.json": {
+   "kind": "json",
+   "declared_in": "src-tauri/src/utils/server.rs:22",
+   "reads": [
+    "src-tauri/src/utils/server.rs:349"
+   ],
+   "writes": [
+    "src-tauri/src/utils/server.rs:375"
+   ]
+  },
+  ".encryption_key": {
+   "kind": "key file",
+   "declared_in": "src-tauri/src/utils/dirs.rs:157",
+   "reads": [
+    "src-tauri/src/utils/dirs.rs:160"
+   ],
+   "writes": [
+    "src-tauri/src/utils/dirs.rs:168"
+   ]
+  },
+  "logs": {
+   "kind": "directory",
+   "declared_in": "src-tauri/src/utils/dirs.rs:78",
+   "reads": [
+    "src-tauri/src/cmd/app.rs:32"
+   ],
+   "writes": [
+    "src-tauri/src/core/logger.rs:29"
+   ]
+  },
+  "localStorage": {
+   "kind": "browser storage",
+   "declared_in": "src/hooks/use-local-storage.ts:133",
+   "reads": [
+    "src/pages/unlock.tsx:112",
+    "src/services/webdav-status.ts:31",
+    "src/hooks/use-update.ts:9",
+    "src/pages/proxies.tsx:39",
+    "src/services/cmds.ts:360"
+   ],
+   "writes": [
+    "src/pages/unlock.tsx:103",
+    "src/services/webdav-status.ts:58",
+    "src/hooks/use-update.ts:17",
+    "src/pages/proxies.tsx:74",
+    "src/services/cmds.ts:363"
+   ]
+  },
+  ".original_dns": {
+   "kind": "directory",
+   "declared_in": "scripts/set_dns.sh:69",
+   "reads": [
+    "scripts/set_dns.sh:95",
+    "scripts/unset_dns.sh:58"
+   ],
+   "writes": [
+    "scripts/set_dns.sh:88",
+    "scripts/unset_dns.sh:87"
    ]
   }
  },
@@ -852,20 +2774,88 @@
   {
    "at": "vitest.config.mts:16",
    "what": "Vitest tests target the Node environment."
+  },
+  {
+   "at": "src-tauri/tauri.conf.json:28",
+   "what": "The build removes the Tauri plugin commands that no capability allows."
+  },
+  {
+   "at": "src-tauri/tauri.conf.json:36",
+   "what": "The updater reads its signed manifest from GitHub, then from two mirrors."
+  },
+  {
+   "at": "src-tauri/tauri.conf.json:46",
+   "what": "The application registers the clash and clash-verge link schemes."
+  },
+  {
+   "at": "src-tauri/tauri.conf.json:52",
+   "what": "The window gets the permissions of the desktop and migrated capability files."
+  },
+  {
+   "at": "src-tauri/src/config/clash.rs:73",
+   "what": "The core listens for HTTP and SOCKS clients on a single mixed port."
+  },
+  {
+   "at": "src-tauri/src/constants.rs:54",
+   "what": "A profile refreshes at most once every 24 hours by itself."
+  },
+  {
+   "at": "src-tauri/Cargo.toml:18",
+   "what": "The default feature serves the embedded frontend instead of the development server."
+  },
+  {
+   "at": "src-tauri/Cargo.toml:20",
+   "what": "The tauri-dev feature adds the Tauri DevTools plugin."
+  },
+  {
+   "at": "src-tauri/Cargo.toml:24",
+   "what": "The perf-harness feature adds the WebDriver plugin of the external performance harness."
+  },
+  {
+   "at": "Cargo.toml:36",
+   "what": "A release profile that builds faster, for local packages."
+  },
+  {
+   "at": "src-tauri/tauri.linux.conf.json:5",
+   "what": "Linux bundles are .deb and .rpm packages."
+  },
+  {
+   "at": "src-tauri/tauri.macos.conf.json:6",
+   "what": "macOS bundles are an app and a disk image."
+  },
+  {
+   "at": "src-tauri/tauri.windows.conf.json:5",
+   "what": "The Windows bundle is an NSIS installer."
+  },
+  {
+   "at": "src-tauri/webview2.x64.json:28",
+   "what": "The Windows variant with a fixed WebView2 reads its own update manifests. The arm64 and x86 files declare the same."
+  },
+  {
+   "at": "src-tauri/webview2.x64.json:11",
+   "what": "That variant bundles the WebView2 runtime instead of downloading its installer."
+  },
+  {
+   "at": "pnpm-workspace.yaml:1",
+   "what": "pnpm does not run pre and post scripts, and only the listed packages can run their build scripts."
   }
  ],
  "gaps": [
   {
-   "what": "The route table is representative.",
-   "why": "Generated bindings cover additional Tauri commands and events; six exact command paths establish the frontend/backend boundary."
-  },
-  {
    "what": "Bundled sidecar behavior is outside the graph.",
-   "why": "The engine and platform service come from separately maintained binaries provisioned during prebuild."
+   "why": "The Mihomo core and the privileged service come from separate repositories. scripts/prebuild.mjs downloads both as released packages, so their code is not in this checkout. It would build the service only from a local path dependency, which src-tauri/Cargo.toml:95 does not have."
   },
   {
    "what": "User-defined profile and WebDAV destinations are deployment inputs.",
-   "why": "The checkout establishes the call and persistent settings but cannot identify configured servers."
+   "why": "The subscription addresses, the WebDAV server, the icon addresses and the test sites added by a person are values saved at run time in profiles.yaml and verge.yaml. The checkout shows the calls and not the servers."
+  },
+  {
+   "what": "The commands of the Tauri plugins are not listed among the routes.",
+   "why": "The 91 commands of the application are listed one by one. The frontend also calls the mihomo, dialog, fs, http, updater, opener and clipboard plugins through their npm packages, whose Rust side is not in this repository."
+  },
+  {
+   "what": "The external performance harness is not a module.",
+   "why": "scripts/perf holds only the adapter of a tool named clash-verge-rev-harness that lives in another repository, and it has no manifest."
   }
  ]
 }
