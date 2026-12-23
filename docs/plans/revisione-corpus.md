@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63377 voci aggiunte, 16581 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63377 voci aggiunte, 16582 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [jellyfin-ios](../../examples/jellyfin-ios/) | 73 | 22 | 14 | 38 → 41 | 22 → 27 | 1 → 2 | 45 → 46 | 23/12 12:13 |
 | [jasontaylor-cleanarchitecture](../../examples/jasontaylor-cleanarchitecture/) | 97 | 72 | 31 | 40 → 41 | 56 → 66 | 1 → 1 | 75 → 67 | 23/12 12:13 |
 | [iced-lib](../../examples/iced-lib/) | 328 | 192 | 11 | 4 → 46 | 27 → 67 | 1 → 1 | 5 → 20 | 23/12 12:13 |
 | [hexpm](../../examples/hexpm/) | 552 | 137 | 9 | 91 → 134 | 42 → 46 | 1 → 1 | 37 → 40 | 23/12 12:13 |
@@ -196,7 +197,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [reflex-llm-examples](../../examples/reflex-llm-examples/) | 80 | 96 | 14 | 21 → 24 | 48 → 65 | 0 → 2 | 52 → 59 | 23/12 11:55 |
 | [quarkus-super-heroes](../../examples/quarkus-super-heroes/) | 544 | 139 | 27 | 47 → 59 | 176 → 218 | 54 → 58 | 45 → 43 | 23/12 11:55 |
 | [microbin](../../examples/microbin/) | 62 | 62 | 6 | 26 → 31 | 13 → 18 | 2 → 2 | 22 → 33 | 23/12 11:55 |
-| [jellyfin-ios](../../examples/jellyfin-ios/) | 73 | 21 | 14 | 38 → 41 | 22 → 27 | 1 → 2 | 45 → 46 | 23/12 11:55 |
 | [gum](../../examples/gum/) | 317 | 27 | 11 | 4 → 28 | 10 → 57 | 1 → 2 | 5 → 14 | 23/12 11:55 |
 | [fd](../../examples/fd/) | 158 | 29 | 2 | 3 → 20 | 12 → 34 | 1 → 5 | 4 → 15 | 23/12 11:55 |
 | [tududi](../../examples/tududi/) | 1163 | 294 | 18 | 40 → 78 | 53 → 77 | 2 → 10 | 29 → 29 | 23/12 11:54 |

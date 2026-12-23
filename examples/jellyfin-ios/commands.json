@@ -1100,7 +1100,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "ios/.xcode.env",
+          "at": "ios/.xcode.env:11",
           "how": "literal"
         }
       ],
