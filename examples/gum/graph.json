@@ -469,6 +469,198 @@
     {
       "at": "flake.nix:15",
       "what": "Flake with the default package and an overlay for nixpkgs."
+    },
+    {
+      "key": "BASH_COMP_DEBUG_FILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "completion/bash.go:101"
+      ],
+      "reads": [
+        "completion/bash.go:101"
+      ]
+    },
+    {
+      "key": "EDITOR",
+      "kind": "environment variable",
+      "declared_in": [
+        "README.md:270"
+      ],
+      "reads": [
+        "README.md:270",
+        "README.md:411",
+        "examples/diyfetch:35"
+      ]
+    },
+    {
+      "key": "SHELL",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/diyfetch:34"
+      ],
+      "reads": [
+        "examples/diyfetch:34"
+      ]
+    },
+    {
+      "key": "USER",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/diyfetch:29"
+      ],
+      "reads": [
+        "examples/diyfetch:29"
+      ]
+    },
+    {
+      "key": "PROMPT_HEIGHT",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/diyfetch:68"
+      ],
+      "reads": [
+        "examples/diyfetch:68"
+      ]
+    },
+    {
+      "key": "PERSONAL_ACCESS_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:13",
+        ".github/workflows/goreleaser.yml:20",
+        ".github/workflows/dependabot-sync.yml:17"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:13",
+        ".github/workflows/goreleaser.yml:20",
+        ".github/workflows/dependabot-sync.yml:17"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/goreleaser.yml:18",
+        ".github/workflows/nightly.yml:12"
+      ],
+      "reads": [
+        ".github/workflows/goreleaser.yml:18",
+        ".github/workflows/nightly.yml:12"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/goreleaser.yml:19",
+        ".github/workflows/nightly.yml:13"
+      ],
+      "reads": [
+        ".github/workflows/goreleaser.yml:19",
+        ".github/workflows/nightly.yml:13"
+      ]
+    },
+    {
+      "key": "GORELEASER_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/goreleaser.yml:21",
+        ".github/workflows/nightly.yml:14"
+      ],
+      "reads": [
+        ".github/workflows/goreleaser.yml:21",
+        ".github/workflows/nightly.yml:14"
+      ]
+    },
+    {
+      "key": "FURY_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/goreleaser.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/goreleaser.yml:22"
+      ]
+    },
+    {
+      "key": "NFPM_GPG_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/goreleaser.yml:23"
+      ],
+      "reads": [
+        ".github/workflows/goreleaser.yml:23"
+      ]
+    },
+    {
+      "key": "NFPM_PASSPHRASE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/goreleaser.yml:24"
+      ],
+      "reads": [
+        ".github/workflows/goreleaser.yml:24"
+      ]
+    },
+    {
+      "key": "MACOS_SIGN_P12",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/goreleaser.yml:25",
+        ".github/workflows/nightly.yml:15"
+      ],
+      "reads": [
+        ".github/workflows/goreleaser.yml:25",
+        ".github/workflows/nightly.yml:15"
+      ]
+    },
+    {
+      "key": "MACOS_SIGN_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/goreleaser.yml:26",
+        ".github/workflows/nightly.yml:16"
+      ],
+      "reads": [
+        ".github/workflows/goreleaser.yml:26",
+        ".github/workflows/nightly.yml:16"
+      ]
+    },
+    {
+      "key": "MACOS_NOTARY_ISSUER_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/goreleaser.yml:27",
+        ".github/workflows/nightly.yml:17"
+      ],
+      "reads": [
+        ".github/workflows/goreleaser.yml:27",
+        ".github/workflows/nightly.yml:17"
+      ]
+    },
+    {
+      "key": "MACOS_NOTARY_KEY_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/goreleaser.yml:28",
+        ".github/workflows/nightly.yml:18"
+      ],
+      "reads": [
+        ".github/workflows/goreleaser.yml:28",
+        ".github/workflows/nightly.yml:18"
+      ]
+    },
+    {
+      "key": "MACOS_NOTARY_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/goreleaser.yml:29",
+        ".github/workflows/nightly.yml:19"
+      ],
+      "reads": [
+        ".github/workflows/goreleaser.yml:29",
+        ".github/workflows/nightly.yml:19"
+      ]
     }
   ],
   "gaps": [
