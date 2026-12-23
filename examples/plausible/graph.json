@@ -13,7 +13,8 @@
         "markup",
         "css",
         "sql",
-        "shell"
+        "shell",
+        "javascript"
       ],
       "toolchains": [
         {
@@ -71,6 +72,7 @@
         "site_encrypt",
         "ex_unit",
         "mox",
+        "k6",
         "credo",
         "dialyxir",
         "docker"
@@ -253,7 +255,7 @@
       ],
       "toolchains": [],
       "technologies": [
-        "npm"
+        "typescript"
       ],
       "start": null,
       "test": null,
@@ -295,6 +297,17 @@
       "via": "same origin, /api/stats/:domain and /api/:domain",
       "declared_in": [
         "assets/js/dashboard/util/url.ts:7"
+      ]
+    },
+    {
+      "from": "assets",
+      "to": "plausible",
+      "kind": "http",
+      "at": "assets/js/liveview/live_socket.js:73",
+      "via": "LiveView socket on /live, at the address of WEBSOCKET_URL or on the same origin",
+      "declared_in": [
+        "assets/js/liveview/live_socket.js:72",
+        "lib/plausible_web/endpoint.ex:22"
       ]
     },
     {
@@ -349,13 +362,14 @@
       ]
     },
     {
-      "from": "tracker",
-      "to": "@plausible-analytics/tracker",
-      "kind": "build-dependency",
-      "at": "tracker/package.json:16",
-      "via": "compile.js writes the module of the package",
+      "from": "@plausible-analytics/tracker",
+      "to": "tracker",
+      "kind": "codegen",
+      "at": "tracker/compiler/index.js:108",
+      "via": "compile.js of the tracker writes plausible.js, the module of the package",
       "declared_in": [
-        "tracker/package.json:15"
+        "tracker/compiler/variants.json:19",
+        "tracker/package.json:16"
       ]
     },
     {
@@ -369,13 +383,35 @@
       ]
     },
     {
+      "from": "e2e",
+      "to": "plausible",
+      "kind": "launches",
+      "at": "e2e/playwright.config.ts:74",
+      "via": "webServer of Playwright starts mix phx.server with MIX_ENV=e2e_test",
+      "declared_in": [
+        "e2e/playwright.config.ts:75"
+      ]
+    },
+    {
+      "from": "e2e",
+      "to": "plausible",
+      "kind": "tests",
+      "at": "e2e/tests/dashboard/annotations.spec.ts:49",
+      "via": "14 Playwright files open the dashboard and the pages of the server",
+      "declared_in": [
+        "e2e/playwright.config.ts:10"
+      ]
+    },
+    {
       "from": "test/e2e",
       "to": "plausible",
       "kind": "http",
       "at": "test/e2e/main.tf:62",
-      "via": "checks of the hosted product",
+      "via": "six Checkly checks of the hosted product: health, ingestion and tracker script",
       "declared_in": [
-        "test/e2e/main.tf:62"
+        "test/e2e/main.tf:101",
+        "test/e2e/main.tf:178",
+        "test/e2e/main.tf:233"
       ]
     }
   ],
@@ -455,7 +491,9 @@
       "declared_in": [
         "Makefile"
       ],
-      "used_by": []
+      "used_by": [
+        "Makefile"
+      ]
     },
     {
       "registry": "coredns",
@@ -463,7 +501,9 @@
       "declared_in": [
         "Makefile"
       ],
-      "used_by": []
+      "used_by": [
+        "Makefile"
+      ]
     },
     {
       "name": "SMTP server",
@@ -531,7 +571,7 @@
       ]
     },
     {
-      "registry": null,
+      "registry": "otel-collector",
       "type": "servizio o API",
       "declared_in": [
         "mix.exs",
@@ -689,7 +729,9 @@
         "mix.exs",
         "config/runtime.exs"
       ],
-      "used_by": []
+      "used_by": [
+        "config/runtime.exs"
+      ]
     },
     {
       "name": "Nolt",
@@ -728,7 +770,9 @@
       "declared_in": [
         "test/e2e/main.tf"
       ],
-      "used_by": []
+      "used_by": [
+        "test/e2e/main.tf"
+      ]
     },
     {
       "registry": "pagerduty",
@@ -736,7 +780,9 @@
       "declared_in": [
         "test/e2e/main.tf"
       ],
-      "used_by": []
+      "used_by": [
+        "test/e2e/main.tf"
+      ]
     },
     {
       "name": "Instatus",
@@ -744,7 +790,9 @@
       "declared_in": [
         "test/e2e/main.tf"
       ],
-      "used_by": []
+      "used_by": [
+        "test/e2e/main.tf"
+      ]
     },
     {
       "registry": "terraform",
@@ -753,7 +801,10 @@
         "test/e2e/main.tf",
         ".github/workflows/terraform-e2e.yml"
       ],
-      "used_by": []
+      "used_by": [
+        "test/e2e/main.tf",
+        ".github/workflows/terraform-e2e.yml"
+      ]
     },
     {
       "registry": "github.actions",
@@ -761,7 +812,42 @@
       "declared_in": [
         ".github/workflows"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/all-checks-pass.yml",
+        ".github/workflows/build-private-images-ghcr.yml",
+        ".github/workflows/build-public-images-ghcr.yml",
+        ".github/workflows/comment-preview-url.yml",
+        ".github/workflows/elixir.yml",
+        ".github/workflows/hex-audit.yml",
+        ".github/workflows/iana-registry-check.yml",
+        ".github/workflows/migrations-validation.yml",
+        ".github/workflows/node.yml",
+        ".github/workflows/publish-docs.yml",
+        ".github/workflows/terraform-e2e.yml",
+        ".github/workflows/tracker-script-npm-release.yml",
+        ".github/workflows/tracker-script-update.yml",
+        ".github/workflows/tracker.yml",
+        ".github/workflows/typos.yml"
+      ]
+    },
+    {
+      "registry": "github",
+      "name": "GitHub",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/hex-audit.yml",
+        ".github/workflows/comment-preview-url.yml",
+        ".github/workflows/tracker-script-update.yml",
+        ".github/workflows/tracker-script-npm-release.yml",
+        ".github/workflows/terraform-e2e.yml"
+      ],
+      "used_by": [
+        ".github/workflows/hex-audit.yml",
+        ".github/workflows/comment-preview-url.yml",
+        ".github/workflows/tracker-script-update.yml",
+        ".github/workflows/tracker-script-npm-release.yml",
+        ".github/workflows/terraform-e2e.yml"
+      ]
     },
     {
       "name": "GitHub Container Registry",
@@ -770,7 +856,10 @@
         ".github/workflows/build-public-images-ghcr.yml",
         ".github/workflows/build-private-images-ghcr.yml"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/build-public-images-ghcr.yml",
+        ".github/workflows/build-private-images-ghcr.yml"
+      ]
     },
     {
       "registry": "npm",
@@ -778,7 +867,9 @@
       "declared_in": [
         ".github/workflows/tracker-script-npm-release.yml"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/tracker-script-npm-release.yml"
+      ]
     },
     {
       "registry": "github.pages",
@@ -786,7 +877,9 @@
       "declared_in": [
         ".github/workflows/publish-docs.yml"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/publish-docs.yml"
+      ]
     },
     {
       "name": "IANA",
@@ -809,6 +902,29 @@
       ]
     },
     {
+      "name": "Customer website",
+      "type": "servizio o API",
+      "declared_in": [
+        "extra/lib/plausible/auth/sso/domain/verification.ex"
+      ],
+      "used_by": [
+        "extra/lib/plausible/auth/sso/domain/verification.ex::url",
+        "extra/lib/plausible/auth/sso/domain/verification.ex::meta_tag"
+      ]
+    },
+    {
+      "name": "DNS resolver",
+      "type": "servizio o API",
+      "declared_in": [
+        "lib/plausible/dns_lookup.ex",
+        "extra/lib/plausible/auth/sso/domain/verification.ex"
+      ],
+      "used_by": [
+        "lib/plausible/dns_lookup.ex::lookup",
+        "extra/lib/plausible/auth/sso/domain/verification.ex::dns_txt"
+      ]
+    },
+    {
       "name": "Plausible changelog",
       "type": "servizio o API",
       "declared_in": [
@@ -816,6 +932,43 @@
       ],
       "used_by": [
         "assets/js/app.js"
+      ]
+    },
+    {
+      "name": "Team notification webhook",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/build-private-images-ghcr.yml"
+      ],
+      "used_by": [
+        ".github/workflows/build-private-images-ghcr.yml",
+        ".github/workflows/build-public-images-ghcr.yml",
+        ".github/workflows/iana-registry-check.yml",
+        ".github/workflows/tracker-script-npm-release.yml"
+      ]
+    },
+    {
+      "name": "Blacksmith",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/build-private-images-ghcr.yml"
+      ],
+      "used_by": [
+        ".github/workflows/build-private-images-ghcr.yml",
+        ".github/workflows/elixir.yml",
+        ".github/workflows/node.yml",
+        ".github/workflows/tracker-script-update.yml",
+        ".github/workflows/tracker.yml"
+      ]
+    },
+    {
+      "registry": "jsdelivr",
+      "type": "servizio o API",
+      "declared_in": [
+        "mix.exs"
+      ],
+      "used_by": [
+        "mix.exs"
       ]
     }
   ],
@@ -3602,6 +3755,34 @@
         "rendered_by": "assets/js/dashboard/router.tsx::customPropsRoute",
         "at": "assets/js/dashboard/router.tsx:200",
         "route": "custom-prop-values/:propKey"
+      },
+      {
+        "module": "plausible",
+        "template": "lib/plausible_web/templates/page/index.html.heex",
+        "rendered_by": "lib/plausible_web/controllers/page_controller.ex::index",
+        "at": "lib/plausible_web/controllers/page_controller.ex:13",
+        "route": "/"
+      },
+      {
+        "module": "plausible",
+        "template": "test/support/dev/templates/dev_subscription/create_dev_subscription.heex",
+        "rendered_by": "test/support/dev/controllers/dev_subscription_controller.ex::create_form",
+        "at": "test/support/dev/controllers/dev_subscription_controller.ex:19",
+        "route": "/dev/billing/create-subscription-form/:plan_id"
+      },
+      {
+        "module": "plausible",
+        "template": "test/support/dev/templates/dev_subscription/update_dev_subscription.heex",
+        "rendered_by": "test/support/dev/controllers/dev_subscription_controller.ex::update_form",
+        "at": "test/support/dev/controllers/dev_subscription_controller.ex:31",
+        "route": "/dev/billing/update-subscription-form"
+      },
+      {
+        "module": "plausible",
+        "template": "test/support/dev/templates/dev_subscription/cancel_dev_subscription.heex",
+        "rendered_by": "test/support/dev/controllers/dev_subscription_controller.ex::cancel_form",
+        "at": "test/support/dev/controllers/dev_subscription_controller.ex:43",
+        "route": "/dev/billing/cancel-subscription-form"
       }
     ],
     "action": [
@@ -4728,7 +4909,29 @@
         "what": "flushes the ingestion counters",
         "symbol": "lib/plausible/ingestion/counters.ex::handle_cycle",
         "at": "lib/plausible/ingestion/counters.ex:64",
-        "every": "the interval of the counters"
+        "every": "10 seconds"
+      },
+      {
+        "module": "plausible",
+        "what": "reads the salts again",
+        "symbol": "lib/plausible/session/salts.ex::handle_info",
+        "at": "lib/plausible/session/salts.ex:50",
+        "every": "90 seconds by default"
+      },
+      {
+        "module": "plausible",
+        "what": "removes the expired rate limits",
+        "symbol": "lib/plausible/rate_limit.ex::handle_info",
+        "at": "lib/plausible/rate_limit.ex:86",
+        "every": "10 minutes",
+        "started_at": "lib/plausible/application.ex:220"
+      },
+      {
+        "module": "plausible",
+        "what": "reads the lowest version of the internal statistics API in the cluster",
+        "symbol": "lib/plausible/internal_stats_api_version.ex::handle_info",
+        "at": "lib/plausible/internal_stats_api_version.ex:54",
+        "every": "30 seconds"
       },
       {
         "module": "plausible",
@@ -4803,6 +5006,18 @@
       },
       {
         "module": "plausible",
+        "what": "Oban notifier, state of an import, received by the imports and exports page",
+        "symbol": "lib/plausible_web/live/imports_exports_settings.ex::handle_info",
+        "at": "lib/plausible_web/live/imports_exports_settings.ex:204"
+      },
+      {
+        "module": "plausible",
+        "what": "Oban notifier, state of an import, received by the CSV import page",
+        "symbol": "lib/plausible_web/live/csv_import.ex::handle_info",
+        "at": "lib/plausible_web/live/csv_import.ex:230"
+      },
+      {
+        "module": "plausible",
         "what": "telemetry of the ingestion, received by the counters",
         "symbol": "lib/plausible/ingestion/counters/telemetry_handler.ex::handle_event",
         "at": "lib/plausible/ingestion/counters/telemetry_handler.ex:30"
@@ -4833,9 +5048,33 @@
       },
       {
         "module": "plausible",
-        "what": "progress of an installation check",
+        "what": "start of the installation checks",
         "symbol": "extra/lib/plausible_web/live/verification.ex::handle_info",
         "at": "extra/lib/plausible_web/live/verification.ex:126"
+      },
+      {
+        "module": "plausible",
+        "what": "progress of an installation check",
+        "symbol": "extra/lib/plausible_web/live/verification.ex::handle_info",
+        "at": "extra/lib/plausible_web/live/verification.ex:156"
+      },
+      {
+        "module": "plausible",
+        "what": "end of the installation checks",
+        "symbol": "extra/lib/plausible_web/live/verification.ex::handle_info",
+        "at": "extra/lib/plausible_web/live/verification.ex:171"
+      },
+      {
+        "module": "plausible",
+        "what": "telemetry of a routed request, trace id written in the log metadata",
+        "symbol": "lib/plausible/open_telemetry/logger.ex::handle_router_dispatch_start",
+        "at": "lib/plausible/open_telemetry/logger.ex:18"
+      },
+      {
+        "module": "plausible",
+        "what": "PubSub broadcast of disconnect, closes the LiveView sockets of a removed user session",
+        "symbol": "lib/plausible/auth/user_sessions.ex::disconnect_by_token",
+        "at": "lib/plausible/auth/user_sessions.ex:209"
       },
       {
         "what": "Elixir CI, on push, pull request and merge group",
@@ -4900,6 +5139,11 @@
       {
         "what": "All checks pass, on pull request and merge group",
         "at": ".github/workflows/all-checks-pass.yml:3",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Hex audit, on push to master and pull request",
+        "at": ".github/workflows/hex-audit.yml:3",
         "runs_in": "Github Actions"
       }
     ],
@@ -5877,6 +6121,154 @@
       "path": "/api/:domain/annotations/:annotation_id",
       "handler": "lib/plausible_web/controllers/api/internal/annotations_controller.ex::delete",
       "from": "assets"
+    },
+    {
+      "caller": "lib/plausible_web/templates/auth/login_form.html.heex:3",
+      "module": "plausible",
+      "method": "POST",
+      "path": "/login",
+      "handler": "lib/plausible_web/controllers/auth_controller.ex::login",
+      "from": "plausible"
+    },
+    {
+      "caller": "lib/plausible_web/components/site/new_site_form.ex:22",
+      "module": "plausible",
+      "method": "POST",
+      "path": "/sites",
+      "handler": "lib/plausible_web/controllers/site_controller.ex::create_site",
+      "from": "plausible",
+      "address": "@form_submit_url",
+      "built_at": "lib/plausible_web/controllers/site_controller.ex:81"
+    },
+    {
+      "caller": "lib/plausible_web/components/team/notice.ex:203",
+      "module": "plausible",
+      "method": "POST",
+      "path": "/settings/team/invitations/:invitation_id/accept",
+      "handler": "lib/plausible_web/controllers/invitation_controller.ex::accept_invitation",
+      "from": "plausible"
+    },
+    {
+      "caller": "test/support/dev/templates/dev_subscription/create_dev_subscription.heex:35",
+      "module": "plausible",
+      "method": "POST",
+      "path": "/dev/billing/create-subscription/:plan_id",
+      "handler": "test/support/dev/controllers/dev_subscription_controller.ex::create",
+      "from": "plausible"
+    },
+    {
+      "caller": "test/support/dev/templates/dev_subscription/update_dev_subscription.heex:5",
+      "module": "plausible",
+      "method": "POST",
+      "path": "/dev/billing/update-subscription",
+      "handler": "test/support/dev/controllers/dev_subscription_controller.ex::update",
+      "from": "plausible"
+    },
+    {
+      "caller": "test/support/dev/templates/dev_subscription/cancel_dev_subscription.heex:5",
+      "module": "plausible",
+      "method": "POST",
+      "path": "/dev/billing/cancel-subscription",
+      "handler": "test/support/dev/controllers/dev_subscription_controller.ex::cancel",
+      "from": "plausible"
+    },
+    {
+      "caller": "extra/lib/plausible_web/live/customer_support/components/search_result.ex:11",
+      "module": "plausible",
+      "method": "GET",
+      "path": "/favicon/sources/:domain",
+      "handler": "lib/plausible_web/plugs/favicon.ex::call",
+      "from": "plausible"
+    },
+    {
+      "caller": "extra/lib/plausible_web/live/customer_support/team/components/sites.ex:125",
+      "module": "plausible",
+      "method": "GET",
+      "path": "/favicon/sources/:domain",
+      "handler": "lib/plausible_web/plugs/favicon.ex::call",
+      "from": "plausible"
+    },
+    {
+      "caller": "extra/lib/plausible_web/live/customer_support/team/components/sites.ex:126",
+      "module": "plausible",
+      "method": "GET",
+      "path": "/favicon/placeholders/:name",
+      "handler": "lib/plausible_web/plugs/favicon.ex::call",
+      "from": "plausible"
+    },
+    {
+      "caller": "lib/plausible/auth/user.ex:214",
+      "module": "plausible",
+      "method": "GET",
+      "path": "/avatar/:hash",
+      "handler": "lib/plausible_web/controllers/avatar_controller.ex::avatar",
+      "from": "plausible"
+    },
+    {
+      "caller": "assets/js/liveview/live_socket.js:73",
+      "module": "plausible",
+      "method": "GET",
+      "path": "/live",
+      "handler": "lib/plausible_web/endpoint.ex",
+      "from": "assets",
+      "address": "liveUrl",
+      "built_at": "assets/js/liveview/live_socket.js:72"
+    },
+    {
+      "caller": "extra/lib/plausible_web/dogfood.ex:50",
+      "module": "plausible",
+      "method": "GET",
+      "path": "/js/pa-:id.js",
+      "handler": "lib/plausible_web/plugs/tracker_plug.ex::call",
+      "from": "plausible"
+    },
+    {
+      "caller": "lib/plausible_web/live/installation/instructions.ex:188",
+      "module": "plausible",
+      "method": "GET",
+      "path": "/js/pa-:id.js",
+      "handler": "lib/plausible_web/plugs/tracker_plug.ex::call",
+      "from": "plausible"
+    },
+    {
+      "caller": "test/e2e/main.tf:101",
+      "module": "plausible",
+      "method": "GET",
+      "path": "/api/health",
+      "handler": "lib/plausible_web/controllers/api/system_controller.ex::readiness",
+      "from": "test/e2e"
+    },
+    {
+      "caller": "test/e2e/main.tf:139",
+      "module": "plausible",
+      "method": "GET",
+      "path": "/api/health",
+      "handler": "lib/plausible_web/controllers/api/system_controller.ex::readiness",
+      "from": "test/e2e"
+    },
+    {
+      "caller": "test/e2e/main.tf:178",
+      "module": "plausible",
+      "method": "POST",
+      "path": "/api/event",
+      "handler": "lib/plausible_web/controllers/api/external_controller.ex::event",
+      "from": "test/e2e"
+    },
+    {
+      "caller": "test/e2e/main.tf:263",
+      "module": "plausible",
+      "method": "POST",
+      "path": "/api/event",
+      "handler": "lib/plausible_web/controllers/api/external_controller.ex::event",
+      "from": "test/e2e"
+    },
+    {
+      "caller": "test/e2e/main.tf:233",
+      "module": "plausible",
+      "method": "GET",
+      "path": "/js/:filename",
+      "handler": "lib/plausible_web/plugs/tracker_plug.ex::call",
+      "from": "test/e2e"
     }
   ],
   "external_calls": [
@@ -6102,8 +6494,8 @@
     },
     {
       "caller": "extra/lib/plausible/auth/sso/domain/verification.ex:121",
-      "to": "customer website",
-      "what": "GET of the verification page"
+      "to": "Customer website",
+      "what": "GET of the verification page or of the home page, without the check of the address (tests only)"
     },
     {
       "caller": "extra/lib/plausible/auth/sso/domain/verification.ex:98",
@@ -6144,6 +6536,51 @@
       "caller": "lib/mix/tasks/download_ip_registries.ex:29",
       "to": "IANA",
       "what": "download of the address registries"
+    },
+    {
+      "caller": "extra/lib/plausible/auth/sso/domain/verification.ex:124",
+      "to": "Customer website",
+      "what": "GET of the verification page or of the home page with the meta tag"
+    },
+    {
+      "caller": "lib/mix/tasks/download_country_database.ex:29",
+      "to": "DB-IP",
+      "what": "download of the database of the previous month, after a 404"
+    },
+    {
+      "caller": "assets/js/liveview/live_socket.js:66",
+      "to": "aws.s3",
+      "what": "PUT of a CSV file to the presigned address, by the browser"
+    },
+    {
+      "caller": "lib/plausible_web/endpoint.ex:198",
+      "to": "lets-encrypt",
+      "what": "certificate of the domain, through certbot (site_encrypt, Community Edition)"
+    },
+    {
+      "caller": "config/runtime.exs:744",
+      "to": "Open Exchange Rates",
+      "what": "exchange rates, read by the ex_money library"
+    },
+    {
+      "caller": "config/runtime.exs:1018",
+      "to": "OpenTelemetry Collector",
+      "what": "export of the traces with OTLP over gRPC"
+    },
+    {
+      "caller": "config/runtime.exs:1042",
+      "to": "OpenTelemetry Collector",
+      "what": "export of the metrics of the runtime with OTLP"
+    },
+    {
+      "caller": ".github/workflows/build-private-images-ghcr.yml:67",
+      "to": "Team notification webhook",
+      "what": "POST of the outcome of a build, a release or a check, by four workflows"
+    },
+    {
+      "caller": "mix.exs:244",
+      "to": "jsdelivr",
+      "what": "script of Mermaid, asked by the browser from the pages of the code documentation"
     }
   ],
   "stores": {
@@ -6425,7 +6862,8 @@
       "writes": [
         "extra/lib/plausible/funnels.ex::create",
         "extra/lib/plausible/funnels.ex::update",
-        "extra/lib/plausible/funnels.ex::delete"
+        "extra/lib/plausible/funnels.ex::delete",
+        "lib/plausible/goals/goals.ex::delete"
       ],
       "reads": [
         "extra/lib/plausible/funnels.ex::list",
@@ -6670,7 +7108,9 @@
       "writes": [
         "lib/plausible/teams.ex::delete"
       ],
-      "reads": []
+      "reads": [
+        "priv/repo/migrations/20261110130341_add_all_subscriptions.exs"
+      ]
     },
     "postgres/billing_subscription_events": {
       "node_type": "entità",
@@ -6696,6 +7136,17 @@
       "reads": [
         "lib/plausible/billing/billing.ex::latest_enterprise_plan"
       ]
+    },
+    "postgres/plans": {
+      "node_type": "entità",
+      "kind": "postgres table",
+      "declared_in": [
+        "priv/repo/migrations/20231121131602_create_plans_table.exs:8"
+      ],
+      "writes": [
+        "lib/plausible_release.ex::dump_plans"
+      ],
+      "reads": []
     },
     "postgres/sso_integrations": {
       "node_type": "entità",
@@ -6934,6 +7385,19 @@
         "lib/workers/notify_annual_renewal.ex"
       ]
     },
+    "postgres/sent_accept_traffic_until_notifications": {
+      "node_type": "entità",
+      "kind": "postgres table",
+      "declared_in": [
+        "priv/repo/migrations/20231219083050_track_accept_traffic_until_notifcations.exs:5"
+      ],
+      "writes": [
+        "lib/workers/accept_traffic_until_notification.ex::store_sent"
+      ],
+      "reads": [
+        "lib/workers/accept_traffic_until_notification.ex::perform"
+      ]
+    },
     "postgres/oban_jobs": {
       "node_type": "coda",
       "kind": "queue of Oban in postgres",
@@ -7165,7 +7629,9 @@
         "lib/plausible/ingestion/counters.ex::handle_cycle",
         "lib/workers/clickhouse_clean_sites.ex"
       ],
-      "reads": []
+      "reads": [
+        "extra/lib/plausible/stats/sampling_cache.ex::base_db_query"
+      ]
     },
     "clickhouse/location_data": {
       "node_type": "entità",
@@ -7177,7 +7643,34 @@
         "lib/plausible/data_migration/locations_sync.ex::run"
       ],
       "reads": [
-        "lib/plausible/stats/filter_suggestions.ex"
+        "lib/plausible/stats/filter_suggestions.ex",
+        "priv/data_migrations/LocationsSync/sql/update-location-data-dictionary.sql.eex"
+      ]
+    },
+    "clickhouse/acquisition_channel_paid_sources": {
+      "node_type": "entità",
+      "kind": "clickhouse table with a dictionary",
+      "declared_in": [
+        "priv/data_migrations/AcquisitionChannel/sql/acquisition_channel_functions.sql.eex:35"
+      ],
+      "writes": [
+        "priv/data_migrations/AcquisitionChannel/sql/acquisition_channel_functions.sql.eex"
+      ],
+      "reads": [
+        "priv/data_migrations/AcquisitionChannel/sql/acquisition_channel_functions.sql.eex"
+      ]
+    },
+    "clickhouse/acquisition_channel_source_category": {
+      "node_type": "entità",
+      "kind": "clickhouse table with a dictionary",
+      "declared_in": [
+        "priv/data_migrations/AcquisitionChannel/sql/acquisition_channel_functions.sql.eex:1"
+      ],
+      "writes": [
+        "priv/data_migrations/AcquisitionChannel/sql/acquisition_channel_functions.sql.eex"
+      ],
+      "reads": [
+        "priv/data_migrations/AcquisitionChannel/sql/acquisition_channel_functions.sql.eex"
       ]
     },
     "clickhouse/api_request_log": {
@@ -7324,6 +7817,43 @@
         "lib/plausible/ingestion/write_buffer.ex"
       ]
     },
+    "memory/api request log buffer": {
+      "node_type": "coda",
+      "kind": "in-memory buffer flushed to clickhouse, Enterprise Edition",
+      "declared_in": [
+        "lib/plausible/application.ex:215"
+      ],
+      "writes": [],
+      "reads": [
+        "lib/plausible/ingestion/write_buffer.ex"
+      ]
+    },
+    "memory/salts": {
+      "node_type": "entità",
+      "kind": "in-memory table with the current and the previous salt",
+      "declared_in": [
+        "lib/plausible/application.ex:206"
+      ],
+      "writes": [
+        "lib/plausible/session/salts.ex::refresh"
+      ],
+      "reads": [
+        "lib/plausible/session/salts.ex::fetch"
+      ]
+    },
+    "memory/rate limits": {
+      "node_type": "entità",
+      "kind": "in-memory counters by key and period",
+      "declared_in": [
+        "lib/plausible/application.ex:220"
+      ],
+      "writes": [
+        "lib/plausible/rate_limit.ex::check_rate"
+      ],
+      "reads": [
+        "lib/plausible/rate_limit.ex::check_rate"
+      ]
+    },
     "s3/exports": {
       "node_type": "filesystem",
       "kind": "S3 bucket S3_EXPORTS_BUCKET",
@@ -7409,6 +7939,57 @@
       ],
       "reads": [
         "lib/plausible_web/plugs/auth_plug.ex"
+      ]
+    },
+    "localStorage/dashboard choices": {
+      "node_type": "entità",
+      "kind": "browser storage, keys by site: period, comparison, interval, metric, tab and order",
+      "declared_in": [
+        "assets/js/dashboard/util/storage.js:23"
+      ],
+      "writes": [
+        "assets/js/dashboard/util/storage.js::setItem"
+      ],
+      "reads": [
+        "assets/js/dashboard/util/storage.js::getItem"
+      ]
+    },
+    "localStorage/changelog": {
+      "node_type": "entità",
+      "kind": "browser storage, dates of the last change and of the last click",
+      "declared_in": [
+        "assets/js/app.js:69"
+      ],
+      "writes": [
+        "assets/js/app.js"
+      ],
+      "reads": [
+        "assets/js/app.js::showChangelogNotification"
+      ]
+    },
+    "localStorage/notice_dismissed": {
+      "node_type": "entità",
+      "kind": "browser storage, flags of the dismissed notices",
+      "declared_in": [
+        "lib/plausible_web/components/generic.ex:257"
+      ],
+      "writes": [
+        "lib/plausible_web/components/generic.ex"
+      ],
+      "reads": [
+        "lib/plausible_web/components/generic.ex",
+        "lib/plausible_web/components/billing/notice.ex"
+      ]
+    },
+    "localStorage/plausible_ignore": {
+      "node_type": "entità",
+      "kind": "browser storage of a tracked website, flag that excludes the visitor",
+      "declared_in": [
+        "tracker/src/track.js:42"
+      ],
+      "writes": [],
+      "reads": [
+        "tracker/src/track.js::track"
       ]
     }
   },
@@ -7712,6 +8293,147 @@
       "reads": [
         "lib/plausible/s3.ex:65"
       ]
+    },
+    {
+      "key": "SMTP_HOST_ADDR",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:792"
+      ]
+    },
+    {
+      "key": "SMTP_HOST_PORT",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:793"
+      ]
+    },
+    {
+      "key": "MAILGUN_BASE_URI",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:761"
+      ]
+    },
+    {
+      "key": "WEBSOCKET_URL",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:340"
+      ]
+    },
+    {
+      "key": "ACME_DIRECTORY_URL",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:481"
+      ]
+    },
+    {
+      "key": "SSO_VERIFICATION_NAMESERVERS",
+      "declared_in": [
+        "config/.env.dev",
+        "config/.env.e2e_test"
+      ],
+      "reads": [
+        "config/runtime.exs:372"
+      ]
+    },
+    {
+      "key": "OTEL_EXPORTER_OTLP_ENDPOINT",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:1033"
+      ]
+    },
+    {
+      "key": "BEAM_METRICS_ENABLED",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:1027"
+      ]
+    },
+    {
+      "key": "PROMEX_DISABLED",
+      "declared_in": [
+        "config/.env.dev",
+        "config/.env.load",
+        "config/.env.e2e_test"
+      ],
+      "reads": [
+        "config/runtime.exs:1053"
+      ]
+    },
+    {
+      "key": "ENABLE_SESSION_TRANSFER",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:300"
+      ]
+    },
+    {
+      "key": "MAXMIND_LICENSE_KEY",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:290"
+      ]
+    },
+    {
+      "key": "MAXMIND_EDITION",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:291"
+      ]
+    },
+    {
+      "key": "PERSISTOR_BACKEND_PERCENT_ENABLED",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:169"
+      ]
+    },
+    {
+      "key": "OPEN_EXCHANGE_RATES_APP_ID",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:744"
+      ]
+    },
+    {
+      "key": "S3_REGION",
+      "declared_in": [
+        "config/.env.dev",
+        "config/.env.test",
+        "config/.env.load",
+        "config/.env.e2e_test"
+      ],
+      "reads": [
+        "config/runtime.exs:1133"
+      ]
+    },
+    {
+      "key": "S3_EXPORTS_BUCKET",
+      "declared_in": [
+        "config/.env.dev",
+        "config/.env.test",
+        "config/.env.load",
+        "config/.env.e2e_test"
+      ],
+      "reads": [
+        "config/runtime.exs:1143"
+      ]
+    },
+    {
+      "key": "S3_IMPORTS_BUCKET",
+      "declared_in": [
+        "config/.env.dev",
+        "config/.env.test",
+        "config/.env.load",
+        "config/.env.e2e_test"
+      ],
+      "reads": [
+        "config/runtime.exs:1144"
+      ]
     }
   ],
   "gaps": [
@@ -7724,7 +8446,7 @@
       "class": "client_routing"
     },
     {
-      "what": "the GET links between pages (about 130 verified routes in templates and LiveViews) are not enumerated as joined callers; the joined callers are the forms, the links with a method other than GET, the calls of the dashboard, of the tracker and of the tests' configuration",
+      "what": "the GET links between pages, in templates and LiveViews, are not enumerated as joined callers; the joined callers are the forms, the links with a method other than GET, the pictures and scripts served by the project, the calls of the dashboard, of the tracker and of the tests' configuration",
       "class": "not_enumerated"
     },
     {
@@ -7752,11 +8474,11 @@
       "class": "not_enumerated"
     },
     {
-      "what": "the writer of clickhouse/api_request_log: Plausible.ApiRequestLog.record has no caller in lib or extra/lib",
+      "what": "the writers of some stores: Plausible.ApiRequestLog.record, which writes memory/api request log buffer and then clickhouse/api_request_log, has no caller in lib or extra/lib; no code inserts rows in postgres/billing_subscriptions and postgres/billing_subscription_events, which the view all_subscriptions or the deletion of a team touch; no code of the project writes localStorage/plausible_ignore",
       "class": "no_writer"
     },
     {
-      "what": "no caller in the project of GET /api/error, GET /api/paddle/currency, POST /api/stats/:domain/exploration/next and /exploration/funnel, GET /debug/clickhouse, and of the public, plugin, MCP, OAuth and webhook routes: their callers are other programs or older scripts",
+      "what": "no caller in the project of GET /api/error, GET /api/paddle/currency, POST /api/stats/:domain/exploration/next and /exploration/funnel, GET /debug/clickhouse, DELETE /settings/team/invitations/:invitation_id, POST /sites/invitations/:invitation_id/accept and /reject, DELETE /:domain/settings/google-import and /:domain/settings/forget-imported, and of the public, plugin, MCP, OAuth and webhook routes: their callers are other programs or older pages",
       "class": "external_caller"
     },
     {
@@ -7766,6 +8488,18 @@
     {
       "what": "the path of the metrics is the default of PromEx.Plug; no line of the project writes it",
       "class": "library_default"
+    },
+    {
+      "what": "five tables of the Postgres schema have no reader and no writer in lib or extra/lib and are not listed as stores: intro_emails, feedback_emails, sent_weekly_reports, sent_monthly_reports and email_verification_codes; postgres/plans is written by a release function and read by no code",
+      "class": "no_writer"
+    },
+    {
+      "what": "pages lists the templates a route renders; the templates of the e-mails (49 files of templates/email, and the MJML report), the layouts and the three error pages of PlausibleWeb.ErrorView, which any route can render, are not listed",
+      "class": "not_enumerated"
+    },
+    {
+      "what": "the service behind the team notifications of the workflows: its address is the secret BUILD_NOTIFICATION_URL",
+      "class": "address_from_configuration"
     }
   ]
 }
