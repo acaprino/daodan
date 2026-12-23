@@ -22,8 +22,18 @@
     },
     {
      "tool": "php",
+     "version": "8.3.0",
+     "declared_in": "composer.json:110"
+    },
+    {
+     "tool": "php",
      "version": "8.3, 8.4, 8.5, 8.6",
      "declared_in": ".forgejo/workflows/test-php.yml:22"
+    },
+    {
+     "tool": "php",
+     "version": "8.3, 8.4, 8.5, 8.6",
+     "declared_in": ".forgejo/workflows/test-migrations.yml:22"
     },
     {
      "tool": "php",
@@ -37,6 +47,7 @@
     }
    ],
    "technologies": [
+    "php",
     "laravel",
     "laravel-socialite",
     "socialiteproviders",
@@ -68,13 +79,11 @@
     "larastan",
     "phpstan",
     "php_codesniffer",
-    "composer",
+    "phpcomposer",
     "docker",
     "docker-compose",
     "apache",
-    "xdebug",
-    "codemirror",
-    "lexicaleditor"
+    "xdebug"
    ],
    "start": {
     "command": "apache2-foreground",
@@ -111,6 +120,11 @@
    "toolchains": [
     {
      "tool": "node",
+     "version": "22.0+",
+     "declared_in": "dev/docs/development.md:6"
+    },
+    {
+     "tool": "node",
      "version": "22-alpine",
      "declared_in": "docker-compose.yml:43"
     },
@@ -126,6 +140,8 @@
     }
    ],
    "technologies": [
+    "nodejs",
+    "npm",
     "esbuild",
     "sass",
     "typescript",
@@ -136,7 +152,7 @@
     "npm-run-all",
     "lezer",
     "codemirror",
-    "lexical",
+    "lexicaleditor",
     "tinymce",
     "markdown-it",
     "snabbdom",
@@ -158,8 +174,8 @@
    },
    "runnable": false,
    "description": "BookStack's browser code: the TypeScript and JavaScript components, the WYSIWYG and Markdown editors and the Sass styles, bundled with esbuild into public/dist for the pages.",
-   "category": "support",
-   "kind": "tooling",
+   "category": "module",
+   "kind": "library",
    "surfaces": []
   }
  ],
@@ -169,7 +185,7 @@
    "to": ".@npm",
    "kind": "assets",
    "at": "resources/views/layouts/base.blade.php:67",
-   "via": "the pages load public/dist/app.js and, on demand, code, legacy-modes, markdown and wysiwyg, the bundles of dev/build/esbuild.mjs, and the styles Sass writes to public/dist",
+   "via": "the pages load public/dist/app.js and, on demand, code, legacy-modes, markdown and wysiwyg, the bundles of dev/build/esbuild.mjs, and the styles Sass writes to public/dist; the exports embed public/dist/export-styles.css (resources/views/exports/parts/styles.blade.php:4)",
    "declared_in": [
     "dev/build/esbuild.mjs:29",
     "package.json:6"
@@ -184,6 +200,16 @@
    "declared_in": [
     "resources/js/services/util.ts:107"
    ]
+  },
+  {
+   "from": "bookstackapp/bookstack",
+   "to": ".@npm",
+   "kind": "codegen",
+   "at": "dev/licensing/gen-js-licenses:15",
+   "via": "composer run build-licenses reads the package.json and licence files of the npm module's installed packages and writes dev/licensing/js-library-licenses.txt, which the licences page shows",
+   "declared_in": [
+    "composer.json:79"
+   ]
   }
  ],
  "externals": [
@@ -197,7 +223,8 @@
     ".forgejo/workflows/test-php.yml:67"
    ],
    "used_by": [
-    "app/Config/database.php:66"
+    "app/Config/database.php:66",
+    "dev/docker/entrypoint.app.sh:12"
    ]
   },
   {
@@ -207,7 +234,10 @@
     ".forgejo/workflows/test-migrations.yml:25",
     "dev/docker/db-testing/run.sh:44"
    ],
-   "used_by": []
+   "used_by": [
+    ".forgejo/workflows/test-migrations.yml:69",
+    "dev/docker/db-testing/run.sh:68"
+   ]
   },
   {
    "registry": "redis",
@@ -216,6 +246,7 @@
     "composer.json:35",
     "app/Config/database.php:13",
     "app/Config/cache.php:63",
+    "app/Config/queue.php:33",
     ".env.example.complete:116"
    ],
    "used_by": [
@@ -248,7 +279,7 @@
    ]
   },
   {
-   "name": "SMTP",
+   "name": "SMTP server",
    "type": "servizio o API",
    "declared_in": [
     "app/Config/mail.php:33",
@@ -265,10 +296,12 @@
    "declared_in": [
     "docker-compose.yml:50"
    ],
-   "used_by": []
+   "used_by": [
+    "docker-compose.yml:32"
+   ]
   },
   {
-   "name": "LDAP",
+   "name": "LDAP directory",
    "type": "autenticazione",
    "declared_in": [
     "app/Config/services.php:120",
@@ -283,7 +316,7 @@
    ]
   },
   {
-   "name": "SAML 2.0",
+   "name": "SAML 2.0 identity provider",
    "type": "autenticazione",
    "declared_in": [
     "composer.json:32",
@@ -297,7 +330,7 @@
    ]
   },
   {
-   "name": "OpenID Connect",
+   "name": "OpenID Connect provider",
    "type": "autenticazione",
    "declared_in": [
     "composer.json:31",
@@ -451,7 +484,7 @@
    "name": "Webhook receiver",
    "type": "servizio o API",
    "declared_in": [
-    "app/Activity/Models/Webhook.php"
+    "app/Activity/Models/Webhook.php:27"
    ],
    "used_by": [
     "app/Activity/DispatchWebhookJob.php::DispatchWebhookJob.handle"
@@ -468,12 +501,36 @@
    ]
   },
   {
-   "name": "Codeberg (Forgejo Actions)",
+   "name": "BookStack source host",
    "type": "servizio o API",
    "declared_in": [
-    ".forgejo/workflows/sync-translations.yml:31"
+    "readme.md:10"
    ],
-   "used_by": []
+   "used_by": [
+    "bookstack-system-cli:300"
+   ]
+  },
+  {
+   "name": "BookStack files host",
+   "type": "servizio o API",
+   "declared_in": [
+    "bookstack-system-cli:308"
+   ],
+   "used_by": [
+    "bookstack-system-cli:308"
+   ]
+  },
+  {
+   "name": "Codeberg",
+   "type": "servizio o API",
+   "declared_in": [
+    ".forgejo/workflows/sync-translations.yml:31",
+    "dev/docker/db-testing/Containerfile:21"
+   ],
+   "used_by": [
+    ".forgejo/workflows/sync-translations.yml:31",
+    "dev/docker/db-testing/Containerfile:21"
+   ]
   },
   {
    "registry": "crowdin",
@@ -482,7 +539,9 @@
     "crowdin.yml:1",
     ".forgejo/workflows/sync-translations.yml:23"
    ],
-   "used_by": []
+   "used_by": [
+    ".forgejo/workflows/sync-translations.yml:23"
+   ]
   },
   {
    "registry": "snyk",
@@ -490,15 +549,10 @@
    "declared_in": [
     ".forgejo/workflows/update-snyk.yml:22"
    ],
-   "used_by": []
-  },
-  {
-   "registry": "docker-compose",
-   "type": "altro",
-   "declared_in": [
-    "docker-compose.yml:7"
-   ],
-   "used_by": []
+   "used_by": [
+    ".forgejo/workflows/update-snyk.yml:22",
+    ".forgejo/workflows/update-snyk.yml:29"
+   ]
   },
   {
    "name": "Configured PDF command",
@@ -518,6 +572,75 @@
    ],
    "used_by": [
     "app/Exports/PdfGenerator.php"
+   ]
+  },
+  {
+   "registry": "github",
+   "type": "servizio o API",
+   "declared_in": [
+    ".forgejo/workflows/test-php.yml:45",
+    ".forgejo/workflows/test-php.yml:65",
+    "dev/docker/db-testing/Containerfile:23"
+   ],
+   "used_by": [
+    ".forgejo/workflows/analyse-php.yml:22",
+    ".forgejo/workflows/lint-php.yml:22",
+    ".forgejo/workflows/sync-translations.yml:23",
+    ".forgejo/workflows/test-migrations.yml:43",
+    ".forgejo/workflows/test-php.yml:31",
+    ".forgejo/workflows/update-snyk.yml:22",
+    "dev/docker/db-testing/Containerfile:23"
+   ]
+  },
+  {
+   "registry": "docker-hub",
+   "type": "altro",
+   "declared_in": [
+    "docker-compose.yml:9",
+    "docker-compose.yml:43",
+    "docker-compose.yml:50",
+    "dev/docker/Dockerfile:1"
+   ],
+   "used_by": [
+    "docker-compose.yml:9",
+    "dev/docker/Dockerfile:1",
+    "dev/docker/db-testing/Containerfile:1",
+    "dev/docker/db-testing/run.sh:41",
+    ".forgejo/workflows/analyse-php.yml:17",
+    ".forgejo/workflows/lint-js.yml:19",
+    ".forgejo/workflows/lint-php.yml:17",
+    ".forgejo/workflows/sync-translations.yml:16",
+    ".forgejo/workflows/test-js.yml:21",
+    ".forgejo/workflows/test-migrations.yml:19",
+    ".forgejo/workflows/test-php.yml:19",
+    ".forgejo/workflows/update-snyk.yml:17"
+   ]
+  },
+  {
+   "name": "code.forgejo.org",
+   "type": "servizio o API",
+   "declared_in": [
+    ".forgejo/workflows/test-php.yml:27"
+   ],
+   "used_by": [
+    ".forgejo/workflows/analyse-php.yml:19",
+    ".forgejo/workflows/lint-js.yml:21",
+    ".forgejo/workflows/lint-php.yml:19",
+    ".forgejo/workflows/sync-translations.yml:20",
+    ".forgejo/workflows/test-js.yml:23",
+    ".forgejo/workflows/test-migrations.yml:40",
+    ".forgejo/workflows/test-php.yml:27",
+    ".forgejo/workflows/update-snyk.yml:19"
+   ]
+  },
+  {
+   "name": "getcomposer.org",
+   "type": "servizio o API",
+   "declared_in": [
+    "dev/docker/Dockerfile:28"
+   ],
+   "used_by": [
+    "dev/docker/Dockerfile:28"
    ]
   }
  ],
@@ -3821,6 +3944,20 @@
     "rendered_by": "app/App/MetaController.php::MetaController.notFound",
     "at": "app/App/MetaController.php:32",
     "route": "/{fallbackPlaceholder}"
+   },
+   {
+    "module": "bookstackapp/bookstack",
+    "template": "resources/views/errors/500.blade.php",
+    "rendered_by": "app/Exceptions/PrettyException.php::PrettyException.toResponse",
+    "at": "app/Exceptions/PrettyException.php:23",
+    "also": "in answer to a request that ends in an exception of code 500; the same line renders errors/404"
+   },
+   {
+    "module": "bookstackapp/bookstack",
+    "template": "resources/views/errors/debug.blade.php",
+    "rendered_by": "app/Exceptions/BookStackExceptionHandlerPage.php::BookStackExceptionHandlerPage.render",
+    "at": "app/Exceptions/BookStackExceptionHandlerPage.php:12",
+    "also": "in place of any page that fails, when APP_DEBUG is on"
    }
   ],
   "action": [
@@ -4637,34 +4774,44 @@
     "how": "a built PHP archive run by itself"
    },
    {
-    "module": "bookstackapp/bookstack",
+    "module": ".@npm",
     "symbol": "resources/js/app.ts",
     "how": "the bundle app.js of every page"
    },
    {
-    "module": "bookstackapp/bookstack",
+    "module": ".@npm",
     "symbol": "resources/js/code/index.mjs",
     "how": "the bundle code.js, loaded on demand"
    },
    {
-    "module": "bookstackapp/bookstack",
+    "module": ".@npm",
     "symbol": "resources/js/code/legacy-modes.mjs",
     "how": "the bundle legacy-modes.js, loaded on demand"
    },
    {
-    "module": "bookstackapp/bookstack",
+    "module": ".@npm",
     "symbol": "resources/js/markdown/index.mts",
     "how": "the bundle markdown.js, loaded by the Markdown editor"
    },
    {
-    "module": "bookstackapp/bookstack",
+    "module": ".@npm",
     "symbol": "resources/js/wysiwyg/index.ts",
     "how": "the bundle wysiwyg.js, loaded by the WYSIWYG editor and the comments"
    },
    {
-    "module": "bookstackapp/bookstack",
+    "module": ".@npm",
     "symbol": "dev/build/esbuild.mjs",
     "how": "node, the build and its watch"
+   },
+   {
+    "module": "bookstackapp/bookstack",
+    "symbol": "dev/licensing/gen-js-licenses",
+    "how": "php, run by composer run build-licenses: writes dev/licensing/js-library-licenses.txt"
+   },
+   {
+    "module": "bookstackapp/bookstack",
+    "symbol": "dev/licensing/gen-php-licenses",
+    "how": "php, run by composer run build-licenses: writes dev/licensing/php-library-licenses.txt"
    }
   ],
   "command": [
@@ -5052,30 +5199,30 @@
     "files": 3
    },
    {
-    "module": "bookstackapp/bookstack",
+    "module": ".@npm",
     "at": "resources/js/services/__tests__/translations.test.ts",
     "runner": "jest"
    },
    {
-    "module": "bookstackapp/bookstack",
+    "module": ".@npm",
     "at": "resources/js/wysiwyg/api/__tests__",
     "runner": "jest",
     "files": 2
    },
    {
-    "module": "bookstackapp/bookstack",
+    "module": ".@npm",
     "at": "resources/js/wysiwyg/services/__tests__",
     "runner": "jest",
     "files": 4
    },
    {
-    "module": "bookstackapp/bookstack",
+    "module": ".@npm",
     "at": "resources/js/wysiwyg/utils/__tests__",
     "runner": "jest",
     "files": 2
    },
    {
-    "module": "bookstackapp/bookstack",
+    "module": ".@npm",
     "at": "resources/js/wysiwyg/lexical",
     "runner": "jest",
     "files": 41
@@ -6526,72 +6673,72 @@
  "external_calls": [
   {
    "caller": "app/Access/Ldap.php:20",
-   "to": "LDAP",
+   "to": "LDAP directory",
    "what": "connection to LDAP_SERVER"
   },
   {
    "caller": "app/Access/Ldap.php:36",
-   "to": "LDAP",
+   "to": "LDAP directory",
    "what": "StartTLS, when LDAP_START_TLS is on"
   },
   {
    "caller": "app/Access/Ldap.php:54",
-   "to": "LDAP",
+   "to": "LDAP directory",
    "what": "search of a user under LDAP_BASE_DN"
   },
   {
    "caller": "app/Access/Ldap.php:64",
-   "to": "LDAP",
+   "to": "LDAP directory",
    "what": "read of a group, for nested groups"
   },
   {
    "caller": "app/Access/Ldap.php:99",
-   "to": "LDAP",
+   "to": "LDAP directory",
    "what": "bind with the system account or with the user's password"
   },
   {
    "caller": "app/Access/Saml2Service.php:44",
-   "to": "SAML 2.0",
+   "to": "SAML 2.0 identity provider",
    "what": "authentication request, by browser redirect"
   },
   {
    "caller": "app/Access/Saml2Service.php:63",
-   "to": "SAML 2.0",
+   "to": "SAML 2.0 identity provider",
    "what": "single sign-out request, by browser redirect"
   },
   {
    "caller": "app/Access/Saml2Service.php:190",
-   "to": "SAML 2.0",
+   "to": "SAML 2.0 identity provider",
    "what": "GET of the provider's metadata, when SAML2_AUTOLOAD_METADATA is on"
   },
   {
    "caller": "app/Access/Oidc/OidcService.php:49",
-   "to": "OpenID Connect",
+   "to": "OpenID Connect provider",
    "what": "authorization request, by browser redirect"
   },
   {
-   "caller": "app/Access/Oidc/OidcProviderSettings.php:117",
-   "to": "OpenID Connect",
+   "caller": "app/Access/Oidc/OidcProviderSettings.php:118",
+   "to": "OpenID Connect provider",
    "what": "GET of the discovery document of OIDC_ISSUER, cached for 15 minutes"
   },
   {
-   "caller": "app/Access/Oidc/OidcProviderSettings.php:176",
-   "to": "OpenID Connect",
+   "caller": "app/Access/Oidc/OidcProviderSettings.php:177",
+   "to": "OpenID Connect provider",
    "what": "GET of the signing keys"
   },
   {
    "caller": "app/Access/Oidc/OidcService.php:84",
-   "to": "OpenID Connect",
+   "to": "OpenID Connect provider",
    "what": "POST of the code to the token endpoint"
   },
   {
    "caller": "app/Access/Oidc/OidcService.php:260",
-   "to": "OpenID Connect",
+   "to": "OpenID Connect provider",
    "what": "GET of the userinfo endpoint, when a claim is missing"
   },
   {
    "caller": "app/Access/Oidc/OidcService.php:323",
-   "to": "OpenID Connect",
+   "to": "OpenID Connect provider",
    "what": "end of the session, by browser redirect"
   },
   {
@@ -6648,27 +6795,27 @@
   },
   {
    "caller": "app/Activity/Notifications/Handlers/BaseNotificationHandler.php:43",
-   "to": "SMTP",
+   "to": "SMTP server",
    "what": "page and comment notifications"
   },
   {
    "caller": "app/Access/EmailConfirmationService.php:31",
-   "to": "SMTP",
+   "to": "SMTP server",
    "what": "e-mail confirmation"
   },
   {
    "caller": "app/Access/UserInviteService.php:24",
-   "to": "SMTP",
+   "to": "SMTP server",
    "what": "invitation"
   },
   {
    "caller": "app/Users/Models/User.php:349",
-   "to": "SMTP",
+   "to": "SMTP server",
    "what": "password reset"
   },
   {
    "caller": "app/Settings/MaintenanceController.php:70",
-   "to": "SMTP",
+   "to": "SMTP server",
    "what": "test e-mail"
   },
   {
@@ -6700,6 +6847,26 @@
    "caller": "app/Exports/PdfGenerator.php:184",
    "to": "wkhtmltopdf",
    "what": "the wkhtmltopdf binary of WKHTMLTOPDF, run on the server"
+  },
+  {
+   "caller": "app/Uploads/FileStorage.php:40",
+   "to": "aws.s3",
+   "what": "delete of an attachment, when STORAGE_ATTACHMENT_TYPE is s3"
+  },
+  {
+   "caller": "app/Uploads/ImageStorageDisk.php:120",
+   "to": "aws.s3",
+   "what": "delete of an image and its thumbnails, when STORAGE_IMAGE_TYPE is s3"
+  },
+  {
+   "caller": "bookstack-system-cli:300",
+   "to": "BookStack source host",
+   "what": "git clone of the release branch, by the command init of the archive (member src/Commands/InitCommand.php)"
+  },
+  {
+   "caller": "bookstack-system-cli:308",
+   "to": "BookStack files host",
+   "what": "GET of the ZIP of the PHP dependencies of a version, by init, update and download-vendor (member src/Services/VendorDownloader.php)"
   }
  ],
  "stores": {
@@ -6719,14 +6886,33 @@
     "app/Access/Controllers/UserInviteController.php::UserInviteController.setPassword",
     "app/Uploads/UserAvatars.php::UserAvatars.fetchAndAssignToUser",
     "database/migrations/2014_10_12_000000_create_users_table.php:26",
-    "database/seeders/DummyContentSeeder.php::DummyContentSeeder.run"
+    "database/seeders/DummyContentSeeder.php::DummyContentSeeder.run",
+    "app/Console/Commands/CreateAdminCommand.php::CreateAdminCommand.handle",
+    "app/Users/Controllers/UserController.php::UserController.update",
+    "app/Users/Controllers/UserAccountController.php::UserAccountController.updateProfile",
+    "app/Access/RegistrationService.php::RegistrationService.registerUser",
+    "app/Uploads/UserAvatars.php::UserAvatars.assignToUserFromExistingData",
+    "app/Uploads/UserAvatars.php::UserAvatars.assignToUserFromUrl",
+    "database/migrations/2016_09_29_101449_remove_hidden_roles.php:27"
    ],
    "reads": [
     "app/Users/UserRepo.php::UserRepo.getByEmail",
     "app/Users/UserRepo.php::UserRepo.getById",
     "app/Users/UserRepo.php::UserRepo.getByExternalAuthId",
     "app/Activity/Notifications/Handlers/BaseNotificationHandler.php::BaseNotificationHandler.sendNotificationToUserIds",
-    "app/Users/Queries/UsersAllPaginatedAndSorted.php"
+    "app/Users/Queries/UsersAllPaginatedAndSorted.php",
+    "app/App/Providers/AuthServiceProvider.php::AuthServiceProvider.register",
+    "app/Users/UserRepo.php::UserRepo.getBySlug",
+    "app/Access/SocialAuthService.php::SocialAuthService.handleRegistrationCallback",
+    "app/Users/Controllers/UserApiController.php::UserApiController.list",
+    "app/Users/Controllers/UserSearchController.php::UserSearchController.forSelect",
+    "app/Users/Controllers/UserSearchController.php::UserSearchController.forMentions",
+    "app/Access/ExternalBaseUserProvider.php::ExternalBaseUserProvider.retrieveById",
+    "app/Access/LoginService.php::LoginService.getLastLoginAttemptUser",
+    "app/Access/LoginService.php::LoginService.areCredentialsForGuest",
+    "app/Search/SearchRunner.php::SearchRunner.filterCreatedBy",
+    "app/Search/SearchRunner.php::SearchRunner.filterUpdatedBy",
+    "app/Search/SearchRunner.php::SearchRunner.filterOwnedBy"
    ]
   },
   "mysql/roles": {
@@ -6739,12 +6925,25 @@
    "writes": [
     "app/Permissions/PermissionsRepo.php::PermissionsRepo.saveNewRole",
     "app/Permissions/PermissionsRepo.php::PermissionsRepo.updateRole",
-    "app/Permissions/PermissionsRepo.php::PermissionsRepo.deleteRole"
+    "app/Permissions/PermissionsRepo.php::PermissionsRepo.deleteRole",
+    "database/migrations/2015_08_29_105422_add_roles_and_permissions.php:71",
+    "database/migrations/2016_04_20_192649_create_joint_permissions_table.php:60"
    ],
    "reads": [
     "app/Permissions/PermissionsRepo.php::PermissionsRepo.getAllRoles",
     "app/Access/GroupSyncService.php::GroupSyncService.matchGroupsToSystemsRoles",
-    "app/Permissions/JointPermissionBuilder.php::JointPermissionBuilder.rebuildForAll"
+    "app/Permissions/JointPermissionBuilder.php::JointPermissionBuilder.rebuildForAll",
+    "app/Users/Queries/RolesAllPaginatedAndSorted.php::RolesAllPaginatedAndSorted.run",
+    "app/Users/Models/Role.php::Role.getRole",
+    "app/Users/Models/Role.php::Role.getSystemRole",
+    "app/Users/Controllers/RoleApiController.php::RoleApiController.list",
+    "app/Users/Controllers/UserController.php::UserController.create",
+    "app/Users/Controllers/UserController.php::UserController.edit",
+    "app/Users/Controllers/RoleController.php::RoleController.create",
+    "app/Permissions/PermissionsController.php::PermissionsController.formRowForRole",
+    "app/Permissions/PermissionFormData.php::PermissionFormData.rolesNotAssigned",
+    "app/Permissions/PermissionsRepo.php::PermissionsRepo.getAllRolesExcept",
+    "app/Permissions/PermissionsRepo.php::PermissionsRepo.getRoleById"
    ]
   },
   "mysql/role_user": {
@@ -6756,10 +6955,15 @@
    "writes": [
     "app/Users/UserRepo.php::UserRepo.setUserRoles",
     "app/Access/GroupSyncService.php::GroupSyncService.syncUserWithFoundGroups",
-    "app/Console/Commands/CreateAdminCommand.php::CreateAdminCommand.handle"
+    "app/Console/Commands/CreateAdminCommand.php::CreateAdminCommand.handle",
+    "app/Users/Models/User.php::User.attachDefaultRole",
+    "app/Users/Models/User.php::User.attachRole",
+    "app/Permissions/PermissionsRepo.php::PermissionsRepo.deleteRole",
+    "database/migrations/2015_08_29_105422_add_roles_and_permissions.php:133"
    ],
    "reads": [
-    "app/Access/Mfa/MfaSession.php::MfaSession.userRoleEnforcesMfa"
+    "app/Access/Mfa/MfaSession.php::MfaSession.userRoleEnforcesMfa",
+    "app/Users/Models/User.php::User.permissions"
    ]
   },
   "mysql/role_permissions": {
@@ -6767,11 +6971,29 @@
    "kind": "mysql table",
    "declared_in": [
     "database/migrations/2015_08_29_105422_add_roles_and_permissions.php:49",
+    "database/migrations/2016_04_20_192649_create_joint_permissions_table.php:42",
     "app/Permissions/Models/RolePermission.php:13"
    ],
-   "writes": [],
+   "writes": [
+    "database/migrations/2015_08_29_105422_add_roles_and_permissions.php:98",
+    "database/migrations/2015_08_29_105422_add_roles_and_permissions.php:116",
+    "database/migrations/2016_02_27_120329_update_permissions_and_roles.php:30",
+    "database/migrations/2016_02_27_120329_update_permissions_and_roles.php:47",
+    "database/migrations/2016_04_09_100730_add_view_permissions_to_roles.php:21",
+    "database/migrations/2016_10_09_142037_create_attachments_table.php:40",
+    "database/migrations/2017_08_01_130541_create_comments_table.php:37",
+    "database/migrations/2018_08_04_115700_create_bookshelves_table.php:82",
+    "database/migrations/2019_07_07_112515_add_template_support.php:23",
+    "database/migrations/2019_12_29_120917_add_api_auth.php:30",
+    "database/migrations/2021_08_28_161743_add_export_role_permission.php:15",
+    "database/migrations/2022_04_17_101741_add_editor_change_field_and_permission.php:32",
+    "database/migrations/2023_07_25_124945_add_receive_notifications_role_permissions.php:15",
+    "database/migrations/2024_10_29_114420_add_import_role_permission.php:15",
+    "database/migrations/2026_04_19_141616_add_revision_view_all_permission.php:14"
+   ],
    "reads": [
-    "app/Permissions/PermissionsRepo.php::PermissionsRepo.assignRolePermissions"
+    "app/Permissions/PermissionsRepo.php::PermissionsRepo.assignRolePermissions",
+    "app/Users/Models/User.php::User.permissions"
    ]
   },
   "mysql/permission_role": {
@@ -6781,9 +7003,14 @@
     "database/migrations/2015_08_29_105422_add_roles_and_permissions.php:58"
    ],
    "writes": [
-    "app/Permissions/PermissionsRepo.php::PermissionsRepo.assignRolePermissions"
+    "app/Permissions/PermissionsRepo.php::PermissionsRepo.assignRolePermissions",
+    "app/Users/Models/Role.php::Role.attachPermission",
+    "app/Users/Models/Role.php::Role.detachPermission",
+    "database/migrations/2015_08_29_105422_add_roles_and_permissions.php:104"
    ],
-   "reads": []
+   "reads": [
+    "app/Users/Models/User.php::User.permissions"
+   ]
   },
   "mysql/social_accounts": {
    "node_type": "entità",
@@ -6795,7 +7022,8 @@
    "writes": [
     "app/Access/SocialAuthService.php::SocialAuthService.handleLoginCallback",
     "app/Access/SocialAuthService.php::SocialAuthService.detachSocialAccount",
-    "app/Access/RegistrationService.php::RegistrationService.registerUser"
+    "app/Access/RegistrationService.php::RegistrationService.registerUser",
+    "app/Users/UserRepo.php::UserRepo.removeUserDependantRelations"
    ],
    "reads": [
     "app/Access/SocialAuthService.php::SocialAuthService.getSocialAccountById"
@@ -6812,7 +7040,8 @@
     "app/Access/Mfa/MfaValue.php::MfaValue.upsertWithValue",
     "app/Access/Controllers/MfaController.php::MfaController.remove",
     "app/Users/Controllers/UserController.php::UserController.resetMfa",
-    "app/Console/Commands/ResetMfaCommand.php::ResetMfaCommand.handle"
+    "app/Console/Commands/ResetMfaCommand.php::ResetMfaCommand.handle",
+    "app/Users/UserRepo.php::UserRepo.removeUserDependantRelations"
    ],
    "reads": [
     "app/Access/Mfa/MfaValue.php::MfaValue.getValueForUser"
@@ -6826,7 +7055,8 @@
    ],
    "writes": [
     "app/Access/UserTokenService.php::UserTokenService.createTokenForUser",
-    "app/Access/UserTokenService.php::UserTokenService.deleteByUser"
+    "app/Access/UserTokenService.php::UserTokenService.deleteByUser",
+    "app/Users/UserRepo.php::UserRepo.removeUserDependantRelations"
    ],
    "reads": [
     "app/Access/UserTokenService.php::UserTokenService.getEntryByToken"
@@ -6840,7 +7070,8 @@
    ],
    "writes": [
     "app/Access/UserTokenService.php::UserTokenService.createTokenForUser",
-    "app/Access/UserTokenService.php::UserTokenService.deleteByUser"
+    "app/Access/UserTokenService.php::UserTokenService.deleteByUser",
+    "app/Users/UserRepo.php::UserRepo.removeUserDependantRelations"
    ],
    "reads": [
     "app/Access/UserTokenService.php::UserTokenService.getEntryByToken"
@@ -6871,7 +7102,8 @@
     "app/Api/UserApiTokenController.php::UserApiTokenController.store",
     "app/Api/UserApiTokenController.php::UserApiTokenController.update",
     "app/Api/UserApiTokenController.php::UserApiTokenController.destroy",
-    "database/seeders/DummyContentSeeder.php::DummyContentSeeder.run"
+    "database/seeders/DummyContentSeeder.php::DummyContentSeeder.run",
+    "app/Users/UserRepo.php::UserRepo.removeUserDependantRelations"
    ],
    "reads": [
     "app/Api/ApiTokenGuard.php::ApiTokenGuard.getAuthorisedUserFromRequest"
@@ -6893,7 +7125,32 @@
     "app/Entities/Tools/TrashCan.php::TrashCan.destroyPage",
     "app/Entities/Tools/TrashCan.php::TrashCan.restoreEntity",
     "app/Sorting/BookSorter.php::BookSorter.sortUsingMap",
-    "app/Users/UserRepo.php::UserRepo.migrateOwnership"
+    "app/Users/UserRepo.php::UserRepo.migrateOwnership",
+    "app/References/ReferenceUpdater.php::ReferenceUpdater.updateReferencesWithinDescription",
+    "app/References/ReferenceUpdater.php::ReferenceUpdater.updateReferencesWithinPage",
+    "app/Console/Commands/AssignSortRuleCommand.php::AssignSortRuleCommand.handle",
+    "app/Sorting/BookSorter.php::BookSorter.runBookAutoSort",
+    "app/Sorting/BookSorter.php::BookSorter.applySortUpdates",
+    "app/Sorting/BookSortController.php::BookSortController.update",
+    "app/Users/UserRepo.php::UserRepo.nullifyUserNonDependantRelations",
+    "app/Entities/Repos/PageRepo.php::PageRepo.updatePageDraft",
+    "app/Entities/Repos/PageRepo.php::PageRepo.restoreRevision",
+    "app/Entities/Repos/BookRepo.php::BookRepo.create",
+    "app/Entities/Repos/BookRepo.php::BookRepo.update",
+    "app/Entities/Repos/ChapterRepo.php::ChapterRepo.create",
+    "app/Entities/Repos/ChapterRepo.php::ChapterRepo.update",
+    "app/Entities/Repos/BaseRepo.php::BaseRepo.updateCoverImage",
+    "app/Entities/Tools/HierarchyTransformer.php::HierarchyTransformer.transformChapterToBook",
+    "app/Entities/Tools/HierarchyTransformer.php::HierarchyTransformer.transformBookToShelf",
+    "app/Entities/Tools/ParentChanger.php::ParentChanger.changeBook",
+    "app/Entities/Tools/PermissionsUpdater.php::PermissionsUpdater.updateFromPermissionsForm",
+    "app/Entities/Tools/PermissionsUpdater.php::PermissionsUpdater.updateFromApiRequestData",
+    "app/Entities/Tools/TrashCan.php::TrashCan.softDestroyShelf",
+    "app/Entities/Tools/TrashCan.php::TrashCan.softDestroyBook",
+    "app/Entities/Tools/TrashCan.php::TrashCan.softDestroyChapter",
+    "app/Entities/Tools/TrashCan.php::TrashCan.destroyShelf",
+    "app/Entities/Tools/TrashCan.php::TrashCan.destroyBook",
+    "app/Entities/Tools/TrashCan.php::TrashCan.destroyChapter"
    ],
    "reads": [
     "app/Entities/Queries/EntityQueries.php",
@@ -6914,7 +7171,9 @@
     "app/Entities/Repos/PageRepo.php::PageRepo.update",
     "app/Entities/Repos/PageRepo.php::PageRepo.restoreRevision",
     "app/References/ReferenceUpdater.php::ReferenceUpdater.updateReferencesWithinPage",
-    "app/Console/Commands/UpdateUrlCommand.php::UpdateUrlCommand.handle"
+    "app/Console/Commands/UpdateUrlCommand.php::UpdateUrlCommand.handle",
+    "app/Entities/Models/Entity.php::Entity.save",
+    "app/Entities/Tools/TrashCan.php::TrashCan.destroyCommonRelations"
    ],
    "reads": [
     "app/Entities/Queries/PageQueries.php",
@@ -6931,7 +7190,10 @@
    "writes": [
     "app/Entities/Repos/BaseRepo.php::BaseRepo.updateDescription",
     "app/Entities/Tools/TrashCan.php::TrashCan.destroyPage",
-    "app/Console/Commands/UpdateUrlCommand.php::UpdateUrlCommand.handle"
+    "app/Console/Commands/UpdateUrlCommand.php::UpdateUrlCommand.handle",
+    "app/Sorting/SortRuleController.php::SortRuleController.destroy",
+    "app/Entities/Models/Entity.php::Entity.save",
+    "app/Entities/Tools/TrashCan.php::TrashCan.destroyCommonRelations"
    ],
    "reads": [
     "app/Entities/Queries/BookQueries.php"
@@ -6945,7 +7207,10 @@
    ],
    "writes": [
     "app/Entities/Repos/BookshelfRepo.php::BookshelfRepo.updateBooks",
-    "app/Entities/Tools/HierarchyTransformer.php::HierarchyTransformer.transformBookToShelf"
+    "app/Entities/Tools/HierarchyTransformer.php::HierarchyTransformer.transformBookToShelf",
+    "app/Entities/Models/Bookshelf.php::Bookshelf.appendBook",
+    "app/Entities/Tools/TrashCan.php::TrashCan.destroyShelf",
+    "app/Entities/Tools/TrashCan.php::TrashCan.destroyBook"
    ],
    "reads": [
     "app/Entities/Models/Bookshelf.php::Bookshelf"
@@ -6962,7 +7227,10 @@
     "app/Entities/Repos/RevisionRepo.php::RevisionRepo.storeNewForPage",
     "app/Entities/Repos/RevisionRepo.php::RevisionRepo.deleteOldRevisions",
     "app/Entities/Controllers/PageRevisionController.php::PageRevisionController.destroy",
-    "app/Console/Commands/ClearRevisionsCommand.php::ClearRevisionsCommand.handle"
+    "app/Console/Commands/ClearRevisionsCommand.php::ClearRevisionsCommand.handle",
+    "app/Entities/Tools/TrashCan.php::TrashCan.destroyPage",
+    "app/Users/UserRepo.php::UserRepo.nullifyUserNonDependantRelations",
+    "app/Console/Commands/UpdateUrlCommand.php::UpdateUrlCommand.handle"
    ],
    "reads": [
     "app/Entities/Queries/PageRevisionQueries.php",
@@ -6979,11 +7247,15 @@
    "writes": [
     "app/Entities/Repos/PageRepo.php::PageRepo.updatePageDraft",
     "app/Entities/Repos/PageUpdateDraftRepo.php::PageUpdateDraftRepo.deleteForCurrentUser",
-    "app/Console/Commands/ClearRevisionsCommand.php::ClearRevisionsCommand.handle"
+    "app/Console/Commands/ClearRevisionsCommand.php::ClearRevisionsCommand.handle",
+    "app/Entities/Tools/TrashCan.php::TrashCan.destroyPage",
+    "app/Users/UserRepo.php::UserRepo.nullifyUserNonDependantRelations",
+    "app/Console/Commands/UpdateUrlCommand.php::UpdateUrlCommand.handle"
    ],
    "reads": [
     "app/Entities/Queries/PageUpdateDraftQueries.php",
-    "app/Entities/Tools/PageEditActivity.php"
+    "app/Entities/Tools/PageEditActivity.php",
+    "app/Uploads/ImageService.php::ImageService.deleteUnusedImages"
    ]
   },
   "mysql/slug_history": {
@@ -6995,7 +7267,8 @@
    ],
    "writes": [
     "app/Entities/Tools/SlugHistory.php:46",
-    "app/Entities/Tools/SlugHistory.php:62"
+    "app/Entities/Tools/SlugHistory.php:62",
+    "app/Entities/Tools/TrashCan.php::TrashCan.destroyCommonRelations"
    ],
    "reads": [
     "app/Entities/Tools/SlugHistory.php:73",
@@ -7012,7 +7285,9 @@
    "writes": [
     "app/Entities/Models/Deletion.php::Deletion.createForEntity",
     "app/Entities/Tools/TrashCan.php::TrashCan.destroyFromDeletion",
-    "app/Entities/Tools/TrashCan.php::TrashCan.restoreFromDeletion"
+    "app/Entities/Tools/TrashCan.php::TrashCan.restoreFromDeletion",
+    "app/Entities/Tools/TrashCan.php::TrashCan.destroyCommonRelations",
+    "app/Users/UserRepo.php::UserRepo.nullifyUserNonDependantRelations"
    ],
    "reads": [
     "app/Entities/Controllers/RecycleBinController.php::RecycleBinController.index",
@@ -7029,7 +7304,8 @@
     "app/Activity/Models/Tag.php:19"
    ],
    "writes": [
-    "app/Activity/TagRepo.php::TagRepo.saveTagsToEntity"
+    "app/Activity/TagRepo.php::TagRepo.saveTagsToEntity",
+    "app/Entities/Tools/TrashCan.php::TrashCan.destroyCommonRelations"
    ],
    "reads": [
     "app/Activity/TagRepo.php::TagRepo.baseQueryWithTotals",
@@ -7050,7 +7326,10 @@
     "app/Activity/CommentRepo.php::CommentRepo.update",
     "app/Activity/CommentRepo.php::CommentRepo.archive",
     "app/Activity/CommentRepo.php::CommentRepo.delete",
-    "app/Console/Commands/UpdateUrlCommand.php::UpdateUrlCommand.handle"
+    "app/Console/Commands/UpdateUrlCommand.php::UpdateUrlCommand.handle",
+    "app/Activity/CommentRepo.php::CommentRepo.unarchive",
+    "app/Entities/Tools/TrashCan.php::TrashCan.destroyCommonRelations",
+    "app/Users/UserRepo.php::UserRepo.nullifyUserNonDependantRelations"
    ],
    "reads": [
     "app/Activity/CommentRepo.php::CommentRepo.getQueryForVisible",
@@ -7080,7 +7359,9 @@
    ],
    "writes": [
     "app/Activity/Models/View.php::View.incrementFor",
-    "app/Console/Commands/ClearViewsCommand.php::ClearViewsCommand.handle"
+    "app/Console/Commands/ClearViewsCommand.php::ClearViewsCommand.handle",
+    "app/Entities/Tools/TrashCan.php::TrashCan.destroyCommonRelations",
+    "app/Users/UserRepo.php::UserRepo.removeUserDependantRelations"
    ],
    "reads": [
     "app/Entities/Queries/QueryPopular.php",
@@ -7096,7 +7377,9 @@
    ],
    "writes": [
     "app/Activity/Controllers/FavouriteController.php::FavouriteController.add",
-    "app/Activity/Controllers/FavouriteController.php::FavouriteController.remove"
+    "app/Activity/Controllers/FavouriteController.php::FavouriteController.remove",
+    "app/Users/UserRepo.php::UserRepo.removeUserDependantRelations",
+    "app/Entities/Tools/TrashCan.php::TrashCan.destroyCommonRelations"
    ],
    "reads": [
     "app/Entities/Queries/QueryTopFavourites.php"
@@ -7111,7 +7394,9 @@
    ],
    "writes": [
     "app/Activity/Tools/UserEntityWatchOptions.php::UserEntityWatchOptions.updateLevel",
-    "app/Activity/Tools/UserEntityWatchOptions.php::UserEntityWatchOptions.remove"
+    "app/Activity/Tools/UserEntityWatchOptions.php::UserEntityWatchOptions.remove",
+    "app/Users/UserRepo.php::UserRepo.removeUserDependantRelations",
+    "app/Entities/Tools/TrashCan.php::TrashCan.destroyCommonRelations"
    ],
    "reads": [
     "app/Activity/Tools/EntityWatchers.php::EntityWatchers.getRelevantWatches",
@@ -7163,7 +7448,8 @@
    ],
    "writes": [
     "app/Activity/Controllers/WebhookController.php::WebhookController.store",
-    "app/Activity/Controllers/WebhookController.php::WebhookController.destroy"
+    "app/Activity/Controllers/WebhookController.php::WebhookController.destroy",
+    "app/Activity/Models/Webhook.php::Webhook.updateTrackedEvents"
    ],
    "reads": [
     "app/Activity/Tools/ActivityLogger.php::ActivityLogger.dispatchWebhooks"
@@ -7182,12 +7468,19 @@
     "app/Uploads/ImageRepo.php::ImageRepo.updateImageDetails",
     "app/Uploads/ImageRepo.php::ImageRepo.updateImageFile",
     "app/Entities/Tools/TrashCan.php::TrashCan.destroyPage",
-    "app/Console/Commands/UpdateUrlCommand.php::UpdateUrlCommand.handle"
+    "app/Console/Commands/UpdateUrlCommand.php::UpdateUrlCommand.handle",
+    "app/Exports/ZipExports/ZipImportRunner.php::ZipImportRunner.importImage",
+    "app/Uploads/UserAvatars.php::UserAvatars.createAvatarImageFromData",
+    "app/Uploads/Controllers/ImageGalleryApiController.php::ImageGalleryApiController.create",
+    "app/Users/UserRepo.php::UserRepo.nullifyUserNonDependantRelations"
    ],
    "reads": [
     "app/Uploads/ImageRepo.php::ImageRepo.getPaginatedByType",
     "app/Uploads/ImageRepo.php::ImageRepo.getById",
-    "app/Uploads/ImageService.php::ImageService.deleteUnusedImages"
+    "app/Uploads/ImageService.php::ImageService.deleteUnusedImages",
+    "app/References/ModelResolvers/ImageModelResolver.php::ImageModelResolver.resolve",
+    "app/Exports/ZipExports/ZipExportFiles.php::ZipExportFiles.extractEach",
+    "app/Uploads/ImageService.php::ImageService.checkUserHasAccessToRelationOfImageAtPath"
    ]
   },
   "mysql/attachments": {
@@ -7202,11 +7495,18 @@
     "app/Uploads/AttachmentService.php::AttachmentService.saveNewFromLink",
     "app/Uploads/AttachmentService.php::AttachmentService.updateFile",
     "app/Uploads/AttachmentService.php::AttachmentService.deleteFile",
-    "app/Console/Commands/UpdateUrlCommand.php::UpdateUrlCommand.handle"
+    "app/Console/Commands/UpdateUrlCommand.php::UpdateUrlCommand.handle",
+    "app/Exports/ZipExports/ZipImportRunner.php::ZipImportRunner.importAttachment",
+    "app/Uploads/AttachmentService.php::AttachmentService.saveUpdatedUpload",
+    "app/Uploads/AttachmentService.php::AttachmentService.updateFileOrderWithinPage",
+    "app/Users/UserRepo.php::UserRepo.nullifyUserNonDependantRelations"
    ],
    "reads": [
     "app/Uploads/Controllers/AttachmentController.php::AttachmentController.get",
-    "app/Uploads/Controllers/AttachmentApiController.php::AttachmentApiController.list"
+    "app/Uploads/Controllers/AttachmentApiController.php::AttachmentApiController.list",
+    "app/References/ModelResolvers/AttachmentModelResolver.php::AttachmentModelResolver.resolve",
+    "app/Exports/ZipExports/ZipExportFiles.php::ZipExportFiles.extractEach",
+    "app/Uploads/AttachmentService.php::AttachmentService.saveNewUpload"
    ]
   },
   "mysql/imports": {
@@ -7218,7 +7518,8 @@
    ],
    "writes": [
     "app/Exports/ImportRepo.php::ImportRepo.storeFromUpload",
-    "app/Exports/ImportRepo.php::ImportRepo.deleteImport"
+    "app/Exports/ImportRepo.php::ImportRepo.deleteImport",
+    "app/Users/UserRepo.php::UserRepo.nullifyUserNonDependantRelations"
    ],
    "reads": [
     "app/Exports/ImportRepo.php::ImportRepo.queryVisible",
@@ -7230,13 +7531,16 @@
    "kind": "mysql table",
    "declared_in": [
     "database/migrations/2022_10_07_091406_flatten_entity_permissions_table.php:21",
+    "database/migrations/2022_10_07_091406_flatten_entity_permissions_table.php:59",
     "app/Permissions/Models/EntityPermission.php:19"
    ],
    "writes": [
     "app/Entities/Tools/PermissionsUpdater.php::PermissionsUpdater.updateFromPermissionsForm",
     "app/Entities/Tools/PermissionsUpdater.php::PermissionsUpdater.updateFromApiRequestData",
     "app/Entities/Tools/PermissionsUpdater.php::PermissionsUpdater.updateBookPermissionsFromShelf",
-    "app/Permissions/PermissionsRepo.php::PermissionsRepo.deleteRole"
+    "app/Permissions/PermissionsRepo.php::PermissionsRepo.deleteRole",
+    "app/Entities/Tools/Cloner.php::Cloner.copyEntityPermissions",
+    "app/Entities/Tools/TrashCan.php::TrashCan.destroyCommonRelations"
    ],
    "reads": [
     "app/Permissions/EntityPermissionEvaluator.php",
@@ -7253,7 +7557,12 @@
    "writes": [
     "app/Permissions/JointPermissionBuilder.php::JointPermissionBuilder.rebuildForAll",
     "app/Permissions/JointPermissionBuilder.php::JointPermissionBuilder.rebuildForEntity",
-    "app/Permissions/JointPermissionBuilder.php::JointPermissionBuilder.rebuildForRole"
+    "app/Permissions/JointPermissionBuilder.php::JointPermissionBuilder.rebuildForRole",
+    "app/Permissions/JointPermissionBuilder.php::JointPermissionBuilder.deleteManyJointPermissionsForEntities",
+    "app/Permissions/JointPermissionBuilder.php::JointPermissionBuilder.createManyJointPermissions",
+    "app/Permissions/PermissionsRepo.php::PermissionsRepo.deleteRole",
+    "app/Entities/Tools/TrashCan.php::TrashCan.destroyCommonRelations",
+    "app/Users/UserRepo.php::UserRepo.nullifyUserNonDependantRelations"
    ],
    "reads": [
     "app/Permissions/PermissionApplicator.php::PermissionApplicator"
@@ -7268,10 +7577,13 @@
    ],
    "writes": [
     "app/Search/SearchIndex.php::SearchIndex.insertTerms",
-    "app/Search/SearchIndex.php::SearchIndex.deleteEntityTerms"
+    "app/Search/SearchIndex.php::SearchIndex.deleteEntityTerms",
+    "app/Search/SearchIndex.php::SearchIndex.indexAllEntities",
+    "app/Entities/Tools/TrashCan.php::TrashCan.destroyCommonRelations"
    ],
    "reads": [
-    "app/Search/SearchRunner.php:177"
+    "app/Search/SearchRunner.php:177",
+    "app/Search/SearchRunner.php::SearchRunner.getTermAdjustments"
    ]
   },
   "mysql/references": {
@@ -7283,7 +7595,10 @@
    ],
    "writes": [
     "app/References/ReferenceStore.php::ReferenceStore.updateForEntities",
-    "app/References/ReferenceStore.php::ReferenceStore.updateForAll"
+    "app/References/ReferenceStore.php::ReferenceStore.updateForAll",
+    "app/References/ReferenceStore.php::ReferenceStore.dropReferencesFromEntities",
+    "app/References/ReferenceUpdater.php::ReferenceUpdater.changeReferencesUsingContext",
+    "app/Entities/Tools/TrashCan.php::TrashCan.destroyCommonRelations"
    ],
    "reads": [
     "app/References/ReferenceFetcher.php"
@@ -7300,10 +7615,12 @@
     "app/Settings/SettingService.php::SettingService.put",
     "app/Settings/SettingService.php::SettingService.remove",
     "app/Settings/SettingService.php::SettingService.deleteUserSettings",
-    "app/Console/Commands/UpdateUrlCommand.php::UpdateUrlCommand.handle"
+    "app/Console/Commands/UpdateUrlCommand.php::UpdateUrlCommand.handle",
+    "database/migrations/2024_11_27_171039_add_instance_id_setting.php:14"
    ],
    "reads": [
-    "app/Settings/SettingService.php::SettingService.loadToLocalCache"
+    "app/Settings/SettingService.php::SettingService.loadToLocalCache",
+    "app/Settings/SettingService.php::SettingService.getSettingObjectByKey"
    ]
   },
   "mysql/sort_rules": {
@@ -7320,7 +7637,10 @@
    ],
    "reads": [
     "app/Sorting/BookSorter.php::BookSorter.runBookAutoSort",
-    "app/Console/Commands/AssignSortRuleCommand.php::AssignSortRuleCommand.handle"
+    "app/Console/Commands/AssignSortRuleCommand.php::AssignSortRuleCommand.handle",
+    "app/Sorting/SortRule.php::SortRule.allByName",
+    "app/Sorting/BookSortController.php::BookSortController.update",
+    "app/Sorting/SortRuleController.php::SortRuleController.edit"
    ]
   },
   "mysql/jobs": {
@@ -7352,7 +7672,9 @@
     "database/migrations/2017_01_21_163602_create_sessions_table.php:14",
     "app/Config/session.php:38"
    ],
-   "writes": [],
+   "writes": [
+    "app/Users/UserRepo.php::UserRepo.nullifyUserNonDependantRelations"
+   ],
    "reads": []
   },
   "mysql/cache": {
@@ -7366,13 +7688,37 @@
     "app/Entities/Tools/PageContent.php::PageContent.render",
     "app/Uploads/ImageResizer.php::ImageResizer.resizeToThumbnailUrl",
     "app/Api/ApiDocsGenerator.php::ApiDocsGenerator.generateConsideringCache",
-    "app/Access/Controllers/Saml2Controller.php::Saml2Controller.startAcs"
+    "app/Access/Controllers/Saml2Controller.php::Saml2Controller.startAcs",
+    "app/Settings/StatusController.php::StatusController.show",
+    "app/Util/HtmlPurifier/ConfiguredHtmlPurifier.php::ConfiguredHtmlPurifier.resetCacheIfNeeded",
+    "app/Theming/CustomHtmlHeadContentProvider.php::CustomHtmlHeadContentProvider.forWeb",
+    "app/Theming/CustomHtmlHeadContentProvider.php::CustomHtmlHeadContentProvider.forExport",
+    "app/Access/Oidc/OidcProviderSettings.php::OidcProviderSettings.discoverFromIssuer",
+    "app/Access/Mfa/MfaVerificationLimiter.php::MfaVerificationLimiter.incrementAttempts",
+    "app/Access/Controllers/ThrottlesLogins.php::ThrottlesLogins.incrementLoginAttempts"
    ],
    "reads": [
     "app/Entities/Tools/PageContent.php::PageContent.render",
     "app/Uploads/ImageResizer.php::ImageResizer.resizeToThumbnailUrl",
     "app/Api/ApiDocsGenerator.php::ApiDocsGenerator.generateConsideringCache",
-    "app/Access/Controllers/Saml2Controller.php::Saml2Controller.processAcs"
+    "app/Access/Controllers/Saml2Controller.php::Saml2Controller.processAcs",
+    "app/Settings/StatusController.php::StatusController.show",
+    "app/Theming/CustomHtmlHeadContentProvider.php::CustomHtmlHeadContentProvider.forWeb",
+    "app/Theming/CustomHtmlHeadContentProvider.php::CustomHtmlHeadContentProvider.forExport",
+    "app/Access/Oidc/OidcProviderSettings.php::OidcProviderSettings.discoverFromIssuer",
+    "app/Access/Mfa/MfaVerificationLimiter.php::MfaVerificationLimiter.hasHitLimit",
+    "app/Access/Controllers/ThrottlesLogins.php::ThrottlesLogins.hasTooManyLoginAttempts"
+   ]
+  },
+  "mysql/migrations": {
+   "node_type": "entità",
+   "kind": "mysql table, Laravel's record of the migrations that ran",
+   "declared_in": [
+    "app/Config/database.php:107"
+   ],
+   "writes": [],
+   "reads": [
+    "app/Settings/StatusController.php::StatusController.show"
    ]
   },
   "files/public uploads": {
@@ -7382,7 +7728,8 @@
     "app/Config/filesystems.php:32"
    ],
    "writes": [
-    "app/Uploads/ImageStorageDisk.php::ImageStorageDisk.put"
+    "app/Uploads/ImageStorageDisk.php::ImageStorageDisk.put",
+    "app/Uploads/ImageStorageDisk.php::ImageStorageDisk.destroyAllMatchingNameFromPath"
    ],
    "reads": [
     "app/Uploads/ImageStorageDisk.php::ImageStorageDisk.get"
@@ -7397,11 +7744,14 @@
    ],
    "writes": [
     "app/Uploads/FileStorage.php::FileStorage.uploadFile",
-    "app/Uploads/ImageStorageDisk.php::ImageStorageDisk.put"
+    "app/Uploads/ImageStorageDisk.php::ImageStorageDisk.put",
+    "app/Uploads/FileStorage.php::FileStorage.delete",
+    "app/Uploads/ImageStorageDisk.php::ImageStorageDisk.destroyAllMatchingNameFromPath"
    ],
    "reads": [
     "app/Uploads/FileStorage.php::FileStorage.getReadStream",
-    "app/Uploads/ImageStorageDisk.php::ImageStorageDisk.response"
+    "app/Uploads/ImageStorageDisk.php::ImageStorageDisk.response",
+    "app/Uploads/ImageStorageDisk.php::ImageStorageDisk.get"
    ]
   },
   "files/cache": {
@@ -7412,10 +7762,29 @@
    ],
    "writes": [
     "app/Entities/Tools/PageContent.php::PageContent.render",
-    "app/Util/HtmlPurifier/ConfiguredHtmlPurifier.php::ConfiguredHtmlPurifier.createCacheFolderIfNeeded"
+    "app/Util/HtmlPurifier/ConfiguredHtmlPurifier.php::ConfiguredHtmlPurifier.createCacheFolderIfNeeded",
+    "app/Uploads/ImageResizer.php::ImageResizer.resizeToThumbnailUrl",
+    "app/Api/ApiDocsGenerator.php::ApiDocsGenerator.generateConsideringCache",
+    "app/Access/Controllers/Saml2Controller.php::Saml2Controller.startAcs",
+    "app/Settings/StatusController.php::StatusController.show",
+    "app/Util/HtmlPurifier/ConfiguredHtmlPurifier.php::ConfiguredHtmlPurifier.resetCacheIfNeeded",
+    "app/Theming/CustomHtmlHeadContentProvider.php::CustomHtmlHeadContentProvider.forWeb",
+    "app/Theming/CustomHtmlHeadContentProvider.php::CustomHtmlHeadContentProvider.forExport",
+    "app/Access/Oidc/OidcProviderSettings.php::OidcProviderSettings.discoverFromIssuer",
+    "app/Access/Mfa/MfaVerificationLimiter.php::MfaVerificationLimiter.incrementAttempts",
+    "app/Access/Controllers/ThrottlesLogins.php::ThrottlesLogins.incrementLoginAttempts"
    ],
    "reads": [
-    "app/Entities/Tools/PageContent.php::PageContent.render"
+    "app/Entities/Tools/PageContent.php::PageContent.render",
+    "app/Uploads/ImageResizer.php::ImageResizer.resizeToThumbnailUrl",
+    "app/Api/ApiDocsGenerator.php::ApiDocsGenerator.generateConsideringCache",
+    "app/Access/Controllers/Saml2Controller.php::Saml2Controller.processAcs",
+    "app/Settings/StatusController.php::StatusController.show",
+    "app/Theming/CustomHtmlHeadContentProvider.php::CustomHtmlHeadContentProvider.forWeb",
+    "app/Theming/CustomHtmlHeadContentProvider.php::CustomHtmlHeadContentProvider.forExport",
+    "app/Access/Oidc/OidcProviderSettings.php::OidcProviderSettings.discoverFromIssuer",
+    "app/Access/Mfa/MfaVerificationLimiter.php::MfaVerificationLimiter.hasHitLimit",
+    "app/Access/Controllers/ThrottlesLogins.php::ThrottlesLogins.hasTooManyLoginAttempts"
    ]
   },
   "files/sessions": {
@@ -7434,7 +7803,20 @@
     "app/Config/logging.php:50"
    ],
    "writes": [
-    "app/Exceptions/Handler.php::Handler.report"
+    "app/Exceptions/Handler.php::Handler.report",
+    "app/Activity/DispatchWebhookJob.php::DispatchWebhookJob.handle",
+    "app/Activity/Notifications/Handlers/BaseNotificationHandler.php::BaseNotificationHandler.sendNotificationToUserIds",
+    "app/Access/LdapService.php::LdapService.getConnection",
+    "app/Access/LdapService.php::LdapService.saveAndAttachAvatar",
+    "app/Uploads/FileStorage.php::FileStorage.uploadFile",
+    "app/Uploads/ImageResizer.php::ImageResizer.resizeImageData",
+    "app/Uploads/ImageService.php::ImageService.saveNew",
+    "app/Uploads/ImageStorageDisk.php::ImageStorageDisk.put",
+    "app/Uploads/UserAvatars.php::UserAvatars.fetchAndAssignToUser",
+    "app/Uploads/UserAvatars.php::UserAvatars.assignToUserFromExistingData",
+    "app/Uploads/UserAvatars.php::UserAvatars.assignToUserFromUrl",
+    "app/Users/Controllers/UserController.php::UserController.store",
+    "app/Users/UserRepo.php::UserRepo.downloadAndAssignUserAvatar"
    ],
    "reads": []
   },
@@ -7455,7 +7837,7 @@
    "node_type": "filesystem",
    "kind": "file public/favicon.ico",
    "declared_in": [
-    "app/Uploads/FaviconHandler.php"
+    "app/Uploads/FaviconHandler.php:14"
    ],
    "writes": [
     "app/Uploads/FaviconHandler.php::FaviconHandler.saveForUploadedImage",
@@ -7472,12 +7854,27 @@
     "app/Config/view.php:17"
    ],
    "writes": [
-    "app/Theming/ThemeModuleManager.php::ThemeModuleManager.addFromZip"
+    "app/Theming/ThemeModuleManager.php::ThemeModuleManager.addFromZip",
+    "app/Theming/ThemeModuleManager.php::ThemeModuleManager.deleteModuleFolder"
    ],
    "reads": [
     "app/Theming/ThemeService.php::ThemeService.readThemeActions",
     "app/Theming/ThemeService.php::ThemeService.loadModules",
-    "app/Theming/ThemeController.php::ThemeController.publicFile"
+    "app/Theming/ThemeController.php::ThemeController.publicFile",
+    "app/Theming/ThemeModuleManager.php::ThemeModuleManager.load"
+   ]
+  },
+  "files/backups": {
+   "node_type": "filesystem",
+   "kind": "folder storage/backups, the default place of the ZIP files of bookstack-system-cli backup",
+   "declared_in": [
+    "storage/backups/.gitignore:2"
+   ],
+   "writes": [
+    "bookstack-system-cli:296"
+   ],
+   "reads": [
+    "bookstack-system-cli:303"
    ]
   },
   "browser/indexeddb last-drawing-save": {
@@ -7485,7 +7882,7 @@
    "kind": "IndexedDB key",
    "declared_in": [
     "resources/js/services/drawio.ts:23",
-    "resources/js/services/store.ts"
+    "resources/js/services/store.ts:1"
    ],
    "writes": [
     "resources/js/services/drawio.ts::drawEventExport"
@@ -7589,6 +7986,16 @@
    "reads": [
     "app/Config/app.php:62",
     "app/Config/services.php:23",
+    "app/Config/services.php:28",
+    "app/Config/services.php:37",
+    "app/Config/services.php:47",
+    "app/Config/services.php:56",
+    "app/Config/services.php:65",
+    "app/Config/services.php:75",
+    "app/Config/services.php:84",
+    "app/Config/services.php:94",
+    "app/Config/services.php:104",
+    "app/Config/services.php:113",
     "app/Config/session.php:62",
     "app/Config/session.php:75",
     "app/Config/debugbar.php:131"
@@ -7784,7 +8191,7 @@
     ".env.example:38",
     ".env.example.complete:79",
     "docker-compose.yml:31",
-    "phpunit.xml:39"
+    "phpunit.xml:38"
    ],
    "reads": [
     "app/Config/mail.php:22"
@@ -7827,7 +8234,7 @@
     ".env.example:50",
     ".env.example.complete:84",
     "docker-compose.yml:33",
-    "phpunit.xml:40"
+    "phpunit.xml:39"
    ],
    "reads": [
     "app/Config/mail.php:14"
@@ -7867,7 +8274,7 @@
    "key": "MAIL_VERIFY_SSL",
    "declared_in": [
     ".env.example.complete:88",
-    "phpunit.xml:41"
+    "phpunit.xml:40"
    ],
    "reads": [
     "app/Config/mail.php:40"
@@ -8074,7 +8481,8 @@
     ".env.example.complete:144"
    ],
    "reads": [
-    "app/Config/filesystems.php:60"
+    "app/Config/filesystems.php:60",
+    "app/Config/filesystems.php:61"
    ]
   },
   {
@@ -8614,11 +9022,72 @@
    "reads": [
     "dev/docker/Dockerfile:32"
    ]
+  },
+  {
+   "key": "MYSQL_DATABASE",
+   "declared_in": [
+    "docker-compose.yml:11",
+    "dev/docker/db-testing/run.sh:60"
+   ],
+   "reads": [
+    "docker-compose.yml:9"
+   ]
+  },
+  {
+   "key": "MYSQL_RANDOM_ROOT_PASSWORD",
+   "declared_in": [
+    "docker-compose.yml:14"
+   ],
+   "reads": [
+    "docker-compose.yml:9"
+   ]
+  },
+  {
+   "key": "GH_TOKEN",
+   "declared_in": [
+    ".forgejo/workflows/test-php.yml:65",
+    ".forgejo/workflows/test-migrations.yml:63",
+    ".forgejo/workflows/analyse-php.yml:42"
+   ],
+   "reads": [
+    ".forgejo/workflows/test-php.yml:65",
+    ".forgejo/workflows/test-migrations.yml:63",
+    ".forgejo/workflows/analyse-php.yml:42"
+   ]
+  },
+  {
+   "key": "CROWDIN_PROJECT_ID",
+   "declared_in": [
+    ".forgejo/workflows/sync-translations.yml:33"
+   ],
+   "reads": [
+    ".forgejo/workflows/sync-translations.yml:23"
+   ]
+  },
+  {
+   "key": "CROWDIN_PERSONAL_TOKEN",
+   "declared_in": [
+    ".forgejo/workflows/sync-translations.yml:34"
+   ],
+   "reads": [
+    ".forgejo/workflows/sync-translations.yml:23"
+   ]
+  },
+  {
+   "key": "SNYK_TOKEN",
+   "declared_in": [
+    ".forgejo/workflows/update-snyk.yml:24",
+    ".forgejo/workflows/update-snyk.yml:31"
+   ],
+   "reads": [
+    ".forgejo/workflows/update-snyk.yml:22",
+    ".forgejo/workflows/update-snyk.yml:29"
+   ]
   }
  ],
  "gaps": [
   {
-   "what": "two modules share the root folder: the composer package bookstackapp/bookstack and a nameless npm package, named here by its root \".\"; the browser code (resources/js, resources/sass) belongs to the npm one, the templates to the composer one",
+   "what": "two modules share the root folder: the composer package bookstackapp/bookstack and a nameless npm package, whose key is `.@npm`; the browser code (resources/js, resources/sass) belongs to the npm one, the templates to the composer one",
    "class": "two_modules_one_root"
   },
   {
@@ -8662,7 +9131,7 @@
    "class": "middleware"
   },
   {
-   "what": "phpunit.xml sets CONTENT_FILTERING and SAML2_ENABLED, which no code reads",
+   "what": "phpunit.xml sets CONTENT_FILTERING (line 46; the code reads APP_CONTENT_FILTERING, app/Config/app.php:48) and SAML2_ENABLED (line 67), which no code reads",
    "class": "unread_key"
   },
   {
@@ -8678,7 +9147,7 @@
    "class": "external_program"
   },
   {
-   "what": "the writes of Laravel itself (sessions, password_resets, jobs, failed_jobs) have no line of the project",
+   "what": "Laravel itself writes and reads the sessions, reads the queue and writes failed_jobs and migrations, with no line of the project; password_resets is written through its password broker, and the project's one write on sessions clears the user of a deleted account (UserRepo.nullifyUserNonDependantRelations)",
    "class": "framework_store"
   },
   {
@@ -8694,8 +9163,16 @@
    "class": "not_read"
   },
   {
-   "what": "no scheduled work in the application: the console kernel's schedule is empty; the recycle bin is cleared at each deletion",
+   "what": "no scheduled work in the application: the console kernel's schedule is empty (app/Console/Kernel.php:17); the recycle bin is cleared at each deletion",
    "class": "no_schedule"
+  },
+  {
+   "what": "the readers of a store are the places that query its table by themselves; a relation of a model loaded with its owner (tags, comments, cover, creator and the like) is not listed, nor are the callers that only reach a listed method",
+   "class": "not_enumerated"
+  },
+  {
+   "what": "bookstack-system-cli is a PHP archive whose files are compressed: its clone, its download and its backups are cited at the line of the table of contents that names the member, not at the line of code; the addresses were read by inflating the members, without running them",
+   "class": "cited_by_member"
   }
  ]
 }
