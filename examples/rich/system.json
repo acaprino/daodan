@@ -1112,8 +1112,8 @@
      "to": "Console",
      "data": "styled segments of the text",
      "kind": "trasferisce",
-     "cite": "rich/text.py:677",
-     "has": "def __rich_console__("
+     "cite": "rich/text.py:693",
+     "has": "yield from all_lines.render"
     },
     {
      "from": "Console",
@@ -1224,8 +1224,8 @@
      "to": "Console",
      "data": "segments laid out to the width",
      "kind": "trasferisce",
-     "cite": "rich/table.py:465",
-     "has": "def __rich_console__("
+     "cite": "rich/table.py:505",
+     "has": "yield from self._render"
     },
     {
      "from": "Console",
@@ -1345,10 +1345,10 @@
     {
      "from": "Developer",
      "to": "Console",
-     "data": "request to print the exception being handled",
+     "data": "Print the traceback assembled from the exception.",
      "kind": "chiama",
-     "cite": "rich/console.py:1867",
-     "has": "def print_exception("
+     "cite": "rich/console.py:1900",
+     "has": "self.print(traceback)"
     },
     {
      "from": "Console",
@@ -1584,8 +1584,8 @@
      "to": "Developer",
      "data": "validated answer",
      "kind": "trasferisce",
-     "cite": "rich/prompt.py:225",
-     "has": "def process_response("
+     "cite": "rich/prompt.py:254",
+     "has": "return return_value"
     }
    ],
    "entries": [
@@ -1830,10 +1830,10 @@
     {
      "from": "Cell width tables",
      "to": "Text and markup",
-     "data": "number of cells of the text",
+     "data": "Display width calculated directly for long strings. The preceding branch uses the cache for strings shorter than 512 characters.",
      "kind": "trasferisce",
-     "cite": "rich/cells.py:98",
-     "has": "def cell_len("
+     "cite": "rich/cells.py:110",
+     "has": "return _cell_len"
     }
    ],
    "entries": [
@@ -1875,10 +1875,10 @@
     {
      "from": "Windows console support",
      "to": "Terminal",
-     "data": "text and Win32 console attributes",
+     "data": "Write plain text to the Windows terminal, followed by a flush, without modifying style.",
      "kind": "scrive",
-     "cite": "rich/_win32_console.py:396",
-     "has": "def write_text("
+     "cite": "rich/_win32_console.py:402",
+     "has": "self.write(text)"
     }
    ],
    "entries": [
@@ -2028,10 +2028,10 @@
     {
      "from": "Renderables",
      "to": "Console",
-     "data": "highlighted lines, with line numbers when asked",
+     "data": "Collect the rendered syntax segments before the optional padding branch.",
      "kind": "trasferisce",
-     "cite": "rich/syntax.py:630",
-     "has": "def __rich_console__("
+     "cite": "rich/syntax.py:633",
+     "has": "Segments(self._get_syntax"
     },
     {
      "from": "Console",
@@ -2113,8 +2113,8 @@
      "to": "Console",
      "data": "styled text",
      "kind": "trasferisce",
-     "cite": "rich/json.py:101",
-     "has": "def __rich__("
+     "cite": "rich/json.py:102",
+     "has": "return self.text"
     },
     {
      "from": "Console",
@@ -2184,8 +2184,8 @@
      "to": "Console",
      "data": "panel with the signature, documentation, value and attributes",
      "kind": "trasferisce",
-     "cite": "rich/_inspect.py:74",
-     "has": "def __rich__("
+     "cite": "rich/_inspect.py:75",
+     "has": "return Panel.fit("
     },
     {
      "from": "Console",

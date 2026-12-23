@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63377 voci aggiunte, 16791 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63377 voci aggiunte, 16794 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [rich](../../examples/rich/) | 170 | 56 | 16 | 24 → 45 | 25 → 58 | 0 → 1 | 26 → 26 | 23/12 12:14 |
 | [reflex-llm-examples](../../examples/reflex-llm-examples/) | 80 | 96 | 14 | 21 → 24 | 48 → 65 | 0 → 2 | 52 → 59 | 23/12 12:14 |
 | [quarkus-super-heroes](../../examples/quarkus-super-heroes/) | 544 | 141 | 27 | 47 → 59 | 176 → 218 | 54 → 58 | 45 → 43 | 23/12 12:14 |
 | [pot-desktop](../../examples/pot-desktop/) | 450 | 47 | 38 | 12 → 50 | 21 → 52 | 10 → 13 | 6 → 19 | 23/12 12:14 |
@@ -217,7 +218,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [tududi](../../examples/tududi/) | 1163 | 294 | 18 | 40 → 78 | 53 → 77 | 2 → 10 | 29 → 29 | 23/12 11:54 |
 | [symfony-demo](../../examples/symfony-demo/) | 64 | 61 | 17 | 30 → 32 | 20 → 20 | 0 → 0 | 57 → 49 | 23/12 11:54 |
 | [superfile](../../examples/superfile/) | 426 | 35 | 3 | 2 → 63 | 18 → 65 | 0 → 2 | 3 → 20 | 23/12 11:54 |
-| [rich](../../examples/rich/) | 170 | 53 | 16 | 24 → 45 | 25 → 58 | 0 → 1 | 26 → 26 | 23/12 11:54 |
 | [pyfa](../../examples/pyfa/) | 287 | 56 | 15 | 8 → 55 | 18 → 42 | 2 → 2 | 4 → 12 | 23/12 11:54 |
 | [mall](../../examples/mall/) | 168 | 59 | 9 | 73 → 120 | 36 → 48 | 0 → 0 | 56 → 66 | 23/12 11:54 |
 | [lapce](../../examples/lapce/) | 190 | 84 | 12 | 22 → 32 | 52 → 89 | 1 → 2 | 18 → 18 | 23/12 11:54 |
