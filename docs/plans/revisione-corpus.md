@@ -20,6 +20,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [lively](../../examples/lively/) | 339 | 134 | 13 | 8 → 53 | 16 → 49 | 0 → 0 | 19 → 28 | 23/12 12:13 |
 | [litestar-fullstack](../../examples/litestar-fullstack/) | 405 | 132 | 30 | 24 → 56 | 75 → 98 | 4 → 8 | 22 → 29 | 23/12 12:13 |
 | [linkwarden](../../examples/linkwarden/) | 782 | 110 | 17 | 19 → 43 | 95 → 108 | 5 → 7 | 40 → 41 | 23/12 12:13 |
 | [koa](../../examples/koa/) | 134 | 26 | 3 | 4 → 19 | 6 → 12 | 1 → 1 | 4 → 12 | 23/12 12:13 |
@@ -155,7 +156,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [notepad-next](../../examples/notepad-next/) | 125 | 51 | 11 | 20 → 51 | 26 → 45 | 6 → 11 | 26 → 33 | 23/12 12:01 |
 | [netnewswire](../../examples/netnewswire/) | 264 | 103 | 43 | 22 → 51 | 34 → 45 | 0 → 5 | 17 → 27 | 23/12 12:01 |
 | [navidrome](../../examples/navidrome/) | 997 | 157 | 21 | 29 → 111 | 87 → 152 | 2 → 6 | 24 → 34 | 23/12 12:01 |
-| [lively](../../examples/lively/) | 339 | 134 | 13 | 8 → 53 | 16 → 49 | 0 → 0 | 19 → 28 | 23/12 12:01 |
 | [fyne-lib](../../examples/fyne-lib/) | 361 | 34 | 6 | 4 → 46 | 15 → 39 | 0 → 0 | 4 → 19 | 23/12 12:01 |
 | [ctk-theme-builder](../../examples/ctk-theme-builder/) | 90 | 55 | 8 | 26 → 47 | 27 → 45 | 2 → 2 | 23 → 25 | 23/12 12:01 |
 | [tiny-rdm](../../examples/tiny-rdm/) | 210 | 65 | 19 | 29 → 57 | 28 → 46 | 6 → 6 | 29 → 30 | 23/12 12:00 |

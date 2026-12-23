@@ -724,7 +724,8 @@
         "src/Lively/Lively.Common/Helpers/GithubUtil.cs:18",
         "src/Lively/Lively.Common.Services/GithubUpdaterService.cs:115",
         "src/Lively/Lively.UI.Shared/ViewModels/DepthEstimateWallpaperViewModel.cs:246",
-        "src/Lively/Lively.UI.WinUI/Views/Pages/AboutView.xaml:49"
+        "src/Lively/Lively.UI.WinUI/Views/Pages/AboutView.xaml:49",
+        "src/Lively/Lively.Common.Services/HttpDownloadService.cs:75"
       ],
       "declared_in": [
         "src/Lively/Lively.Common/Lively.Common.csproj:12"
