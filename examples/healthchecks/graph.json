@@ -7343,6 +7343,56 @@
       "reads": [
         "hc/settings.py:57"
       ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/coverage.yml:34"
+      ],
+      "reads": [
+        ".github/workflows/coverage.yml:34"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish_docker_image.yml:21"
+      ],
+      "reads": [
+        ".github/workflows/publish_docker_image.yml:21"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish_docker_image.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/publish_docker_image.yml:22"
+      ]
+    },
+    {
+      "key": "PYCURL_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "README.md:103"
+      ],
+      "reads": [
+        "README.md:109"
+      ]
+    },
+    {
+      "key": "OPENSSL_LOCATION",
+      "kind": "environment variable",
+      "declared_in": [
+        "README.md:104"
+      ],
+      "reads": [
+        "README.md:106"
+      ]
     }
   ],
   "gaps": [
