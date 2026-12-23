@@ -42,17 +42,16 @@
         "nodejs",
         "yarn",
         "nx",
-        "nx-cloud",
+        "nxcloud",
         "typescript",
         "jest",
-        "cypress",
+        "cypressci",
         "eslint",
         "prettier",
         "angular",
         "ngrx",
         "react",
         "rsbuild",
-        "webpack",
         "swc",
         "emotion",
         "rxjs",
@@ -64,8 +63,7 @@
         "react-dom",
         "reactrouterdom",
         "testinglibrary",
-        "dotenv",
-        "stylus"
+        "tsnode"
       ],
       "start": {
         "command": "nx serve",
@@ -113,10 +111,9 @@
         "angular",
         "angular-router",
         "ngrx",
-        "rxjs",
         "zone.js",
         "typescript",
-        "scss",
+        "sass",
         "jest",
         "jest-preset-angular",
         "eslint",
@@ -166,7 +163,7 @@
         }
       ],
       "technologies": [
-        "cypress",
+        "cypressci",
         "typescript",
         "eslint",
         "nx"
@@ -210,13 +207,14 @@
       ],
       "technologies": [
         "react",
-        "react-router",
+        "react-dom",
+        "reactrouterdom",
         "rsbuild",
         "sass",
         "typescript",
         "jest",
         "swc",
-        "testing-library",
+        "testinglibrary",
         "eslint",
         "nx",
         "netlify"
@@ -264,7 +262,7 @@
         }
       ],
       "technologies": [
-        "cypress",
+        "cypressci",
         "typescript",
         "eslint",
         "nx"
@@ -305,13 +303,17 @@
       ],
       "technologies": [
         "dotnet",
-        "aspnet-core",
-        "minimal-api",
+        "aspnetcore",
         "openapi",
         "nx"
       ],
+      "start": {
+        "command": "dotnet run --project apps/products-api/ProductsApi.csproj",
+        "declared_in": "apps/products-api/ProductsApi.csproj:1",
+        "port": null
+      },
       "runnable": true,
-      "description": "ASP.NET Core minimal API that serves the product catalog at /products and emits the OpenAPI document used for TypeScript codegen.",
+      "description": "ASP.NET Core minimal API that serves a fixed list of two products at /products and whose build emits the OpenAPI document the TypeScript types are generated from.",
       "category": "module",
       "kind": "service",
       "surfaces": []
@@ -347,7 +349,7 @@
         "typescript",
         "jest",
         "swc",
-        "testing-library",
+        "testinglibrary",
         "eslint",
         "nx"
       ],
@@ -395,7 +397,7 @@
         "ngrx",
         "rxjs",
         "typescript",
-        "scss",
+        "sass",
         "jest",
         "jest-preset-angular",
         "eslint",
@@ -445,7 +447,7 @@
         "ngrx",
         "rxjs",
         "typescript",
-        "scss",
+        "sass",
         "jest",
         "jest-preset-angular",
         "eslint",
@@ -490,8 +492,8 @@
       ],
       "runnable": false,
       "description": "Shared static images and favicon copied into the apps' builds.",
-      "category": "support",
-      "kind": "config",
+      "category": "module",
+      "kind": "library",
       "surfaces": []
     },
     {
@@ -521,7 +523,6 @@
       "technologies": [
         "angular",
         "ngrx",
-        "react",
         "typescript",
         "jest",
         "jest-preset-angular",
@@ -535,7 +536,7 @@
         "source": "project"
       },
       "runnable": false,
-      "description": "Cart reducer, actions and selectors shared by the Angular and React apps.",
+      "description": "Cart reducer, action and cost functions used by the React cart page; it also exports an NgRx feature module that no app imports.",
       "category": "module",
       "kind": "library",
       "surfaces": []
@@ -565,7 +566,7 @@
         }
       ],
       "technologies": [
-        "cypress",
+        "cypressci",
         "typescript",
         "eslint",
         "nx"
@@ -604,7 +605,7 @@
       "technologies": [
         "web-components",
         "typescript",
-        "scss",
+        "sass",
         "jest",
         "swc",
         "eslint",
@@ -687,7 +688,7 @@
         "nx"
       ],
       "runnable": false,
-      "description": "Static product catalog data and mock products used by the state libraries.",
+      "description": "Static catalogue of five books that both apps show, and mock products for the tests of the state libraries.",
       "category": "module",
       "kind": "library",
       "surfaces": []
@@ -719,7 +720,6 @@
       "technologies": [
         "angular",
         "ngrx",
-        "react",
         "typescript",
         "jest",
         "jest-preset-angular",
@@ -733,7 +733,7 @@
         "source": "project"
       },
       "runnable": false,
-      "description": "Products reducer, actions and selectors shared by the Angular and React code.",
+      "description": "Products reducer and selectors, with an NgRx feature module for the Angular pages and a framework-free entry (./react) for the React cart page.",
       "category": "module",
       "kind": "library",
       "surfaces": []
@@ -847,8 +847,8 @@
       ],
       "runnable": false,
       "description": "Global SCSS stylesheets bundled into both apps.",
-      "category": "support",
-      "kind": "config",
+      "category": "module",
+      "kind": "library",
       "surfaces": []
     }
   ],
@@ -973,6 +973,13 @@
       "via": "the yarn workspaces glob libs/*/*/*"
     },
     {
+      "from": "nx-example",
+      "to": "ProductsApi",
+      "kind": "workspace-member",
+      "declared_in": "nx.json:166",
+      "via": "the @nx/dotnet plugin adds the .csproj to the Nx workspace; it is not a yarn workspace"
+    },
+    {
       "from": "@nx-example/products",
       "to": "@nx-example/products-home-page",
       "kind": "dev-dependency",
@@ -1010,16 +1017,22 @@
     {
       "from": "@nx-example/products",
       "to": "@nx-example/shared-assets",
-      "kind": "dependency",
-      "declared_in": "apps/products/project.json:8",
-      "via": "nx-implicit-dependency"
+      "kind": "assets",
+      "declared_in": [
+        "apps/products/project.json:40",
+        "apps/products/project.json:8"
+      ],
+      "via": "the build copies the images, icons and favicon; also an Nx implicit dependency"
     },
     {
       "from": "@nx-example/products",
       "to": "@nx-example/shared-styles",
-      "kind": "dependency",
-      "declared_in": "apps/products/project.json:8",
-      "via": "nx-implicit-dependency"
+      "kind": "assets",
+      "declared_in": [
+        "apps/products/project.json:51",
+        "apps/products/project.json:8"
+      ],
+      "via": "the build bundles the global style sheet; also an Nx implicit dependency"
     },
     {
       "from": "@nx-example/products-e2e",
@@ -1031,9 +1044,13 @@
     {
       "from": "@nx-example/products-e2e",
       "to": "@nx-example/products",
-      "kind": "dependency",
-      "declared_in": "apps/products-e2e/project.json:8",
-      "via": "nx-implicit-dependency"
+      "kind": "tests",
+      "declared_in": [
+        "apps/products-e2e/project.json:8",
+        "apps/products-e2e/cypress.config.ts:8",
+        "apps/products-e2e/src/e2e/app.cy.ts:6"
+      ],
+      "via": "Cypress starts nx serve products and visits / on port 4200; also an Nx implicit dependency"
     },
     {
       "from": "@nx-example/cart",
@@ -1066,16 +1083,22 @@
     {
       "from": "@nx-example/cart",
       "to": "@nx-example/shared-assets",
-      "kind": "dependency",
-      "declared_in": "apps/cart/project.json:34",
-      "via": "nx-implicit-dependency"
+      "kind": "assets",
+      "declared_in": [
+        "apps/cart/rsbuild.config.ts:55",
+        "apps/cart/project.json:34"
+      ],
+      "via": "the build copies the images, icons and favicon; also an Nx implicit dependency"
     },
     {
       "from": "@nx-example/cart",
       "to": "@nx-example/shared-styles",
-      "kind": "dependency",
-      "declared_in": "apps/cart/project.json:34",
-      "via": "nx-implicit-dependency"
+      "kind": "assets",
+      "declared_in": [
+        "apps/cart/rsbuild.config.ts:21",
+        "apps/cart/project.json:34"
+      ],
+      "via": "the build bundles the global style sheet; also an Nx implicit dependency"
     },
     {
       "from": "@nx-example/cart-e2e",
@@ -1087,9 +1110,13 @@
     {
       "from": "@nx-example/cart-e2e",
       "to": "@nx-example/cart",
-      "kind": "dependency",
-      "declared_in": "apps/cart-e2e/project.json:8",
-      "via": "nx-implicit-dependency"
+      "kind": "tests",
+      "declared_in": [
+        "apps/cart-e2e/project.json:8",
+        "apps/cart-e2e/cypress.config.ts:8",
+        "apps/cart-e2e/src/e2e/app.cy.ts:6"
+      ],
+      "via": "Cypress starts nx serve cart and visits /cart on port 4201; also an Nx implicit dependency"
     },
     {
       "from": "@nx-example/cart-cart-page",
@@ -1192,9 +1219,12 @@
     {
       "from": "@nx-example/shared-product-types",
       "to": "ProductsApi",
-      "kind": "dependency",
-      "declared_in": "libs/shared/product/types/package.json:26",
-      "via": "nx-implicit-dependency"
+      "kind": "codegen",
+      "declared_in": [
+        "libs/shared/product/types/package.json:14",
+        "libs/shared/product/types/package.json:26"
+      ],
+      "via": "openapi-ts reads the OpenAPI document that the build of ProductsApi writes to obj/ProductsApi.json; also an Nx implicit dependency"
     },
     {
       "from": "@nx-example/shared-product-ui",
@@ -1202,6 +1232,47 @@
       "kind": "dev-dependency",
       "declared_in": "libs/shared/product/ui/package.json:14",
       "via": "workspace-dependency"
+    },
+    {
+      "from": "@nx-example/shared-styles",
+      "to": "@nx-example/shared-assets",
+      "kind": "assets",
+      "declared_in": "libs/shared/styles/src/lib/global.scss:26",
+      "via": "the GitHub icon by its served path; no manifest declares it"
+    },
+    {
+      "from": "@nx-example/shared-product-data",
+      "to": "@nx-example/shared-assets",
+      "kind": "assets",
+      "declared_in": "libs/shared/product/data/src/lib/shared-product-data.ts:7",
+      "via": "the five cover images by their served path; no manifest declares it"
+    },
+    {
+      "from": "@nx-example/shared-header",
+      "to": "@nx-example/shared-styles",
+      "kind": "assets",
+      "declared_in": [
+        "libs/shared/header/src/lib/header/header.element.ts:61",
+        "libs/shared/styles/src/lib/global.scss:25"
+      ],
+      "via": "the icon-github class of the global style sheet; no manifest declares it"
+    },
+    {
+      "from": "@nx-example/cart",
+      "to": "@nx-example/products",
+      "kind": "http",
+      "declared_in": [
+        "apps/cart/src/_redirects:2",
+        "apps/cart/src/_redirects:3"
+      ],
+      "via": "browser navigation: Netlify answers every path outside /cart with a 301 to the products site"
+    },
+    {
+      "from": "@nx-example/products",
+      "to": "@nx-example/cart",
+      "kind": "http",
+      "declared_in": "apps/products/src/_redirects:1",
+      "via": "browser navigation: Netlify answers /cart with a 301 to the cart site"
     }
   ],
   "externals": [
@@ -1212,7 +1283,9 @@
         "package.json:119",
         "tools/scripts/deploy.ts:3",
         "apps/products/src/_redirects:1",
-        "apps/cart/src/_redirects:2"
+        "apps/cart/src/_redirects:2",
+        "apps/products/project.json:110",
+        "apps/cart/project.json:24"
       ],
       "used_by": [
         "tools/scripts/deploy.ts",
@@ -1225,6 +1298,7 @@
       "type": "servizio o API",
       "declared_in": [
         "nx.json:119",
+        "nx.json:120",
         ".circleci/config.yml:22",
         ".nx/workflows/agents.yaml:8"
       ],
@@ -1253,6 +1327,63 @@
       "used_by": [
         "libs/shared/header/src/lib/header/header.element.ts::HeaderElement"
       ]
+    },
+    {
+      "registry": "npm",
+      "name": "npm registry",
+      "type": "servizio o API",
+      "declared_in": [
+        ".yarnrc.yml:8",
+        "package.json:35"
+      ],
+      "used_by": [
+        ".circleci/config.yml:36",
+        ".nx/workflows/agents.yaml:54"
+      ]
+    },
+    {
+      "registry": "nuget",
+      "name": "NuGet",
+      "type": "servizio o API",
+      "declared_in": [
+        "apps/products-api/ProductsApi.csproj:11"
+      ],
+      "used_by": [
+        ".circleci/config.yml:53",
+        ".nx/workflows/agents.yaml:67"
+      ]
+    },
+    {
+      "name": "mise.run",
+      "type": "servizio o API",
+      "declared_in": [
+        ".circleci/config.yml:28"
+      ],
+      "used_by": [
+        ".circleci/config.yml:28"
+      ]
+    },
+    {
+      "registry": "docker-hub",
+      "name": "Docker Hub",
+      "type": "altro",
+      "declared_in": [
+        ".circleci/config.yml:13"
+      ],
+      "used_by": [
+        ".circleci/config.yml:13"
+      ]
+    },
+    {
+      "name": "Ubuntu package archive",
+      "type": "servizio o API",
+      "declared_in": [
+        ".nx/workflows/agents.yaml:72"
+      ],
+      "used_by": [
+        ".nx/workflows/agents.yaml:71",
+        ".nx/workflows/agents.yaml:72"
+      ]
     }
   ],
   "entry_points": {
@@ -1270,7 +1401,8 @@
         "path": "/openapi/v1.json",
         "literal": "MapOpenApi",
         "handler": "apps/products-api/Program.cs",
-        "at": "apps/products-api/Program.cs:20"
+        "at": "apps/products-api/Program.cs:20",
+        "when": "only when the environment is Development (Program.cs:18); the path is the framework's default, the code does not write it"
       }
     ],
     "page": [
@@ -1289,7 +1421,7 @@
         "at": "libs/products/product-detail-page/src/lib/products-product-detail-page.module.ts:15"
       },
       {
-        "module": "@nx-example/cart-cart-page",
+        "module": "@nx-example/cart",
         "route": "/cart",
         "template": "libs/cart/cart-page/src/lib/cart-cart-page/cart-cart-page.tsx",
         "rendered_by": "libs/cart/cart-page/src/lib/cart-cart-page/cart-cart-page.tsx::CartCartPage",
@@ -1311,11 +1443,6 @@
         "module": "ProductsApi",
         "at": "apps/products-api/Program.cs:4",
         "what": "ASP.NET Core 10 Minimal API WebApplication host"
-      },
-      {
-        "module": "nx-example",
-        "at": "tools/scripts/deploy.ts:18",
-        "what": "Netlify static site deployment CLI script"
       }
     ],
     "web_component": [
@@ -1425,6 +1552,22 @@
         "runner": "jest",
         "at": "libs/shared/product/ui/src/lib/product-price/product-price.element.spec.ts:1"
       }
+    ],
+    "workflow": [
+      {
+        "module": "nx-example",
+        "name": "ci / main",
+        "at": ".circleci/config.yml:11",
+        "what": "CircleCI job: toolchain and packages, affected lint, tests, builds and type checks on Nx Cloud agents, then the affected deploys"
+      }
+    ],
+    "script": [
+      {
+        "module": "nx-example",
+        "name": "deploy",
+        "at": "tools/scripts/deploy.ts:18",
+        "what": "uploads a built app to a Netlify site; run by the Nx deploy targets of products and cart"
+      }
     ]
   },
   "routes": [
@@ -1448,6 +1591,13 @@
       "method": "GET",
       "path": "/",
       "handler": "libs/products/home-page/src/lib/home-page/home-page.component.ts::HomePageComponent"
+    },
+    {
+      "caller": "apps/cart/src/_redirects:3",
+      "module": "@nx-example/products",
+      "method": "GET",
+      "path": "/product/:productId",
+      "handler": "libs/products/product-detail-page/src/lib/product-detail-page/product-detail-page.component.ts::ProductDetailPageComponent"
     },
     {
       "caller": "libs/products/home-page/src/lib/home-page/home-page.component.html:4",
@@ -1507,9 +1657,49 @@
       "what": "Records nx format:check run output in Nx Cloud"
     },
     {
+      "caller": ".circleci/config.yml:44",
+      "to": "nxcloud",
+      "what": "Affected lint, test, build, typecheck and e2e-ci tasks, spread over the agents, with their cached outputs"
+    },
+    {
+      "caller": ".circleci/config.yml:28",
+      "to": "mise.run",
+      "what": "Downloads the mise installer and pipes it to sh"
+    },
+    {
+      "caller": ".circleci/config.yml:36",
+      "to": "npm",
+      "what": "Installs the packages of yarn.lock"
+    },
+    {
+      "caller": ".circleci/config.yml:53",
+      "to": "nuget",
+      "what": "Restores the packages of ProductsApi before the deploy"
+    },
+    {
+      "caller": ".nx/workflows/agents.yaml:67",
+      "to": "nuget",
+      "what": "Restores the packages of ProductsApi on each agent"
+    },
+    {
       "caller": "libs/shared/header/src/lib/header/header.element.ts:60",
       "to": "github",
       "what": "Outbound hyperlink from store header bar to https://github.com/nrwl/nx-examples"
+    },
+    {
+      "caller": ".circleci/config.yml:13",
+      "to": "docker-hub",
+      "what": "Pulls cimg/node:lts-browsers, the image of the CircleCI job"
+    },
+    {
+      "caller": ".nx/workflows/agents.yaml:55",
+      "to": "npm",
+      "what": "Installs the packages of yarn.lock on each Nx Cloud agent"
+    },
+    {
+      "caller": ".nx/workflows/agents.yaml:72",
+      "to": "Ubuntu package archive",
+      "what": "apt-get installs xvfb and x11-utils on each Nx Cloud agent"
     }
   ],
   "stores": {
@@ -1521,18 +1711,20 @@
         "libs/shared/product/data/src/lib/shared-product-data.ts:3"
       ],
       "writes": [
-        "libs/shared/product/state/src/lib/+state/products.reducer.ts::productsReducer"
+        "libs/shared/product/state/src/lib/shared-product-state.module.ts::SharedProductStateModule",
+        "libs/cart/cart-page/src/lib/cart-cart-page/cart-cart-page.tsx::CartCartPage"
       ],
       "reads": [
         "libs/products/home-page/src/lib/home-page/home-page.component.ts::HomePageComponent",
         "libs/products/product-detail-page/src/lib/product-detail-page/product-detail-page.component.ts::ProductDetailPageComponent",
         "libs/cart/cart-page/src/lib/cart-cart-page/cart-cart-page.tsx::CartCartPage",
         "libs/shared/cart/state/src/lib/+state/cart.selectors.ts::getItemCost"
-      ]
+      ],
+      "note": "Filled once from the static catalogue: the reducer has no action that changes it."
     },
     "cart_state/items": {
       "node_type": "entità",
-      "kind": "in-memory React useReducer and NgRx feature state",
+      "kind": "in-memory React useReducer state of the cart page",
       "declared_in": [
         "libs/shared/cart/state/src/lib/+state/cart.reducer.ts:3"
       ],
@@ -1542,8 +1734,10 @@
       ],
       "reads": [
         "libs/cart/cart-page/src/lib/cart-cart-page/cart-cart-page.tsx::CartCartPage",
-        "libs/shared/cart/state/src/lib/+state/cart.selectors.ts::getTotalCost"
-      ]
+        "libs/shared/cart/state/src/lib/+state/cart.selectors.ts::getTotalCost",
+        "libs/shared/cart/state/src/lib/+state/cart.selectors.ts::getItemCost"
+      ],
+      "note": "Starts with every product at quantity 1 and is lost on reload. The NgRx feature module that would hold the same state is imported by no app."
     },
     "products_api/products": {
       "node_type": "entità",
@@ -1570,6 +1764,38 @@
       "reads": [
         "libs/shared/product/types/src/index.ts"
       ]
+    },
+    "filesystem/dist": {
+      "node_type": "filesystem",
+      "kind": "built sites of the two apps, dist/apps/products and dist/apps/cart",
+      "declared_in": [
+        "apps/products/project.json:30",
+        "apps/cart/rsbuild.config.ts:48"
+      ],
+      "writes": [
+        "apps/products/project.json:16",
+        "apps/cart/rsbuild.config.ts:46"
+      ],
+      "reads": [
+        "tools/scripts/deploy.ts:14",
+        "tools/scripts/deploy.ts:26"
+      ]
+    },
+    "filesystem/last_deploy": {
+      "node_type": "filesystem",
+      "kind": "commit of the last deploy, dist/last-deploy.txt, kept between pipelines in the CircleCI cache last-deploy-sha",
+      "declared_in": [
+        ".circleci/config.yml:8",
+        ".circleci/config.yml:55"
+      ],
+      "writes": [
+        ".circleci/config.yml:55",
+        ".circleci/config.yml:56"
+      ],
+      "reads": [
+        ".circleci/config.yml:40"
+      ],
+      "note": "Every pipeline restores it at the start and no step then reads the file: the range of the affected tasks comes from nx/set-shas."
     }
   },
   "config": [
@@ -1632,20 +1858,63 @@
       "reads": [
         ".nx/workflows/agents.yaml:20"
       ]
+    },
+    {
+      "key": "environment.production",
+      "declared_in": [
+        "apps/products/src/environments/environment.ts:6",
+        "apps/products/src/environments/environment.prod.ts:2",
+        "apps/products/project.json:62"
+      ],
+      "reads": [
+        "apps/products/src/main.ts:7"
+      ]
+    },
+    {
+      "key": "nxCloudUrl",
+      "declared_in": [
+        "nx.json:120"
+      ],
+      "reads": [
+        ".circleci/config.yml:22"
+      ]
     }
   ],
   "gaps": [
     {
-      "what": "ProductsApi GET /products and GET /openapi/v1.json have no runtime HTTP callers in the repository",
-      "class": "uncalled_route"
+      "what": "GET /products and GET /openapi/v1.json of ProductsApi have no HTTP caller in the repository",
+      "why": "No fetch, HttpClient, axios or address of the API in apps, libs or tools: both apps read the static catalogue of libs/shared/product/data, and the types come from the document the build writes on disk.",
+      "class": "no_caller_in_repository"
     },
     {
-      "what": "libs/shared/product/types/src/generated is emitted at build time by openapi-ts from apps/products-api/obj/ProductsApi.json and is not committed in git",
-      "class": "generated_artifact_absent"
+      "what": "The names and fields of the types in libs/shared/product/types/src/generated",
+      "why": "The folder is ignored by git (.gitignore:63) and written by the codegen target; only the imported name Product is proved by the code that uses it.",
+      "class": "generated_code"
     },
     {
-      "what": "Cross-app links between Cart (/product/:id, /) and Products (/cart) rely on Netlify _redirects files at deployment time rather than a local reverse proxy",
-      "class": "deployment_routing"
+      "what": "What the dev server of the cart answers to the links to / and /product/:id",
+      "why": "The redirects to the products site are Netlify _redirects rules. No file declares a proxy between port 4201 and port 4200, and the React router only has the route /cart.",
+      "class": "framework_behaviour"
+    },
+    {
+      "what": "Code that nothing uses: SharedCartStateModule, the environment files and polyfills.ts of the cart, and the support/e2e.ts, support/commands.ts and fixtures/example.json of the two Cypress suites",
+      "why": "A search of apps and libs finds the module only in its own library and its test, and no import of the environment files or of polyfills.ts in apps/cart. Both cypress.config.ts set supportFile: false at line 23, and no test loads a fixture.",
+      "class": "dead_code"
+    },
+    {
+      "what": "The versions of minimist and @angular/build that the workspace expects",
+      "why": "tools/scripts/deploy.ts:2 imports minimist and apps/products/project.json:84 and :100 name executors of @angular/build; no package.json declares either. They are there only as dependencies of other packages, 1.2.8 and 21.2.0 in yarn.lock.",
+      "class": "undeclared_dependency"
+    },
+    {
+      "what": "Where Nx sends the usage data that nx.json turns on",
+      "why": "nx.json:169 sets analytics to true. No tracked file names the receiver or what is sent: that is in the code of Nx, which is not in the checkout.",
+      "class": "outside_repository"
+    },
+    {
+      "what": "The server the Cypress program is downloaded from",
+      "why": "package.json:142 lets the install script of cypress run, and .nx/workflows/agents.yaml:39 caches its folder. The address is in the package, not in the repository, and no tracked file sets a mirror.",
+      "class": "outside_repository"
     }
   ]
 }
