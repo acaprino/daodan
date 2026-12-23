@@ -12,8 +12,8 @@ export function List({ label, items, ordered = false }: ListProps) {
     {items.map((item, index) => <Column as="li" key={isValidElement(item) && item.key !== null ? item.key : index} gap="xs">{item}</Column>)}</Column>;
 }
 
-export function Fold({ label, summary, children }: { label: string; summary?: ReactNode; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
+export function Fold({ label, summary, start = false, children }: { label: string; summary?: ReactNode; start?: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(start);
   return <Disclosure label={label} summary={summary} open={open} onOpenChange={setOpen}>{open && children}</Disclosure>;
 }
 

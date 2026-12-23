@@ -233,3 +233,4 @@ reasons live here.
 | 2026-12-19 | [Compute a review's flow units in the bind and give each job its cut links, by default with a bound map](2026-12-19-compute-a-reviews-flow-units-in-the-bind-and-give-each-job-its-cut-links.md) | Accepted |
 | 2026-12-19 | [Select reviewers from dependency consumers](2026-12-19-select-reviewers-from-dependency-consumers.md) | Accepted |
 | 2026-12-22 | [Give layers, placement and redraw one reviewer](2026-12-22-give-layers-placement-and-redraw-one-reviewer.md) | Accepted |
+| 2026-12-23 | [Compare the analysed commit on request](2026-12-23-compare-the-analysed-commit-on-request.md) | Accepted |

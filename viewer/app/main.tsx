@@ -7,7 +7,7 @@ import { AppWindow, focusContent, ScreenBoundary, startApp, useFocusKept, useNot
 import type { AppView } from '@acaprino/sigrid/shell';
 import { useMedia } from '@acaprino/sigrid';
 import { Badge, Cluster, Column, Heading, Icon, Progress, Spacer, Text } from '@acaprino/sigrid/primitives';
-import { Inspector, ToolbarButton } from '@acaprino/sigrid/layout';
+import { Inspector, Places, ToolbarButton } from '@acaprino/sigrid/layout';
 import { useCommand } from '@acaprino/sigrid/assemblies';
 import { GraphLegend } from '@acaprino/sigrid/graph';
 import '@acaprino/sigrid/styles.css';
@@ -43,15 +43,19 @@ import { toggleWhole } from './work.tsx';
 
 // The screens: their word in the bar, their command, what they draw, and what is in the window's action bar once the server is read
 // (null where there is nothing: an element that draws nothing would leave an empty bar).
-type Screen = AppView<Place> & { Screen: ComponentType; actions: (s: Snapshot, narrow: boolean) => ReactNode };
+// `brief`: the word at the foot of a phone, where six places share the width and the whole one would be cut.
+type Screen = AppView<Place> & { brief?: string; Screen: ComponentType; actions: (s: Snapshot, narrow: boolean) => ReactNode };
 const PLACES: Screen[] = [
-  { id: 'overview', label: 'Panoramica', icon: 'home', command: 'Vai alla Panoramica', Screen: OverviewScreen, actions: overviewActions },
+  { id: 'overview', label: 'Panoramica', brief: 'Sintesi', icon: 'home', command: 'Vai alla Panoramica', Screen: OverviewScreen, actions: overviewActions },
   { id: 'analysis', label: 'Analisi', icon: 'layers', command: 'Vai ad Analisi', Screen: AnalysisScreen, actions: analysisActions },
   { id: 'graph', label: 'Grafo', icon: 'graph', command: 'Vai al Grafo', Screen: GraphScreen, actions: graphActions },
   { id: 'code', label: 'Codice', icon: 'code', command: 'Vai al Codice', Screen: CodeScreen, actions: codeActions },
-  { id: 'exploration', label: 'Esplorazione', icon: 'comment', command: 'Vai all’Esplorazione', Screen: ExplorationScreen, actions: explorationActions },
+  { id: 'exploration', label: 'Esplorazione', brief: 'Esplora', icon: 'comment', command: 'Vai all’Esplorazione', Screen: ExplorationScreen, actions: explorationActions },
   { id: 'engine', label: 'Motore', icon: 'ai', command: 'Vai a Motore e domande', Screen: EngineScreen, actions: engineActions },
 ];
+const BRIEF = PLACES.map(place => ({ ...place, label: place.brief ?? place.label }));
+// Each screen once: the ones already seen stay as they were left.
+const SCREENS = Object.fromEntries(PLACES.map(({ id, Screen }) => [id, <Screen />])) as Record<Place, ReactNode>;
 
 // Whether the focus is in the details, beside the content or over it, or in the palette that closes them.
 const inDetails = () => document.activeElement?.closest('aside, [role="dialog"]') != null;
@@ -172,7 +176,7 @@ function App() {
       : `${slug(c)} · ${c.branch} · ${short(c.commit)} · run ${c.run_id}`}</Text></>}
   </>;
   return <FrameContext value={frame}>
-    <AppWindow views={PLACES} view={place.id} onView={screen => { leave(); model.navigate(screen); }} search={field && (() => find(field))}
+    <AppWindow views={narrow ? BRIEF : PLACES} contentLabel={place.label} view={place.id} onView={screen => { leave(); model.navigate(screen); }} search={field && (() => find(field))}
       tools={<ToolbarButton label={['Richieste', requests.length > 0 && waiting.slice(0, -1), unread > 0 && `${plural(unread, 'notifica', 'notifiche')} da leggere`].filter(Boolean).join('. ')} variant="quiet" keepWord={requests.length > 0} pressed={asking} onClick={toggleRequests}
         icon={<Icon name={requests.length ? 'alert' : 'notifications'} />}>{requests.length ? plural(requests.length, 'richiesta', 'richieste') : unread ? plural(unread, 'notifica', 'notifiche') : 'Richieste'}</ToolbarButton>}
       status={whole ? undefined : status} actions={!whole && s.server && place.actions(s, narrow)}
@@ -187,7 +191,7 @@ function App() {
           {detail && <ScreenBoundary key={`${detail.id} ${detail.key ?? ''}`}>{detail.content}</ScreenBoundary>}
         </Column>}
       </Inspector>}>
-      <place.Screen />
+      <Places current={place.id} screens={SCREENS} prepare={false} />
       <AgainCommand />
       <CommandDialog />
       <ProjectFileCommands />
