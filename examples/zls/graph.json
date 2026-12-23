@@ -68,11 +68,11 @@
         "s3cmd",
         "github.actions",
         "codecov",
-        "cloudflare-r2"
+        "cloudflare.r2"
       ],
       "start": {
         "command": "./zig-out/bin/zls",
-        "declared_in": "src/main.zig:515",
+        "declared_in": "CONTRIBUTING.md:31",
         "port": null
       },
       "test": {
@@ -101,6 +101,8 @@
         "src/main.zig::main",
         "src/main.zig::logFn",
         "src/Server.zig::loop",
+        "src/Server.zig::sendToClientResponse",
+        "src/Server.zig::sendToClientResponseError",
         "src/Server.zig::showMessage",
         "src/Server.zig::registerCapability",
         "src/Server.zig::requestConfiguration",
@@ -148,6 +150,10 @@
       "type": "servizio o API",
       "declared_in": [
         "build.zig.zon:18",
+        "build.zig.zon:30",
+        "deps.nix:10",
+        "flake.nix:3",
+        "flake.nix:5",
         ".github/workflows/main.yml:39",
         ".github/workflows/coverage.yml:29",
         ".github/workflows/artifacts.yml:28",
@@ -205,7 +211,8 @@
         "src/tracy.zig:1"
       ],
       "used_by": [
-        "src/tracy.zig::trace"
+        "src/tracy.zig::trace",
+        "src/tracy.zig::traceNamed"
       ]
     }
   ],
@@ -927,6 +934,19 @@
       "what": "fetches known_folders, diffz, lsp_kit, and optional tracy archives at build time"
     },
     {
+      "caller": "deps.nix:10",
+      "to": "github",
+      "what": "fetches the known_folders, diffz, and lsp_kit archives with fetchzip for the offline Nix build"
+    },
+    {
+      "caller": "flake.nix:3",
+      "to": "github",
+      "what": "takes the nixpkgs and zig-flake flake inputs from GitHub, at the revisions locked in flake.lock",
+      "used_by": [
+        "flake.nix:5"
+      ]
+    },
+    {
       "caller": ".github/workflows/main.yml:39",
       "to": "github",
       "what": "downloads Wasmtime v50.0.2 tarball for wasm32-wasi CI tests"
@@ -964,6 +984,14 @@
       "method": "POST",
       "path": "/v1/zls/publish",
       "what": "posts release version metadata, archive SHA-256 sums, and sizes with HTTP Basic auth"
+    },
+    {
+      "caller": "src/tracy.zig:113",
+      "to": "Tracy profiler",
+      "what": "emits profiling zones through the linked TracyClient.cpp, only in builds made with -Denable-tracy",
+      "used_by": [
+        "src/tracy.zig:129"
+      ]
     }
   ],
   "stores": {
@@ -1013,7 +1041,9 @@
       ],
       "reads": [
         "src/DocumentStore.zig::getBuildFile",
-        "src/DocumentStore.zig::uriFromImportStr"
+        "src/DocumentStore.zig::uriFromImportStr",
+        "src/features/completions.zig:930",
+        "src/features/completions.zig:946"
       ]
     },
     "memory/trigram_index": {
@@ -1063,6 +1093,25 @@
         "src/analysis.zig:1086"
       ]
     },
+    "memory/configuration": {
+      "node_type": "entità",
+      "kind": "in-memory configuration: one record per provider (frontend, initializationOptions, workspace configuration) and the resolved Config",
+      "declared_in": [
+        "src/configuration.zig:10",
+        "src/configuration.zig:77"
+      ],
+      "writes": [
+        "src/configuration.zig::setConfiguration",
+        "src/configuration.zig::resolveConfiguration"
+      ],
+      "reads": [
+        "src/Server.zig::resolveConfiguration",
+        "src/Server.zig::createDocumentStoreConfig",
+        "src/features/completions.zig::@\"textDocument/completion\"",
+        "src/features/diagnostics.zig::getAstCheckDiagnostics",
+        "src/features/semantic_tokens.zig:1199"
+      ]
+    },
     "files/zls.json": {
       "node_type": "filesystem",
       "kind": "user JSON configuration file in local/global known config directory or --config-path",
@@ -1106,11 +1155,13 @@
     },
     "files/workspace_sources": {
       "node_type": "filesystem",
-      "kind": "workspace .zig and .zon files, build.zig, optional zls.build.json, and Zig standard library",
+      "kind": "workspace .zig and .zon files, build.zig, optional zls.build.json, Zig standard library, and the build configuration file that zig build --listen=- writes for the project",
       "declared_in": [
         "src/DocumentStore.zig:724",
         "src/DocumentStore.zig:1288",
-        "src/DocumentStore.zig:1314"
+        "src/DocumentStore.zig:1314",
+        "src/bsp.zig:254",
+        "src/bsp.zig:1050"
       ],
       "writes": [],
       "reads": [
@@ -1119,7 +1170,10 @@
         "src/DocumentStore.zig::loadBuildAssociatedConfiguration",
         "src/analysis.zig:4953",
         "src/bsp.zig::loadBuildConfiguration",
-        "src/bsp.zig::BuildOnSave"
+        "src/bsp.zig::BuildOnSave",
+        "src/DocumentStore.zig::buildDotZigExists",
+        "src/features/completions.zig:996",
+        "src/print_ast.zig:857"
       ]
     },
     "files/release_artifacts": {
@@ -1135,6 +1189,52 @@
       "reads": [
         ".github/workflows/prepare_release_payload.zig::main",
         ".github/workflows/artifacts.yml:76"
+      ]
+    },
+    "files/generated_config": {
+      "node_type": "filesystem",
+      "kind": "committed generated files src/Config.zig and schema.json, rewritten by zig build gen",
+      "declared_in": [
+        "build.zig:121",
+        "build.zig:123"
+      ],
+      "writes": [
+        "src/tools/config_gen.zig::generateConfigFile",
+        "src/tools/config_gen.zig::generateSchemaFile"
+      ],
+      "reads": [
+        "src/configuration.zig:6",
+        "src/Server.zig:11"
+      ]
+    },
+    "files/version_data.zig": {
+      "node_type": "filesystem",
+      "kind": "builtin function reference generated from langref.html.in in the Zig build cache at every build",
+      "declared_in": [
+        "build.zig:108"
+      ],
+      "writes": [
+        "src/tools/config_gen.zig::generateVersionDataFile"
+      ],
+      "reads": [
+        "src/analysis.zig:27",
+        "src/features/completions.zig:17",
+        "src/features/hover.zig:16",
+        "src/features/inlay_hints.zig:16",
+        "src/features/signature_help.zig:15"
+      ]
+    },
+    "files/coverage": {
+      "node_type": "filesystem",
+      "kind": "merged kcov report under zig-out/coverage",
+      "declared_in": [
+        "build.zig:305"
+      ],
+      "writes": [
+        "build.zig::build"
+      ],
+      "reads": [
+        ".github/workflows/coverage.yml:41"
       ]
     }
   },
@@ -1234,6 +1334,31 @@
       ]
     },
     {
+      "key": "relative_builtin_path",
+      "kind": "zls.build.json option",
+      "default": "null",
+      "declared_in": [
+        "src/BuildAssociatedConfig.zig:42"
+      ],
+      "reads": [
+        "src/DocumentStore.zig:1388"
+      ],
+      "note": "file used for @import(\"builtin\"), relative to the folder of build.zig"
+    },
+    {
+      "key": "build_options",
+      "kind": "zls.build.json option",
+      "default": "null",
+      "declared_in": [
+        "src/BuildAssociatedConfig.zig:45"
+      ],
+      "reads": [
+        "src/DocumentStore.zig:1184",
+        "src/DocumentStore.zig:1185"
+      ],
+      "note": "names and values passed as -D options to the zig build --listen=- that reads the build graph"
+    },
+    {
       "key": "GH_TOKEN",
       "kind": "CI workflow secret",
       "declared_in": [
@@ -1302,6 +1427,574 @@
       "reads": [
         ".github/workflows/artifacts.yml:87"
       ]
+    },
+    {
+      "key": "--config-path",
+      "kind": "command line flag",
+      "declared_in": [
+        "src/main.zig:471"
+      ],
+      "reads": [
+        "src/main.zig:471"
+      ],
+      "note": "path of the configuration file read instead of the local and global zls.json"
+    },
+    {
+      "key": "--log-file",
+      "kind": "command line flag",
+      "declared_in": [
+        "src/main.zig:478"
+      ],
+      "reads": [
+        "src/main.zig:478"
+      ],
+      "note": "path of the log file used instead of <cache>/zls/zls.log"
+    },
+    {
+      "key": "--log-level",
+      "kind": "command line flag",
+      "declared_in": [
+        "src/main.zig:485"
+      ],
+      "reads": [
+        "src/main.zig:485"
+      ],
+      "note": "one of debug, info, warn, err"
+    },
+    {
+      "key": "--enable-stderr-logs",
+      "kind": "command line flag",
+      "declared_in": [
+        "src/main.zig:494"
+      ],
+      "reads": [
+        "src/main.zig:494"
+      ],
+      "note": "also writes the log messages to stderr"
+    },
+    {
+      "key": "--disable-lsp-logs",
+      "kind": "command line flag",
+      "declared_in": [
+        "src/main.zig:496"
+      ],
+      "reads": [
+        "src/main.zig:496"
+      ],
+      "note": "stops sending the log messages as window/logMessage"
+    },
+    {
+      "key": "initializationOptions",
+      "kind": "LSP client setting",
+      "declared_in": [
+        "src/Server.zig:493"
+      ],
+      "reads": [
+        "src/Server.zig:493"
+      ],
+      "note": "any zls.json option, sent with the initialize request; it overrides zls.json"
+    },
+    {
+      "key": "zls",
+      "kind": "LSP client setting",
+      "declared_in": [
+        "src/Server.zig:657"
+      ],
+      "reads": [
+        "src/Server.zig:673",
+        "src/Server.zig:942"
+      ],
+      "note": "section of the editor settings, pulled with workspace/configuration or pushed with workspace/didChangeConfiguration; it has the highest priority"
+    },
+    {
+      "key": "enable_snippets",
+      "kind": "zls.json option",
+      "declared_in": [
+        "src/Config.zig:8",
+        "src/tools/config.json:4"
+      ],
+      "reads": [
+        "src/features/completions.zig:1069"
+      ],
+      "default": "true"
+    },
+    {
+      "key": "enable_argument_placeholders",
+      "kind": "zls.json option",
+      "declared_in": [
+        "src/Config.zig:11",
+        "src/tools/config.json:10"
+      ],
+      "reads": [
+        "src/features/completions.zig:387",
+        "src/features/completions.zig:627"
+      ],
+      "default": "true"
+    },
+    {
+      "key": "completion_label_details",
+      "kind": "zls.json option",
+      "declared_in": [
+        "src/Config.zig:14",
+        "src/tools/config.json:16"
+      ],
+      "reads": [
+        "src/features/completions.zig:431"
+      ],
+      "default": "true"
+    },
+    {
+      "key": "enable_build_on_save",
+      "kind": "zls.json option",
+      "declared_in": [
+        "src/Config.zig:19",
+        "src/tools/config.json:22"
+      ],
+      "reads": [
+        "src/Server.zig:782",
+        "src/Server.zig:783",
+        "src/Server.zig:785",
+        "src/Server.zig:824",
+        "src/Server.zig:1075"
+      ],
+      "default": "null"
+    },
+    {
+      "key": "build_on_save_args",
+      "kind": "zls.json option",
+      "declared_in": [
+        "src/Config.zig:24",
+        "src/tools/config.json:28"
+      ],
+      "reads": [
+        "src/Server.zig:823"
+      ],
+      "default": "&.{}"
+    },
+    {
+      "key": "semantic_tokens",
+      "kind": "zls.json option",
+      "declared_in": [
+        "src/Config.zig:27",
+        "src/tools/config.json:34"
+      ],
+      "reads": [
+        "src/features/semantic_tokens.zig:1199"
+      ],
+      "default": ".full"
+    },
+    {
+      "key": "inlay_hints_show_variable_type_hints",
+      "kind": "zls.json option",
+      "declared_in": [
+        "src/Config.zig:34",
+        "src/tools/config.json:45"
+      ],
+      "reads": [
+        "src/features/inlay_hints.zig:491",
+        "src/features/inlay_hints.zig:502",
+        "src/features/inlay_hints.zig:513",
+        "src/features/inlay_hints.zig:521",
+        "src/features/inlay_hints.zig:528",
+        "src/features/inlay_hints.zig:538",
+        "src/features/inlay_hints.zig:543"
+      ],
+      "default": "true"
+    },
+    {
+      "key": "inlay_hints_show_struct_literal_field_type",
+      "kind": "zls.json option",
+      "declared_in": [
+        "src/Config.zig:37",
+        "src/tools/config.json:51"
+      ],
+      "reads": [
+        "src/features/inlay_hints.zig:582"
+      ],
+      "default": "true"
+    },
+    {
+      "key": "inlay_hints_show_parameter_name",
+      "kind": "zls.json option",
+      "declared_in": [
+        "src/Config.zig:40",
+        "src/tools/config.json:57"
+      ],
+      "reads": [
+        "src/features/inlay_hints.zig:480",
+        "src/features/inlay_hints.zig:558"
+      ],
+      "default": "true"
+    },
+    {
+      "key": "inlay_hints_show_builtin",
+      "kind": "zls.json option",
+      "declared_in": [
+        "src/Config.zig:43",
+        "src/tools/config.json:63"
+      ],
+      "reads": [
+        "src/features/inlay_hints.zig:558"
+      ],
+      "default": "true"
+    },
+    {
+      "key": "inlay_hints_exclude_single_argument",
+      "kind": "zls.json option",
+      "declared_in": [
+        "src/Config.zig:46",
+        "src/tools/config.json:69"
+      ],
+      "reads": [
+        "src/features/inlay_hints.zig:458"
+      ],
+      "default": "true"
+    },
+    {
+      "key": "inlay_hints_hide_redundant_param_names",
+      "kind": "zls.json option",
+      "declared_in": [
+        "src/Config.zig:49",
+        "src/tools/config.json:75"
+      ],
+      "reads": [
+        "src/features/inlay_hints.zig:330",
+        "src/features/inlay_hints.zig:333"
+      ],
+      "default": "false"
+    },
+    {
+      "key": "inlay_hints_hide_redundant_param_names_last_token",
+      "kind": "zls.json option",
+      "declared_in": [
+        "src/Config.zig:52",
+        "src/tools/config.json:81"
+      ],
+      "reads": [
+        "src/features/inlay_hints.zig:330",
+        "src/features/inlay_hints.zig:331"
+      ],
+      "default": "false"
+    },
+    {
+      "key": "force_autofix",
+      "kind": "zls.json option",
+      "declared_in": [
+        "src/Config.zig:55",
+        "src/tools/config.json:87"
+      ],
+      "reads": [
+        "src/Server.zig:280"
+      ],
+      "default": "false"
+    },
+    {
+      "key": "warn_style",
+      "kind": "zls.json option",
+      "declared_in": [
+        "src/Config.zig:58",
+        "src/tools/config.json:93"
+      ],
+      "reads": [
+        "src/features/diagnostics.zig:71"
+      ],
+      "default": "false"
+    },
+    {
+      "key": "highlight_global_var_declarations",
+      "kind": "zls.json option",
+      "declared_in": [
+        "src/Config.zig:61",
+        "src/tools/config.json:99"
+      ],
+      "reads": [
+        "src/features/diagnostics.zig:75"
+      ],
+      "default": "false"
+    },
+    {
+      "key": "skip_std_references",
+      "kind": "zls.json option",
+      "declared_in": [
+        "src/Config.zig:64",
+        "src/tools/config.json:105"
+      ],
+      "reads": [],
+      "default": "false",
+      "note": "declared \"No longer used\": no source file reads it"
+    },
+    {
+      "key": "prefer_ast_check_as_child_process",
+      "kind": "zls.json option",
+      "declared_in": [
+        "src/Config.zig:67",
+        "src/tools/config.json:111"
+      ],
+      "reads": [
+        "src/features/diagnostics.zig:288"
+      ],
+      "default": "true"
+    },
+    {
+      "key": "builtin_path",
+      "kind": "zls.json option",
+      "declared_in": [
+        "src/Config.zig:70",
+        "src/tools/config.json:117"
+      ],
+      "reads": [
+        "src/configuration.zig:267",
+        "src/DocumentStore.zig:1592",
+        "src/features/completions.zig:918"
+      ],
+      "default": "null"
+    },
+    {
+      "key": "zig_lib_path",
+      "kind": "zls.json option",
+      "declared_in": [
+        "src/Config.zig:73",
+        "src/tools/config.json:123"
+      ],
+      "reads": [
+        "src/configuration.zig:204",
+        "src/configuration.zig:225"
+      ],
+      "default": "null",
+      "note": "default /lib on WASI, a preopened directory (src/configuration.zig:146)"
+    },
+    {
+      "key": "zig_exe_path",
+      "kind": "zls.json option",
+      "declared_in": [
+        "src/Config.zig:76",
+        "src/tools/config.json:129"
+      ],
+      "reads": [
+        "src/configuration.zig:165",
+        "src/configuration.zig:172",
+        "src/features/diagnostics.zig:295",
+        "src/Server.zig:797"
+      ],
+      "default": "null"
+    },
+    {
+      "key": "global_cache_path",
+      "kind": "zls.json option",
+      "declared_in": [
+        "src/Config.zig:79",
+        "src/tools/config.json:135"
+      ],
+      "reads": [
+        "src/main.zig:406",
+        "src/configuration.zig:225"
+      ],
+      "default": "null",
+      "note": "default /cache on WASI, a preopened directory (src/configuration.zig:147); <cache>/zls elsewhere (src/main.zig:418)"
+    },
+    {
+      "key": "-Dtarget",
+      "kind": "zig build option",
+      "declared_in": [
+        "build.zig:32"
+      ],
+      "reads": [
+        "build.zig:32"
+      ],
+      "note": "standard target option of zig build; the CI gives it wasm32-wasi (.github/workflows/main.yml:46). The release step has its own list of targets"
+    },
+    {
+      "key": "-Doptimize",
+      "kind": "zig build option",
+      "declared_in": [
+        "build.zig:33"
+      ],
+      "reads": [
+        "build.zig:33"
+      ],
+      "note": "standard optimization option of zig build; README.md:21, flake.nix:72 and the release job ask for ReleaseSafe"
+    },
+    {
+      "key": "-Dsingle-threaded",
+      "kind": "zig build option",
+      "declared_in": [
+        "build.zig:35"
+      ],
+      "reads": [
+        "build.zig:35"
+      ],
+      "note": "Build a single threaded Executable"
+    },
+    {
+      "key": "-Dpie",
+      "kind": "zig build option",
+      "declared_in": [
+        "build.zig:36"
+      ],
+      "reads": [
+        "build.zig:36"
+      ],
+      "note": "Build a Position Independent Executable"
+    },
+    {
+      "key": "-Dstrip",
+      "kind": "zig build option",
+      "declared_in": [
+        "build.zig:37"
+      ],
+      "reads": [
+        "build.zig:37"
+      ],
+      "note": "Strip executable"
+    },
+    {
+      "key": "-Dtest-filter",
+      "kind": "zig build option",
+      "declared_in": [
+        "build.zig:38"
+      ],
+      "reads": [
+        "build.zig:38"
+      ],
+      "note": "Skip tests that do not match filter"
+    },
+    {
+      "key": "-Duse-llvm",
+      "kind": "zig build option",
+      "declared_in": [
+        "build.zig:39"
+      ],
+      "reads": [
+        "build.zig:39"
+      ],
+      "note": "Use Zig's llvm code backend"
+    },
+    {
+      "key": "-Dcoverage",
+      "kind": "zig build option",
+      "declared_in": [
+        "build.zig:40"
+      ],
+      "reads": [
+        "build.zig:40"
+      ],
+      "note": "Generate a coverage report with kcov"
+    },
+    {
+      "key": "-Denable-failing-allocator",
+      "kind": "zig build option",
+      "declared_in": [
+        "build.zig:58"
+      ],
+      "reads": [
+        "build.zig:58"
+      ],
+      "note": "Whether to use a randomly failing allocator"
+    },
+    {
+      "key": "-Denable-failing-allocator-likelihood",
+      "kind": "zig build option",
+      "declared_in": [
+        "build.zig:59"
+      ],
+      "reads": [
+        "build.zig:59"
+      ],
+      "note": "The chance that an allocation will fail is `1/likelihood`"
+    },
+    {
+      "key": "-Ddebug-allocator",
+      "kind": "zig build option",
+      "declared_in": [
+        "build.zig:60"
+      ],
+      "reads": [
+        "build.zig:60"
+      ],
+      "note": "Force the DebugAllocator to be used in all release modes"
+    },
+    {
+      "key": "-Denable-tracy",
+      "kind": "zig build option",
+      "declared_in": [
+        "build.zig:78"
+      ],
+      "reads": [
+        "build.zig:78"
+      ],
+      "note": "Enable Tracy integration"
+    },
+    {
+      "key": "-Dtracy-allocation",
+      "kind": "zig build option",
+      "declared_in": [
+        "build.zig:79"
+      ],
+      "reads": [
+        "build.zig:79"
+      ],
+      "note": "Include allocation information with Tracy data"
+    },
+    {
+      "key": "-Dtracy-callstack",
+      "kind": "zig build option",
+      "declared_in": [
+        "build.zig:80"
+      ],
+      "reads": [
+        "build.zig:80"
+      ],
+      "note": "Declare callstack depth for Tracy data"
+    },
+    {
+      "key": "-Dversion-string",
+      "kind": "zig build option",
+      "declared_in": [
+        "build.zig:315"
+      ],
+      "reads": [
+        "build.zig:315"
+      ],
+      "note": "Override the version of this build. Must be a semantic version"
+    },
+    {
+      "key": "-Drelease-minisign",
+      "kind": "zig build option",
+      "declared_in": [
+        "build.zig:523"
+      ],
+      "reads": [
+        "build.zig:523"
+      ],
+      "note": "Sign release artifacts with Minisign"
+    },
+    {
+      "key": "SKIP_DEPLOY",
+      "kind": "CI workflow variable",
+      "declared_in": [
+        ".github/workflows/artifacts.yml:35",
+        ".github/workflows/artifacts.yml:39"
+      ],
+      "reads": [
+        ".github/workflows/artifacts.yml:47",
+        ".github/workflows/artifacts.yml:50",
+        ".github/workflows/artifacts.yml:56",
+        ".github/workflows/artifacts.yml:65",
+        ".github/workflows/artifacts.yml:74",
+        ".github/workflows/artifacts.yml:84"
+      ],
+      "note": "set by the scheduled run when HEAD has a tag or is the commit of the last successful run; every later step is then skipped"
+    },
+    {
+      "key": "minisign.key",
+      "kind": "signing key file",
+      "declared_in": [
+        ".github/workflows/artifacts.yml:67"
+      ],
+      "reads": [
+        "build.zig:606"
+      ],
+      "note": "written from MINISIGN_SECRET_FILE before zig build release and removed after it"
     }
   ],
   "gaps": [
@@ -1314,28 +2007,16 @@
       "class": "build_generated_module"
     },
     {
-      "what": "build.zig.zon has no separate lockfile because Zig pins tarball URLs and package hashes inline; flake.lock locks only Nix flake inputs (nixpkgs and zig-flake) and deps.nix manually mirrors the three non-lazy Zig dependencies",
-      "class": "note"
-    },
-    {
-      "what": "Tracy profiling (src/tracy.zig) and C++ client compilation (build.zig:496) are guarded by the lazy tracy dependency and -Denable-tracy=false default",
-      "class": "optional_feature"
-    },
-    {
       "what": "On wasm32-wasi builds, std.process.can_spawn is false so Zig compiler toolchain subprocesses (zig env, zig ast-check, BSP, Build-On-Save) are excluded at comptime",
       "class": "build_variant"
     },
     {
-      "what": "Server.processMessage dispatches LSP requests and notifications generically via Zig comptime inline switch over HandledRequestParams and HandledNotificationParams tags (src/Server.zig:1538, src/Server.zig:1545)",
-      "class": "dynamic_dispatch"
-    },
-    {
-      "what": "Platform configuration and cache directory env vars (XDG_CONFIG_HOME, XDG_CACHE_HOME, HOME, APPDATA, LOCALAPPDATA) are read inside the external known-folders package rather than ZLS source",
+      "what": "Which environment variables choose the configuration, cache and log folders: src/main.zig passes the environment to the package known-folders (lines 129, 195, 203, 208, 353 and 412), whose source is a tarball that is not in the checkout (build.zig.zon:18), and no file here names the variables it reads",
       "class": "dependency_internal"
     },
     {
-      "what": "src/print_ast.zig::main is a standalone AST inspection tool not wired into build.zig",
-      "class": "no_caller_in_repository"
+      "what": "The Zig compiler used by the workflows is downloaded by the action mlugg/setup-zig (.github/workflows/main.yml:24, coverage.yml:21, artifacts.yml:46) and by the zig-flake input of flake.nix; the hosts they download from are written in those projects, not in this checkout, so no external is listed for them",
+      "class": "outside_repository"
     }
   ]
 }
