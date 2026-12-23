@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 164 di 238** · in corso 74 · da iniziare 0 · terzo passaggio fatto su 2 · aggiornato il 23/12/2026 alle 11:46, ora italiana
+**Chiusi 164 di 238** · in corso 74 · da iniziare 0 · terzo passaggio fatto su 3 · aggiornato il 23/12/2026 alle 11:46, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,12 +15,13 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 48164 voci aggiunte, 13875 corrette e 3723 rimosse. Una voce sostituita con una più precisa conta
+In tutto 48166 voci aggiunte, 13877 corrette e 3723 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
 | [pot-desktop](../../examples/pot-desktop/) | 450 | 47 | 38 | 12 → 50 | 21 → 52 | 10 → 13 | 6 → 19 | 23/12 11:46 |
+| [fluent-m3u8](../../examples/fluent-m3u8/) | 85 | 38 | 21 | 13 → 21 | 16 → 29 | 4 → 4 | 25 → 32 | 23/12 11:46 |
 | [mremoteng](../../examples/mremoteng/) | 329 | 54 | 19 | 13 → 41 | 27 → 53 | 1 → 6 | 21 → 32 | 23/12 11:45 |
 | [chalk](../../examples/chalk/) | 27 | 28 | 6 | 7 → 10 | 3 → 7 | 0 → 0 | 14 → 16 | 23/12 11:45 |
 | [bruno](../../examples/bruno/) | 1163 | 138 | 13 | 10 → 33 | 94 → 207 | 0 → 6 | 16 → 22 | 23/12 11:45 |
@@ -170,7 +171,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [ctfd](../../examples/ctfd/) | 674 | 175 | 29 | 56 → 73 | 44 → 61 | 1 → 2 | 49 → 40 | 23/12 08:47 |
 | [transmission](../../examples/transmission/) | 401 | 122 | 37 | 25 → 55 | 44 → 155 | 1 → 1 | 30 → 38 | 23/12 08:46 |
 | [hono](../../examples/hono/) | 393 | 78 | 24 | 21 → 43 | 57 → 87 | 5 → 8 | 32 → 31 | 23/12 08:46 |
-| [fluent-m3u8](../../examples/fluent-m3u8/) | 83 | 36 | 21 | 13 → 21 | 16 → 29 | 4 → 4 | 25 → 31 | 23/12 08:46 |
 | [hexpm](../../examples/hexpm/) | 538 | 125 | 9 | 91 → 134 | 42 → 46 | 1 → 1 | 37 → 40 | 23/12 08:45 |
 | [paperless-ngx](../../examples/paperless-ngx/) | 462 | 192 | 26 | 91 → 129 | 89 → 126 | 2 → 7 | 45 → 35 | 23/12 08:44 |
 | [blueprint](../../examples/blueprint/) | 206 | 103 | 27 | 21 → 48 | 122 → 183 | 4 → 4 | 39 → 50 | 23/12 08:44 |

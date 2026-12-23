@@ -1187,7 +1187,9 @@
       "declared_in": [
         "Fluent-M3U8.py:21"
       ],
-      "reads": [],
+      "reads": [
+        "Fluent-M3U8.py:21"
+      ],
       "writes": [
         "Fluent-M3U8.py:21"
       ],
@@ -1199,7 +1201,9 @@
       "declared_in": [
         "Fluent-M3U8.py:22"
       ],
-      "reads": [],
+      "reads": [
+        "Fluent-M3U8.py:22"
+      ],
       "writes": [
         "Fluent-M3U8.py:22"
       ],
@@ -1272,7 +1276,25 @@
         ".github/workflows/release.yml:53",
         ".github/workflows/release.yml:103",
         ".github/workflows/release.yml:179",
-        ".github/workflows/release.yml:239"
+        ".github/workflows/release.yml:239",
+        ".github/workflows/build-Windows.yml:64",
+        ".github/workflows/build-Windows.yml:65",
+        ".github/workflows/build-Windows.yml:70",
+        ".github/workflows/build-Linux.yml:53",
+        ".github/workflows/build-macOS-Apple.yml:62",
+        ".github/workflows/build-macOS-Apple.yml:77",
+        ".github/workflows/build-macOS-Apple.yml:78",
+        ".github/workflows/build-macOS-Intel.yml:64",
+        ".github/workflows/build-macOS-Intel.yml:69",
+        ".github/workflows/build-macOS-Intel.yml:70",
+        ".github/workflows/release.yml:79",
+        ".github/workflows/release.yml:80",
+        ".github/workflows/release.yml:137",
+        ".github/workflows/release.yml:152",
+        ".github/workflows/release.yml:211",
+        ".github/workflows/release.yml:217",
+        ".github/workflows/release.yml:266",
+        ".github/workflows/release.yml:277"
       ],
       "note": "written twice by hand: the Inno Setup script holds its own copy, which names the Setup EXE the workflows upload"
     },
@@ -1379,6 +1401,21 @@
         "app/components/config_card.py:749"
       ],
       "note": "defaults of the download cards, lines 60-85: threads, live recording, proxy, headers, speed, timeout, retries, subtitles, merge, decryption and mux; most become options of N_m3u8DL-RE"
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-Linux.yml:28"
+      ],
+      "reads": [
+        ".github/workflows/build-Linux.yml:28",
+        ".github/workflows/build-macOS-Apple.yml:29",
+        ".github/workflows/build-macOS-Intel.yml:33",
+        ".github/workflows/release.yml:104",
+        ".github/workflows/release.yml:180",
+        ".github/workflows/release.yml:240"
+      ]
     }
   ],
   "gaps": [

@@ -1594,6 +1594,12 @@
       "unit": ".",
       "what": "whether the Linux arm64 package holds an arm64 program",
       "why": "both matrix entries run on ubuntu-20.04 (release.yml:222-223, build-Linux.yml:10-11) and the architecture is used only for the tools archive and the package name; deploy.py:45-49 gives PyInstaller no target. Only the built package can tell"
+    },
+    {
+      "unit": ".",
+      "class": "no_debug",
+      "what": "An explicit debugger launch or attach command.",
+      "why": "The review included requirements.txt, the tracked IDE configurations, scripts and workflow steps. No debugger profile or invocation was confirmed. The suggested command remains a proposal."
     }
   ]
 }
