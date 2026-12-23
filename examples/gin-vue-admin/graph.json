@@ -5620,6 +5620,74 @@
    ],
    "writes": [],
    "reads": []
+  },
+  "sessionStorage/needToHome": {
+   "node_type": "entità",
+   "kind": "Browser sessionStorage entry accessed under a literal key.",
+   "declared_in": [
+    "web/src/permission.js:189"
+   ],
+   "writes": [
+    "web/src/permission.js:189",
+    "web/src/view/layout/header/index.vue:145"
+   ],
+   "reads": [
+    "web/src/permission.js:188"
+   ]
+  },
+  "sessionStorage/topActive": {
+   "node_type": "entità",
+   "kind": "Browser sessionStorage entry accessed under a literal key.",
+   "declared_in": [
+    "web/src/pinia/modules/router.js:118"
+   ],
+   "writes": [
+    "web/src/pinia/modules/router.js:118"
+   ],
+   "reads": [
+    "web/src/pinia/modules/router.js:142"
+   ]
+  },
+  "localStorage/osType": {
+   "node_type": "entità",
+   "kind": "Browser localStorage entry accessed under a literal key.",
+   "declared_in": [
+    "web/src/pinia/modules/user.js:101"
+   ],
+   "writes": [
+    "web/src/pinia/modules/user.js:101"
+   ],
+   "reads": [
+    "web/src/view/layout/header/tools.vue:116"
+   ]
+  },
+  "sessionStorage/needCloseAll": {
+   "node_type": "entità",
+   "kind": "Browser sessionStorage entry accessed under a literal key.",
+   "declared_in": [
+    "web/src/view/layout/header/index.vue:144"
+   ],
+   "writes": [
+    "web/src/view/layout/header/index.vue:144",
+    "web/src/view/layout/tabs/index.vue:350"
+   ],
+   "reads": [
+    "web/src/view/layout/tabs/index.vue:348"
+   ]
+  },
+  "localStorage/isDark": {
+   "node_type": "entità",
+   "kind": "Browser localStorage entry accessed under a literal key.",
+   "declared_in": [
+    "web/src/view/layout/search/search.vue:33"
+   ],
+   "writes": [
+    "web/src/view/layout/search/search.vue:33",
+    "web/src/view/layout/search/search.vue:36"
+   ],
+   "reads": [
+    "web/src/view/layout/search/search.vue:28"
+   ]
   }
  },
  "config": [
@@ -6295,6 +6363,16 @@
    ],
    "reads": [
     "web/src/core/global.js:51"
+   ]
+  },
+  {
+   "key": "PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    "web/Dockerfile:7"
+   ],
+   "reads": [
+    "web/Dockerfile:7"
    ]
   }
  ],
