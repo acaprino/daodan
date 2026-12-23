@@ -20,6 +20,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [opengym](../../examples/opengym/) | 769 | 236 | 50 | 34 → 100 | 85 → 143 | 4 → 14 | 46 → 52 | 23/12 12:14 |
 | [opengist](../../examples/opengist/) | 165 | 76 | 13 | 89 → 96 | 60 → 74 | 3 → 5 | 46 → 45 | 23/12 12:14 |
 | [openbudgeteer](../../examples/openbudgeteer/) | 60 | 83 | 18 | 67 → 70 | 31 → 35 | 5 → 5 | 46 → 44 | 23/12 12:14 |
 | [notepad-next](../../examples/notepad-next/) | 125 | 51 | 11 | 20 → 51 | 26 → 45 | 6 → 11 | 26 → 33 | 23/12 12:14 |
@@ -234,7 +235,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [bandwhich](../../examples/bandwhich/) | 65 | 39 | 16 | 9 → 17 | 23 → 39 | 3 → 3 | 12 → 11 | 23/12 11:50 |
 | [antennapod](../../examples/antennapod/) | 291 | 92 | 17 | 17 → 53 | 53 → 65 | 0 → 1 | 15 → 21 | 23/12 11:50 |
 | [sharex](../../examples/sharex/) | 588 | 98 | 29 | 8 → 71 | 15 → 22 | 2 → 2 | 10 → 18 | 23/12 11:49 |
-| [opengym](../../examples/opengym/) | 769 | 236 | 50 | 34 → 100 | 85 → 143 | 4 → 14 | 46 → 52 | 23/12 11:49 |
 | [flow-launcher](../../examples/flow-launcher/) | 539 | 86 | 38 | 9 → 61 | 41 → 67 | 15 → 19 | 8 → 27 | 23/12 11:49 |
 | [clash-verge-rev](../../examples/clash-verge-rev/) | 577 | 124 | 16 | 8 → 49 | 37 → 63 | 7 → 14 | 13 → 20 | 23/12 11:49 |
 | [transmission](../../examples/transmission/) | 422 | 124 | 37 | 25 → 55 | 44 → 155 | 1 → 1 | 30 → 38 | 23/12 11:48 |

@@ -4645,7 +4645,7 @@
       ],
       "read_in": "web/nginx.conf.template:17",
       "required": false,
-      "default_in": "web/Dockerfile:89",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -4690,7 +4690,7 @@
         "docker-compose.yml:90"
       ],
       "required": false,
-      "default_in": "web/Dockerfile:90",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -4736,7 +4736,7 @@
       ],
       "read_in": "web/nginx.conf.template:59",
       "required": false,
-      "default_in": "web/Dockerfile:96",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -4763,7 +4763,7 @@
       "read_in": "web/nginx.conf.template:77",
       "required": false,
       "feature": "Cloudflare client IP forwarding",
-      "default_in": "web/Dockerfile:101",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -4807,7 +4807,7 @@
       ],
       "required": false,
       "feature": "subpath deployment",
-      "default_in": "web/Dockerfile:105",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -4848,7 +4848,7 @@
       ],
       "read_in": "web/nginx.conf.template:136",
       "required": false,
-      "default_in": "web/Dockerfile:109",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -4906,7 +4906,7 @@
       "read_in": "web/nginx.conf.template:93",
       "required": false,
       "feature": "remote HTTP MCP proxying",
-      "default_in": "web/Dockerfile:111",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -7225,7 +7225,7 @@
       ],
       "read_in": "cloudflare/worker.js:80",
       "required": true,
-      "default_in": "cloudflare/wrangler.jsonc:19",
+      "default_in": null,
       "set_in": [
         {
           "where": "deployment",
@@ -7246,7 +7246,7 @@
       ],
       "read_in": "cloudflare/worker.js:77",
       "required": false,
-      "default_in": "cloudflare/wrangler.jsonc:20",
+      "default_in": null,
       "set_in": [
         {
           "where": "deployment",
@@ -7267,7 +7267,7 @@
       ],
       "read_in": "cloudflare/worker.js:78",
       "required": false,
-      "default_in": "cloudflare/wrangler.jsonc:21",
+      "default_in": null,
       "set_in": [
         {
           "where": "deployment",
