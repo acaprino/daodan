@@ -1035,7 +1035,9 @@
       ],
       "used_by": [
         "spring-petclinic-config-server/src/main/java/org/springframework/samples/petclinic/config/ConfigServerApplication.java::ConfigServerApplication",
-        ".github/workflows/check-pr-template.yml:74"
+        ".github/workflows/check-pr-template.yml:74",
+        "spring-petclinic-config-server/src/main/resources/application.yml",
+        "spring-petclinic-config-server/src/test/resources/application.yml"
       ]
     },
     {
@@ -2806,7 +2808,8 @@
         "docker-compose.yml:85"
       ],
       "reads": [
-        "spring-petclinic-genai-service/src/main/resources/application.yml:25"
+        "spring-petclinic-genai-service/src/main/resources/application.yml:25",
+        "docker-compose.yml:85"
       ]
     },
     {
@@ -2816,7 +2819,8 @@
         "docker-compose.yml:86"
       ],
       "reads": [
-        "spring-petclinic-genai-service/src/main/resources/application.yml:17"
+        "spring-petclinic-genai-service/src/main/resources/application.yml:17",
+        "docker-compose.yml:86"
       ]
     },
     {
@@ -2826,7 +2830,8 @@
         "docker-compose.yml:87"
       ],
       "reads": [
-        "spring-petclinic-genai-service/src/main/resources/application.yml:18"
+        "spring-petclinic-genai-service/src/main/resources/application.yml:18",
+        "docker-compose.yml:87"
       ]
     },
     {
@@ -2968,7 +2973,8 @@
       "declared_in": [],
       "reads": [
         "scripts/pushImages.sh:2",
-        "scripts/tagImages.sh:2"
+        "scripts/tagImages.sh:2",
+        "README.md:257"
       ]
     },
     {
@@ -2991,7 +2997,8 @@
       ],
       "reads": [
         "scripts/chaos/call_chaos.sh:39",
-        "scripts/chaos/call_chaos.sh:42"
+        "scripts/chaos/call_chaos.sh:42",
+        "scripts/chaos/call_chaos.sh:23"
       ]
     },
     {
@@ -3063,6 +3070,136 @@
       "reads": [
         "spring-petclinic-api-gateway/src/test/jmeter/petclinic_test_plan.jmx:30",
         "spring-petclinic-api-gateway/src/test/jmeter/petclinic_test_plan.jmx:31"
+      ]
+    },
+    {
+      "key": "ARTIFACT_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "pom.xml:188"
+      ],
+      "reads": [
+        "docker/Dockerfile:4"
+      ]
+    },
+    {
+      "key": "EXPOSED_PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        "pom.xml:190"
+      ],
+      "reads": [
+        "docker/Dockerfile:12"
+      ]
+    },
+    {
+      "key": "JAVA_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:122"
+      ],
+      "reads": [
+        "mvnw:122"
+      ]
+    },
+    {
+      "key": "JAVACMD",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:121"
+      ],
+      "reads": [
+        "mvnw:121"
+      ]
+    },
+    {
+      "key": "MAVEN_OPTS",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:328"
+      ],
+      "reads": [
+        "mvnw:328"
+      ]
+    },
+    {
+      "key": "MAVEN_DEBUG_OPTS",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:329"
+      ],
+      "reads": [
+        "mvnw:329"
+      ]
+    },
+    {
+      "key": "MAVEN_CONFIG",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:332"
+      ],
+      "reads": [
+        "mvnw:332"
+      ]
+    },
+    {
+      "key": "MAVEN_SKIP_RC",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:36"
+      ],
+      "reads": [
+        "mvnw:36"
+      ]
+    },
+    {
+      "key": "MAVEN_BASEDIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:200"
+      ],
+      "reads": [
+        "mvnw:200"
+      ]
+    },
+    {
+      "key": "MVNW_VERBOSE",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:190"
+      ],
+      "reads": [
+        "mvnw:190"
+      ]
+    },
+    {
+      "key": "MVNW_REPOURL",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:214"
+      ],
+      "reads": [
+        "mvnw:214"
+      ]
+    },
+    {
+      "key": "MVNW_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:237"
+      ],
+      "reads": [
+        "mvnw:237"
+      ]
+    },
+    {
+      "key": "MVNW_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:237"
+      ],
+      "reads": [
+        "mvnw:237"
       ]
     }
   ],
