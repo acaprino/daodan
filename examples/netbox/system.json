@@ -9692,6 +9692,7 @@
     "operativo"
    ],
    "nodes": [
+    "Linux server",
     "Background worker",
     "Job",
     "Task queues"
@@ -9714,6 +9715,22 @@
     }
    ],
    "arrows": [
+    {
+     "from": "Linux server",
+     "to": "Background worker",
+     "data": "systemd starts rqworker for the high, default and low queues",
+     "kind": "attiva",
+     "cite": "contrib/netbox-rq.service:14",
+     "has": "rqworker high default low"
+    },
+    {
+     "from": "Linux server",
+     "to": "Background worker",
+     "data": "systemd restarts the worker on failure",
+     "kind": "attiva",
+     "cite": "contrib/netbox-rq.service:16",
+     "has": "Restart=on-failure"
+    },
     {
      "from": "Background worker",
      "to": "Job",
@@ -10449,6 +10466,7 @@
    ],
    "nodes": [
     "GitHub",
+    "Github Actions",
     "Continuous integration",
     "Application core",
     "Front-end bundle",
@@ -10488,11 +10506,27 @@
    "arrows": [
     {
      "from": "GitHub",
-     "to": "Continuous integration",
-     "data": "the push or the pull request",
+     "to": "Github Actions",
+     "data": "push on the listed branches, subject to path exclusions",
      "kind": "attiva",
-     "cite": ".github/workflows/ci.yml:4",
-     "has": "on:"
+     "cite": ".github/workflows/ci.yml:5",
+     "has": "push:"
+    },
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "data": "pull request subject to path exclusions",
+     "kind": "attiva",
+     "cite": ".github/workflows/ci.yml:14",
+     "has": "pull_request:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Continuous integration",
+     "data": "start the workflow job on the configured Ubuntu runner",
+     "kind": "attiva",
+     "cite": ".github/workflows/ci.yml:37",
+     "has": "runs-on: ubuntu-latest"
     },
     {
      "from": "Continuous integration",
@@ -11408,20 +11442,12 @@
    "why": "The webhook is set in that service; the repository has only the build commands."
   },
   {
-   "what": "contrib/netbox.env was not opened.",
-   "why": "It is a file of values; only the name of its one variable was taken."
-  },
-  {
    "what": "The links of the interface to docs, help and plugin pages of NetBox Labs are not drawn.",
    "why": "They are plain links, not calls."
   },
   {
    "what": "Entities, screens and API groups that no flow names: Site, Region, Cooling feed, Application service, Provider, Virtual circuit, Tenant, L2VPN, Wireless LAN and Owner; Device components and Power and cooling; the Circuits, Tenancy, VPN and Wireless APIs.",
    "why": "In the signals, jobs, views and API of their apps nothing was found with an effect that the other flows do not already show: they are listed, shown, saved and deleted by the generic views and view sets, drawn once with Object pages, REST API and Database."
-  },
-  {
-   "what": "No flow reaches Github Actions or Linux server.",
-   "why": "They are the hosts of other nodes, which name them in their on field: the workflows run on the first, the web server, the worker and the reverse proxy on the second."
   }
  ]
 }

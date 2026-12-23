@@ -4642,6 +4642,110 @@
         }
       ],
       "what": "The verdict of the triage, whose text becomes the comment."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/ci.yml:145",
+        ".github/workflows/ci.yml:151"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "prepares",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the file used to export variables to later steps to the cited steps."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/ci.yml:187",
+        ".github/workflows/claude-issue-triage.yml:193"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "prepares",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the file used to pass step outputs to subsequent steps or jobs to the cited steps."
+    },
+    {
+      "name": "AWS_STORAGE_BUCKET_NAME",
+      "secret": false,
+      "required": false,
+      "read_in": "docs/configuration/system.md:391",
+      "default_in": null,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Optional S3 storage example only. The sample reads the bucket from the environment when configuring its storage backend."
+    },
+    {
+      "name": "AWS_S3_ACCESS_KEY_ID",
+      "secret": true,
+      "required": false,
+      "read_in": "docs/configuration/system.md:392",
+      "default_in": null,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Optional S3 storage example only. The sample reads the access key identifier from the environment when configuring its storage backend."
+    },
+    {
+      "name": "AWS_S3_SECRET_ACCESS_KEY",
+      "secret": true,
+      "required": false,
+      "read_in": "docs/configuration/system.md:393",
+      "default_in": null,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Optional S3 storage example only. The sample reads the secret access key from the environment when configuring its storage backend."
+    },
+    {
+      "name": "AWS_S3_REGION_NAME",
+      "secret": false,
+      "required": false,
+      "read_in": "docs/configuration/system.md:394",
+      "default_in": null,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Optional S3 storage example only. The sample reads the region from the environment when configuring its storage backend."
+    },
+    {
+      "name": "AWS_S3_ENDPOINT_URL",
+      "secret": false,
+      "required": false,
+      "read_in": "docs/configuration/system.md:395",
+      "default_in": null,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Optional S3 storage example only. The sample reads the endpoint from the environment when configuring its storage backend."
     }
   ],
   "logins": [

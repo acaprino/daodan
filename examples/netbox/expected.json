@@ -160,7 +160,9 @@
    "source_roots": [
     "."
    ],
-   "depends_on": []
+   "depends_on": [
+    "netbox/project-static"
+   ]
   },
   {
    "name": "netbox/project-static",
