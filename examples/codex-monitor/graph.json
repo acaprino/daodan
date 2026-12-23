@@ -302,7 +302,8 @@
     "src-tauri/src/backend/app_server.rs::spawn_workspace_session",
     "src-tauri/src/backend/app_server.rs::check_codex_installation",
     "src-tauri/src/shared/codex_core.rs::codex_login_core",
-    "src-tauri/src/shared/codex_aux_core.rs::codex_doctor_core"
+    "src-tauri/src/shared/codex_aux_core.rs::codex_doctor_core",
+    "src/features/app/hooks/useAccountSwitching.ts"
    ]
   },
   {
@@ -320,7 +321,8 @@
     "src/features/update/hooks/useUpdater.ts::useUpdater",
     "src-tauri/src/shared/git_ui_core/github.rs::get_github_issues_inner",
     "src-tauri/src/shared/git_ui_core/github.rs::checkout_github_pull_request_inner",
-    "docs/changelog.html"
+    "docs/changelog.html",
+    "src-tauri/src/shared/git_ui_core/commands.rs"
    ]
   },
   {
@@ -7275,7 +7277,8 @@
     "src-tauri/src/codex/home.rs:14"
    ],
    "reads": [
-    "src-tauri/src/codex/home.rs:14"
+    "src-tauri/src/codex/home.rs:14",
+    "src-tauri/src/codex/home.rs:204"
    ]
   },
   {
@@ -7331,7 +7334,10 @@
    "reads": [
     ".github/workflows/release.yml:19",
     ".github/workflows/release.yml:175",
-    ".github/workflows/release.yml:249"
+    ".github/workflows/release.yml:249",
+    ".github/workflows/release.yml:84",
+    ".github/workflows/release.yml:213",
+    ".github/workflows/release.yml:287"
    ]
   },
   {
@@ -7342,7 +7348,8 @@
    "reads": [
     ".github/workflows/release.yml:18",
     ".github/workflows/release.yml:174",
-    ".github/workflows/release.yml:248"
+    ".github/workflows/release.yml:248",
+    ".github/workflows/release.yml:151"
    ]
   },
   {
@@ -7351,7 +7358,8 @@
     "scripts/build_run_ios_device.sh:10"
    ],
    "reads": [
-    "scripts/build_run_ios_device.sh:10"
+    "scripts/build_run_ios_device.sh:10",
+    "scripts/build_run_ios_device.sh:197"
    ]
   },
   {
@@ -7444,7 +7452,9 @@
     "vite.config.ts:18"
    ],
    "reads": [
-    "vite.config.ts:18"
+    "vite.config.ts:18",
+    ".github/workflows/release.yml:393",
+    ".github/workflows/release.yml:590"
    ]
   },
   {
@@ -7501,6 +7511,522 @@
    ],
    "reads": [
     "src-tauri/src/terminal.rs:59"
+   ]
+  },
+  {
+   "key": "APPLE_CERTIFICATE_P12",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:49"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:56",
+    ".github/workflows/release.yml:57"
+   ]
+  },
+  {
+   "key": "APPLE_CERTIFICATE_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:50"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:62"
+   ]
+  },
+  {
+   "key": "APPLE_API_KEY_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:68"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:76"
+   ]
+  },
+  {
+   "key": "APPLE_API_ISSUER_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:69"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:77"
+   ]
+  },
+  {
+   "key": "APPLE_API_PRIVATE_KEY_B64",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:70"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:74"
+   ]
+  },
+  {
+   "key": "ENTITLEMENTS_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/macos-fix-openssl.sh:6"
+   ],
+   "reads": [
+    "scripts/macos-fix-openssl.sh:6"
+   ]
+  },
+  {
+   "key": "DAEMON_BINARY_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/macos-fix-openssl.sh:50"
+   ],
+   "reads": [
+    "scripts/macos-fix-openssl.sh:50"
+   ]
+  },
+  {
+   "key": "DAEMONCTL_BINARY_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/macos-fix-openssl.sh:51"
+   ],
+   "reads": [
+    "scripts/macos-fix-openssl.sh:51"
+   ]
+  },
+  {
+   "key": "SIMULATOR_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/build_run_ios.sh:7"
+   ],
+   "reads": [
+    "scripts/build_run_ios.sh:7"
+   ]
+  },
+  {
+   "key": "TARGET",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/build_run_ios.sh:8"
+   ],
+   "reads": [
+    "scripts/build_run_ios.sh:8",
+    "scripts/build_run_ios_device.sh:8",
+    "scripts/release_testflight_ios.sh:16"
+   ]
+  },
+  {
+   "key": "BUNDLE_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".testflight.local.env.example:5"
+   ],
+   "reads": [
+    "scripts/build_run_ios.sh:9",
+    "scripts/build_run_ios_device.sh:9",
+    "scripts/release_testflight_ios.sh:17"
+   ]
+  },
+  {
+   "key": "APP_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".testflight.local.env.example:4"
+   ],
+   "reads": [
+    "scripts/release_testflight_ios.sh:18"
+   ]
+  },
+  {
+   "key": "BUILD_NUMBER",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/release_testflight_ios.sh:20"
+   ],
+   "reads": [
+    "scripts/release_testflight_ios.sh:20"
+   ]
+  },
+  {
+   "key": "BETA_GROUP_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".testflight.local.env.example:6"
+   ],
+   "reads": [
+    "scripts/release_testflight_ios.sh:22"
+   ]
+  },
+  {
+   "key": "LOCALE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".testflight.local.env.example:7"
+   ],
+   "reads": [
+    "scripts/release_testflight_ios.sh:21"
+   ]
+  },
+  {
+   "key": "REVIEW_FIRST_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".testflight.local.env.example:9"
+   ],
+   "reads": [
+    "scripts/release_testflight_ios.sh:25"
+   ]
+  },
+  {
+   "key": "REVIEW_LAST_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".testflight.local.env.example:10"
+   ],
+   "reads": [
+    "scripts/release_testflight_ios.sh:26"
+   ]
+  },
+  {
+   "key": "REVIEW_CONTACT_EMAIL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".testflight.local.env.example:11"
+   ],
+   "reads": [
+    "scripts/release_testflight_ios.sh:27"
+   ]
+  },
+  {
+   "key": "REVIEW_CONTACT_PHONE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".testflight.local.env.example:12"
+   ],
+   "reads": [
+    "scripts/release_testflight_ios.sh:28"
+   ]
+  },
+  {
+   "key": "FEEDBACK_EMAIL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".testflight.local.env.example:13"
+   ],
+   "reads": [
+    "scripts/release_testflight_ios.sh:24"
+   ]
+  },
+  {
+   "key": "BETA_DESCRIPTION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".testflight.local.env.example:15"
+   ],
+   "reads": [
+    "scripts/release_testflight_ios.sh:23"
+   ]
+  },
+  {
+   "key": "REVIEW_NOTES",
+   "kind": "environment variable",
+   "declared_in": [
+    ".testflight.local.env.example:16"
+   ],
+   "reads": [
+    "scripts/release_testflight_ios.sh:29"
+   ]
+  },
+  {
+   "key": "IPA_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/release_testflight_ios.sh:19"
+   ],
+   "reads": [
+    "scripts/release_testflight_ios.sh:19"
+   ]
+  },
+  {
+   "key": "GITHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:554",
+    ".github/workflows/release.yml:603"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:554",
+    ".github/workflows/release.yml:603"
+   ]
+  },
+  {
+   "key": "NVM_DIR",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/build_run_ios.sh:79"
+   ],
+   "reads": [
+    "scripts/build_run_ios.sh:79",
+    "scripts/build_run_ios_device.sh:93",
+    "scripts/release_testflight_ios.sh:177"
+   ]
+  },
+  {
+   "key": "PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/src/backend/app_server.rs:695",
+    "src-tauri/src/shared/git_core.rs:26"
+   ],
+   "reads": [
+    "scripts/doctor.mjs:19",
+    "src-tauri/src/backend/app_server.rs:564",
+    "src-tauri/src/utils.rs:52",
+    "src-tauri/src/utils.rs:101",
+    "src-tauri/src/shared/process_core.rs:103",
+    "src-tauri/src/shared/workspaces_core/io.rs:117"
+   ]
+  },
+  {
+   "key": "PATHEXT",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/doctor.mjs:28"
+   ],
+   "reads": [
+    "scripts/doctor.mjs:28"
+   ]
+  },
+  {
+   "key": "HOME",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/src/codex/home.rs:141"
+   ],
+   "reads": [
+    "src-tauri/src/codex/home.rs:141",
+    "src-tauri/src/backend/app_server.rs:585",
+    "src-tauri/src/bin/codex_monitor_daemon.rs:1492",
+    "src-tauri/src/bin/codex_monitor_daemonctl.rs:253",
+    "src-tauri/src/bin/codex_monitor_daemonctl.rs:283",
+    "src-tauri/src/workspaces/macos.rs:17",
+    ".github/workflows/release.yml:84",
+    ".github/workflows/release.yml:213"
+   ]
+  },
+  {
+   "key": "USERPROFILE",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/src/codex/home.rs:146"
+   ],
+   "reads": [
+    "src-tauri/src/codex/home.rs:146",
+    "src-tauri/src/backend/app_server.rs:615",
+    "src-tauri/src/bin/codex_monitor_daemonctl.rs:268"
+   ]
+  },
+  {
+   "key": "APPDATA",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/src/backend/app_server.rs:605"
+   ],
+   "reads": [
+    "src-tauri/src/backend/app_server.rs:605",
+    "src-tauri/src/bin/codex_monitor_daemonctl.rs:262"
+   ]
+  },
+  {
+   "key": "LOCALAPPDATA",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/src/backend/app_server.rs:608"
+   ],
+   "reads": [
+    "src-tauri/src/backend/app_server.rs:608"
+   ]
+  },
+  {
+   "key": "PROGRAMDATA",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/src/backend/app_server.rs:620"
+   ],
+   "reads": [
+    "src-tauri/src/backend/app_server.rs:620"
+   ]
+  },
+  {
+   "key": "XDG_SESSION_TYPE",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/src/lib.rs:77"
+   ],
+   "reads": [
+    "src-tauri/src/lib.rs:77"
+   ]
+  },
+  {
+   "key": "WAYLAND_DISPLAY",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/src/lib.rs:80"
+   ],
+   "reads": [
+    "src-tauri/src/lib.rs:80"
+   ]
+  },
+  {
+   "key": "DISPLAY",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/src/lib.rs:86"
+   ],
+   "reads": [
+    "src-tauri/src/lib.rs:86"
+   ]
+  },
+  {
+   "key": "LC_ALL",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/src/terminal.rs:238"
+   ],
+   "reads": [
+    "src-tauri/src/terminal.rs:93"
+   ]
+  },
+  {
+   "key": "LANG",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/src/terminal.rs:237"
+   ],
+   "reads": [
+    "src-tauri/src/terminal.rs:94"
+   ]
+  },
+  {
+   "key": "TERM",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/src/tailscale/mod.rs:35",
+    "src-tauri/src/terminal.rs:235"
+   ],
+   "reads": [
+    "src-tauri/src/tailscale/mod.rs:34"
+   ]
+  },
+  {
+   "key": "CARGO_CFG_TARGET_OS",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/build.rs:4"
+   ],
+   "reads": [
+    "src-tauri/build.rs:4"
+   ]
+  },
+  {
+   "key": "LD_LIBRARY_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    "flake.nix:115"
+   ],
+   "reads": [
+    "flake.nix:115"
+   ]
+  },
+  {
+   "key": "PLATFORM_DISPLAY_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/gen/apple/project.yml:87"
+   ],
+   "reads": [
+    "src-tauri/gen/apple/project.yml:87"
+   ]
+  },
+  {
+   "key": "SDKROOT",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/gen/apple/project.yml:87"
+   ],
+   "reads": [
+    "src-tauri/gen/apple/project.yml:87"
+   ]
+  },
+  {
+   "key": "FRAMEWORK_SEARCH_PATHS",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/gen/apple/project.yml:87"
+   ],
+   "reads": [
+    "src-tauri/gen/apple/project.yml:87"
+   ]
+  },
+  {
+   "key": "HEADER_SEARCH_PATHS",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/gen/apple/project.yml:87"
+   ],
+   "reads": [
+    "src-tauri/gen/apple/project.yml:87"
+   ]
+  },
+  {
+   "key": "GCC_PREPROCESSOR_DEFINITIONS",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/gen/apple/project.yml:87"
+   ],
+   "reads": [
+    "src-tauri/gen/apple/project.yml:87"
+   ]
+  },
+  {
+   "key": "CONFIGURATION",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/gen/apple/project.yml:87"
+   ],
+   "reads": [
+    "src-tauri/gen/apple/project.yml:87"
+   ]
+  },
+  {
+   "key": "FORCE_COLOR",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/gen/apple/project.yml:87"
+   ],
+   "reads": [
+    "src-tauri/gen/apple/project.yml:87"
+   ]
+  },
+  {
+   "key": "ARCHS",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/gen/apple/project.yml:87"
+   ],
+   "reads": [
+    "src-tauri/gen/apple/project.yml:87"
+   ]
+  },
+  {
+   "key": "SRCROOT",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/gen/apple/project.yml:88"
+   ],
+   "reads": [
+    "src-tauri/gen/apple/project.yml:88"
    ]
   }
  ],
