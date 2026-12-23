@@ -73,7 +73,9 @@
         "src",
         "scripts"
       ],
-      "depends_on": [],
+      "depends_on": [
+        "EcoPaste"
+      ],
       "config": {
         "entry_files": [
           "index.html",

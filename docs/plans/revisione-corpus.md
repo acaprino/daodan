@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 234 di 238** · in corso 4 · da iniziare 0 · terzo passaggio fatto su 180 · aggiornato il 23/12/2026 alle 12:06, ora italiana
+**Chiusi 235 di 238** · in corso 3 · da iniziare 0 · terzo passaggio fatto su 180 · aggiornato il 23/12/2026 alle 12:06, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,7 +15,7 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 62537 voci aggiunte, 16334 corrette e 4149 rimosse. Una voce sostituita con una più precisa conta
+In tutto 62663 voci aggiunte, 16336 corrette e 4153 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
@@ -25,6 +25,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [saaskit-deno](../../examples/saaskit-deno/) | 7 | 4 | 0 | 25 → 26 | 18 → 18 | 1 → 1 | 24 → 25 | 23/12 12:06 |
 | [openfga](../../examples/openfga/) | 234 | 8 | 1 | 26 → 27 | 38 → 38 | 4 → 4 | 22 → 22 | 23/12 12:06 |
 | [nicegui-fastapi-template](../../examples/nicegui-fastapi-template/) | 14 | 9 | 0 | 9 → 10 | 6 → 6 | 0 → 0 | 4 → 5 | 23/12 12:06 |
+| [ecopaste](../../examples/ecopaste/) | 126 | 2 | 4 | 8 → 8 | 22 → 24 | 8 → 5 | 8 → 8 | 23/12 12:06 |
 | [clsx](../../examples/clsx/) | 3 | 6 | 1 | 6 → 6 | 6 → 6 | 0 → 0 | 6 → 7 | 23/12 12:06 |
 | [caprine](../../examples/caprine/) | 6 | 4 | 1 | 23 → 23 | 21 → 24 | 1 → 1 | 27 → 28 | 23/12 12:06 |
 | [sqlmodel](../../examples/sqlmodel/) | 147 | 8 | 3 | 4 → 8 | 15 → 29 | 3 → 3 | 2 → 4 | 23/12 12:05 |
@@ -257,7 +258,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 
 ## In corso
 
-[axum](../../examples/axum/), [biff](../../examples/biff/), [ecopaste](../../examples/ecopaste/), [requests](../../examples/requests/)
+[axum](../../examples/axum/), [biff](../../examples/biff/), [requests](../../examples/requests/)
 
 ## Da iniziare
 
