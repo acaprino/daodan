@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 200 di 238** · in corso 38 · da iniziare 0 · terzo passaggio fatto su 144 · aggiornato il 23/12/2026 alle 12:01, ora italiana
+**Chiusi 200 di 238** · in corso 38 · da iniziare 0 · terzo passaggio fatto su 145 · aggiornato il 23/12/2026 alle 12:02, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 58290 voci aggiunte, 15865 corrette e 4076 rimosse. Una voce sostituita con una più precisa conta
+In tutto 58308 voci aggiunte, 15865 corrette e 4076 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [gotify](../../examples/gotify/) | 212 | 92 | 22 | 23 → 40 | 41 → 48 | 1 → 3 | 23 → 17 | 23/12 12:02 |
 | [zlib](../../examples/zlib/) | 217 | 70 | 12 | 24 → 40 | 55 → 110 | 0 → 0 | 33 → 44 | 23/12 12:01 |
 | [winui-gallery](../../examples/winui-gallery/) | 251 | 39 | 8 | 4 → 42 | 20 → 43 | 1 → 6 | 4 → 21 | 23/12 12:01 |
 | [posting](../../examples/posting/) | 533 | 53 | 19 | 18 → 59 | 41 → 67 | 2 → 2 | 26 → 27 | 23/12 12:01 |
@@ -218,7 +219,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [gpg-tui](../../examples/gpg-tui/) | 302 | 34 | 8 | 3 → 40 | 18 → 59 | 3 → 4 | 5 → 8 | 23/12 10:51 |
 | [elia](../../examples/elia/) | 47 | 14 | 6 | 16 → 22 | 8 → 17 | 0 → 0 | 22 → 24 | 23/12 10:51 |
 | [normcap](../../examples/normcap/) | 364 | 37 | 10 | 4 → 31 | 15 → 86 | 5 → 10 | 4 → 17 | 23/12 10:50 |
-| [gotify](../../examples/gotify/) | 194 | 92 | 22 | 23 → 40 | 41 → 48 | 1 → 3 | 23 → 17 | 23/12 10:50 |
 | [htop](../../examples/htop/) | 185 | 67 | 14 | 14 → 41 | 37 → 74 | 2 → 2 | 14 → 15 | 23/12 10:49 |
 
 ## In corso

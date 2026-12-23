@@ -2553,6 +2553,208 @@
     "ui/vitest.config.js:3",
     "ui/src/tests/setup.ts:73"
    ]
+  },
+  {
+   "key": "LD_FLAGS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build.yml:38",
+    "Makefile:120",
+    ".github/workflows/build.yml:39",
+    "Makefile:106"
+   ],
+   "reads": [
+    "Makefile:8",
+    "Makefile:9",
+    "Makefile:106",
+    "docker/Dockerfile:53"
+   ]
+  },
+  {
+   "key": "VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build.yml:35"
+   ],
+   "reads": [
+    "Makefile:17",
+    "Makefile:18",
+    "Makefile:73"
+   ]
+  },
+  {
+   "key": "RUN_TESTS",
+   "kind": "environment variable",
+   "declared_in": [
+    "Makefile:104",
+    "Makefile:118"
+   ],
+   "reads": [
+    "docker/Dockerfile:50"
+   ]
+  },
+  {
+   "key": "BUILD_JS",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/Dockerfile:20"
+   ],
+   "reads": [
+    "docker/Dockerfile:20",
+    "docker/Dockerfile:45"
+   ]
+  },
+  {
+   "key": "GO_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    "Makefile:5"
+   ],
+   "reads": [
+    "docker/Dockerfile:29"
+   ]
+  },
+  {
+   "key": "OUTPUT",
+   "kind": "environment variable",
+   "declared_in": [
+    "Makefile:134",
+    "Makefile:137",
+    "Makefile:140",
+    "Makefile:143",
+    "Makefile:146",
+    "Makefile:149",
+    "Makefile:152",
+    "docker/Dockerfile:53"
+   ],
+   "reads": [
+    "Makefile:128"
+   ]
+  },
+  {
+   "key": "BUILDPLATFORM",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/Dockerfile:13"
+   ],
+   "reads": [
+    "docker/Dockerfile:13",
+    "docker/Dockerfile:29",
+    "docker/Dockerfile:50"
+   ]
+  },
+  {
+   "key": "TARGETPLATFORM",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/Dockerfile:8"
+   ],
+   "reads": [
+    "docker/Dockerfile:8",
+    "docker/Dockerfile:50"
+   ]
+  },
+  {
+   "key": "GOTIFY_SERVER_EXPOSE",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/Dockerfile:62"
+   ],
+   "reads": [
+    "docker/Dockerfile:62",
+    "docker/Dockerfile:73"
+   ]
+  },
+  {
+   "key": "DEBIAN",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/Dockerfile:55"
+   ],
+   "reads": [
+    "docker/Dockerfile:55"
+   ]
+  },
+  {
+   "key": "CODECOV_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build.yml:33"
+   ],
+   "reads": [
+    ".github/workflows/build.yml:33"
+   ]
+  },
+  {
+   "key": "DOCKER_USER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build.yml:54"
+   ],
+   "reads": [
+    ".github/workflows/build.yml:54"
+   ]
+  },
+  {
+   "key": "DOCKER_PASS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build.yml:55"
+   ],
+   "reads": [
+    ".github/workflows/build.yml:55"
+   ]
+  },
+  {
+   "key": "DOCKER_GHCR_USER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build.yml:60"
+   ],
+   "reads": [
+    ".github/workflows/build.yml:60"
+   ]
+  },
+  {
+   "key": "DOCKER_GHCR_PASS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build.yml:61"
+   ],
+   "reads": [
+    ".github/workflows/build.yml:61"
+   ]
+  },
+  {
+   "key": "GITHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build.yml:71"
+   ],
+   "reads": [
+    ".github/workflows/build.yml:71"
+   ]
+  },
+  {
+   "key": "GITHUB_REF",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build.yml:35"
+   ],
+   "reads": [
+    ".github/workflows/build.yml:35"
+   ]
+  },
+  {
+   "key": "GITHUB_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build.yml:35"
+   ],
+   "reads": [
+    ".github/workflows/build.yml:35",
+    ".github/workflows/build.yml:39"
+   ]
   }
  ],
  "gaps": [
