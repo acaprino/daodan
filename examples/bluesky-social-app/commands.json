@@ -3859,6 +3859,54 @@
       "note": "runs in the image, in /app/bskyembed",
       "what": "Builds the embed pages and the snippet in the image build and copies them into the web server folder.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "patch:react-native"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:53",
+      "has": "\"patch:react-native\":",
+      "what": "Apply local patches to the React Native package, commit the patch and refresh the dependency.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "lexicons:update"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:79",
+      "has": "\"lexicons:update\":",
+      "what": "Update installed lexicon definitions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "lexicons:verify"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:80",
+      "has": "\"lexicons:verify\":",
+      "what": "Install lexicons in CI mode.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -8115,6 +8163,294 @@
       "default_in": null,
       "set_in": [],
       "what": "Set by Jest itself; the player addresses then use the public host instead of the local one."
+    },
+    {
+      "name": "RUNNER_TEMP",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/actions/eas-local-build/action.yml:49",
+        ".github/actions/eas-local-build/action.yml:50",
+        ".github/actions/setup-denis/action.yml:38",
+        ".github/scripts/cleanup-nightly-e2e.sh:42",
+        ".github/scripts/run-nightly-e2e.sh:104",
+        ".github/scripts/run-nightly-e2e.sh:111",
+        ".github/scripts/run-nightly-e2e.sh:72",
+        ".github/scripts/run-nightly-e2e.sh:74",
+        ".github/scripts/run-nightly-e2e.sh:97",
+        ".github/scripts/run-nightly-e2e.sh:98",
+        ".github/workflows/nightly-e2e.yml:134",
+        ".github/workflows/nightly-e2e.yml:136",
+        ".github/workflows/nightly-e2e.yml:209",
+        ".github/workflows/nightly-e2e.yml:211",
+        ".github/workflows/nightly-e2e.yml:213",
+        ".github/workflows/nightly-e2e.yml:214",
+        ".github/workflows/nightly-e2e.yml:215",
+        ".github/workflows/nightly-e2e.yml:216",
+        ".github/workflows/nightly-e2e.yml:250",
+        ".github/workflows/nightly-e2e.yml:331",
+        ".github/workflows/nightly-e2e.yml:71",
+        ".github/workflows/nightly-e2e.yml:73",
+        ".github/workflows/nightly-e2e.yml:75",
+        ".github/workflows/nightly-e2e.yml:76",
+        ".github/workflows/nightly-e2e.yml:77",
+        ".github/workflows/nightly-e2e.yml:78",
+        ".github/workflows/pull-request-commit.yml:132",
+        ".github/workflows/pull-request-commit.yml:154"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "prepares",
+        "release",
+        "starts",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the temporary directory on the runner to the cited steps."
+    },
+    {
+      "name": "GITHUB_PATH",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/actions/setup-denis/action.yml:50",
+        ".github/workflows/nightly-e2e.yml:214",
+        ".github/workflows/nightly-e2e.yml:242",
+        ".github/workflows/nightly-e2e.yml:243",
+        ".github/workflows/nightly-e2e.yml:76"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "prepares",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the file used to extend PATH for later steps to the cited steps."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/actions/write-env/action.yml:56",
+        ".github/actions/write-env/action.yml:58",
+        ".github/workflows/build-and-push-bskyweb-aws.yaml:48",
+        ".github/workflows/build-and-push-bskyweb-aws.yaml:74",
+        ".github/workflows/build-and-push-bskyweb-aws.yaml:75",
+        ".github/workflows/build-submit-android.yml:113",
+        ".github/workflows/build-submit-android.yml:173",
+        ".github/workflows/build-submit-android.yml:324",
+        ".github/workflows/build-submit-android.yml:375",
+        ".github/workflows/build-submit-android.yml:378",
+        ".github/workflows/build-submit-android.yml:402",
+        ".github/workflows/build-submit-ios.yml:120",
+        ".github/workflows/build-submit-ios.yml:235",
+        ".github/workflows/bundle-deploy-eas-update.yml:123",
+        ".github/workflows/bundle-deploy-eas-update.yml:156",
+        ".github/workflows/bundle-deploy-eas-update.yml:294",
+        ".github/workflows/claude-review.yml:54",
+        ".github/workflows/nightly-changelog.yml:71",
+        ".github/workflows/nightly-changelog.yml:82",
+        ".github/workflows/nightly-changelog.yml:98",
+        ".github/workflows/nightly-e2e.yml:446",
+        ".github/workflows/publish-web-statics.yml:54",
+        ".github/workflows/publish-web-statics.yml:55",
+        ".github/workflows/pull-request-commit.yml:115"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "prepares",
+        "release",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the file used to pass step outputs to subsequent steps or jobs to the cited steps."
+    },
+    {
+      "name": "GITHUB_WORKSPACE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/scripts/cleanup-nightly-e2e.sh:7",
+        ".github/scripts/run-nightly-e2e.sh:13"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the checkout workspace path to the cited steps."
+    },
+    {
+      "name": "GITHUB_STEP_SUMMARY",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/build-submit-android.yml:193",
+        ".github/workflows/build-submit-ios.yml:257",
+        ".github/workflows/nightly-e2e.yml:448",
+        ".github/workflows/prepare-cactus-release.yml:68"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "prepares",
+        "release",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the file used to append the job summary to the cited steps."
+    },
+    {
+      "name": "GITHUB_API_URL",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/build-submit-android.yml:372"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "what": "GitHub Actions supplies the GitHub REST API base URL to the cited steps."
+    },
+    {
+      "name": "GITHUB_REPOSITORY",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/build-submit-android.yml:372",
+        ".github/workflows/bundle-deploy-eas-update.yml:142",
+        ".github/workflows/bundle-deploy-eas-update.yml:271",
+        ".github/workflows/bundle-deploy-eas-update.yml:280",
+        ".github/workflows/nightly-changelog.yml:47",
+        ".github/workflows/nightly-e2e.yml:409",
+        ".github/workflows/nightly-e2e.yml:411",
+        ".github/workflows/nightly-e2e.yml:413",
+        ".github/workflows/nightly-e2e.yml:439",
+        ".github/workflows/nightly-e2e.yml:440",
+        ".github/workflows/nightly-e2e.yml:490",
+        ".github/workflows/nightly-e2e.yml:491",
+        ".github/workflows/nightly-e2e.yml:571",
+        ".github/workflows/nightly-e2e.yml:572"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "prepares",
+        "release",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the repository owner and name to the cited steps."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/build-submit-ios.yml:206",
+        ".github/workflows/nightly-e2e.yml:112",
+        ".github/workflows/nightly-e2e.yml:240",
+        ".github/workflows/nightly-e2e.yml:241",
+        ".github/workflows/nightly-e2e.yml:252"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "prepares",
+        "release",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the file used to export variables to later steps to the cited steps."
+    },
+    {
+      "name": "GITHUB_SHA",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/nightly-changelog.yml:112",
+        ".github/workflows/nightly-e2e.yml:438",
+        ".github/workflows/nightly-e2e.yml:440",
+        ".github/workflows/nightly-e2e.yml:489",
+        ".github/workflows/nightly-e2e.yml:491",
+        ".github/workflows/nightly-e2e.yml:570",
+        ".github/workflows/nightly-e2e.yml:572"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "prepares",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the revision of the triggering event to the cited steps."
+    },
+    {
+      "name": "GITHUB_SERVER_URL",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/nightly-e2e.yml:409",
+        ".github/workflows/nightly-e2e.yml:413",
+        ".github/workflows/nightly-e2e.yml:439",
+        ".github/workflows/nightly-e2e.yml:440",
+        ".github/workflows/nightly-e2e.yml:490",
+        ".github/workflows/nightly-e2e.yml:491",
+        ".github/workflows/nightly-e2e.yml:571",
+        ".github/workflows/nightly-e2e.yml:572"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "prepares",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the GitHub server URL to the cited steps."
+    },
+    {
+      "name": "GITHUB_RUN_ID",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/nightly-e2e.yml:409",
+        ".github/workflows/nightly-e2e.yml:411",
+        ".github/workflows/nightly-e2e.yml:413",
+        ".github/workflows/nightly-e2e.yml:439",
+        ".github/workflows/nightly-e2e.yml:490",
+        ".github/workflows/nightly-e2e.yml:571"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "prepares",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the identifier of this workflow run to the cited steps."
+    },
+    {
+      "name": "GITHUB_EVENT_NAME",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/prepare-cactus-release.yml:57"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "what": "GitHub Actions supplies the triggering event name to the cited steps."
     }
   ],
   "logins": [
@@ -8233,8 +8569,8 @@
     {
       "class": "other_kind",
       "unit": "bsky.app",
-      "what": "lint, lint-native, lint-native:fix, prettier, typecheck, typecheck:ios, typecheck:android, typecheck:web, intl:lint, intl:extract, intl:pull, intl:push-sources, intl:dangerously-push-translations, intl:release, lexicons:update, lexicons:verify, check-web-browser-support, icons:check, nuke, update-extensions, patch:react-native, upload-native-sourcemaps, open-analyzer, perf:test:results, use-build-number, use-build-number-with-bump",
-      "why": "declared in package.json:53-114; they lint, format, typecheck, exchange translations with Crowdin, send source maps to Sentry, clean, patch a dependency, open a report or wrap another command. CI runs the checks from .github/workflows/lint.yml:100, .github/workflows/icons.yml:57 and .github/workflows/pull-request-commit.yml:135"
+      "what": "lint, lint-native, lint-native:fix, prettier, typecheck, typecheck:ios, typecheck:android, typecheck:web, intl:lint, intl:extract, intl:pull, intl:push-sources, intl:dangerously-push-translations, intl:release, check-web-browser-support, icons:check, nuke, update-extensions, upload-native-sourcemaps, open-analyzer, perf:test:results, use-build-number, use-build-number-with-bump",
+      "why": "declared in package.json:53-114; they lint, format, typecheck, exchange translations with Crowdin, send source maps to Sentry, clean, open a report or wrap another command. CI runs the checks from .github/workflows/lint.yml:100, .github/workflows/icons.yml:57 and .github/workflows/pull-request-commit.yml:135"
     },
     {
       "class": "other_kind",

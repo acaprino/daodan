@@ -659,7 +659,9 @@
     "src/screens/Settings/components/ExportCarDialog.tsx::ExportCarDialog",
     "src/screens/Settings/components/DeleteAccountDialog.tsx",
     "dev-env/test-pds.ts::createServer",
-    "bskylink/src/cache/safelinkClient.ts"
+    "bskylink/src/cache/safelinkClient.ts",
+    "src/state/queries/handle-availability.ts:91",
+    "src/screens/Signup/StepCaptcha/CaptchaWebView.tsx:86"
    ]
   },
   {
@@ -686,7 +688,10 @@
     "bskyembed/src/screens/post.tsx",
     "bskyembed/src/screens/landing.tsx",
     "bskyweb/cmd/bskyweb/rss.go",
-    "src/features/trendingWidget/BackgroundTask.native.ts"
+    "src/features/trendingWidget/BackgroundTask.native.ts",
+    "src/lib/react-query.tsx:38",
+    "src/state/queries/handle-availability.ts:129",
+    "src/ageAssurance/useBeginAgeAssurance.ts:74"
    ]
   },
   {
@@ -716,7 +721,9 @@
    ],
    "used_by": [
     "src/lib/media/video/util.ts",
-    "src/lib/media/video/upload.ts::uploadVideo"
+    "src/lib/media/video/upload.ts::uploadVideo",
+    "src/lib/media/video/multipart/api.ts:39",
+    "src/lib/media/video/multipart/uploadPart.ts:129"
    ]
   },
   {
