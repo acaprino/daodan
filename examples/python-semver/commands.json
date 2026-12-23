@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "python-semver",
   "commit": "b6e83e3e40d3a7570386e8d694ae8011477a55c1",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -918,6 +918,33 @@
       "from_docs": true,
       "what": "Upload distributions to PyPI.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "semver",
+      "root": ".",
+      "argv": [
+        "make",
+        "sdist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:1",
+      "has": "sdist:",
+      "what": "Ask setup.py to create a source archive and a universal wheel. Availability of the legacy packaging entry point is not established.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:1"
+          },
+          {
+            "name": "python",
+            "at": "Makefile:2"
+          }
+        ]
+      }
     }
   ],
   "environment": [
@@ -973,7 +1000,7 @@
       ],
       "read_in": "docs/Makefile:15",
       "required": false,
-      "default_in": "docs/Makefile:15",
+      "default_in": null,
       "set_in": [
         {
           "where": "script",
@@ -1035,7 +1062,7 @@
         "docs/make.bat:33"
       ],
       "required": false,
-      "default_in": "docs/Makefile:5",
+      "default_in": null,
       "set_in": [
         {
           "where": "script",
@@ -1062,6 +1089,21 @@
       "default_in": null,
       "set_in": [],
       "what": "Optional Make shortcut variable forwarded as extra options to sphinx-build in docs/Makefile."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/python-testing.yml:56"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "prepares",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the file used to pass step outputs to subsequent steps or jobs to the cited steps."
     }
   ],
   "logins": [],
