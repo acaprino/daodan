@@ -3051,7 +3051,9 @@
     "benchmarks/minimum-product/results/observed-calls-2026-12-23-selected.jsonl",
     "examples/mealie/commands.json",
     "examples/paperless-ngx/commands.json",
-    "tests/test_findings_execution.py"
+    "tests/test_findings_execution.py",
+    "benchmarks/minimum-product/results/pilot-2026-12-23-recheck-base.jsonl",
+    "benchmarks/minimum-product/results/pilot-2026-12-23-recheck-desktop.json"
    ],
    "madre": null,
    "storia": [
@@ -3216,6 +3218,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "Su Paperless il ripristino di Python rende eseguibili i 31 test Playwright. Il registratore altera una funzione che passa nel browser. Il prototipo per pagina raccoglie dati su Paperless e Full Stack FastAPI. Un test instabile e la copertura parziale restano aperti. Nessun cambio alle scelte del prodotto."
+    },
+    {
+     "giro": 104,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Ripetuto il pilota automatico dopo le correzioni sui cinque progetti. Due risposte HTTP e due finestre su sei avvii. Solo Healthchecks risponde con stato ready, con HTTP 400 e senza test Django. Passano due obiettivi di test su 15. Nessuna perdita o recupero. Nella prova attiva separata si osserva una pressione su NormCap. W3 resta aperta."
     }
    ]
   },
@@ -4578,7 +4586,8 @@
     "benchmarks/minimum-product/results/pilot-2026-12-23-control-fwd.jsonl",
     "benchmarks/minimum-product/results/pilot-2026-12-23-control-reverse.jsonl",
     "benchmarks/module-runtime/modal_corpus.py",
-    "benchmarks/minimum-product/results/pilot-2026-12-23-correction.jsonl"
+    "benchmarks/minimum-product/results/pilot-2026-12-23-correction.jsonl",
+    "benchmarks/minimum-product/results/pilot-2026-12-23-recheck-janura.jsonl"
    ],
    "madre": null,
    "storia": [
@@ -4623,6 +4632,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "Dopo la PR #194 Janura risponde a 9 richieste iniziali su 11. LLDAP esaurisce lo spazio su entrambe le richieste di correzione. Nessun nuovo piano eseguito. Restano 267 test superati su Alacritty e cinque falliti su LLDAP."
+    },
+    {
+     "giro": 104,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Una coppia di prove dopo le correzioni. Janura risponde a 14 richieste su 26. Quattro progetti riprendono il piano di base. Due correzioni eseguite su LLDAP senza avviare il server. Nessun obiettivo guadagnato o perso. Piani incompleti, decisione di D19.3 invariata."
     }
    ]
   },
@@ -7540,6 +7555,18 @@
    "testa": "6bfb70a254db94c5016e6498161465c69ade0600",
    "eseguite": [
     "D07.4"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 104,
+   "data": "2026-12-23",
+   "testa": "da98aa1012d35cd77357d2f0aa878db9ca334ff1",
+   "eseguite": [
+    "D07.4",
+    "D19.2"
    ],
    "chiuse": [],
    "riparazione": false,

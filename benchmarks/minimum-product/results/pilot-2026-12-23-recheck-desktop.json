@@ -1,0 +1,53 @@
+{
+ "explore": true,
+ "verify": true,
+ "planner": false,
+ "run": "ap-Dasdb0jw5rHbdYX5wdXtL0",
+ "base_commit": "da98aa1012d35cd77357d2f0aa878db9ca334ff1",
+ "projects": {
+  "alacritty": {
+   "commit": "791efff6d74c66bee390c259e322626ca93aadb6",
+   "kiri_seconds": 337.6,
+   "state": "ran",
+   "apps": [
+    {
+     "root": "alacritty",
+     "state": "ready",
+     "seconds": 11,
+     "read": 0,
+     "controls": 0,
+     "window": true
+    }
+   ],
+   "gaps": [
+    "window_not_explored"
+   ]
+  },
+  "normcap": {
+   "commit": "acaccb7604d548a56d80a91209647026ec1a9165",
+   "kiri_seconds": 314.4,
+   "state": "ran",
+   "apps": [
+    {
+     "root": ".",
+     "state": "not_verified",
+     "seconds": 3,
+     "read": 5,
+     "controls": 2,
+     "window": true,
+     "explored": {
+      "controls": 1,
+      "pressed": 1,
+      "recorded": 1,
+      "skipped": 0,
+      "failed": 0
+     }
+    }
+   ],
+   "gaps": [
+    "module_test_failed"
+   ],
+   "presses_with_links": 1
+  }
+ }
+}
