@@ -55,17 +55,17 @@
   {
    "name": "MySQL",
    "kind": "database",
-   "evidence": ".env#L27"
+   "evidence": "src/Command/InstallCommand.php#L223"
   },
   {
    "name": "MariaDB",
    "kind": "database",
-   "evidence": "compose.yaml#L61"
+   "evidence": "doc/content/admin/parameters.md#L126"
   },
   {
    "name": "PostgreSQL",
    "kind": "database",
-   "evidence": ".env#L31"
+   "evidence": "src/Command/InstallCommand.php#L224"
   },
   {
    "name": "Redis",
