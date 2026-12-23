@@ -2835,7 +2835,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "news_agent/.env",
+          "at": "news_agent/.env:1",
           "how": "literal"
         }
       ],
@@ -2859,7 +2859,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "news_agent/.env",
+          "at": "news_agent/.env:2",
           "how": "literal"
         }
       ],
