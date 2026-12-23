@@ -2778,10 +2778,10 @@
         "at": "pkg/routes/private_routes_test.go:26"
       },
       "needed_for": [
-        "tests of github.com/create-go-app/fiber-go-template",
         "Test run"
       ],
-      "what": "The private test signs its own access tokens, with JWT_SECRET_KEY, for a random account id that no database holds, one with book:delete and one with no credential."
+      "what": "The private test signs its own access tokens, with JWT_SECRET_KEY, for a random account id that no database holds, one with book:delete and one with no credential.",
+      "note": "Command context · tests of github.com/create-go-app/fiber-go-template."
     }
   ],
   "gaps": [
@@ -2844,6 +2844,12 @@
       "class": "no_debug",
       "what": "An explicit debugger launch or attach command.",
       "why": "The review included go.mod, the tracked IDE configurations, scripts and workflow steps. No debugger profile or invocation was confirmed. The suggested command remains a proposal."
+    },
+    {
+      "unit": null,
+      "class": "not_established",
+      "what": "Deployment to a remote environment or publication of an image.",
+      "why": "Makefile and Dockerfile describe local image and container operations. The README and tracked automation files provided no confirmed command for a remote deployment."
     }
   ]
 }
