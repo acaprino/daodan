@@ -3128,6 +3128,23 @@
         "scripts/docs/generate-changelog.ts:125",
         ".github/workflows/publish.yml:210"
       ]
+    },
+    "localStorage/user-form": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "packages/@docs/demos/src/demos/form/Form.demo.localStorage.tsx:16"
+      ],
+      "writes": [
+        "packages/@docs/demos/src/demos/form/Form.demo.localStorage.tsx:16",
+        "packages/@docs/demos/src/demos/form/Form.demo.localStorage.tsx:56"
+      ],
+      "reads": [
+        "packages/@docs/demos/src/demos/form/Form.demo.localStorage.tsx:21",
+        "packages/@docs/demos/src/demos/form/Form.demo.localStorage.tsx:24",
+        "packages/@docs/demos/src/demos/form/Form.demo.localStorage.tsx:61",
+        "packages/@docs/demos/src/demos/form/Form.demo.localStorage.tsx:64"
+      ]
     }
   },
   "config": [
@@ -3250,6 +3267,83 @@
       "name": "Docs custom domain",
       "at": ".github/workflows/docs.yml:43",
       "default": "mantine.dev"
+    },
+    {
+      "key": "PACKAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish.yml:119"
+      ],
+      "reads": [
+        ".github/workflows/publish.yml:121",
+        ".github/workflows/publish.yml:122"
+      ]
+    },
+    {
+      "key": "VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish.yml:214",
+        ".github/workflows/publish.yml:221"
+      ],
+      "reads": [
+        ".github/workflows/publish.yml:216",
+        ".github/workflows/publish.yml:225",
+        ".github/workflows/publish.yml:235"
+      ]
+    },
+    {
+      "key": "GH_REPO",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish.yml:220"
+      ],
+      "reads": [
+        ".github/workflows/publish.yml:225",
+        ".github/workflows/publish.yml:226"
+      ]
+    },
+    {
+      "key": "LABEL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish.yml:222"
+      ],
+      "reads": [
+        ".github/workflows/publish.yml:227",
+        ".github/workflows/publish.yml:230"
+      ]
+    },
+    {
+      "key": "GITHUB_SHA",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish.yml:216"
+      ],
+      "reads": [
+        ".github/workflows/publish.yml:216"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish.yml:50"
+      ],
+      "reads": [
+        ".github/workflows/publish.yml:50",
+        ".github/workflows/publish.yml:51"
+      ]
+    },
+    {
+      "key": "TZ",
+      "kind": "environment variable",
+      "declared_in": [
+        "jest.timezone-environment.ts:30"
+      ],
+      "reads": [
+        "jest.timezone-environment.ts:24"
+      ]
     }
   ],
   "gaps": [
