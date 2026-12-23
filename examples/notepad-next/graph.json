@@ -3,6 +3,42 @@
   "case": "notepad-next",
   "modules": [
     {
+      "name": null,
+      "root": ".",
+      "tool": "cmake",
+      "manifest": "CMakeLists.txt",
+      "lockfile": null,
+      "languages": [
+        "cmake"
+      ],
+      "toolchains": [
+        {
+          "tool": "cmake",
+          "version": "3.21",
+          "declared_in": "CMakeLists.txt:1"
+        },
+        {
+          "tool": "c++",
+          "version": "20",
+          "declared_in": "CMakeLists.txt:13"
+        }
+      ],
+      "technologies": [
+        "cmake",
+        "cpm",
+        "github.actions",
+        "dependabot",
+        "codespell"
+      ],
+      "start": null,
+      "test": null,
+      "runnable": false,
+      "description": "Root CMake project: finds Qt, sets the CPM cache, adds thirdparty and src, and defines the packaging targets through cmake/Packaging.cmake; it compiles no code of its own.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
+    },
+    {
       "name": "NotepadNext",
       "root": "src",
       "tool": "cmake",
@@ -83,6 +119,7 @@
         "qsimpleupdater",
         "singleapplication",
         "editorconfig-core-qt",
+        "openssl",
         "windeployqt",
         "nsis",
         "7-zip",
@@ -99,7 +136,7 @@
       },
       "test": null,
       "runnable": true,
-      "description": "Notepad Next, a cross-platform Qt 6 / C++ desktop text editor: the one executable target, with its dialogs, docks, Lua language definitions and translations.",
+      "description": "Notepad Next, a cross-platform Qt 6 / C++ desktop text editor: the one executable target, with its dialogs, docks, Lua language definitions and translations. The Windows x64 packages also carry the OpenSSL 1.1 libraries that the updater needs (cmake/PackagingWindows.cmake:35-46).",
       "category": "module",
       "kind": "app",
       "surfaces": [
@@ -125,7 +162,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "description": "Vendored Lua interpreter, built as a static library linked into the editor.",
+      "description": "Vendored Lua 5.3.4 interpreter, built as a static library linked into the editor.",
       "category": "module",
       "kind": "library",
       "surfaces": []
@@ -158,7 +195,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "description": "Vendored Scintilla editing component with its Qt bindings, built as a static library.",
+      "description": "Vendored Scintilla 5.6.6 editing component with its Qt bindings, built as a static library.",
       "category": "module",
       "kind": "library",
       "surfaces": []
@@ -182,7 +219,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "description": "Vendored Lexilla lexers for Scintilla, built as a static library.",
+      "description": "Vendored Lexilla 5.5.3 lexers for Scintilla, built as a static library.",
       "category": "module",
       "kind": "library",
       "surfaces": []
@@ -213,6 +250,36 @@
     }
   ],
   "module_edges": [
+    {
+      "from": ".",
+      "to": "NotepadNext",
+      "kind": "workspace-member",
+      "at": "CMakeLists.txt:48"
+    },
+    {
+      "from": ".",
+      "to": "lua",
+      "kind": "workspace-member",
+      "at": "thirdparty/CMakeLists.txt:37"
+    },
+    {
+      "from": ".",
+      "to": "scintilla",
+      "kind": "workspace-member",
+      "at": "thirdparty/CMakeLists.txt:38"
+    },
+    {
+      "from": ".",
+      "to": "lexilla",
+      "kind": "workspace-member",
+      "at": "thirdparty/CMakeLists.txt:39"
+    },
+    {
+      "from": ".",
+      "to": "uchardet",
+      "kind": "workspace-member",
+      "at": "thirdparty/CMakeLists.txt:40"
+    },
     {
       "from": "NotepadNext",
       "to": "lua",
@@ -286,7 +353,14 @@
         ".github/workflows/codespell.yml",
         ".github/workflows/label.yml"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/build.yml",
+        ".github/workflows/lupdate.yml",
+        ".github/workflows/create_release.yml",
+        ".github/workflows/post_release.yml",
+        ".github/workflows/codespell.yml",
+        ".github/workflows/label.yml"
+      ]
     },
     {
       "registry": "crowdin",
@@ -308,6 +382,16 @@
       "used_by": [
         ".github/workflows/post_release.yml"
       ]
+    },
+    {
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/dependabot.yml:3"
+      ],
+      "used_by": [
+        ".github/dependabot.yml"
+      ]
     }
   ],
   "entry_points": {
@@ -323,7 +407,7 @@
       {
         "module": "NotepadNext",
         "command": "NotepadNext [files...]",
-        "role": "open the given files; --translation overrides the language, --reset-settings backs up and clears the settings, -n places the cursor on a line, --workspace opens a folder as workspace",
+        "role": "open the given files; --translation overrides the language, --reset-settings backs up and clears the settings, -n places the cursor on a line, --workspace opens a folder as workspace; when an instance is already running, a second launch passes it only the files to open: -n and --workspace have no effect (src/NotepadNextApplication.cpp:403-406)",
         "handler": "src/NotepadNextApplication.cpp::parseCommandLine",
         "at": "src/NotepadNextApplication.cpp:61"
       }
@@ -335,6 +419,20 @@
         "method": "receivedMessage (arguments of a second launch)",
         "handler": "src/NotepadNextApplication.cpp::NotepadNextApplication::receiveInfoFromSecondaryInstance",
         "at": "src/NotepadNextApplication.cpp:173"
+      },
+      {
+        "module": "NotepadNext",
+        "transport": "SingleApplication instance block",
+        "method": "instanceStarted (a second instance was launched): the window comes to the foreground",
+        "handler": "src/dialogs/MainWindow.cpp::MainWindow::bringWindowToForeground",
+        "at": "src/NotepadNextApplication.cpp:172"
+      },
+      {
+        "module": "NotepadNext",
+        "transport": "Windows named mutex",
+        "method": "NotepadNextMutex, held while the editor runs so that the installer and the uninstaller wait for its end",
+        "handler": "installer/utils.nsh",
+        "at": "src/NotepadNextApplication.cpp:82"
       }
     ],
     "event": [
@@ -358,6 +456,34 @@
         "name": "files or text dropped on the main window",
         "handler": "src/dialogs/MainWindow.cpp::MainWindow::dropEvent",
         "at": "src/dialogs/MainWindow.cpp:2319"
+      },
+      {
+        "module": "NotepadNext",
+        "kind": "os_file_open",
+        "name": "text/plain files opened from the Linux desktop (Exec=NotepadNext %f)",
+        "handler": "deploy/linux/NotepadNext.desktop",
+        "at": "deploy/linux/NotepadNext.desktop:5"
+      },
+      {
+        "module": "NotepadNext",
+        "kind": "os_file_open",
+        "name": "public.text document type registered with macOS",
+        "handler": "deploy/macos/info.plist",
+        "at": "deploy/macos/info.plist:36"
+      },
+      {
+        "module": "NotepadNext",
+        "kind": "os_file_open",
+        "name": "Edit with Notepad Next in the Windows context menu",
+        "handler": "installer/installer.nsi",
+        "at": "installer/installer.nsi:229"
+      },
+      {
+        "module": "NotepadNext",
+        "kind": "os_file_open",
+        "name": "open and edit verbs of NotepadNext.exe in Windows",
+        "handler": "installer/installer.nsi",
+        "at": "installer/installer.nsi:189"
       }
     ],
     "scheduled": [
@@ -370,7 +496,7 @@
       },
       {
         "module": "NotepadNext",
-        "name": "update check 15 seconds after start when the last one is older than 7 days (Windows builds: gated by AutoUpdate=1 in release, always enabled in QT_DEBUG)",
+        "name": "update check 15 seconds after start when the last one is older than 7 days (Windows builds: gated by AutoUpdate=1 in release, always enabled in QT_DEBUG); with no stored date the default is now, so nothing runs before a first manual check",
         "interval": "once, 15s after start",
         "handler": "src/dialogs/MainWindow.cpp::MainWindow::checkForUpdates",
         "at": "src/dialogs/MainWindow.cpp:2248"
@@ -381,6 +507,13 @@
         "interval": "weekly, Sunday 01:35 UTC",
         "handler": ".github/workflows/lupdate.yml",
         "at": ".github/workflows/lupdate.yml:6"
+      },
+      {
+        "module": null,
+        "name": "Dependabot update of the GitHub Actions",
+        "interval": "daily",
+        "handler": ".github/dependabot.yml",
+        "at": ".github/dependabot.yml:6"
       }
     ],
     "test": []
@@ -393,7 +526,7 @@
       "url": "https://github.com/dail8859/NotepadNext/raw/master/updates.json",
       "caller": "src/dialogs/MainWindow.cpp::MainWindow::checkForUpdates",
       "at": "src/dialogs/MainWindow.cpp:2208",
-      "note": "QSimpleUpdater; Windows builds only (#ifdef Q_OS_WIN at line 2195, gated by AutoUpdate=1 in release and always enabled in QT_DEBUG at line 2236); platform key windows-arm64 on ARM64",
+      "note": "QSimpleUpdater; Windows builds only (#ifdef Q_OS_WIN at line 2195, gated by AutoUpdate=1 in release and always enabled in QT_DEBUG at line 2236); platform key windows-arm64 on ARM64; updates.json:3 has only the windows key, so an ARM64 build never finds an update",
       "to": "GitHub"
     },
     {
@@ -424,6 +557,30 @@
       "method": "gh issue create",
       "caller": ".github/workflows/post_release.yml",
       "at": ".github/workflows/post_release.yml:16",
+      "to": "GitHub"
+    },
+    {
+      "kind": "git",
+      "method": "git push origin master --tags",
+      "caller": ".github/workflows/create_release.yml",
+      "at": ".github/workflows/create_release.yml:43",
+      "note": "commit of the new version and its v* tag",
+      "to": "GitHub"
+    },
+    {
+      "kind": "github_action",
+      "method": "stefanzweifel/git-auto-commit-action",
+      "caller": ".github/workflows/lupdate.yml",
+      "at": ".github/workflows/lupdate.yml:32",
+      "note": "commit of the updated i18n files",
+      "to": "GitHub"
+    },
+    {
+      "kind": "github_action",
+      "method": "actions/labeler",
+      "caller": ".github/workflows/label.yml",
+      "at": ".github/workflows/label.yml:20",
+      "note": "label of the pull requests that touch i18n or installer (.github/labeler.yml)",
       "to": "GitHub"
     },
     {
@@ -460,7 +617,7 @@
   "stores": {
     "files/settings-ini": {
       "node_type": "filesystem",
-      "kind": "NotepadNext INI file in the user configuration location (QSettings default format IniFormat, organization and application NotepadNext): preferences, App/RecentFilesList, App/LastUpdateCheck, App/TerminalName, App/TerminalCommand, CurrentSession, Macros, FolderAsWorkspace/RootPath",
+      "kind": "NotepadNext INI file in the user configuration location (QSettings default format IniFormat, organization and application NotepadNext): preferences, App/RecentFilesList, App/LastUpdateCheck, App/TerminalName, App/TerminalCommand, CurrentSession, Macros, FolderAsWorkspace (RootPath and the display options), FileList/SortByName, FindReplaceDialog, MainWindow geometry and windowState, Editor/ZoomLevel; read but never written by the program: Shortcuts, Gui/ToolBar, Gui/EditorContextMenu, Gui/TabBarContextMenu",
       "declared_in": [
         "src/main.cpp:44",
         "src/ApplicationSettings.cpp:38",
@@ -473,14 +630,38 @@
         "src/MacroManager.cpp::MacroManager::saveSettings",
         "src/docks/FolderAsWorkspaceDock.cpp::FolderAsWorkspaceDock::setRootPath",
         "src/dialogs/MainWindow.cpp::MainWindow::checkForUpdates",
-        "src/dialogs/PreferencesDialog.cpp"
+        "src/dialogs/PreferencesDialog.cpp",
+        "src/dialogs/MainWindow.cpp::MainWindow::saveSettings",
+        "src/dialogs/FindReplaceDialog.cpp::FindReplaceDialog::saveSettings",
+        "src/docks/FileListDock.cpp::FileListDock::FileListDock",
+        "src/DefaultDirectoryManager.cpp::DefaultDirectoryManager::editorActivated",
+        "src/DefaultDirectoryManager.cpp::DefaultDirectoryManager::fileDialogAccepted",
+        "src/NotepadNextApplication.cpp::NotepadNextApplication::init"
       ],
       "reads": [
         "src/ApplicationSettings.cpp",
         "src/NotepadNextApplication.cpp::NotepadNextApplication::loadSettings",
         "src/SessionManager.cpp::SessionManager::loadSession",
         "src/MacroManager.cpp::MacroManager::loadSettings",
-        "src/dialogs/MainWindow.cpp::MainWindow::initUpdateCheck"
+        "src/dialogs/MainWindow.cpp::MainWindow::initUpdateCheck",
+        "src/dialogs/MainWindow.cpp::MainWindow::restoreSettings",
+        "src/dialogs/MainWindow.cpp::MainWindow::restoreWindowState",
+        "src/dialogs/MainWindow.cpp::MainWindow::applyCustomShortcuts",
+        "src/dialogs/FindReplaceDialog.cpp::FindReplaceDialog::loadSettings",
+        "src/docks/FolderAsWorkspaceDock.cpp::FolderAsWorkspaceDock::FolderAsWorkspaceDock",
+        "src/docks/FileListDock.cpp::FileListDock::FileListDock",
+        "src/DefaultDirectoryManager.cpp::DefaultDirectoryManager::getDefaultDirectory"
+      ]
+    },
+    "files/custom-css": {
+      "node_type": "filesystem",
+      "kind": "optional custom.css beside the settings INI, written by the user and added to the built-in style sheet at start",
+      "declared_in": [
+        "src/dialogs/MainWindow.cpp:1889"
+      ],
+      "writes": [],
+      "reads": [
+        "src/dialogs/MainWindow.cpp::MainWindow::applyStyleSheet"
       ]
     },
     "files/session": {
@@ -534,6 +715,27 @@
       ],
       "reads": [
         "src/dialogs/MainWindow.cpp::MainWindow::initUpdateCheck"
+      ]
+    },
+    "registry/shell-integration": {
+      "node_type": "filesystem",
+      "kind": "Windows registry keys of the App Paths, the open and edit verbs, the text OpenWithList and the «Edit with Notepad Next» context menu, read by Windows, and the Uninstall entry with the install folder, its size and the remembered sections, read back by the next installer; written by the NSIS installer and removed by the uninstaller",
+      "declared_in": [
+        "installer/installer.nsi:186",
+        "installer/installer.nsi:189",
+        "installer/installer.nsi:229",
+        "installer/installer.nsi:50"
+      ],
+      "writes": [
+        "installer/installer.nsi:186",
+        "installer/installer.nsi:193",
+        "installer/installer.nsi:201",
+        "installer/installer.nsi:229",
+        "installer/installer.nsi:306"
+      ],
+      "reads": [
+        "installer/installer.nsi:115",
+        "installer/installer.nsi:160"
       ]
     },
     "files/editorconfig": {
@@ -591,6 +793,55 @@
     {
       "name": "Crowdin file mapping",
       "at": "crowdin.yml:1"
+    },
+    {
+      "name": "Application settings",
+      "at": "src/ApplicationSettings.cpp:43",
+      "keys": [
+        "Gui/ShowMenuBar",
+        "Gui/ShowToolBar",
+        "Gui/ShowTabBar",
+        "Gui/ShowStatusBar",
+        "Gui/CenterSearchDialog",
+        "Gui/TabsClosable",
+        "Gui/ExitOnLastTabClosed",
+        "Gui/CombineSearchResults",
+        "App/RestorePreviousSession",
+        "App/RestoreUnsavedFiles",
+        "App/RestoreTempFiles",
+        "App/DefaultDirectoryBehavior",
+        "App/DefaultDirectory",
+        "App/Translation",
+        "Editor/ShowWhitespace",
+        "Editor/ShowEndOfLine",
+        "Editor/ShowWrapSymbol",
+        "Editor/ShowIndentGuide",
+        "Editor/WordWrap",
+        "Editor/FontName",
+        "Editor/FontSize",
+        "Editor/AdditionalWordChars",
+        "Editor/DefaultEOLMode",
+        "Editor/DefaultLanguage",
+        "Editor/URLHighlighting",
+        "Editor/ShowLineNumbers",
+        "Editor/AutoCompletion"
+      ],
+      "note": "declared with CREATE_SETTING (src/ApplicationSettings.cpp:43-75) with their defaults, kept in the settings INI"
+    },
+    {
+      "name": "Windows version resource",
+      "at": "src/CMakeLists.txt:217",
+      "note": "deploy/windows/version.rc.in filled by configure_file and compiled into the Windows executable"
+    },
+    {
+      "name": "Update feed",
+      "at": "updates.json:3",
+      "note": "latest version and download address of the Windows installer, read by the update checker of the released programs"
+    },
+    {
+      "name": "Pull request labels",
+      "at": ".github/labeler.yml:1",
+      "note": "label translation for i18n/** and installer for installer/**, read by the Labeler workflow"
     }
   ],
   "gaps": [
@@ -600,7 +851,7 @@
     },
     {
       "what": "the update checker is compiled only on Windows",
-      "why": "src/dialogs/MainWindow.cpp:2195 and :2235 wrap it in #ifdef Q_OS_WIN; it runs only when the installer wrote AutoUpdate=1"
+      "why": "src/dialogs/MainWindow.cpp:2195 and :2235 wrap it in #ifdef Q_OS_WIN; release builds need the AutoUpdate=1 written by the installer, QT_DEBUG builds do not (:2236-2243); the automatic check also needs a date already stored by a manual check (:2250-2256)"
     },
     {
       "what": "uchardet is linked but unused, NppImporter is compiled but unused",
@@ -613,6 +864,14 @@
     {
       "what": "PACKAGE_DIR is used before it is set",
       "why": "cmake/PackagingWindows.cmake:1 makes the directory ${PACKAGE_DIR} before line 2 sets it"
+    },
+    {
+      "what": "Find in Files is a menu entry without a handler",
+      "why": "src/dialogs/MainWindow.ui:244 and :909 declare actionFindInFiles and no .cpp or .h file of src/ names it"
+    },
+    {
+      "what": "the upstream build files of the vendored libraries are not modules",
+      "why": "the .pro, .vcxproj, .mak and Xcode files of Lexilla and Scintilla and the doc, src, src/tools and test CMakeLists of uchardet are kept from upstream; thirdparty/CMakeLists.txt:37-40 adds only the four top folders and thirdparty/uchardet/CMakeLists.txt adds none of its own"
     }
   ]
 }
