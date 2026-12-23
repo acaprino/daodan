@@ -24,6 +24,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [react-email](../../examples/react-email/) | 578 | 83 | 24 | 7 → 33 | 52 → 130 | 3 → 5 | 3 → 21 | 23/12 12:31 |
 | [qbitwebui](../../examples/qbitwebui/) | 101 | 61 | 7 | 30 → 45 | 30 → 35 | 3 → 3 | 18 → 22 | 23/12 12:31 |
 | [python-semver](../../examples/python-semver/) | 10 | 8 | 0 | 13 → 13 | 26 → 27 | 2 → 2 | 26 → 26 | 23/12 12:31 |
+| [fluent-m3u8](../../examples/fluent-m3u8/) | 85 | 38 | 21 | 13 → 21 | 16 → 29 | 4 → 4 | 25 → 32 | 23/12 12:31 |
 | [files-winui](../../examples/files-winui/) | 466 | 74 | 12 | 6 → 95 | 25 → 46 | 2 → 3 | 9 → 19 | 23/12 12:31 |
 | [auth0-go](../../examples/auth0-go/) | 2 | 14 | 0 | 18 → 18 | 38 → 38 | 0 → 0 | 33 → 35 | 23/12 12:31 |
 | [alacritty](../../examples/alacritty/) | 31 | 4 | 0 | 16 → 16 | 40 → 43 | 1 → 1 | 22 → 22 | 23/12 12:31 |
@@ -255,7 +256,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [seal-android](../../examples/seal-android/) | 93 | 45 | 13 | 22 → 40 | 11 → 11 | 1 → 0 | 13 → 19 | 23/12 11:46 |
 | [gui-for-singbox](../../examples/gui-for-singbox/) | 325 | 35 | 13 | 6 → 55 | 15 → 23 | 2 → 3 | 8 → 20 | 23/12 11:46 |
 | [glow](../../examples/glow/) | 219 | 42 | 7 | 6 → 32 | 13 → 36 | 1 → 1 | 5 → 12 | 23/12 11:46 |
-| [fluent-m3u8](../../examples/fluent-m3u8/) | 85 | 38 | 21 | 13 → 21 | 16 → 29 | 4 → 4 | 25 → 32 | 23/12 11:46 |
 | [dialect](../../examples/dialect/) | 99 | 46 | 10 | 23 → 48 | 17 → 23 | 0 → 0 | 14 → 16 | 23/12 11:46 |
 | [chalk](../../examples/chalk/) | 27 | 28 | 6 | 7 → 10 | 3 → 7 | 0 → 0 | 14 → 16 | 23/12 11:45 |
 

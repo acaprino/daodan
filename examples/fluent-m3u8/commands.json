@@ -885,6 +885,16 @@
       "before": [
         {
           "root": ".",
+          "declared_in": ".github/workflows/build-macOS-Apple.yml:24",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "requirements.txt"
+          ]
+        },
+        {
+          "root": ".",
           "argv": [
             "python",
             "deploy.py"
@@ -902,13 +912,15 @@
         },
         {
           "root": ".",
+          "declared_in": ".github/workflows/build-macOS-Apple.yml:42",
           "argv": [
-            "ln",
-            "-s",
-            "/Applications",
-            "dist/Applications"
+            "curl",
+            "-L",
+            "$ZIP_URL",
+            "-o",
+            "/tmp/package.zip"
           ],
-          "declared_in": ".github/workflows/build-macOS-Apple.yml:55"
+          "shell": true
         },
         {
           "root": ".",
@@ -919,7 +931,18 @@
             "-d",
             "$DEST_DIR"
           ],
-          "declared_in": ".github/workflows/build-macOS-Apple.yml:46"
+          "declared_in": ".github/workflows/build-macOS-Apple.yml:46",
+          "shell": true
+        },
+        {
+          "root": ".",
+          "argv": [
+            "ln",
+            "-s",
+            "/Applications",
+            "dist/Applications"
+          ],
+          "declared_in": ".github/workflows/build-macOS-Apple.yml:55"
         }
       ],
       "needs": {
@@ -927,6 +950,36 @@
           {
             "name": "VERSION",
             "at": ".github/workflows/build-macOS-Apple.yml:62"
+          }
+        ],
+        "tools": [
+          {
+            "name": "pip",
+            "at": ".github/workflows/build-macOS-Apple.yml:24"
+          },
+          {
+            "name": "python",
+            "at": ".github/workflows/build-macOS-Apple.yml:30"
+          },
+          {
+            "name": "chmod",
+            "at": ".github/workflows/build-macOS-Apple.yml:31"
+          },
+          {
+            "name": "curl",
+            "at": ".github/workflows/build-macOS-Apple.yml:42"
+          },
+          {
+            "name": "unzip",
+            "at": ".github/workflows/build-macOS-Apple.yml:46"
+          },
+          {
+            "name": "ln",
+            "at": ".github/workflows/build-macOS-Apple.yml:55"
+          },
+          {
+            "name": "hdiutil",
+            "at": ".github/workflows/build-macOS-Apple.yml:60"
           }
         ]
       },
@@ -967,6 +1020,16 @@
       "before": [
         {
           "root": ".",
+          "declared_in": ".github/workflows/build-macOS-Intel.yml:28",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "requirements.txt"
+          ]
+        },
+        {
+          "root": ".",
           "argv": [
             "python",
             "deploy.py"
@@ -984,13 +1047,15 @@
         },
         {
           "root": ".",
+          "declared_in": ".github/workflows/build-macOS-Intel.yml:50",
           "argv": [
-            "ln",
-            "-s",
-            "/Applications",
-            "dist/Applications"
+            "curl",
+            "-L",
+            "$ZIP_URL",
+            "-o",
+            "/tmp/package.zip"
           ],
-          "declared_in": ".github/workflows/build-macOS-Intel.yml:63"
+          "shell": true
         },
         {
           "root": ".",
@@ -1001,13 +1066,54 @@
             "-d",
             "$DEST_DIR"
           ],
-          "declared_in": ".github/workflows/build-macOS-Intel.yml:54"
+          "declared_in": ".github/workflows/build-macOS-Intel.yml:54",
+          "shell": true
+        },
+        {
+          "root": ".",
+          "argv": [
+            "ln",
+            "-s",
+            "/Applications",
+            "dist/Applications"
+          ],
+          "declared_in": ".github/workflows/build-macOS-Intel.yml:63"
         }
       ],
       "needs": {
         "env": [
           {
             "name": "VERSION",
+            "at": ".github/workflows/build-macOS-Intel.yml:64"
+          }
+        ],
+        "tools": [
+          {
+            "name": "pip",
+            "at": ".github/workflows/build-macOS-Intel.yml:28"
+          },
+          {
+            "name": "python",
+            "at": ".github/workflows/build-macOS-Intel.yml:34"
+          },
+          {
+            "name": "chmod",
+            "at": ".github/workflows/build-macOS-Intel.yml:35"
+          },
+          {
+            "name": "curl",
+            "at": ".github/workflows/build-macOS-Intel.yml:50"
+          },
+          {
+            "name": "unzip",
+            "at": ".github/workflows/build-macOS-Intel.yml:54"
+          },
+          {
+            "name": "ln",
+            "at": ".github/workflows/build-macOS-Intel.yml:63"
+          },
+          {
+            "name": "hdiutil",
             "at": ".github/workflows/build-macOS-Intel.yml:64"
           }
         ]
