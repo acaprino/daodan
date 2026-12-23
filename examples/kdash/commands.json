@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "kdash",
   "commit": "975b0f4221e2488638ae614a2ab9b383f33474fc",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "starts",
@@ -20,6 +20,10 @@
       "grade": "dichiarato",
       "declared_in": "Makefile:26",
       "has": "cargo run -- $(filter-out $@, $(MAKECMDGOALS))",
+      "also_in": [
+        "Makefile:5",
+        "README.md:129"
+      ],
       "needs": {
         "tools": [
           {
@@ -161,30 +165,25 @@
     },
     {
       "kind": "starts",
-      "unit": null,
-      "whole_system": true,
+      "unit": "kdash",
       "interface": "Terminal dashboard",
       "root": ".",
       "argv": [
-        "make",
-        "run"
+        "kdash"
       ],
       "interactive": true,
       "port": null,
       "surface": "tui",
       "source": "project",
       "grade": "dichiarato",
-      "declared_in": "Makefile:26",
-      "has": "cargo run -- $(filter-out $@, $(MAKECMDGOALS))",
+      "from_docs": true,
+      "declared_in": "README.md:209",
+      "has": "kdash",
       "needs": {
         "tools": [
           {
-            "name": "cargo",
-            "at": "Makefile:26"
-          },
-          {
-            "name": "kubectl",
-            "at": "CONTRIBUTING.md:9"
+            "name": "kdash",
+            "at": "README.md:209"
           }
         ],
         "services": [
@@ -194,8 +193,124 @@
           }
         ]
       },
-      "what": "The whole system is the one kdash process (UI loop plus API, stream and kubectl workers) against the cluster of the current kubeconfig context.",
-      "note": "No local services to start: the cluster and kubectl are external.",
+      "what": "Starts the installed dashboard with the default options.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "kdash",
+      "interface": "Terminal dashboard",
+      "root": ".",
+      "argv": [
+        "kdash"
+      ],
+      "env": {
+        "KDASH_CONFIG": "/path/to/config.yaml"
+      },
+      "interactive": true,
+      "port": null,
+      "surface": "tui",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:274",
+      "has": "KDASH_CONFIG=/path/to/config.yaml kdash",
+      "needs": {
+        "tools": [
+          {
+            "name": "kdash",
+            "at": "README.md:274"
+          }
+        ],
+        "env": [
+          {
+            "name": "KDASH_CONFIG",
+            "at": "src/config.rs:95"
+          }
+        ],
+        "services": [
+          {
+            "name": "Kubernetes",
+            "at": "src/network/mod.rs:403"
+          }
+        ]
+      },
+      "what": "Starts the installed dashboard with a configuration file of the user.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "kdash",
+      "interface": "Terminal dashboard",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "-it",
+        "-v",
+        "~/.kube/config:/root/.kube/config",
+        "deepu105/kdash"
+      ],
+      "interactive": true,
+      "port": null,
+      "surface": "tui",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:189",
+      "has": "docker run --rm -it -v ~/.kube/config:/root/.kube/config deepu105/kdash",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "README.md:189"
+          }
+        ],
+        "services": [
+          {
+            "name": "Kubernetes",
+            "at": "src/network/mod.rs:403"
+          }
+        ]
+      },
+      "what": "Starts the image published on Docker Hub with the kubeconfig of the user mounted.",
+      "note": "README.md:191 adds --network host, for a cluster on the same machine.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "kdash",
+      "interface": "Terminal dashboard",
+      "root": ".",
+      "argv": [
+        "nix",
+        "run",
+        "nixpkgs#kdash"
+      ],
+      "interactive": true,
+      "port": null,
+      "surface": "tui",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:133",
+      "has": "nix run nixpkgs#kdash",
+      "needs": {
+        "tools": [
+          {
+            "name": "nix",
+            "at": "README.md:133"
+          }
+        ],
+        "services": [
+          {
+            "name": "Kubernetes",
+            "at": "src/network/mod.rs:403"
+          }
+        ]
+      },
+      "what": "Runs the package kept by nixpkgs, outside this repository.",
       "in_daodan": "not measured"
     },
     {
@@ -270,7 +385,6 @@
           "declared_in": ".github/workflows/ci.yml:66"
         }
       ],
-      "note": "The cargo clean, mkdir and grcov steps and the Coveralls upload run only on the ubuntu-latest nightly job (.github/workflows/ci.yml:63); the nightly test itself runs on all three operating systems.",
       "needs": {
         "tools": [
           {
@@ -301,7 +415,8 @@
           }
         ]
       },
-      "what": "Nightly coverage run with LLVM instrumentation whose report grcov turns into lcov for Coveralls.",
+      "what": "Runs the unit tests on nightly Rust on Ubuntu, Windows and macOS. On Ubuntu they are instrumented, and grcov turns the profiles into the Coveralls report.",
+      "note": "The cargo clean, mkdir, grcov and zip steps and the Coveralls upload run only on the ubuntu-latest nightly job; grcov writes the coveralls format (.github/workflows/ci.yml:85), sent by the action of .github/workflows/ci.yml:88.",
       "in_daodan": "not measured"
     },
     {
@@ -347,6 +462,9 @@
       "grade": "dichiarato",
       "declared_in": "Makefile:13",
       "has": "@cargo tarpaulin",
+      "also_in": [
+        "CLAUDE.md:42"
+      ],
       "needs": {
         "tools": [
           {
@@ -388,7 +506,7 @@
           }
         ]
       },
-      "what": "Regenerates test_data/ui-overview-test.txt from a full-screen render of the overview on a test backend, then checks it.",
+      "what": "Regenerates test_data/ui-overview-test.txt from a full-screen render of the overview on a test backend, then runs the same test again without the variable to check it (Makefile:18).",
       "in_daodan": "not measured"
     },
     {
@@ -535,6 +653,198 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "tests",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "bats",
+        "scripts/install.test.bats"
+      ],
+      "runner": "bats",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:142",
+      "has": "bats scripts/install.test.bats",
+      "also_in": [
+        "scripts/install.test.bats:10"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "install",
+            "-y",
+            "shellcheck",
+            "bats"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "bats",
+            "at": "scripts/install.test.bats:11"
+          },
+          {
+            "name": "python3",
+            "at": "scripts/install.test.bats:11"
+          },
+          {
+            "name": "tar",
+            "at": "scripts/install.test.bats:11"
+          },
+          {
+            "name": "curl",
+            "at": "scripts/install.test.bats:11"
+          },
+          {
+            "name": "sha256sum",
+            "at": "scripts/install.test.bats:11"
+          }
+        ]
+      },
+      "what": "Tests install.sh against a local HTTP server with a fake release: checksum, version, folder and quiet options.",
+      "note": "Any of curl or wget, and of sha256sum or shasum, is enough.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "python3",
+        "deployment/aur/packager_test.py"
+      ],
+      "runner": "unittest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:144",
+      "has": "python3 deployment/aur/packager_test.py",
+      "also_in": [
+        ".github/workflows/publish-aur-manual.yml:165"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "python3",
+            "at": ".github/workflows/ci.yml:144"
+          }
+        ]
+      },
+      "what": "Unit tests of the renderer of the kdash-bin PKGBUILD.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "<test_name>"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "CLAUDE.md:36",
+      "has": "cargo test <test_name>",
+      "also_in": [
+        "CLAUDE.md:39"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "CLAUDE.md:36"
+          }
+        ]
+      },
+      "what": "Runs one unit test by name.",
+      "note": "CLAUDE.md:39 gives the form for one module, cargo test <module>::tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "kdash",
+      "interface": "Terminal dashboard",
+      "root": ".",
+      "argv": [
+        "/tmp/kdash-uat-venv/bin/python",
+        "scripts/uat/harness.py",
+        "scripts/uat/example.prog",
+        "/tmp/out",
+        "target/debug/kdash",
+        "-t",
+        "200"
+      ],
+      "runner": "scripts/uat/harness.py (pexpect, pyte)",
+      "scope": "ui",
+      "surface": "tui",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "scripts/uat/README.md:36",
+      "has": "scripts/uat/harness.py",
+      "also_in": [
+        "CLAUDE.md:59",
+        "scripts/uat/README.md:55"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python3",
+            "-m",
+            "venv",
+            "/tmp/kdash-uat-venv"
+          ],
+          "declared_in": "scripts/uat/README.md:22"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "/tmp/kdash-uat-venv/bin/pip",
+            "install",
+            "pyte",
+            "pexpect"
+          ],
+          "declared_in": "scripts/uat/README.md:23"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "build"
+          ],
+          "declared_in": "scripts/uat/README.md:30"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "/tmp/kdash-uat-venv/bin/python",
+            "at": "scripts/uat/README.md:36"
+          }
+        ],
+        "services": [
+          {
+            "name": "Kubernetes",
+            "at": "src/network/mod.rs:403"
+          }
+        ]
+      },
+      "what": "Drives the built dashboard in a pseudo-terminal with the example program, which holds two assertions on the screen.",
+      "note": "The arguments continue on scripts/uat/README.md:37. Line 55 adds --cast to record the session.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "builds",
       "unit": "kdash",
       "root": ".",
@@ -587,7 +897,7 @@
           }
         ]
       },
-      "what": "Locked release build per target triple; the archives go to the GitHub release.",
+      "what": "Locked release build per target triple of the release matrix. The packaging steps archive its binaries.",
       "in_daodan": "not measured"
     },
     {
@@ -663,6 +973,798 @@
         ]
       },
       "what": "Builds the deepu105/kdash:latest image with BuildKit from the Dockerfile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "CLAUDE.md:56",
+      "has": "cargo build",
+      "also_in": [
+        "scripts/uat/README.md:30"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "CLAUDE.md:56"
+          }
+        ]
+      },
+      "what": "Debug build of the binary the UAT harness drives.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "publish",
+        "--token",
+        "${{",
+        "secrets.CARGO_API_KEY",
+        "}}",
+        "--allow-dirty",
+        "--dry-run"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cicd-test.yml:131",
+      "has": "--allow-dirty --dry-run",
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": ".github/workflows/cicd-test.yml:131"
+          }
+        ],
+        "env": [
+          {
+            "name": "CARGO_API_KEY",
+            "at": ".github/workflows/cicd-test.yml:131"
+          }
+        ]
+      },
+      "what": "Packages and compiles the crate as for crates.io, and uploads nothing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--frozen",
+        "--release",
+        "--target-dir=target"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deployment/aur/kdash/PKGBUILD:33",
+      "has": "cargo build --frozen --release --target-dir=target",
+      "inside": "deployment/aur/kdash/PKGBUILD",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "fetch",
+            "--locked"
+          ],
+          "declared_in": "deployment/aur/kdash/PKGBUILD:28"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "deployment/aur/kdash/PKGBUILD:33"
+          }
+        ]
+      },
+      "what": "Release build of the kdash package of the AUR, from the source archive of the tag.",
+      "note": "makepkg runs it in the unpacked archive.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "--locked"
+      ],
+      "env": {
+        "RUSTUP_TOOLCHAIN": "stable",
+        "CARGO_TARGET_DIR": "target"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deployment/aur/kdash-git/PKGBUILD:37",
+      "has": "cargo build --release --locked",
+      "inside": "deployment/aur/kdash-git/PKGBUILD",
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "deployment/aur/kdash-git/PKGBUILD:37"
+          }
+        ],
+        "env": [
+          {
+            "name": "RUSTUP_TOOLCHAIN",
+            "at": "deployment/aur/kdash-git/PKGBUILD:35"
+          },
+          {
+            "name": "CARGO_TARGET_DIR",
+            "at": "deployment/aur/kdash-git/PKGBUILD:36"
+          }
+        ]
+      },
+      "what": "Release build of the kdash-git package of the AUR, from the main branch.",
+      "note": "makepkg runs it in the cloned repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "tar",
+        "czvf",
+        "$RELEASE_NAME.tar.gz",
+        "$BINARY_NAME"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:129",
+      "has": "tar czvf $RELEASE_NAME.tar.gz $BINARY_NAME",
+      "also_in": [
+        ".github/workflows/cicd-test.yml:91"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "strip",
+            "$BINARY_NAME"
+          ],
+          "declared_in": ".github/workflows/cd.yml:126"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "tar",
+            "at": ".github/workflows/cd.yml:129"
+          },
+          {
+            "name": "strip",
+            "at": ".github/workflows/cd.yml:126"
+          },
+          {
+            "name": "certutil",
+            "at": ".github/workflows/cd.yml:131"
+          }
+        ],
+        "env": [
+          {
+            "name": "RELEASE_NAME",
+            "at": ".github/workflows/cd.yml:128"
+          }
+        ]
+      },
+      "what": "Archives the Windows binary, then writes its SHA-256 file with certutil.",
+      "note": "It runs in target/${{ matrix.job.target }}/release. The arm64 binary is not stripped. In cicd-test.yml the archive is only a check and is not published.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "tar",
+        "czvf",
+        "$RELEASE_NAME.tar.gz",
+        "$BINARY_NAME"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:149",
+      "has": "tar czvf $RELEASE_NAME.tar.gz $BINARY_NAME",
+      "also_in": [
+        ".github/workflows/cicd-test.yml:111"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "$STRIP",
+            "$BINARY_NAME"
+          ],
+          "declared_in": ".github/workflows/cd.yml:147"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "tar",
+            "at": ".github/workflows/cd.yml:149"
+          },
+          {
+            "name": "shasum",
+            "at": ".github/workflows/cd.yml:151"
+          }
+        ],
+        "env": [
+          {
+            "name": "RELEASE_NAME",
+            "at": ".github/workflows/cd.yml:148"
+          }
+        ]
+      },
+      "what": "Archives the macOS or Linux binary, then writes its SHA-256 file with shasum.",
+      "note": "It runs in target/${{ matrix.job.target }}/release. In cicd-test.yml the archive is only a check and is not published.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "python",
+        "./deployment/homebrew/packager.py",
+        "${{",
+        "env.RELEASE_VERSION",
+        "}}",
+        "./deployment/homebrew/kdash.rb.template",
+        "./kdash.rb",
+        "${{",
+        "env.MACOS_SHA",
+        "}}",
+        "${{",
+        "env.MACOS_SHA_ARM",
+        "}}",
+        "${{",
+        "env.LINUX_SHA",
+        "}}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:224",
+      "has": "python \"./deployment/homebrew/packager.py\"",
+      "also_in": [
+        ".github/workflows/publish-homebrew-manual.yml:63"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/cd.yml:224"
+          }
+        ],
+        "env": [
+          {
+            "name": "RELEASE_VERSION",
+            "at": ".github/workflows/cd.yml:224"
+          },
+          {
+            "name": "MACOS_SHA",
+            "at": ".github/workflows/cd.yml:224"
+          },
+          {
+            "name": "MACOS_SHA_ARM",
+            "at": ".github/workflows/cd.yml:224"
+          },
+          {
+            "name": "LINUX_SHA",
+            "at": ".github/workflows/cd.yml:224"
+          }
+        ]
+      },
+      "what": "Renders the Homebrew formula from its template with the version and the three checksums.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "python",
+        "./deployment/chocolatey/packager.py",
+        "${{",
+        "env.RELEASE_VERSION",
+        "}}",
+        "./deployment/chocolatey/kdash.nuspec.template",
+        "./kdash.nuspec",
+        "${{",
+        "env.WINDOWS_SHA",
+        "}}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:275",
+      "has": "kdash.nuspec.template",
+      "also_in": [
+        ".github/workflows/publish-windows-packages-manual.yml:58"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/cd.yml:275"
+          }
+        ],
+        "env": [
+          {
+            "name": "RELEASE_VERSION",
+            "at": ".github/workflows/cd.yml:275"
+          },
+          {
+            "name": "WINDOWS_SHA",
+            "at": ".github/workflows/cd.yml:275"
+          }
+        ]
+      },
+      "what": "Renders the Chocolatey package description from its template.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "python",
+        "./deployment/chocolatey/packager.py",
+        "${{",
+        "env.RELEASE_VERSION",
+        "}}",
+        "./deployment/chocolatey/chocolateyinstall.ps1.template",
+        "./chocolateyinstall.ps1",
+        "${{",
+        "env.WINDOWS_SHA",
+        "}}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:276",
+      "has": "chocolateyinstall.ps1.template",
+      "also_in": [
+        ".github/workflows/publish-windows-packages-manual.yml:59"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/cd.yml:276"
+          }
+        ],
+        "env": [
+          {
+            "name": "RELEASE_VERSION",
+            "at": ".github/workflows/cd.yml:276"
+          },
+          {
+            "name": "WINDOWS_SHA",
+            "at": ".github/workflows/cd.yml:276"
+          }
+        ]
+      },
+      "what": "Renders the Chocolatey install script from its template.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "python",
+        "./deployment/scoop/packager.py",
+        "${{",
+        "env.RELEASE_VERSION",
+        "}}",
+        "./deployment/scoop/kdash.json.template",
+        "./kdash.json",
+        "${{",
+        "env.WINDOWS_SHA",
+        "}}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:294",
+      "has": "./deployment/scoop/packager.py",
+      "also_in": [
+        ".github/workflows/publish-windows-packages-manual.yml:75"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/cd.yml:294"
+          }
+        ],
+        "env": [
+          {
+            "name": "RELEASE_VERSION",
+            "at": ".github/workflows/cd.yml:294"
+          },
+          {
+            "name": "WINDOWS_SHA",
+            "at": ".github/workflows/cd.yml:294"
+          }
+        ]
+      },
+      "what": "Renders the Scoop manifest from its template.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "python3",
+        "deployment/aur/packager.py",
+        "kdash-bin",
+        "$RELEASE_VERSION",
+        "deployment/aur/kdash-bin/PKGBUILD.template",
+        "stage/PKGBUILD",
+        "$SHA_X86",
+        "$SHA_ARM"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-aur-manual.yml:174",
+      "has": "python3 deployment/aur/packager.py kdash-bin",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "gh",
+            "release",
+            "download",
+            "$RELEASE_VERSION",
+            "--dir",
+            "shas"
+          ],
+          "declared_in": ".github/workflows/publish-aur-manual.yml:154"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "python3",
+            "at": ".github/workflows/publish-aur-manual.yml:174"
+          }
+        ],
+        "env": [
+          {
+            "name": "RELEASE_VERSION",
+            "at": ".github/workflows/publish-aur-manual.yml:175"
+          },
+          {
+            "name": "SHA_X86",
+            "at": ".github/workflows/publish-aur-manual.yml:178"
+          },
+          {
+            "name": "SHA_ARM",
+            "at": ".github/workflows/publish-aur-manual.yml:179"
+          }
+        ]
+      },
+      "what": "Renders the PKGBUILD of the kdash-bin package from its template with the two Linux checksums.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "-v",
+        "$PWD/stage:/w",
+        "-w",
+        "/w",
+        "archlinux:base-devel",
+        "bash",
+        "-c",
+        "updpkgsums && makepkg --printsrcinfo > .SRCINFO && { namcap PKGBUILD || true; }"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:434",
+      "has": "docker run --rm -v \"$PWD/stage:/w\" -w /w archlinux:base-devel bash -c",
+      "also_in": [
+        ".github/workflows/publish-aur-manual.yml:83"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/cd.yml:434"
+          }
+        ]
+      },
+      "what": "Computes the checksums and .SRCINFO of the kdash package of the AUR in an Arch Linux container, and lints it with namcap.",
+      "note": "The script of the container is shortened here: it first installs its tools with pacman and changes user.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "-v",
+        "$PWD/stage:/w",
+        "-w",
+        "/w",
+        "archlinux:base-devel",
+        "bash",
+        "-c",
+        "makepkg --printsrcinfo > .SRCINFO && namcap PKGBUILD || true"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:593",
+      "has": "docker run --rm -v \"$PWD/stage:/w\" -w /w archlinux:base-devel bash -c",
+      "also_in": [
+        ".github/workflows/publish-aur-manual.yml:184",
+        ".github/workflows/publish-aur-manual.yml:246"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/cd.yml:593"
+          }
+        ]
+      },
+      "what": "Writes .SRCINFO of the kdash-git package of the AUR in an Arch Linux container, and lints it with namcap.",
+      "note": "publish-aur-manual.yml:184 does the same for kdash-bin. The script of the container is shortened here: it first installs namcap with pacman and changes user.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "kdash",
+      "interface": "Terminal dashboard",
+      "root": ".",
+      "argv": [
+        "/tmp/kdash-uat-venv/bin/python",
+        "scripts/uat/harness.py",
+        "scripts/uat/ui.prog",
+        "/tmp/out",
+        "target/debug/kdash",
+        "--cast",
+        "/tmp/ui_raw.cast",
+        "--cols",
+        "150",
+        "--rows",
+        "30",
+        "-t",
+        "200"
+      ],
+      "surface": "tui",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "scripts/uat/README.md:91",
+      "has": "scripts/uat/harness.py",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "kubectl",
+            "apply",
+            "-f",
+            "test_data/gauge-demo.yaml"
+          ],
+          "declared_in": "scripts/uat/README.md:89"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "/tmp/kdash-uat-venv/bin/python",
+            "at": "scripts/uat/README.md:91"
+          }
+        ],
+        "services": [
+          {
+            "name": "Kubernetes",
+            "at": "src/network/mod.rs:403"
+          }
+        ]
+      },
+      "what": "Records the terminal session of the animated screenshot of the README.",
+      "note": "The arguments continue on lines 92 and 93. The program holds no assertion.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "python3",
+        "scripts/uat/speed_cast.py",
+        "/tmp/ui_raw.cast",
+        "screenshots/ui.cast",
+        "--seg",
+        "0:3",
+        "--seg",
+        "9.47:2",
+        "--seg",
+        "19.08:1",
+        "--seg",
+        "29.70:2",
+        "--seg",
+        "46.74:3",
+        "--seg",
+        "55.14:1",
+        "--seg",
+        "61.35:2"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "scripts/uat/README.md:98",
+      "has": "python3 scripts/uat/speed_cast.py /tmp/ui_raw.cast screenshots/ui.cast",
+      "needs": {
+        "tools": [
+          {
+            "name": "python3",
+            "at": "scripts/uat/README.md:98"
+          }
+        ]
+      },
+      "what": "Speeds up the slow parts of the recording.",
+      "note": "The arguments continue on lines 99 and 100.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "agg",
+        "--font-size",
+        "14",
+        "screenshots/ui.cast",
+        "screenshots/ui.gif"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "scripts/uat/README.md:102",
+      "has": "agg --font-size 14 screenshots/ui.cast screenshots/ui.gif",
+      "needs": {
+        "tools": [
+          {
+            "name": "agg",
+            "at": "scripts/uat/README.md:102"
+          }
+        ]
+      },
+      "what": "Turns the recording into the animated image of the README.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "kdash",
+      "interface": "Terminal dashboard",
+      "root": ".",
+      "argv": [
+        "/tmp/kdash-uat-venv/bin/python",
+        "scripts/uat/harness.py",
+        "scripts/uat/screens.prog",
+        "/tmp/sout",
+        "target/debug/kdash",
+        "--cast",
+        "/tmp/screens.cast",
+        "--cols",
+        "150",
+        "--rows",
+        "30",
+        "-t",
+        "200"
+      ],
+      "surface": "tui",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "scripts/uat/README.md:121",
+      "has": "scripts/uat/harness.py",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "kubectl",
+            "apply",
+            "-f",
+            "test_data/gauge-demo.yaml"
+          ],
+          "declared_in": "scripts/uat/README.md:119"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "/tmp/kdash-uat-venv/bin/python",
+            "at": "scripts/uat/README.md:121"
+          }
+        ],
+        "services": [
+          {
+            "name": "Kubernetes",
+            "at": "src/network/mod.rs:403"
+          }
+        ]
+      },
+      "what": "Records the session from which the still screenshots are taken.",
+      "note": "The arguments continue on lines 122 and 123. The program holds no assertion.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "python3",
+        "scripts/uat/cast_frame.py",
+        "/tmp/screens.cast",
+        "screenshots/overview.png",
+        "--at",
+        "1.5"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "scripts/uat/README.md:127",
+      "has": "python3 scripts/uat/cast_frame.py /tmp/screens.cast screenshots/overview.png",
+      "also_in": [
+        "scripts/uat/README.md:128",
+        "scripts/uat/README.md:129",
+        "scripts/uat/README.md:130",
+        "scripts/uat/README.md:131"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "python3",
+            "at": "scripts/uat/README.md:127"
+          },
+          {
+            "name": "agg",
+            "at": "scripts/uat/README.md:115"
+          },
+          {
+            "name": "ffmpeg",
+            "at": "scripts/uat/README.md:116"
+          }
+        ]
+      },
+      "what": "Extracts one still screenshot of the README from the recording.",
+      "note": "The other lines do the same for the logs, describe, utilization and contexts images.",
       "in_daodan": "not measured"
     },
     {
@@ -831,6 +1933,9 @@
       "from_docs": true,
       "declared_in": "scripts/uat/README.md:89",
       "has": "kubectl apply -f test_data/gauge-demo.yaml",
+      "also_in": [
+        "scripts/uat/README.md:119"
+      ],
       "needs": {
         "tools": [
           {
@@ -846,7 +1951,550 @@
         ]
       },
       "what": "Deploys demo workloads so the Utilization and context gauges show green, amber and red for the UAT recordings.",
-      "note": "scripts/uat/README.md:104 removes them with kubectl delete.",
+      "note": "scripts/uat/README.md:104 and :133 remove them with kubectl delete.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "update",
+        "&&",
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "shellcheck",
+        "bats"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:138",
+      "has": "sudo apt-get install -y shellcheck bats",
+      "what": "Installs the linter and the test runner of the install script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "-y",
+        "install",
+        "gcc-arm-linux-gnueabihf"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:104",
+      "has": "sudo apt-get -y install gcc-arm-linux-gnueabihf",
+      "also_in": [
+        ".github/workflows/cicd-test.yml:66"
+      ],
+      "what": "Installs the cross compiler of the 32-bit ARM Linux targets.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "-y",
+        "install",
+        "gcc-aarch64-linux-gnu"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:105",
+      "has": "sudo apt-get -y install gcc-aarch64-linux-gnu",
+      "also_in": [
+        ".github/workflows/cicd-test.yml:67"
+      ],
+      "what": "Installs the cross compiler of the 64-bit ARM Linux targets.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "python3",
+        "-m",
+        "venv",
+        "/tmp/kdash-uat-venv",
+        "&&",
+        "/tmp/kdash-uat-venv/bin/pip",
+        "install",
+        "pyte",
+        "pexpect"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "CLAUDE.md:54",
+      "has": "/tmp/kdash-uat-venv/bin/pip install pyte pexpect",
+      "also_in": [
+        "scripts/uat/README.md:22",
+        "scripts/uat/README.md:23"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "python3",
+            "at": "CLAUDE.md:54"
+          }
+        ]
+      },
+      "what": "Creates the Python environment of the UAT harness.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "fetch",
+        "--locked"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deployment/aur/kdash/PKGBUILD:28",
+      "has": "cargo fetch --locked",
+      "inside": "deployment/aur/kdash/PKGBUILD",
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "deployment/aur/kdash/PKGBUILD:28"
+          }
+        ]
+      },
+      "what": "Downloads the locked dependencies before the offline build of the AUR package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "install",
+        "cargo-tarpaulin"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "CONTRIBUTING.md:22",
+      "has": "cargo install cargo-tarpaulin",
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "CONTRIBUTING.md:22"
+          }
+        ]
+      },
+      "what": "Installs the coverage tool of make test-cov.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "install",
+        "cargo-geiger"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "CONTRIBUTING.md:23",
+      "has": "cargo install cargo-geiger",
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "CONTRIBUTING.md:23"
+          }
+        ]
+      },
+      "what": "Installs the unsafe code audit tool of make analyse.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "k3d",
+        "cluster",
+        "create",
+        "--api-port",
+        "127.0.0.1:6550"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:375",
+      "has": "k3d cluster create --api-port 127.0.0.1:6550",
+      "needs": {
+        "tools": [
+          {
+            "name": "k3d",
+            "at": "README.md:375"
+          }
+        ]
+      },
+      "what": "Creates a local cluster that kdash can reach on Windows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "kdash"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:62",
+      "has": "brew install kdash",
+      "needs": {
+        "tools": [
+          {
+            "name": "brew",
+            "at": "README.md:62"
+          }
+        ]
+      },
+      "what": "Installs the published package from Homebrew.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "kdash-rs/kdash/kdash"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:68",
+      "has": "brew install kdash-rs/kdash/kdash",
+      "needs": {
+        "tools": [
+          {
+            "name": "brew",
+            "at": "README.md:68"
+          }
+        ]
+      },
+      "what": "Installs the published binary from the tap of the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "scoop",
+        "install",
+        "kdash"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:82",
+      "has": "scoop install kdash",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "scoop",
+            "bucket",
+            "add",
+            "kdash-bucket",
+            "https://github.com/kdash-rs/scoop-kdash"
+          ],
+          "declared_in": "README.md:80"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "scoop",
+            "at": "README.md:82"
+          }
+        ]
+      },
+      "what": "Installs the published Windows binary with Scoop.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "choco",
+        "install",
+        "kdash"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:91",
+      "has": "choco install kdash",
+      "also_in": [
+        "README.md:94"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "choco",
+            "at": "README.md:91"
+          }
+        ]
+      },
+      "what": "Installs the published Windows binary with Chocolatey.",
+      "note": "README.md:94 fixes the version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "yay",
+        "-S",
+        "kdash-bin"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:109",
+      "has": "yay -S kdash-bin",
+      "needs": {
+        "tools": [
+          {
+            "name": "yay",
+            "at": "README.md:109"
+          }
+        ]
+      },
+      "what": "Installs the prebuilt package of the AUR.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "yay",
+        "-S",
+        "kdash"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:112",
+      "has": "yay -S kdash",
+      "needs": {
+        "tools": [
+          {
+            "name": "yay",
+            "at": "README.md:112"
+          }
+        ]
+      },
+      "what": "Installs the AUR package that compiles the release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "yay",
+        "-S",
+        "kdash-git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:115",
+      "has": "yay -S kdash-git",
+      "needs": {
+        "tools": [
+          {
+            "name": "yay",
+            "at": "README.md:115"
+          }
+        ]
+      },
+      "what": "Installs the AUR package that compiles the main branch.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "install",
+        "kdash"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:123",
+      "has": "cargo install kdash",
+      "also_in": [
+        "README.md:126"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "README.md:123"
+          }
+        ]
+      },
+      "what": "Compiles and installs the crate published on crates.io.",
+      "note": "README.md:126 adds --locked, to use the locked dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "curl",
+        "-fsSL",
+        "https://raw.githubusercontent.com/kdash-rs/kdash/main/scripts/install.sh",
+        "|",
+        "sh"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:143",
+      "has": "scripts/install.sh | sh",
+      "also_in": [
+        "README.md:155"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "curl",
+            "at": "README.md:143"
+          }
+        ]
+      },
+      "what": "Downloads and runs the install script for macOS and Linux, which checks the SHA-256 of the archive.",
+      "note": "README.md:155 passes --prefix to choose the folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "irm",
+        "https://raw.githubusercontent.com/kdash-rs/kdash/main/scripts/install.ps1",
+        "|",
+        "iex"
+      ],
+      "shell": true,
+      "platform": "windows",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:161",
+      "has": "scripts/install.ps1 | iex",
+      "also_in": [
+        "README.md:167"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "irm",
+            "at": "README.md:161"
+          }
+        ]
+      },
+      "what": "Downloads and runs the install script for Windows.",
+      "note": "README.md:167 passes -AddToPath.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "tar",
+        "-C",
+        "/usr/local/bin",
+        "-xzf",
+        "downloaded-file-name"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:178",
+      "has": "tar -C /usr/local/bin -xzf downloaded-file-name",
+      "needs": {
+        "tools": [
+          {
+            "name": "tar",
+            "at": "README.md:178"
+          }
+        ]
+      },
+      "what": "Unpacks by hand an archive downloaded from the GitHub Releases.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "curl",
+        "https://raw.githubusercontent.com/kdash-rs/kdash/main/deployment/getLatest.sh",
+        "|",
+        "sh"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "deployment/getLatest.sh:13",
+      "has": "deployment/getLatest.sh | sh",
+      "needs": {
+        "tools": [
+          {
+            "name": "curl",
+            "at": "deployment/getLatest.sh:13"
+          }
+        ]
+      },
+      "what": "The old install script, kept for existing links and replaced by scripts/install.sh.",
       "in_daodan": "not measured"
     },
     {
@@ -1017,7 +2665,20 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/cd.yml:155",
       "has": "softprops/action-gh-release@v1",
-      "what": "Create or update a GitHub release.",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/cd.yml:161"
+          },
+          {
+            "name": "RELEASE_NAME",
+            "at": ".github/workflows/cd.yml:158"
+          }
+        ]
+      },
+      "what": "Creates or updates the GitHub Release of the tag and attaches each archive with its SHA-256 file.",
+      "note": "It runs on the push of a v*.*.* tag (.github/workflows/cd.yml:6). One run per target of the matrix.",
       "in_daodan": "not measured"
     },
     {
@@ -1035,7 +2696,24 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/cd.yml:333",
       "has": "docker/build-push-action@v5",
-      "what": "Build and push the container image.",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKER_USERNAME",
+            "at": ".github/workflows/cd.yml:330"
+          },
+          {
+            "name": "DOCKER_PASSWORD",
+            "at": ".github/workflows/cd.yml:331"
+          },
+          {
+            "name": "RELEASE_VERSION",
+            "at": ".github/workflows/cd.yml:335"
+          }
+        ]
+      },
+      "what": "Builds the image and pushes it to Docker Hub as deepu105/kdash, with the tags latest and the release version.",
+      "note": "It runs on the push of a v*.*.* tag (.github/workflows/cd.yml:6). The login step is .github/workflows/cd.yml:328.",
       "in_daodan": "not measured"
     },
     {
@@ -1054,7 +2732,22 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/cd.yml:354",
       "has": "cargo publish",
-      "what": "Publish the Rust crate.",
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": ".github/workflows/cd.yml:354"
+          }
+        ],
+        "env": [
+          {
+            "name": "CARGO_API_KEY",
+            "at": ".github/workflows/cd.yml:354"
+          }
+        ]
+      },
+      "what": "Publishes the kdash crate on crates.io.",
+      "note": "It runs on the push of a v*.*.* tag (.github/workflows/cd.yml:6). The step passes the key as --token and adds --allow-dirty.",
       "in_daodan": "not measured"
     },
     {
@@ -1072,7 +2765,38 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/cd.yml:372",
       "has": "softprops/action-gh-release@v1",
-      "what": "Create or update a GitHub release.",
+      "before": [
+        {
+          "root": "scripts",
+          "argv": [
+            "shasum",
+            "-a",
+            "256",
+            "install.sh"
+          ],
+          "declared_in": ".github/workflows/cd.yml:369"
+        },
+        {
+          "root": "scripts",
+          "argv": [
+            "shasum",
+            "-a",
+            "256",
+            "install.ps1"
+          ],
+          "declared_in": ".github/workflows/cd.yml:370"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/cd.yml:380"
+          }
+        ]
+      },
+      "what": "Attaches install.sh, install.ps1 and their SHA-256 files to the GitHub Release of the tag.",
+      "note": "It runs on the push of a v*.*.* tag (.github/workflows/cd.yml:6).",
       "in_daodan": "not measured"
     },
     {
@@ -1091,7 +2815,830 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish-install-scripts-manual.yml:53",
       "has": "gh release upload",
-      "what": "Upload assets to the GitHub release.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "gh",
+            "release",
+            "view",
+            "${{ inputs.release-tag }}",
+            "--json",
+            "tagName"
+          ],
+          "declared_in": ".github/workflows/publish-install-scripts-manual.yml:41"
+        },
+        {
+          "root": "scripts",
+          "argv": [
+            "shasum",
+            "-a",
+            "256",
+            "install.sh"
+          ],
+          "declared_in": ".github/workflows/publish-install-scripts-manual.yml:46"
+        },
+        {
+          "root": "scripts",
+          "argv": [
+            "shasum",
+            "-a",
+            "256",
+            "install.ps1"
+          ],
+          "declared_in": ".github/workflows/publish-install-scripts-manual.yml:47"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "gh",
+            "at": ".github/workflows/publish-install-scripts-manual.yml:53"
+          }
+        ],
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/publish-install-scripts-manual.yml:50"
+          }
+        ]
+      },
+      "what": "Replaces install.sh, install.ps1 and their SHA-256 files on an existing GitHub Release.",
+      "note": "Started by hand with the tag of the release. The command is gh release upload with --clobber and four files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "main"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "publish-homebrew-formula",
+        "step": 8
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:235",
+      "has": "git push origin main",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "./deployment/homebrew/packager.py",
+            "${{ env.RELEASE_VERSION }}",
+            "./deployment/homebrew/kdash.rb.template"
+          ],
+          "declared_in": ".github/workflows/cd.yml:224"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "git",
+            "at": ".github/workflows/cd.yml:235"
+          }
+        ],
+        "env": [
+          {
+            "name": "KDASH_RS_GITHUB_TOKEN",
+            "at": ".github/workflows/cd.yml:229"
+          },
+          {
+            "name": "RELEASE_VERSION",
+            "at": ".github/workflows/cd.yml:234"
+          }
+        ]
+      },
+      "what": "Pushes the rendered formula to the Homebrew tap.",
+      "note": "It runs in the cloned tap repository. It runs on the push of a v*.*.* tag (.github/workflows/cd.yml:6).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "main"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "publish",
+        "step": 4
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-homebrew-manual.yml:73",
+      "has": "git push origin main",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python3",
+            "./deployment/homebrew/packager.py",
+            "${{ env.RELEASE_VERSION }}",
+            "./deployment/homebrew/kdash.rb.template"
+          ],
+          "declared_in": ".github/workflows/publish-homebrew-manual.yml:63"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "git",
+            "at": ".github/workflows/publish-homebrew-manual.yml:73"
+          }
+        ],
+        "env": [
+          {
+            "name": "KDASH_RS_GITHUB_TOKEN",
+            "at": ".github/workflows/publish-homebrew-manual.yml:67"
+          },
+          {
+            "name": "RELEASE_VERSION",
+            "at": ".github/workflows/publish-homebrew-manual.yml:72"
+          }
+        ]
+      },
+      "what": "Pushes the rendered formula to the Homebrew tap.",
+      "note": "It runs in the cloned tap repository. Started by hand with the tag of a release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "main"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "publish-windows-packages",
+        "step": 6
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:289",
+      "has": "git push origin main",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "./deployment/chocolatey/packager.py",
+            "${{ env.RELEASE_VERSION }}",
+            "./deployment/chocolatey/kdash.nuspec.template"
+          ],
+          "declared_in": ".github/workflows/cd.yml:275"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "./deployment/chocolatey/packager.py",
+            "${{ env.RELEASE_VERSION }}",
+            "./deployment/chocolatey/chocolateyinstall.ps1.template"
+          ],
+          "declared_in": ".github/workflows/cd.yml:276"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "git",
+            "at": ".github/workflows/cd.yml:289"
+          }
+        ],
+        "env": [
+          {
+            "name": "KDASH_RS_GITHUB_TOKEN",
+            "at": ".github/workflows/cd.yml:281"
+          },
+          {
+            "name": "RELEASE_VERSION",
+            "at": ".github/workflows/cd.yml:288"
+          }
+        ]
+      },
+      "what": "Pushes the rendered Chocolatey package files to their repository.",
+      "note": "It runs in the cloned package repository. It runs on the push of a v*.*.* tag (.github/workflows/cd.yml:6).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "main"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "publish",
+        "step": 4
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-windows-packages-manual.yml:71",
+      "has": "git push origin main",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python3",
+            "./deployment/chocolatey/packager.py",
+            "${{ env.RELEASE_VERSION }}",
+            "./deployment/chocolatey/kdash.nuspec.template"
+          ],
+          "declared_in": ".github/workflows/publish-windows-packages-manual.yml:58"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "python3",
+            "./deployment/chocolatey/packager.py",
+            "${{ env.RELEASE_VERSION }}",
+            "./deployment/chocolatey/chocolateyinstall.ps1.template"
+          ],
+          "declared_in": ".github/workflows/publish-windows-packages-manual.yml:59"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "git",
+            "at": ".github/workflows/publish-windows-packages-manual.yml:71"
+          }
+        ],
+        "env": [
+          {
+            "name": "KDASH_RS_GITHUB_TOKEN",
+            "at": ".github/workflows/publish-windows-packages-manual.yml:63"
+          },
+          {
+            "name": "RELEASE_VERSION",
+            "at": ".github/workflows/publish-windows-packages-manual.yml:70"
+          }
+        ]
+      },
+      "what": "Pushes the rendered Chocolatey package files to their repository.",
+      "note": "It runs in the cloned package repository. Started by hand with the tag of a release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "main"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "publish-windows-packages",
+        "step": 7
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:305",
+      "has": "git push origin main",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "./deployment/scoop/packager.py",
+            "${{ env.RELEASE_VERSION }}",
+            "./deployment/scoop/kdash.json.template"
+          ],
+          "declared_in": ".github/workflows/cd.yml:294"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "git",
+            "at": ".github/workflows/cd.yml:305"
+          }
+        ],
+        "env": [
+          {
+            "name": "KDASH_RS_GITHUB_TOKEN",
+            "at": ".github/workflows/cd.yml:299"
+          },
+          {
+            "name": "RELEASE_VERSION",
+            "at": ".github/workflows/cd.yml:304"
+          }
+        ]
+      },
+      "what": "Pushes the rendered manifest to the Scoop bucket.",
+      "note": "It runs in the cloned bucket repository. It runs on the push of a v*.*.* tag (.github/workflows/cd.yml:6).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "main"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "publish",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-windows-packages-manual.yml:85",
+      "has": "git push origin main",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python3",
+            "./deployment/scoop/packager.py",
+            "${{ env.RELEASE_VERSION }}",
+            "./deployment/scoop/kdash.json.template"
+          ],
+          "declared_in": ".github/workflows/publish-windows-packages-manual.yml:75"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "git",
+            "at": ".github/workflows/publish-windows-packages-manual.yml:85"
+          }
+        ],
+        "env": [
+          {
+            "name": "KDASH_RS_GITHUB_TOKEN",
+            "at": ".github/workflows/publish-windows-packages-manual.yml:79"
+          },
+          {
+            "name": "RELEASE_VERSION",
+            "at": ".github/workflows/publish-windows-packages-manual.yml:84"
+          }
+        ]
+      },
+      "what": "Pushes the rendered manifest to the Scoop bucket.",
+      "note": "It runs in the cloned bucket repository. Started by hand with the tag of a release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "master"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "publish-aur-source",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:472",
+      "has": "git push origin master",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "run",
+            "--rm",
+            "-v",
+            "$PWD/stage:/w",
+            "-w",
+            "/w",
+            "archlinux:base-devel",
+            "bash",
+            "-c",
+            "makepkg --printsrcinfo > .SRCINFO"
+          ],
+          "declared_in": ".github/workflows/cd.yml:434"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "git",
+            "at": ".github/workflows/cd.yml:472"
+          }
+        ],
+        "env": [
+          {
+            "name": "AUR_SSH_KEY",
+            "at": ".github/workflows/cd.yml:443"
+          },
+          {
+            "name": "RELEASE_VERSION",
+            "at": ".github/workflows/cd.yml:426"
+          }
+        ]
+      },
+      "what": "Pushes the PKGBUILD that compiles the release to the kdash package of the AUR.",
+      "note": "It runs in the cloned AUR repository. It runs on the push of a v*.*.* tag (.github/workflows/cd.yml:6). It is skipped for a prerelease tag, and tries the push three times.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "master"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "aur-source",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-aur-manual.yml:121",
+      "has": "git push origin master",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "run",
+            "--rm",
+            "-v",
+            "$PWD/stage:/w",
+            "-w",
+            "/w",
+            "archlinux:base-devel",
+            "bash",
+            "-c",
+            "makepkg --printsrcinfo > .SRCINFO"
+          ],
+          "declared_in": ".github/workflows/publish-aur-manual.yml:83"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "git",
+            "at": ".github/workflows/publish-aur-manual.yml:121"
+          }
+        ],
+        "env": [
+          {
+            "name": "AUR_SSH_KEY",
+            "at": ".github/workflows/publish-aur-manual.yml:92"
+          },
+          {
+            "name": "RELEASE_VERSION",
+            "at": ".github/workflows/publish-aur-manual.yml:75"
+          }
+        ]
+      },
+      "what": "Pushes the PKGBUILD that compiles the release to the kdash package of the AUR.",
+      "note": "It runs in the cloned AUR repository. Started by hand with the tag of a release. A prerelease tag stops the job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "master"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "aur-bin",
+        "step": 9,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-aur-manual.yml:222",
+      "has": "git push origin master",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python3",
+            "deployment/aur/packager.py",
+            "kdash-bin"
+          ],
+          "declared_in": ".github/workflows/publish-aur-manual.yml:174"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "run",
+            "--rm",
+            "-v",
+            "$PWD/stage:/w",
+            "-w",
+            "/w",
+            "archlinux:base-devel",
+            "bash",
+            "-c",
+            "makepkg --printsrcinfo > .SRCINFO"
+          ],
+          "declared_in": ".github/workflows/publish-aur-manual.yml:184"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "git",
+            "at": ".github/workflows/publish-aur-manual.yml:222"
+          }
+        ],
+        "env": [
+          {
+            "name": "AUR_SSH_KEY",
+            "at": ".github/workflows/publish-aur-manual.yml:193"
+          }
+        ]
+      },
+      "what": "Pushes the PKGBUILD that installs the prebuilt archives to the kdash-bin package of the AUR.",
+      "note": "It runs in the cloned AUR repository. Started by hand with the tag of a release. It is the only live job of this package: the one of the release workflow is commented out (.github/workflows/cd.yml:480).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "master"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "publish-aur-git",
+        "step": 4,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:631",
+      "has": "git push origin master",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "run",
+            "--rm",
+            "-v",
+            "$PWD/stage:/w",
+            "-w",
+            "/w",
+            "archlinux:base-devel",
+            "bash",
+            "-c",
+            "makepkg --printsrcinfo > .SRCINFO"
+          ],
+          "declared_in": ".github/workflows/cd.yml:593"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "git",
+            "at": ".github/workflows/cd.yml:631"
+          }
+        ],
+        "env": [
+          {
+            "name": "AUR_SSH_KEY",
+            "at": ".github/workflows/cd.yml:602"
+          }
+        ]
+      },
+      "what": "Pushes the PKGBUILD that compiles the main branch to the kdash-git package of the AUR, when it changed.",
+      "note": "It runs in the cloned AUR repository. It runs on the push of a v*.*.* tag (.github/workflows/cd.yml:6). It is skipped for a prerelease tag, and tries the push three times.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "master"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "aur-git",
+        "step": 4,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-aur-manual.yml:284",
+      "has": "git push origin master",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "run",
+            "--rm",
+            "-v",
+            "$PWD/stage:/w",
+            "-w",
+            "/w",
+            "archlinux:base-devel",
+            "bash",
+            "-c",
+            "makepkg --printsrcinfo > .SRCINFO"
+          ],
+          "declared_in": ".github/workflows/publish-aur-manual.yml:246"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "git",
+            "at": ".github/workflows/publish-aur-manual.yml:284"
+          }
+        ],
+        "env": [
+          {
+            "name": "AUR_SSH_KEY",
+            "at": ".github/workflows/publish-aur-manual.yml:255"
+          }
+        ]
+      },
+      "what": "Pushes the PKGBUILD that compiles the main branch to the kdash-git package of the AUR, when it changed.",
+      "note": "It runs in the cloned AUR repository. Started by hand.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "main"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "publish-site",
+        "step": 2,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:700",
+      "has": "git push origin main",
+      "needs": {
+        "tools": [
+          {
+            "name": "git",
+            "at": ".github/workflows/cd.yml:700"
+          }
+        ],
+        "env": [
+          {
+            "name": "KDASH_RS_GITHUB_TOKEN",
+            "at": ".github/workflows/cd.yml:661"
+          },
+          {
+            "name": "RELEASE_TAG",
+            "at": ".github/workflows/cd.yml:657"
+          }
+        ]
+      },
+      "what": "Copies the install scripts and the version number to the repository of the website.",
+      "note": "It runs in the cloned website repository. It runs on the push of a v*.*.* tag (.github/workflows/cd.yml:6). It is skipped for a prerelease tag, and tries the push three times.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "main"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "publish",
+        "step": 2
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-site-manual.yml:89",
+      "has": "git push origin main",
+      "needs": {
+        "tools": [
+          {
+            "name": "git",
+            "at": ".github/workflows/publish-site-manual.yml:89"
+          }
+        ],
+        "env": [
+          {
+            "name": "KDASH_RS_GITHUB_TOKEN",
+            "at": ".github/workflows/publish-site-manual.yml:50"
+          },
+          {
+            "name": "RELEASE_TAG",
+            "at": ".github/workflows/publish-site-manual.yml:33"
+          },
+          {
+            "name": "SCRIPT_REF",
+            "at": ".github/workflows/publish-site-manual.yml:58"
+          }
+        ]
+      },
+      "what": "Copies the install scripts and the version number to the repository of the website.",
+      "note": "It runs in the cloned website repository. Started by hand with the tag of a release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "kdash",
+      "root": ".",
+      "argv": [
+        "make",
+        "release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:54",
+      "has": "git tag -a ${V} -m \"Release ${V}\" && git push origin ${V}",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:54"
+          },
+          {
+            "name": "git",
+            "at": "Makefile:54"
+          }
+        ],
+        "env": [
+          {
+            "name": "V",
+            "at": "Makefile:54"
+          }
+        ]
+      },
+      "what": "Creates the tag of the version and pushes it, which starts the release workflow.",
+      "note": "Called as make release V=<tag>.",
       "in_daodan": "not measured"
     }
   ],
@@ -1166,7 +3713,7 @@
       ],
       "default_in": "src/network/stream.rs:134",
       "set_in": [],
-      "what": "Fallback namespace for log streaming when the selected pod has none; default \"default\"."
+      "what": "Namespace of the log stream when no pod is selected. The default is \"default\"."
     },
     {
       "name": "HOME",
@@ -1177,12 +3724,16 @@
       ],
       "used_for": [
         "starts",
-        "debug"
+        "debug",
+        "prepares"
       ],
-      "read_in": "src/event/events.rs:128",
+      "read_in": [
+        "src/event/events.rs:128",
+        "scripts/install.sh:60"
+      ],
       "default_in": null,
       "set_in": [],
-      "what": "Home directory used to watch ~/.kube/config when KUBECONFIG is unset."
+      "what": "Home folder. kdash watches its .kube/config when KUBECONFIG is unset, and install.sh installs under it."
     },
     {
       "name": "USERPROFILE",
@@ -1219,7 +3770,7 @@
           "how": "literal"
         }
       ],
-      "what": "When set, the overview golden test rewrites test_data/ui-overview-test.txt instead of comparing."
+      "what": "When set, the overview golden test rewrites test_data/ui-overview-test.txt. The new file is compared only by the next build, since the test embeds it at compile time."
     },
     {
       "name": "TERM",
@@ -1246,8 +3797,11 @@
       "name": "KDASH_VERSION",
       "secret": false,
       "required": false,
-      "units": [],
+      "units": [
+        "kdash"
+      ],
       "used_for": [
+        "prepares",
         "tests"
       ],
       "read_in": [
@@ -1268,8 +3822,11 @@
       "name": "KDASH_INSTALL_DIR",
       "secret": false,
       "required": false,
-      "units": [],
+      "units": [
+        "kdash"
+      ],
       "used_for": [
+        "prepares",
         "tests"
       ],
       "read_in": [
@@ -1284,25 +3841,42 @@
           "how": "reference"
         }
       ],
-      "what": "Install directory of the binary; falls back to BIN_DIR, then $HOME/.local/bin."
+      "what": "Install folder of the binary. On macOS and Linux it falls back to BIN_DIR, then $HOME/.local/bin; on Windows to %LOCALAPPDATA%\\Programs\\kdash (scripts/install.ps1:47)."
     },
     {
       "name": "BIN_DIR",
       "secret": false,
       "required": false,
-      "units": [],
-      "used_for": [],
-      "read_in": "scripts/install.sh:60",
+      "units": [
+        "kdash"
+      ],
+      "used_for": [
+        "prepares",
+        "tests"
+      ],
+      "read_in": [
+        "scripts/install.sh:60",
+        "deployment/getLatest.sh:18"
+      ],
       "default_in": "scripts/install.sh:60",
-      "set_in": [],
-      "what": "Alternative name of the install directory, read when KDASH_INSTALL_DIR is unset."
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/install.test.bats:184",
+          "how": "reference"
+        }
+      ],
+      "what": "Other name of the install folder, read when KDASH_INSTALL_DIR is unset. The old getLatest.sh reads only this one and falls back to /usr/local/bin."
     },
     {
       "name": "KDASH_QUIET",
       "secret": false,
       "required": false,
-      "units": [],
+      "units": [
+        "kdash"
+      ],
       "used_for": [
+        "prepares",
         "tests"
       ],
       "read_in": [
@@ -1317,14 +3891,17 @@
           "how": "literal"
         }
       ],
-      "what": "Non-empty silences the installer's progress messages."
+      "what": "Silences the messages of the installer: any text for install.sh, exactly 1 for install.ps1."
     },
     {
       "name": "KDASH_BASE_URL",
       "secret": false,
       "required": false,
-      "units": [],
+      "units": [
+        "kdash"
+      ],
       "used_for": [
+        "prepares",
         "tests"
       ],
       "read_in": [
@@ -1345,8 +3922,11 @@
       "name": "KDASH_LATEST_URL",
       "secret": false,
       "required": false,
-      "units": [],
+      "units": [
+        "kdash"
+      ],
       "used_for": [
+        "prepares",
         "tests"
       ],
       "read_in": [
@@ -1529,16 +4109,25 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/cd.yml:25",
+      "read_in": [
+        ".github/workflows/cd.yml:16",
+        ".github/workflows/cd.yml:25",
+        ".github/workflows/cd.yml:27"
+      ],
       "default_in": null,
       "set_in": [
         {
           "where": "ci",
           "at": ".github/workflows/cd.yml:20",
           "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd.yml:22",
+          "how": "variable"
         }
       ],
-      "what": "Tag given to a manual run of the release workflow."
+      "what": "Release version, taken from the pushed tag. The branch for a manual run reads an input the workflow does not declare. The Makefile has a make variable of the same name, the tag of the local image (Makefile:1)."
     },
     {
       "name": "RELEASE_VERSION",
@@ -1553,8 +4142,26 @@
       "read_in": [
         ".github/workflows/cd.yml:86",
         ".github/workflows/cd.yml:224",
+        ".github/workflows/cd.yml:234",
+        ".github/workflows/cd.yml:275",
+        ".github/workflows/cd.yml:276",
+        ".github/workflows/cd.yml:294",
+        ".github/workflows/cd.yml:304",
         ".github/workflows/cd.yml:335",
-        ".github/workflows/publish-homebrew-manual.yml:63"
+        ".github/workflows/publish-homebrew-manual.yml:63",
+        ".github/workflows/publish-homebrew-manual.yml:72",
+        ".github/workflows/publish-windows-packages-manual.yml:58",
+        ".github/workflows/publish-windows-packages-manual.yml:59",
+        ".github/workflows/publish-windows-packages-manual.yml:70",
+        ".github/workflows/publish-windows-packages-manual.yml:75",
+        ".github/workflows/publish-windows-packages-manual.yml:84",
+        ".github/workflows/publish-aur-manual.yml:154",
+        ".github/workflows/publish-aur-manual.yml:175",
+        ".github/workflows/cd.yml:288",
+        ".github/workflows/cd.yml:426",
+        ".github/workflows/publish-aur-manual.yml:75",
+        ".github/workflows/publish-homebrew-manual.yml:48",
+        ".github/workflows/publish-windows-packages-manual.yml:48"
       ],
       "default_in": null,
       "set_in": [
@@ -1565,12 +4172,42 @@
         },
         {
           "where": "ci",
+          "at": ".github/workflows/cd.yml:212",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd.yml:265",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd.yml:322",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
           "at": ".github/workflows/cd.yml:411",
           "how": "reference"
         },
         {
           "where": "ci",
+          "at": ".github/workflows/publish-homebrew-manual.yml:34",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-windows-packages-manual.yml:34",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
           "at": ".github/workflows/publish-aur-manual.yml:52",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-aur-manual.yml:134",
           "how": "reference"
         }
       ],
@@ -1586,7 +4223,15 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/cd.yml:158",
+      "read_in": [
+        ".github/workflows/cd.yml:158",
+        ".github/workflows/cd.yml:159",
+        ".github/workflows/cd.yml:165",
+        ".github/workflows/cd.yml:129",
+        ".github/workflows/cd.yml:149",
+        ".github/workflows/cicd-test.yml:91",
+        ".github/workflows/cicd-test.yml:111"
+      ],
       "default_in": null,
       "set_in": [
         {
@@ -1596,7 +4241,17 @@
         },
         {
           "where": "ci",
+          "at": ".github/workflows/cd.yml:152",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
           "at": ".github/workflows/cicd-test.yml:94",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cicd-test.yml:114",
           "how": "variable"
         }
       ],
@@ -1606,13 +4261,16 @@
       "name": "MACOS_SHA",
       "secret": false,
       "required": false,
-      "units": [],
+      "units": [
+        "kdash"
+      ],
       "used_for": [
         "release"
       ],
       "read_in": [
         ".github/workflows/cd.yml:216",
-        ".github/workflows/cd.yml:224"
+        ".github/workflows/cd.yml:224",
+        ".github/workflows/publish-homebrew-manual.yml:63"
       ],
       "default_in": null,
       "set_in": [
@@ -1633,13 +4291,16 @@
       "name": "MACOS_SHA_ARM",
       "secret": false,
       "required": false,
-      "units": [],
+      "units": [
+        "kdash"
+      ],
       "used_for": [
         "release"
       ],
       "read_in": [
         ".github/workflows/cd.yml:217",
-        ".github/workflows/cd.yml:224"
+        ".github/workflows/cd.yml:224",
+        ".github/workflows/publish-homebrew-manual.yml:63"
       ],
       "default_in": null,
       "set_in": [
@@ -1660,13 +4321,16 @@
       "name": "LINUX_SHA",
       "secret": false,
       "required": false,
-      "units": [],
+      "units": [
+        "kdash"
+      ],
       "used_for": [
         "release"
       ],
       "read_in": [
         ".github/workflows/cd.yml:218",
-        ".github/workflows/cd.yml:224"
+        ".github/workflows/cd.yml:224",
+        ".github/workflows/publish-homebrew-manual.yml:63"
       ],
       "default_in": null,
       "set_in": [
@@ -1687,14 +4351,20 @@
       "name": "WINDOWS_SHA",
       "secret": false,
       "required": false,
-      "units": [],
+      "units": [
+        "kdash"
+      ],
       "used_for": [
         "release"
       ],
       "read_in": [
         ".github/workflows/cd.yml:269",
         ".github/workflows/cd.yml:275",
-        ".github/workflows/cd.yml:294"
+        ".github/workflows/cd.yml:294",
+        ".github/workflows/cd.yml:276",
+        ".github/workflows/publish-windows-packages-manual.yml:58",
+        ".github/workflows/publish-windows-packages-manual.yml:59",
+        ".github/workflows/publish-windows-packages-manual.yml:75"
       ],
       "default_in": null,
       "set_in": [
@@ -1715,7 +4385,9 @@
       "name": "SHA_X86",
       "secret": false,
       "required": false,
-      "units": [],
+      "units": [
+        "kdash"
+      ],
       "used_for": [
         "release"
       ],
@@ -1734,7 +4406,9 @@
       "name": "SHA_ARM",
       "secret": false,
       "required": false,
-      "units": [],
+      "units": [
+        "kdash"
+      ],
       "used_for": [
         "release"
       ],
@@ -1753,11 +4427,19 @@
       "name": "RELEASE_TAG",
       "secret": false,
       "required": false,
-      "units": [],
+      "units": [
+        "kdash"
+      ],
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/cd.yml:669",
+      "read_in": [
+        ".github/workflows/cd.yml:657",
+        ".github/workflows/cd.yml:669",
+        ".github/workflows/cd.yml:695",
+        ".github/workflows/publish-site-manual.yml:46",
+        ".github/workflows/publish-site-manual.yml:77"
+      ],
       "default_in": null,
       "set_in": [
         {
@@ -1771,13 +4453,15 @@
           "how": "reference"
         }
       ],
-      "what": "Tag stamped into the install scripts mirrored to the website."
+      "what": "Tag from which the website takes its version number and the header of the copied install scripts."
     },
     {
       "name": "SCRIPT_REF",
       "secret": false,
       "required": false,
-      "units": [],
+      "units": [
+        "kdash"
+      ],
       "used_for": [
         "release"
       ],
@@ -1796,7 +4480,9 @@
       "name": "GH_TOKEN",
       "secret": true,
       "required": true,
-      "units": [],
+      "units": [
+        "kdash"
+      ],
       "used_for": [
         "release"
       ],
@@ -1816,7 +4502,22 @@
         },
         {
           "where": "ci",
+          "at": ".github/workflows/publish-install-scripts-manual.yml:50",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
           "at": ".github/workflows/publish-aur-manual.yml:150",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-homebrew-manual.yml:44",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-windows-packages-manual.yml:44",
           "how": "secret"
         }
       ],
@@ -1893,7 +4594,9 @@
       "name": "KDASH_RS_GITHUB_TOKEN",
       "secret": true,
       "required": true,
-      "units": [],
+      "units": [
+        "kdash"
+      ],
       "used_for": [
         "release"
       ],
@@ -1913,9 +4616,44 @@
           "where": "ci",
           "at": ".github/workflows/cd.yml:229",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd.yml:281",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd.yml:299",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd.yml:661",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-homebrew-manual.yml:67",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-site-manual.yml:50",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-windows-packages-manual.yml:63",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-windows-packages-manual.yml:79",
+          "how": "secret"
         }
       ],
-      "what": "Token that pushes the rendered Homebrew, Chocolatey and Scoop manifests and the website mirror."
+      "what": "Token that pushes to the Homebrew, Chocolatey and Scoop repositories and to the one of the website."
     },
     {
       "name": "DOCKER_USERNAME",
@@ -1967,6 +4705,7 @@
         "kdash"
       ],
       "used_for": [
+        "builds",
         "release"
       ],
       "read_in": [
@@ -1979,15 +4718,22 @@
           "where": "ci",
           "at": ".github/workflows/cd.yml:354",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cicd-test.yml:131",
+          "how": "secret"
         }
       ],
-      "what": "crates.io token of the cargo publish step."
+      "what": "crates.io token of the cargo publish step and of its dry run."
     },
     {
       "name": "AUR_SSH_KEY",
       "secret": true,
       "required": true,
-      "units": [],
+      "units": [
+        "kdash"
+      ],
       "used_for": [
         "release"
       ],
@@ -2004,36 +4750,375 @@
           "where": "ci",
           "at": ".github/workflows/cd.yml:443",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd.yml:602",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-aur-manual.yml:92",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-aur-manual.yml:193",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-aur-manual.yml:255",
+          "how": "secret"
         }
       ],
       "what": "SSH key that pushes the PKGBUILD files to the AUR."
+    },
+    {
+      "name": "V",
+      "secret": false,
+      "required": true,
+      "units": [
+        "kdash"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "Makefile:54",
+      "default_in": null,
+      "set_in": [],
+      "what": "Make variable with the tag that make release creates and pushes."
+    },
+    {
+      "name": "EDITOR",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kdash"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/cmd/edit.rs:60",
+      "default_in": null,
+      "set_in": [],
+      "what": "Editor opened by kubectl edit from the dashboard. kubectl reads it, not kdash."
+    },
+    {
+      "name": "SHELL",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kdash"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "scripts/uat/harness.py:82",
+      "default_in": null,
+      "set_in": [],
+      "what": "Shell name copied into the header of a UAT recording."
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kdash"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "scripts/install.sh:364",
+        "scripts/install.ps1:193"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "Search path. The installers check whether it holds the install folder, and install.ps1 adds it on request."
+    },
+    {
+      "name": "LOCALAPPDATA",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kdash"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "scripts/install.ps1:47",
+      "default_in": null,
+      "set_in": [],
+      "what": "Windows folder under which install.ps1 installs by default."
+    },
+    {
+      "name": "TEMP",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kdash"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "scripts/install.ps1:134",
+      "default_in": null,
+      "set_in": [],
+      "what": "Windows folder in which install.ps1 unpacks the download."
+    },
+    {
+      "name": "PROCESSOR_ARCHITECTURE",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kdash"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "scripts/install.ps1:70",
+      "default_in": null,
+      "set_in": [],
+      "what": "Processor type, from which install.ps1 chooses the archive."
+    },
+    {
+      "name": "PROCESSOR_ARCHITEW6432",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kdash"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "scripts/install.ps1:71",
+      "default_in": null,
+      "set_in": [],
+      "what": "Real processor type when PowerShell runs as a 32-bit process."
+    },
+    {
+      "name": "ChocolateyInstall",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kdash"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "deployment/chocolatey/chocolateyinstall.ps1.template:19",
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of Chocolatey, in which the package unpacks the archive."
+    },
+    {
+      "name": "USER",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kdash"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "Dockerfile:9",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:9",
+          "how": "literal"
+        }
+      ],
+      "what": "Author name cargo new needs in the builder image."
+    },
+    {
+      "name": "RUSTUP_TOOLCHAIN",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kdash"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "deployment/aur/kdash-git/PKGBUILD:35",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "deployment/aur/kdash-git/PKGBUILD:35",
+          "how": "literal"
+        }
+      ],
+      "what": "Toolchain of the build of the kdash-git package."
+    },
+    {
+      "name": "CARGO_TARGET_DIR",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kdash"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "deployment/aur/kdash-git/PKGBUILD:36",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "deployment/aur/kdash-git/PKGBUILD:36",
+          "how": "literal"
+        }
+      ],
+      "what": "Output folder of the build of the kdash-git package."
+    },
+    {
+      "name": "CARGO_PKG_NAME",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kdash"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "src/main.rs:640",
+      "default_in": null,
+      "set_in": [],
+      "what": "Name of the crate, given by Cargo at compile time for the crash report."
+    },
+    {
+      "name": "CARGO_PKG_VERSION",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kdash"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "src/main.rs:105",
+        "src/main.rs:640",
+        "src/ui/mod.rs:299"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "Version of the crate, given by Cargo at compile time."
+    },
+    {
+      "name": "CARGO_PKG_AUTHORS",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kdash"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "src/main.rs:641",
+      "default_in": null,
+      "set_in": [],
+      "what": "Authors of the crate, given by Cargo at compile time for the crash report."
+    },
+    {
+      "name": "CARGO_PKG_HOMEPAGE",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kdash"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "src/main.rs:642",
+      "default_in": null,
+      "set_in": [],
+      "what": "Home page of the crate, given by Cargo at compile time for the crash report."
+    },
+    {
+      "name": "CARGO_MANIFEST_DIR",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kdash"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "src/config.rs:338",
+        "src/ui/mod.rs:517"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of the crate, given by Cargo at compile time. Only tests read it, to find their sample files."
     }
   ],
-  "logins": [],
-  "gaps": [
+  "logins": [
     {
-      "class": "no_login",
-      "unit": "kdash",
-      "what": "kdash has no sign-in of its own",
-      "why": "It uses the cluster credentials of the kubeconfig context (src/network/mod.rs:359); there is no account, form or token of the application."
+      "interface": "Terminal dashboard",
+      "unit": null,
+      "external": "Kubernetes",
+      "method": "token",
+      "at": "src/network/mod.rs:359",
+      "has": "kube::Config::from_custom_kubeconfig",
+      "account": {
+        "from": "external",
+        "env": [
+          "KUBECONFIG"
+        ],
+        "at": "src/network/mod.rs:302"
+      },
+      "needed_for": [
+        "Cluster connection from the kubeconfig"
+      ],
+      "what": "kdash signs in to the cluster with the credentials of the selected kubeconfig context: a token, a client certificate or the command of a provider. It has no sign-in screen. On an authentication error it runs kubectl cluster-info and tries again (src/network/mod.rs:174)."
     },
+    {
+      "interface": "Terminal dashboard",
+      "unit": null,
+      "external": "Kubernetes",
+      "method": "token",
+      "at": "src/network/mod.rs:351",
+      "has": "kube::Config::incluster()",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Cluster connection from the kubeconfig"
+      ],
+      "what": "With no kubeconfig and no context asked for, kdash uses the service account of the pod it runs in."
+    }
+  ],
+  "gaps": [
     {
       "class": "external_account_required",
       "unit": "kdash",
       "what": "Running kdash needs a reachable Kubernetes cluster and a kubeconfig with credentials for it",
-      "why": "Every view lists resources through kube-rs from the kubeconfig (src/network/mod.rs:389); describe, exec, edit and port-forward also need kubectl on PATH (CONTRIBUTING.md:9). The repository ships no cluster setup besides demo manifests under test_data/."
+      "why": "Every view lists resources with the credentials of the kubeconfig (src/network/mod.rs:359). Describe, exec, edit and port-forward also need kubectl on PATH (CONTRIBUTING.md:9). The repository has demo manifests under test_data/ and a k3d hint (README.md:375), but no cluster, kubeconfig or test account of its own."
     },
     {
       "class": "secret_in_source",
       "unit": "kdash",
-      "what": "test_data/secrets.yaml:7 and test_data/secrets.yaml:24 hold literal service-account token values",
-      "why": "Test fixtures of Kubernetes Secret objects with committed token data; neither line is a reference nor empty. Values not copied."
+      "what": "test_data/secrets.yaml:7, test_data/secrets.yaml:24, src/app/secrets.rs:166 and src/app/secrets.rs:181 hold literal service-account tokens",
+      "why": "Test data with the tokens of two Kubernetes Secret objects, encoded in the YAML file and decoded in the test. The values are not copied. secrets.json lists each place."
     },
     {
       "class": "other_kind",
       "unit": "kdash",
-      "what": "Lint, format, unsafe audit and release commands: cargo clippy (Makefile:30, .github/workflows/ci.yml:127), cargo fmt (Makefile:38, .github/workflows/ci.yml:110, .cargo-husky/hooks/pre-commit:8), cargo fix (Makefile:34), cargo geiger (Makefile:50), release and delete-tag (Makefile:54, Makefile:58), cargo publish, the Docker Hub push and the GitHub release (.github/workflows/cd.yml), the cargo clean -p kdash layer step (Dockerfile:20) and the kdash -h smoke check of the image (Dockerfile:44)",
-      "why": "Not tests, starts, builds, prepares or debug."
+      "what": "Checks and cleaning: cargo clippy (Makefile:30, .github/workflows/ci.yml:127, CLAUDE.md:25, .cargo-husky/hooks/pre-commit:11, .cargo-husky/hooks/pre-push:8), cargo fmt (Makefile:38, .github/workflows/ci.yml:110, .cargo-husky/hooks/pre-commit:8), cargo fix (Makefile:34), cargo geiger (Makefile:50), shellcheck (.github/workflows/ci.yml:140), make delete-tag (Makefile:58), cargo clean -p kdash (Dockerfile:20), the kdash -h check of the image (Dockerfile:44), asciinema play (scripts/uat/README.md:58), kubectl delete (scripts/uat/README.md:104, scripts/uat/README.md:133)",
+      "why": "They are not tests, starts, builds, prepares, debug or deploys."
+    },
+    {
+      "class": "not_established",
+      "unit": "kdash",
+      "what": "The variables read only by the libraries are not listed: the address of the cluster inside a pod, the certificate folders and the system configuration folder",
+      "why": "The code calls kube-rs (src/network/mod.rs:351), openssl-probe (src/main.rs:91) and dirs (src/config.rs:95), and never names the variables."
     }
   ]
 }
