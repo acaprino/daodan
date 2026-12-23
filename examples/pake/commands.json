@@ -3166,7 +3166,12 @@
       ],
       "read_in": [
         ".github/workflows/quality-and-test.yml:201",
-        ".github/workflows/single-app.yaml:167"
+        ".github/workflows/single-app.yaml:167",
+        ".github/workflows/quality-and-test.yml:203",
+        ".github/workflows/quality-and-test.yml:206",
+        ".github/workflows/quality-and-test.yml:207",
+        ".github/workflows/single-app.yaml:174",
+        ".github/workflows/single-app.yaml:175"
       ],
       "required": true,
       "default_in": null,
@@ -4678,7 +4683,10 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/npm-publish.yml:48",
+      "read_in": [
+        ".github/workflows/npm-publish.yml:48",
+        ".github/workflows/npm-publish.yml:49"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [],
@@ -4693,7 +4701,9 @@
       ],
       "read_in": [
         ".github/workflows/npm-publish.yml:52",
-        ".github/workflows/release.yml:102"
+        ".github/workflows/release.yml:102",
+        ".github/workflows/npm-publish.yml:53",
+        ".github/workflows/release.yml:104"
       ],
       "required": true,
       "default_in": null,
@@ -4707,7 +4717,10 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/npm-publish.yml:57",
+      "read_in": [
+        ".github/workflows/npm-publish.yml:57",
+        ".github/workflows/npm-publish.yml:58"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [],
@@ -4722,7 +4735,15 @@
       ],
       "read_in": [
         ".github/actions/setup-env/action.yml:38",
-        ".github/actions/setup-env/action.yml:123"
+        ".github/actions/setup-env/action.yml:123",
+        ".github/actions/setup-env/action.yml:39",
+        ".github/actions/setup-env/action.yml:40",
+        ".github/actions/setup-env/action.yml:43",
+        ".github/actions/setup-env/action.yml:44",
+        ".github/actions/setup-env/action.yml:45",
+        ".github/actions/setup-env/action.yml:48",
+        ".github/actions/setup-env/action.yml:49",
+        ".github/actions/setup-env/action.yml:50"
       ],
       "required": true,
       "default_in": null,
@@ -4755,7 +4776,8 @@
       ],
       "read_in": [
         "action.yml:159",
-        ".github/workflows/release.yml:51"
+        ".github/workflows/release.yml:51",
+        ".github/workflows/release.yml:52"
       ],
       "required": true,
       "default_in": null,

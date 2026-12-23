@@ -496,7 +496,8 @@
         "bin/builders/env.ts:189"
       ],
       "used_by": [
-        "bin/builders/env.ts::getInstallCommand"
+        "bin/builders/env.ts::getInstallCommand",
+        "bin/builders/BaseBuilder.ts"
       ]
     },
     {
@@ -1656,7 +1657,8 @@
       ],
       "reads": [
         "bin/builders/BaseBuilder.ts:553",
-        "bin/utils/build-workspace.ts:156"
+        "bin/utils/build-workspace.ts:156",
+        "tests/integration/build-workspace.mjs:42"
       ]
     },
     {
@@ -1866,7 +1868,8 @@
       ],
       "reads": [
         "bin/options/icon.ts:672",
-        "bin/utils/output.ts:85"
+        "bin/utils/output.ts:85",
+        "tests/index.js:166"
       ]
     },
     {
@@ -1877,7 +1880,8 @@
       "reads": [
         "bin/options/icon.ts:672",
         "bin/utils/output.ts:86",
-        "bin/options/index.ts:51"
+        "bin/options/index.ts:51",
+        "tests/index.js:166"
       ]
     },
     {
@@ -2064,7 +2068,8 @@
       ],
       "reads": [
         "tests/browser/popup-routing.mjs:7",
-        "tests/browser/popup-routing.mjs:8"
+        "tests/browser/popup-routing.mjs:8",
+        "tests/browser/fullscreen.mjs:7"
       ]
     },
     {
@@ -2074,7 +2079,8 @@
       ],
       "reads": [
         "tests/browser/popup-routing.mjs:22",
-        "tests/browser/popup-routing.mjs:23"
+        "tests/browser/popup-routing.mjs:23",
+        "tests/browser/fullscreen.mjs:22"
       ]
     },
     {
@@ -2083,7 +2089,8 @@
         "tests/browser/popup-routing.mjs:14"
       ],
       "reads": [
-        "tests/browser/popup-routing.mjs:14"
+        "tests/browser/popup-routing.mjs:14",
+        "tests/browser/fullscreen.mjs:14"
       ]
     },
     {
@@ -2132,6 +2139,557 @@
       "reads": [
         "bin/builders/env.ts:236",
         "bin/builders/env.ts:246"
+      ]
+    },
+    {
+      "key": "PAKE_SIGNING_IDENTITY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:150"
+      ],
+      "reads": [
+        ".github/workflows/single-app.yaml:157"
+      ]
+    },
+    {
+      "key": "PAKE_CERTIFICATE_P12",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:151"
+      ],
+      "reads": [
+        ".github/workflows/single-app.yaml:158"
+      ]
+    },
+    {
+      "key": "PAKE_CERTIFICATE_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:152"
+      ],
+      "reads": [
+        ".github/workflows/single-app.yaml:159"
+      ]
+    },
+    {
+      "key": "PAKE_NOTARIZE_APPLE_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:153"
+      ],
+      "reads": [
+        ".github/workflows/single-app.yaml:323"
+      ]
+    },
+    {
+      "key": "PAKE_NOTARIZE_TEAM_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:154"
+      ],
+      "reads": [
+        ".github/workflows/single-app.yaml:324"
+      ]
+    },
+    {
+      "key": "PAKE_NOTARIZE_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:155"
+      ],
+      "reads": [
+        ".github/workflows/single-app.yaml:325"
+      ]
+    },
+    {
+      "key": "RUNNER_TEMP",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/quality-and-test.yml:201"
+      ],
+      "reads": [
+        ".github/workflows/quality-and-test.yml:201",
+        ".github/workflows/single-app.yaml:167",
+        ".github/workflows/quality-and-test.yml:203",
+        ".github/workflows/quality-and-test.yml:206",
+        ".github/workflows/quality-and-test.yml:207",
+        ".github/workflows/single-app.yaml:174",
+        ".github/workflows/single-app.yaml:175"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:64",
+        ".github/workflows/single-app.yaml:440",
+        ".github/workflows/single-app.yaml:450",
+        ".github/workflows/single-app.yaml:460",
+        ".github/workflows/release.yml:190",
+        ".github/workflows/update-contributors.yml:23",
+        ".github/workflows/update-contributors.yml:29"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:64",
+        ".github/workflows/release.yml:190",
+        ".github/workflows/update-contributors.yml:29"
+      ]
+    },
+    {
+      "key": "PAKE_FIXTURE_ROOT",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/integration/build-workspace.mjs:116"
+      ],
+      "reads": [
+        "tests/integration/build-workspace.mjs:36"
+      ]
+    },
+    {
+      "key": "PROBE_STORE",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/blocking/run.mjs:98"
+      ],
+      "reads": [
+        "tests/blocking/probe.swift:98"
+      ]
+    },
+    {
+      "key": "PROBE_SETTLE",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/blocking/probe.swift:23"
+      ],
+      "reads": [
+        "tests/blocking/probe.swift:23"
+      ]
+    },
+    {
+      "key": "PROBE_LIMIT",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/blocking/probe.swift:24"
+      ],
+      "reads": [
+        "tests/blocking/probe.swift:24"
+      ]
+    },
+    {
+      "key": "INPUT_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "action.yml:74",
+        ".github/workflows/pake-cli.yaml:105",
+        ".github/workflows/pake-cli.yaml:175",
+        ".github/workflows/single-app.yaml:206",
+        ".github/workflows/single-app.yaml:267",
+        ".github/workflows/single-app.yaml:354"
+      ],
+      "reads": [
+        "action.yml:88",
+        ".github/workflows/pake-cli.yaml:119",
+        ".github/workflows/single-app.yaml:215"
+      ]
+    },
+    {
+      "key": "INPUT_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "action.yml:75",
+        ".github/workflows/pake-cli.yaml:106",
+        ".github/workflows/pake-cli.yaml:176",
+        ".github/workflows/single-app.yaml:207",
+        ".github/workflows/single-app.yaml:268",
+        ".github/workflows/single-app.yaml:355"
+      ],
+      "reads": [
+        "action.yml:90",
+        ".github/workflows/pake-cli.yaml:119",
+        ".github/workflows/single-app.yaml:215"
+      ]
+    },
+    {
+      "key": "INPUT_TITLE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/single-app.yaml:208",
+        ".github/workflows/single-app.yaml:269",
+        ".github/workflows/single-app.yaml:322",
+        ".github/workflows/single-app.yaml:356"
+      ],
+      "reads": [
+        ".github/workflows/single-app.yaml:243"
+      ]
+    },
+    {
+      "key": "INPUT_ICON",
+      "kind": "environment variable",
+      "declared_in": [
+        "action.yml:76",
+        ".github/workflows/pake-cli.yaml:107",
+        ".github/workflows/pake-cli.yaml:177",
+        ".github/workflows/single-app.yaml:209",
+        ".github/workflows/single-app.yaml:270",
+        ".github/workflows/single-app.yaml:357"
+      ],
+      "reads": [
+        "action.yml:92",
+        ".github/workflows/pake-cli.yaml:121",
+        ".github/workflows/single-app.yaml:218"
+      ]
+    },
+    {
+      "key": "INPUT_WIDTH",
+      "kind": "environment variable",
+      "declared_in": [
+        "action.yml:77",
+        ".github/workflows/pake-cli.yaml:108",
+        ".github/workflows/pake-cli.yaml:178",
+        ".github/workflows/single-app.yaml:212",
+        ".github/workflows/single-app.yaml:273",
+        ".github/workflows/single-app.yaml:360"
+      ],
+      "reads": [
+        "action.yml:96",
+        ".github/workflows/pake-cli.yaml:125",
+        ".github/workflows/single-app.yaml:232"
+      ]
+    },
+    {
+      "key": "INPUT_HEIGHT",
+      "kind": "environment variable",
+      "declared_in": [
+        "action.yml:78",
+        ".github/workflows/pake-cli.yaml:109",
+        ".github/workflows/pake-cli.yaml:179",
+        ".github/workflows/single-app.yaml:213",
+        ".github/workflows/single-app.yaml:274",
+        ".github/workflows/single-app.yaml:361"
+      ],
+      "reads": [
+        "action.yml:97",
+        ".github/workflows/pake-cli.yaml:129",
+        ".github/workflows/single-app.yaml:233"
+      ]
+    },
+    {
+      "key": "INPUT_DEBUG",
+      "kind": "environment variable",
+      "declared_in": [
+        "action.yml:79"
+      ],
+      "reads": [
+        "action.yml:99"
+      ]
+    },
+    {
+      "key": "INPUT_OUTPUT_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "action.yml:80"
+      ],
+      "reads": [
+        "action.yml:82"
+      ]
+    },
+    {
+      "key": "INPUT_MIN_WIDTH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/pake-cli.yaml:110",
+        ".github/workflows/pake-cli.yaml:180"
+      ],
+      "reads": [
+        ".github/workflows/pake-cli.yaml:133"
+      ]
+    },
+    {
+      "key": "INPUT_MIN_HEIGHT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/pake-cli.yaml:111",
+        ".github/workflows/pake-cli.yaml:181"
+      ],
+      "reads": [
+        ".github/workflows/pake-cli.yaml:137"
+      ]
+    },
+    {
+      "key": "INPUT_APP_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/pake-cli.yaml:112",
+        ".github/workflows/pake-cli.yaml:182"
+      ],
+      "reads": [
+        ".github/workflows/pake-cli.yaml:141"
+      ]
+    },
+    {
+      "key": "INPUT_FULLSCREEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/pake-cli.yaml:113",
+        ".github/workflows/pake-cli.yaml:183"
+      ],
+      "reads": [
+        ".github/workflows/pake-cli.yaml:145"
+      ]
+    },
+    {
+      "key": "INPUT_HIDE_TITLE_BAR",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/pake-cli.yaml:114",
+        ".github/workflows/pake-cli.yaml:184"
+      ],
+      "reads": [
+        ".github/workflows/pake-cli.yaml:149"
+      ]
+    },
+    {
+      "key": "INPUT_NEW_WINDOW",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/pake-cli.yaml:115",
+        ".github/workflows/pake-cli.yaml:185",
+        ".github/workflows/single-app.yaml:210",
+        ".github/workflows/single-app.yaml:271",
+        ".github/workflows/single-app.yaml:358"
+      ],
+      "reads": [
+        ".github/workflows/pake-cli.yaml:153",
+        ".github/workflows/single-app.yaml:224"
+      ]
+    },
+    {
+      "key": "INPUT_MULTI_ARCH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/pake-cli.yaml:116",
+        ".github/workflows/pake-cli.yaml:186"
+      ],
+      "reads": [
+        ".github/workflows/pake-cli.yaml:157"
+      ]
+    },
+    {
+      "key": "INPUT_TARGETS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/pake-cli.yaml:117",
+        ".github/workflows/pake-cli.yaml:187"
+      ],
+      "reads": [
+        ".github/workflows/pake-cli.yaml:161"
+      ]
+    },
+    {
+      "key": "INPUT_INCOGNITO",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/single-app.yaml:211",
+        ".github/workflows/single-app.yaml:272",
+        ".github/workflows/single-app.yaml:359"
+      ],
+      "reads": [
+        ".github/workflows/single-app.yaml:228"
+      ]
+    },
+    {
+      "key": "RUNNER_OS",
+      "kind": "environment variable",
+      "declared_in": [
+        "action.yml:113"
+      ],
+      "reads": [
+        "action.yml:113",
+        ".github/workflows/pake-cli.yaml:161"
+      ]
+    },
+    {
+      "key": "SETUP_NODE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/setup-env/action.yml:38",
+        ".github/actions/setup-env/action.yml:43",
+        ".github/actions/setup-env/action.yml:48"
+      ],
+      "reads": [
+        ".github/actions/setup-env/action.yml:60"
+      ]
+    },
+    {
+      "key": "SETUP_RUST",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/setup-env/action.yml:39",
+        ".github/actions/setup-env/action.yml:44",
+        ".github/actions/setup-env/action.yml:49"
+      ],
+      "reads": [
+        ".github/actions/setup-env/action.yml:80"
+      ]
+    },
+    {
+      "key": "SETUP_SYSTEM",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/setup-env/action.yml:40",
+        ".github/actions/setup-env/action.yml:45",
+        ".github/actions/setup-env/action.yml:50"
+      ],
+      "reads": [
+        ".github/actions/setup-env/action.yml:108"
+      ]
+    },
+    {
+      "key": "REGISTRY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:21"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:188",
+        ".github/workflows/release.yml:196"
+      ]
+    },
+    {
+      "key": "IMAGE_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:196"
+      ]
+    },
+    {
+      "key": "RELEASE_TAG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:84"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:86"
+      ]
+    },
+    {
+      "key": "SIGNING_IDENTITY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/single-app.yaml:190"
+      ],
+      "reads": [
+        ".github/workflows/single-app.yaml:196"
+      ]
+    },
+    {
+      "key": "EXPECTED_SHA",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/npm-publish.yml:44"
+      ],
+      "reads": [
+        ".github/workflows/npm-publish.yml:52",
+        ".github/workflows/npm-publish.yml:72"
+      ]
+    },
+    {
+      "key": "QUALITY_RUN_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/npm-publish.yml:46"
+      ],
+      "reads": [
+        ".github/workflows/npm-publish.yml:58"
+      ]
+    },
+    {
+      "key": "GITHUB_REF",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/npm-publish.yml:48"
+      ],
+      "reads": [
+        ".github/workflows/npm-publish.yml:48",
+        ".github/workflows/npm-publish.yml:49"
+      ]
+    },
+    {
+      "key": "GITHUB_SHA",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/npm-publish.yml:52"
+      ],
+      "reads": [
+        ".github/workflows/npm-publish.yml:52",
+        ".github/workflows/release.yml:102",
+        ".github/workflows/npm-publish.yml:53",
+        ".github/workflows/release.yml:104"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/npm-publish.yml:57"
+      ],
+      "reads": [
+        ".github/workflows/npm-publish.yml:57",
+        ".github/workflows/npm-publish.yml:58"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/setup-env/action.yml:38"
+      ],
+      "reads": [
+        ".github/actions/setup-env/action.yml:38",
+        ".github/actions/setup-env/action.yml:123",
+        ".github/actions/setup-env/action.yml:39",
+        ".github/actions/setup-env/action.yml:40",
+        ".github/actions/setup-env/action.yml:43",
+        ".github/actions/setup-env/action.yml:44",
+        ".github/actions/setup-env/action.yml:45",
+        ".github/actions/setup-env/action.yml:48",
+        ".github/actions/setup-env/action.yml:49",
+        ".github/actions/setup-env/action.yml:50"
+      ]
+    },
+    {
+      "key": "GITHUB_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "action.yml:67"
+      ],
+      "reads": [
+        "action.yml:67"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        "action.yml:159"
+      ],
+      "reads": [
+        "action.yml:159",
+        ".github/workflows/release.yml:51",
+        ".github/workflows/release.yml:52"
+      ]
+    },
+    {
+      "key": "GITHUB_STEP_SUMMARY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/quality-and-test.yml:227"
+      ],
+      "reads": [
+        ".github/workflows/quality-and-test.yml:227"
       ]
     }
   ],
