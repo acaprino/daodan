@@ -280,7 +280,8 @@
         ]
       },
       "what": "Generates the Prisma client, applies the migrations and seeds the database in CI; yarn setup:envs creates the env files on the same line.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "The three install steps run only on a cache miss for the corresponding package. The collector step also sets PUPPETEER_SKIP_DOWNLOAD and SHARP_IGNORE_GLOBAL_LIBVIPS at lines 69–70."
     },
     {
       "kind": "prepares",
@@ -854,7 +855,15 @@
       "port": 3000,
       "port_in": "frontend/vite.config.js:21",
       "what": "Starts the Vite dev server and opens the browser.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "yarn setup",
+            "at": "package.json:24"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
@@ -1226,13 +1235,37 @@
       "inside": "docker/docker-entrypoint.sh",
       "surface": "web",
       "port": 3001,
-      "port_in": "docker/docker-compose.yml:25",
+      "port_in": "server/index.js:198",
       "what": "Starts the server inside the container.",
       "in_daodan": "not measured",
       "also_in": [
         "cloud-deployments/openshift/docker-entrypoint.sh:35",
         "cloud-deployments/k8/manifest.yaml:119"
-      ]
+      ],
+      "before": [
+        {
+          "root": "server",
+          "argv": [
+            "npx",
+            "prisma",
+            "generate",
+            "--schema=./prisma/schema.prisma"
+          ],
+          "declared_in": "docker/docker-entrypoint.sh:23"
+        },
+        {
+          "root": "server",
+          "argv": [
+            "npx",
+            "prisma",
+            "migrate",
+            "deploy",
+            "--schema=./prisma/schema.prisma"
+          ],
+          "declared_in": "docker/docker-entrypoint.sh:24"
+        }
+      ],
+      "note": "The container entrypoint disables Prisma telemetry, generates the client and applies migrations before Node starts. The HTTP port defaults to 3001 unless SERVER_PORT overrides it. Compose publishes it at docker/docker-compose.yml:25. The collector starts in parallel."
     },
     {
       "kind": "starts",
@@ -1558,7 +1591,7 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build-and-push-image-semver.yaml:67",
       "has": "docker/build-push-action@v6",
-      "what": "Builds the image for amd64 and arm64 and pushes it to Docker Hub (mintplexlabs/anythingllm) and to the GitHub container registry with the version and major.minor tags of a published release.",
+      "what": "Build the published release for amd64 and arm64 and push version and major.minor tags to GHCR. Include Docker Hub only when the dockerhub step enables it.",
       "in_daodan": "not measured",
       "note": "Runs when a GitHub release is published (line 9). Docker Hub is used only when the secret DOCKER_USERNAME exists (line 43).",
       "configured_in": "docker/Dockerfile:1",
@@ -1749,12 +1782,9 @@
       "declared_in": "BARE_METAL.md:52",
       "has": "npx prisma generate --schema=./prisma/schema.prisma",
       "from_docs": true,
-      "also_in": [
-        "BARE_METAL.md:102",
-        "server/utils/prisma/PRISMA.md:35"
-      ],
       "what": "Generates the Prisma client for an installation without Docker.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "BARE_METAL.md:102 and server/utils/prisma/PRISMA.md:35 show the shorter npx prisma generate form without the explicit schema argument."
     },
     {
       "kind": "prepares",
@@ -3444,10 +3474,13 @@
         "starts",
         "tests"
       ],
-      "read_in": "server/utils/agents/aibitat/utils/toolReranker.js:34",
+      "read_in": [
+        "server/utils/agents/aibitat/utils/toolReranker.js:34",
+        "server/utils/agents/aibitat/utils/toolReranker.js:33"
+      ],
       "required": false,
       "feature": "agent tool reranker",
-      "default_in": null,
+      "default_in": "server/utils/agents/aibitat/utils/toolReranker.js:33",
       "set_in": [
         {
           "where": "template",
@@ -5651,7 +5684,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/endpoints/utils.js:219",
+      "read_in": [
+        "server/endpoints/utils.js:219",
+        "server/utils/AiProviders/gemini/index.js:52"
+      ],
       "required": false,
       "feature": "Google Gemini LLM provider",
       "default_in": "server/models/systemSettings.js:925",
@@ -5667,7 +5703,7 @@
           "how": "literal"
         }
       ],
-      "what": "Model the Google Gemini LLM provider uses."
+      "what": "Gemini model used when no local model preference is given. The provider and settings supply a fallback."
     },
     {
       "name": "GEMINI_SAFETY_SETTING",
@@ -6683,7 +6719,11 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/endpoints/agentSkillWhitelist.js:64",
+      "read_in": [
+        "server/endpoints/agentSkillWhitelist.js:64",
+        "server/utils/helpers/index.js:374",
+        "server/models/systemSettings.js:515"
+      ],
       "required": false,
       "feature": "image generation",
       "default_in": null,
@@ -7146,7 +7186,11 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/models/systemSettings.js:1061",
+      "read_in": [
+        "server/models/systemSettings.js:1061",
+        "server/utils/AiProviders/llmman/index.js:22",
+        "server/utils/AiProviders/llmman/index.js:27"
+      ],
       "required": false,
       "feature": "LLMMan LLM provider",
       "default_in": null,
@@ -7162,7 +7206,7 @@
           "how": "literal"
         }
       ],
-      "what": "Base URL of the LLMMan LLM provider."
+      "what": "Base URL required by the LLMMan constructor when that provider is selected."
     },
     {
       "name": "LLMMAN_KEEP_ALIVE_TIMEOUT",
@@ -8127,7 +8171,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/models/systemSettings.js:943",
+      "read_in": [
+        "server/models/systemSettings.js:943",
+        "server/utils/AiProviders/ollama/index.js:29"
+      ],
       "required": false,
       "feature": "Ollama LLM provider",
       "default_in": null,
@@ -8175,7 +8222,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/models/systemSettings.js:946",
+      "read_in": [
+        "server/models/systemSettings.js:946",
+        "server/utils/AiProviders/ollama/index.js:31"
+      ],
       "required": false,
       "feature": "Ollama LLM provider",
       "default_in": "server/models/systemSettings.js:946",
@@ -8336,7 +8386,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/endpoints/utils.js:255",
+      "read_in": [
+        "server/endpoints/utils.js:255",
+        "server/utils/AiProviders/omlx/index.js:30"
+      ],
       "required": false,
       "feature": "oMLX LLM provider",
       "default_in": null,
@@ -8352,7 +8405,7 @@
           "how": "literal"
         }
       ],
-      "what": "Model the oMLX LLM provider uses."
+      "what": "Model for oMLX when no local model preference is provided. The provider refuses to start without either selection."
     },
     {
       "name": "OMLX_LLM_TOKEN_LIMIT",
@@ -9253,7 +9306,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/models/systemSettings.js:878",
+      "read_in": [
+        "server/models/systemSettings.js:878",
+        "server/utils/vectorDbProviders/qdrant/index.js:24"
+      ],
       "required": false,
       "feature": "Qdrant vector database",
       "default_in": null,
@@ -10054,7 +10110,11 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/models/systemSettings.js:987",
+      "read_in": [
+        "server/models/systemSettings.js:987",
+        "server/utils/AiProviders/textGenWebUI/index.js:16",
+        "server/utils/AiProviders/textGenWebUI/index.js:22"
+      ],
       "required": false,
       "feature": "Text Generation Web UI LLM provider",
       "default_in": null,
@@ -10070,7 +10130,7 @@
           "how": "literal"
         }
       ],
-      "what": "Base URL of the Text Generation Web UI LLM provider."
+      "what": "Base URL required by the Text Generation Web UI constructor when that provider is selected."
     },
     {
       "name": "TEXT_GEN_WEB_UI_MODEL_TOKEN_LIMIT",
@@ -10508,7 +10568,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/endpoints/api/openai/index.js:152",
+      "read_in": [
+        "server/endpoints/api/openai/index.js:152",
+        "server/utils/TextToSpeech/index.js:2"
+      ],
       "required": false,
       "default_in": "server/endpoints/api/openai/index.js:152",
       "set_in": [
@@ -10528,7 +10591,7 @@
           "how": "literal"
         }
       ],
-      "what": "Selects the text-to-speech provider; native by default."
+      "what": "Text-to-speech provider. The OpenAI-compatible endpoint reports native by default. The getTTSProvider factory independently defaults to openai at server/utils/TextToSpeech/index.js:2."
     },
     {
       "name": "UID",
@@ -10571,7 +10634,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/endpoints/api/openai/index.js:151",
+      "read_in": [
+        "server/endpoints/api/openai/index.js:151",
+        "server/utils/vectorDbProviders/qdrant/index.js:20"
+      ],
       "required": false,
       "default_in": "server/endpoints/api/openai/index.js:151",
       "set_in": [

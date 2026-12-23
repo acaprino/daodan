@@ -312,7 +312,8 @@
       "from": "anything-llm",
       "to": "anything-llm-server",
       "kind": "tests",
-      "declared_in": "jest.config.cjs:2"
+      "declared_in": "package.json:21",
+      "via": "Root Jest run discovers server/__tests__ (e.g. server/__tests__/utils/agents/aibitat/providers/helpers/untooled.test.js). jest.config.cjs:3-5 excludes node_modules."
     },
     {
       "from": "anything-llm",
@@ -493,7 +494,13 @@
         "server/package.json:39"
       ],
       "used_by": [
-        "server/utils/vectorDbProviders/qdrant/index.js:76"
+        "server/utils/vectorDbProviders/qdrant/index.js:76",
+        "server/utils/vectorDbProviders/qdrant/index.js:30",
+        "server/utils/vectorDbProviders/qdrant/index.js:131",
+        "server/utils/vectorDbProviders/qdrant/index.js:146",
+        "server/utils/vectorDbProviders/qdrant/index.js:307",
+        "server/utils/vectorDbProviders/qdrant/index.js:329",
+        "server/utils/vectorDbProviders/qdrant/index.js:408"
       ]
     },
     {
@@ -7297,7 +7304,7 @@
     {
       "caller": "server/utils/vectorDbProviders/qdrant/index.js:76",
       "to": "qdrant",
-      "what": "Qdrant vector upsert and query"
+      "what": "Search a Qdrant collection by vector."
     },
     {
       "caller": "server/utils/vectorDbProviders/weaviate/index.js:136",
@@ -8090,6 +8097,36 @@
       "to": "ollama",
       "kind": "http",
       "what": "Translate the interface texts with a local model"
+    },
+    {
+      "caller": "server/utils/vectorDbProviders/qdrant/index.js:30",
+      "to": "qdrant",
+      "what": "Check the configured Qdrant cluster status."
+    },
+    {
+      "caller": "server/utils/vectorDbProviders/qdrant/index.js:131",
+      "to": "qdrant",
+      "what": "Remove the requested collection."
+    },
+    {
+      "caller": "server/utils/vectorDbProviders/qdrant/index.js:146",
+      "to": "qdrant",
+      "what": "Create a vector collection."
+    },
+    {
+      "caller": "server/utils/vectorDbProviders/qdrant/index.js:307",
+      "to": "qdrant",
+      "what": "Upsert vector points."
+    },
+    {
+      "caller": "server/utils/vectorDbProviders/qdrant/index.js:329",
+      "to": "qdrant",
+      "what": "Delete points in the selected namespace."
+    },
+    {
+      "caller": "server/utils/vectorDbProviders/qdrant/index.js:408",
+      "to": "qdrant",
+      "what": "Delete a collection during reset."
     }
   ],
   "stores": {
@@ -8719,12 +8756,15 @@
         "collector/utils/downloadURIToFile/index.js",
         "collector/utils/extensions/DrupalWiki/DrupalWiki/index.js",
         "collector/convertAudioToWav/index.js",
-        "collector/utils/files/index.js"
+        "collector/utils/files/index.js",
+        "collector/processSingleFile/convert/asOfficeMime.js:27",
+        "collector/index.js:227"
       ],
       "reads": [
         "collector/processSingleFile/index.js",
         "collector/convertAudioToWav/index.js",
-        "server/utils/SpeechToText/helpers.js"
+        "server/utils/SpeechToText/helpers.js",
+        "collector/processSingleFile/convert/asOfficeMime.js:20"
       ]
     },
     "localStorage/anythingllm_authTimestamp": {
@@ -8957,15 +8997,16 @@
     },
     "files/server-env-file": {
       "node_type": "filesystem",
-      "kind": "server/.env, rewritten with the settings changed from the interface",
+      "kind": "Server settings in server/.env, rewritten after changes in production (updateENV.js:1593). Development loads .env.development instead.",
       "declared_in": [
         "server/utils/helpers/updateENV.js:1751"
       ],
       "writes": [
-        "server/utils/helpers/updateENV.js"
+        "server/utils/helpers/updateENV.js:1593",
+        "server/utils/helpers/updateENV.js:1752"
       ],
       "reads": [
-        "server/index.js"
+        "server/index.js:3"
       ]
     },
     "files/server-storage-agent-files": {
@@ -9015,6 +9056,30 @@
         "frontend/src/hooks/useTheme.js:40",
         "frontend/src/pages/GeneralSettings/ChatEmbedWidgets/EmbedConfigs/EmbedRow/CodeSnippetModal/index.jsx:57",
         "frontend/src/utils/chat/markdown.js:20"
+      ]
+    },
+    "qdrant/collections": {
+      "node_type": "entità",
+      "kind": "Qdrant vector collections addressed by namespace.",
+      "declared_in": [
+        "server/utils/vectorDbProviders/qdrant/index.js:146"
+      ],
+      "writes": [
+        "server/utils/vectorDbProviders/qdrant/index.js:131",
+        "server/utils/vectorDbProviders/qdrant/index.js:146",
+        "server/utils/vectorDbProviders/qdrant/index.js:307",
+        "server/utils/vectorDbProviders/qdrant/index.js:329",
+        "server/utils/vectorDbProviders/qdrant/index.js:408"
+      ],
+      "reads": [
+        "server/utils/vectorDbProviders/qdrant/index.js:46",
+        "server/utils/vectorDbProviders/qdrant/index.js:76",
+        "server/utils/vectorDbProviders/qdrant/index.js:105",
+        "server/utils/vectorDbProviders/qdrant/index.js:111",
+        "server/utils/vectorDbProviders/qdrant/index.js:123",
+        "server/utils/vectorDbProviders/qdrant/index.js:140",
+        "server/utils/vectorDbProviders/qdrant/index.js:152",
+        "server/utils/vectorDbProviders/qdrant/index.js:406"
       ]
     }
   },
@@ -12632,9 +12697,9 @@
       "why": "The callers are external clients, the mobile application and the two submodules embed/ and browser-extension/, which this checkout does not hold; the others are opened by a browser, a provider's redirect or a person (documentation page, OAuth callback, manifest, migration, environment dump and fallback routes)"
     },
     {
-      "what": "CollectorApi.forwardExtensionRequest sends to an address it receives (server/utils/collectorApi/index.js:267); routes lists each of its call sites joined (14 entries) to the collector route",
+      "what": "Eight extension endpoints call forwardExtensionRequest in server/endpoints/extensions/index.js. The routes register maps the sites to 14 collector routes, including alternatives for the repository platform.",
       "class": "dynamic_url",
-      "why": "The path is an argument and the repository name in it (/ext/:repo_platform-repo) is known only when the program runs"
+      "why": "The collector URL takes an endpoint argument (server/utils/collectorApi/index.js:267). For repo imports, repo_platform selects the platform in the path. The request body carries the repository details (server/endpoints/extensions/index.js:48-53)."
     },
     {
       "what": "39 LLM providers (plus the model router), 10 vector databases, 14 embedding engines, 8 image engines and 18 web search engines are chosen by environment variables; config lists the keys that choose or start the system, and commands.json lists every variable; external_calls lists one chat call for each provider, not the second set of adapters the agent runtime has in server/utils/agents/aibitat/providers",
