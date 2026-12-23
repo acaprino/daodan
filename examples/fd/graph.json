@@ -22,11 +22,29 @@
         "rust",
         "cargo",
         "clap",
+        "clap_complete",
         "ignore",
         "crossbeam-channel",
         "regex",
+        "regex-syntax",
         "globset",
-        "tempfile-rust"
+        "aho-corasick",
+        "memchr",
+        "anyhow",
+        "ctrlc",
+        "argmax",
+        "jiff",
+        "lscolors",
+        "nu-ansi-term",
+        "etcetera",
+        "normpath",
+        "faccess",
+        "nix (Rust crate)",
+        "tikv-jemallocator",
+        "make",
+        "cross",
+        "tempfile-rust",
+        "test-case"
       ],
       "runnable": true,
       "description": "fd, a simple, fast and user-friendly command-line alternative to find that searches the file system in parallel with ignore rules and regex or glob patterns.",
@@ -43,6 +61,99 @@
       "type": "servizio o API",
       "declared_in": [
         ".github/workflows/CICD.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/CICD.yml:22",
+        ".github/workflows/CICD.yml:88",
+        ".github/workflows/CICD.yml:291"
+      ]
+    },
+    {
+      "name": "GitHub",
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/CICD.yml:280",
+        ".github/workflows/CICD.yml:167",
+        "Cargo.toml:102"
+      ],
+      "used_by": [
+        ".github/workflows/CICD.yml:167",
+        ".github/workflows/CICD.yml:272",
+        ".github/workflows/CICD.yml:280"
+      ]
+    },
+    {
+      "name": "crates.io",
+      "registry": "crates-io",
+      "type": "servizio o API",
+      "declared_in": [
+        "Cargo.lock:8",
+        "doc/release-checklist.md:49"
+      ],
+      "used_by": [
+        ".github/workflows/CICD.yml:184",
+        ".github/workflows/CICD.yml:84",
+        "doc/release-checklist.md:49"
+      ]
+    },
+    {
+      "name": "Dependabot",
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/dependabot.yml:1"
+      ],
+      "used_by": [
+        ".github/dependabot.yml:3",
+        ".github/dependabot.yml:9"
+      ]
+    },
+    {
+      "name": "WinGet",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/CICD.yml:297"
+      ],
+      "used_by": [
+        ".github/workflows/CICD.yml:295"
+      ]
+    },
+    {
+      "name": "User and group database",
+      "type": "database",
+      "declared_in": [
+        "src/filter/owner.rs:2"
+      ],
+      "used_by": [
+        "src/filter/owner.rs:42",
+        "src/filter/owner.rs:51"
+      ]
+    },
+    {
+      "name": "ls program",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/main.rs:408",
+        "src/main.rs:425"
+      ],
+      "used_by": [
+        "src/main.rs:414",
+        "src/main.rs:443",
+        "src/exec/mod.rs:194"
+      ]
+    },
+    {
+      "name": "User-selected child command",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/cli.rs:908",
+        "src/cli.rs:951"
+      ],
+      "used_by": [
+        "src/exec/command.rs:72",
+        "src/exec/command.rs:76",
+        "src/exec/mod.rs:194"
       ]
     }
   ],
@@ -53,6 +164,12 @@
         "name": "fd",
         "symbol": "src/main.rs::main",
         "at": "src/main.rs:68"
+      },
+      {
+        "module": "fd-find",
+        "name": "fd --gen-completions",
+        "symbol": "src/main.rs::print_completions",
+        "at": "src/cli.rs:719"
       }
     ],
     "test": [
@@ -65,6 +182,21 @@
     "ci": [
       {
         "module": "fd-find",
+        "at": ".github/workflows/CICD.yml:20",
+        "what": "Extracts version, maintainer and minimum Rust version from Cargo.toml for the later jobs."
+      },
+      {
+        "module": "fd-find",
+        "at": ".github/workflows/CICD.yml:52",
+        "what": "Formatting check."
+      },
+      {
+        "module": "fd-find",
+        "at": ".github/workflows/CICD.yml:64",
+        "what": "Lint check with clippy."
+      },
+      {
+        "module": "fd-find",
         "at": ".github/workflows/CICD.yml:84",
         "what": "Minimum supported Rust version test."
       },
@@ -72,27 +204,149 @@
         "module": "fd-find",
         "at": ".github/workflows/CICD.yml:184",
         "what": "Cargo or cross matrix release build."
+      },
+      {
+        "module": "fd-find",
+        "at": ".github/workflows/CICD.yml:220",
+        "what": "Tests of the target matrix."
+      },
+      {
+        "module": "fd-find",
+        "at": ".github/workflows/CICD.yml:230",
+        "what": "Creates the release archive of each target."
+      },
+      {
+        "module": "fd-find",
+        "at": ".github/workflows/CICD.yml:241",
+        "what": "Creates the Debian package of the Linux targets."
+      },
+      {
+        "module": "fd-find",
+        "at": ".github/workflows/CICD.yml:272",
+        "what": "Attests the packages of a version tag."
+      },
+      {
+        "module": "fd-find",
+        "at": ".github/workflows/CICD.yml:280",
+        "what": "Publishes the packages of a version tag on GitHub Releases."
+      },
+      {
+        "module": "fd-find",
+        "at": ".github/workflows/CICD.yml:295",
+        "what": "Submits the release to WinGet on a version tag."
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "fd-find",
+        "at": ".github/dependabot.yml:6",
+        "what": "Monthly Cargo dependency updates."
+      },
+      {
+        "module": "fd-find",
+        "at": ".github/dependabot.yml:12",
+        "what": "Daily check of the GitHub Actions versions."
       }
     ]
   },
   "routes": [],
-  "external_calls": [],
+  "external_calls": [
+    {
+      "caller": "src/exec/command.rs:72",
+      "to": "User-selected child command",
+      "what": "Runs the --exec command of one result and captures its output, with more than one thread."
+    },
+    {
+      "caller": "src/exec/command.rs:76",
+      "to": "User-selected child command",
+      "what": "Runs the --exec command with the terminal attached, with one thread."
+    },
+    {
+      "caller": "src/exec/mod.rs:194",
+      "to": "User-selected child command",
+      "what": "Runs the --exec-batch command on a group of results."
+    },
+    {
+      "caller": "src/exec/mod.rs:194",
+      "to": "ls program",
+      "what": "Runs ls on the results of --list-details."
+    },
+    {
+      "caller": "src/main.rs:414",
+      "to": "ls program",
+      "what": "Probes gls --version on macOS and the BSDs."
+    },
+    {
+      "caller": "src/main.rs:443",
+      "to": "ls program",
+      "what": "Probes ls --version on Windows."
+    },
+    {
+      "caller": "src/filter/owner.rs:42",
+      "to": "User and group database",
+      "what": "Resolves the user name of --owner to its id."
+    },
+    {
+      "caller": "src/filter/owner.rs:51",
+      "to": "User and group database",
+      "what": "Resolves the group name of --owner to its id."
+    }
+  ],
   "stores": {
     "local search paths": {
       "kind": "filesystem",
       "reads": [
-        "src/walk.rs:350"
+        "src/walk.rs:350",
+        "src/walk.rs:397",
+        "src/walk.rs:442",
+        "src/filesystem.rs:106",
+        "src/dir_entry.rs:94"
       ],
       "writes": []
     },
     "ignore files": {
       "kind": "filesystem",
       "reads": [
+        "src/walk.rs:353",
+        "src/walk.rs:355",
         "src/walk.rs:356",
-        "src/walk.rs:367",
-        "src/walk.rs:374"
+        "src/walk.rs:357",
+        "src/walk.rs:366",
+        "src/walk.rs:374",
+        "src/walk.rs:386"
       ],
       "writes": []
+    },
+    "release packages": {
+      "kind": "filesystem",
+      "reads": [
+        ".github/workflows/CICD.yml:252",
+        ".github/workflows/CICD.yml:284",
+        ".github/workflows/CICD.yml:285"
+      ],
+      "writes": [
+        "scripts/create-archive.sh:58",
+        "scripts/create-archive.sh:59",
+        "scripts/create-deb.sh:135"
+      ]
+    },
+    "completion files": {
+      "kind": "filesystem",
+      "reads": [
+        "scripts/create-archive.sh:53",
+        "scripts/create-deb.sh:49",
+        "scripts/create-deb.sh:63",
+        "Makefile:58"
+      ],
+      "writes": [
+        "Makefile:25",
+        "Makefile:29",
+        "Makefile:33",
+        "Makefile:37",
+        "Makefile:41",
+        "Makefile:45",
+        "Makefile:49"
+      ]
     }
   },
   "config": [
@@ -111,12 +365,60 @@
     {
       "at": "src/walk.rs:372",
       "what": "Global fd ignore file under the user configuration base."
+    },
+    {
+      "at": "src/filesystem.rs:173",
+      "what": "MSYSTEM makes / the default path separator on Windows."
+    },
+    {
+      "at": "Cargo.toml:99",
+      "what": "Default features: jemalloc as the allocator and the completion generator."
+    },
+    {
+      "at": "Cargo.toml:90",
+      "what": "Release profile with link-time optimization, one codegen unit and stripped symbols."
+    },
+    {
+      "at": ".cargo/config.toml:7",
+      "what": "Static C runtime for the Windows MSVC targets."
+    },
+    {
+      "at": ".cargo/config.toml:20",
+      "what": "Delay-loaded system DLLs for the Windows MSVC targets."
+    },
+    {
+      "at": "Cross.toml:3",
+      "what": "64 KiB pages for jemalloc in the aarch64 builds made with cross."
+    },
+    {
+      "at": "Cargo.toml:81",
+      "what": "Development profile with line tables only, so backtraces keep lines but variables are not visible in a debugger."
+    },
+    {
+      "at": "Cargo.toml:102",
+      "what": "Address and form of the release archives that cargo binstall downloads."
     }
   ],
   "gaps": [
     {
       "what": "Runtime search paths and child executables are chosen at invocation time.",
-      "why": "No server routes or fixed remote application dependencies are declared."
+      "why": "They are command-line arguments (src/cli.rs:680, src/cli.rs:908). src/ holds no socket, HTTP client, queue or fixed remote address, so there is no route or fixed remote call to list."
+    },
+    {
+      "what": "The command-line options (59 arguments declared in src/cli.rs) have no entry point of their own.",
+      "why": "They are parameters of the one command fd, declared in src/cli.rs:39-721 and 908-980 and combined in one search, not commands. Only --gen-completions, which replaces the search, has an entry."
+    },
+    {
+      "what": "The use of the libc crate (Cargo.toml:64) is not established.",
+      "why": "No .rs file of src/ or tests/ names libc: only the manifest and Cargo.lock do. It is not in the technologies."
+    },
+    {
+      "what": "The Ubuntu package archive and the MSYS2 repository are not externals of the graph.",
+      "why": "Only the runner's setup of three matrix targets reads them (.github/workflows/CICD.yml:126,148,149). They stand beside the prepare commands."
+    },
+    {
+      "what": "The test entry point names one test, test_simple, for the whole suite.",
+      "why": "tests/tests.rs holds 113 #[test] functions, with 14 #[test_case] lines on top, and 16 files of src/ hold 75 more #[test] lines, a few of them in macros that make several tests. cargo test starts them all together, so none is an entry of its own."
     }
   ]
 }
