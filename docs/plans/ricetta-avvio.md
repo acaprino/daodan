@@ -1,15 +1,15 @@
 # Piano: la ricetta di avvio
 
-[Decisione](../adr/2026-12-23-build-a-start-recipe-before-every-start-and-record-its-prediction.md) · [Come funziona il modulo](../specs/proposed/start-recipe.md) · [Roadmap](../roadmap.md)
+[Decisione](../adr/2026-12-23-build-a-start-recipe-before-every-start-and-record-its-prediction.md) · [Come funziona il modulo](../specs/module-preparation-and-start.md#the-start-recipe) · [Roadmap](../roadmap.md)
 
-**Stato al 23 dicembre 2026 · Proposto, in attesa dell'approvazione del proprietario. Nessun codice scritto.**
+**Stato al 23 dicembre 2026 · Approvato dal proprietario. La PR 1A è scritta, la prima misura è da fare.**
 
 Prima di ogni avvio Daodan costruisce una ricetta: che cosa parte, che cosa serve, da dove viene ogni informazione e
 che cosa manca. Dice se l'avvio è pronto, da verificare o incompleto, e poi confronta la previsione con l'esito.
 
 | Passo | Che cosa cambia per la persona | Dipende da | Stato |
 |---|---|---|---|
-| PR 1A · Osservazione | Nulla. Daodan registra previsione ed esito | Approvazione di questo piano | Da fare |
+| PR 1A · Osservazione | Nulla. Daodan registra previsione ed esito | Approvazione di questo piano | Fatta |
 | Prima misura | Si sa quali avvii falliscono per una causa già nota | PR 1A e una corsa richiesta dal proprietario | Da fare |
 | PR 1B · Integrazione | Nulla. L'esecutore usa la ricetta | Prima misura | Da confermare dopo la misura |
 | Fase 2 · App | Vede e fornisce ciò che manca, prima di partire | PR 1B | Da confermare |
@@ -19,37 +19,39 @@ che cosa manca. Dice se l'avvio è pronto, da verificare o incompleto, e poi con
 ## PR 1A · Osservazione
 
 1. **Ricetta e stati.** Nuovo `daodan/core/dynamic/recipe.py`: costruisce le otto voci dal piano già pronto, assegna lo
-   stato e i motivi. Funzioni pure, nessuna lettura del progetto.
+   stato e i motivi. Legge solo ciò che il piano legge già.
 2. **Registro.** Nello stesso modulo, le due righe per tentativo in `dynamic-runs/app/attempts.jsonl`.
 3. **Aggancio.** In `app.explore`: la previsione subito dopo `plan` e prima del risultato conservato, l'esito al ritorno.
    Riguarda anche il risultato riusato, il guasto dell'intera corsa e gli avvii scartati dal piano, che oggi restano
    solo tra i buchi.
 4. **Riepilogo.** `benchmarks/start-recipe/`: uno script che legge i registri e stampa la matrice, le cause e il numero
    di progetti distinti, con il README e la regola di decisione qui sotto.
-5. **Documenti.** La specifica proposta entra in [Preparazione e avvio](../specs/module-preparation-and-start.md) e nel
+5. **Documenti.** La specifica entra in [Preparazione e avvio](../specs/module-preparation-and-start.md) e nel
    [passo 7](../architecture/steps/07-run-and-observe.md). L'ADR diventa «Accepted».
 
 Due punti del codice attuale da rispettare:
 
-- Un valore scelto e non fornito ferma tutti gli avvii della stessa corsa, dopo la costruzione delle immagini
-  (`runner.run_processes`). Gli altri avvii vanno registrati «senza esito conclusivo», non «falliti».
+- Un valore scelto e non fornito si scopre dopo la costruzione delle immagini (`runner.run_processes`) e ferma solo il
+  suo avvio: con una scelta privata ogni avvio ha una corsa propria (`runner._beside`). Si ferma tutta la corsa solo per
+  un guasto comune, come il motore dei container assente. Quegli avvii vanno registrati «senza esito conclusivo», non
+  «falliti».
 - `image_build_failed` nomina il Dockerfile e non la dichiarazione dell'avvio (`runner._build_images`). L'esito va
   collegato all'avvio anche attraverso il suo Dockerfile.
 
 **Accettazione**
 
-- [ ] A parità di dati e scelte, piano, comandi effettivi, chiave del risultato conservato ed esiti sono identici con e
+- [x] A parità di dati e scelte, piano, comandi effettivi, chiave del risultato conservato ed esiti sono identici con e
   senza registrazione.
-- [ ] Ogni stato ha un motivo. Ogni «da verificare» dice che cosa è incerto e quale osservazione lo chiarisce.
-- [ ] Un test mette valori riconoscibili in variabili, argomenti e output del programma: nessuno compare nel registro.
-- [ ] Nessun programma parte una seconda volta.
-- [ ] Un registro non scrivibile non cambia la corsa.
-- [ ] Un test per ogni causa di «incompleto» e di «da verificare», per il risultato riusato, per la corsa interrotta e
+- [x] Ogni stato ha un motivo. Ogni «da verificare» dice che cosa è incerto e quale osservazione lo chiarisce.
+- [x] Un test mette valori riconoscibili in variabili, argomenti e output del programma: nessuno compare nel registro.
+- [x] Nessun programma parte una seconda volta.
+- [x] Un registro non scrivibile non cambia la corsa.
+- [x] Un test per ogni causa di «incompleto» e di «da verificare», per il risultato riusato, per la corsa interrotta e
   per la verifica fallita dopo l'avvio.
 
 ## Prima misura
 
-La matrice è nella [specifica](../specs/proposed/start-recipe.md#reading-the-record). Le analisi fatte nell'App la
+La matrice e lo script sono in [`benchmarks/start-recipe`](../../benchmarks/start-recipe/README.md). Le analisi fatte nell'App la
 riempiono senza costi in più. Una corsa su Modal parte solo su richiesta del proprietario. Proposta: i cinque progetti del
 [pilota](../../benchmarks/module-runtime/README.md), solo gruppo base e una ripetizione, più Bank of Anthos. È un primo
 sguardo, non una stima su tutti i progetti.

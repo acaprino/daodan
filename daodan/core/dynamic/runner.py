@@ -695,6 +695,30 @@ def examples(project: Path, apps: list[dict]) -> list[tuple[str, str]]:
     ]
 
 
+def bound_files(spec: dict) -> list[list[str]]:
+    """The project's files a Compose service mounts, `[source, target]`: none of the host's."""
+    binds = [(str(b), *str(b).split(":")[:2]) for b in spec.get("binds") or ()]
+    return [
+        [posixpath.normpath(src), dst] for _, src, dst in binds
+        if src and not posixpath.isabs(src) and src.split("/")[0] != ".."
+    ]
+
+
+def stopped_whole(root: str, cause: str = "") -> str:
+    """How the run of several starts says that the separate run of one of them stopped whole."""
+    return f"{root}: {cause}"
+
+
+def image_stopped(one: dict, cause: str) -> str:
+    """How a run says that the container of an image start did not become ready."""
+    return f"{command_text(one)} in {one['root']} did not start: {cause}"
+
+
+def missing_value(root: str, name: str) -> str:
+    """How a run says it stopped for a variable the person chose to supply and did not."""
+    return f"{root}: missing selected value for {name}"
+
+
 def image_service(
     number: int,
     one: dict,
@@ -713,11 +737,7 @@ def image_service(
     ep_list = [str(w) for w in ep] if isinstance(ep, list) else [str(ep)] if ep else []
     cmd = spec.get("command")
     cmd_list = [str(w) for w in cmd] if isinstance(cmd, list) else shlex.split(str(cmd)) if cmd else []
-    binds = [(str(b), *str(b).split(":")[:2]) for b in spec.get("binds") or ()]
-    files = [
-        [posixpath.normpath(src), dst] for _, src, dst in binds
-        if src and not posixpath.isabs(src) and src.split("/")[0] != ".."
-    ]
+    files = bound_files(spec)
     return {
         "name": f"daodan-app-{number}",
         **({"aliases": [spec["compose_service"]]} if spec.get("compose_service") else {}),
@@ -931,7 +951,7 @@ def run_processes(
             else:
                 entries.append({key: one[key] for key in ("root", "mode", "declared_in")} | {"state": "not_started"})
                 unrun.append({"kind": "app_not_started", "path": one["declared_in"],
-                              "detail": f"{one['root']}: {result['cause']}", "remedy": result["remedy"]})
+                              "detail": stopped_whole(one["root"], result["cause"]), "remedy": result["remedy"]})
         return {"state": "ran", "apps": entries, "gaps": unrun}
     if beside_cfg.get("unavailable"):
         return {"state": "gap", "cause": beside_cfg["unavailable"],
@@ -995,7 +1015,7 @@ def run_processes(
             for root, var_name in beside_cfg["user_vars"]:
                 val = (all_user.get(commands.env_slot_key("starts", root)) or {}).get(var_name)
                 if val is None:
-                    return {"state": "gap", "cause": f"{root}: missing selected value for {var_name}",
+                    return {"state": "gap", "cause": missing_value(root, var_name),
                             "remedy": "supply the value or change the selection", "apps": [], "gaps": unrun}
                 secret_env[var_name] = val
 
@@ -1193,7 +1213,7 @@ def run_processes(
                 own_gaps = [{
                     "kind": "app_not_started",
                     "path": one["declared_in"],
-                    "detail": f"{command_text(one)} in {one['root']} did not start: {svc_row.get('cause') or 'failed'}",
+                    "detail": image_stopped(one, svc_row.get("cause") or "failed"),
                 }]
             else:
                 entry, own_gaps = outcome(

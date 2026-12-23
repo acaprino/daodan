@@ -10,8 +10,9 @@ host ([ADR](../adr/2026-12-11-run-project-code-only-in-daodans-container.md)). T
 [glossary](../concepts/glossary.md); the record of a gap is in [Gaps](../concepts/gaps.md).
 
 The code is `daodan/core/dynamic/runner.py` (the scripts and the outcomes), `daodan/core/dynamic/module_runtime.py` (the
-tests and the status lines), `daodan/core/dynamic/app.cjs` (start, readiness, stop) and `daodan/core/preparation/` (one
-module per technology, registered in `TECHNOLOGIES`).
+tests and the status lines), `daodan/core/dynamic/app.cjs` (start, readiness, stop), `daodan/core/dynamic/recipe.py`
+(what each start needs, said before it runs) and `daodan/core/preparation/` (one module per technology, registered in
+`TECHNOLOGIES`).
 
 ## Contract
 
@@ -214,6 +215,106 @@ instead, the report shows where it stopped and no evidence of tests running.
   scheduled test logs. The app's own log, recorder directories and other files
   stay outside this list. Phase logs and image builds keep their separate paths.
 
+## The start recipe
+
+Before anything is built or run, `daodan/core/dynamic/recipe.py` describes each selected start and says whether it is
+ready. The outcome is then written beside that prediction
+([ADR](../adr/2026-12-23-build-a-start-recipe-before-every-start-and-record-its-prediction.md)). The recipe describes. It
+decides nothing: the executor does not read it.
+
+**Example.** The [shop](../overview/what-is-daodan.md)'s web app has a Dockerfile with no `EXPOSE`, built on a base
+image. Before building, Daodan records «to verify: the port; the built image will tell». If the image exposes 8080, the
+app starts and the record keeps the prediction with the success. If it exposes nothing, the record keeps the same
+prediction with the cause `image_port_missing`, and says that no process was launched.
+
+`app.explore` writes the prediction right after the plan, before it looks for a kept result, and the outcome when the run
+returns. The recipe is resolved with the functions the run itself uses (`runner._beside`, `dynamic.variables_of`), one
+start at a time. It runs nothing, and reads only what the plan already reads.
+
+| Part of the recipe | Holds | Comes from |
+| --- | --- | --- |
+| `command` | the way of starting and the technology that prepares it (`family`); the Dockerfile, context and target of an image; never the words of the command | the `starts` entry |
+| `port` | number, or none | the `starts` entry |
+| `variables` | names, each with its source (none where nothing chose one) and whether it has a value | Compose, `dynamic.variables_of` |
+| `files` | paths, each with what asks for it | Compose binds, the environment files the start takes |
+| `services` | names, each with the file that declares it | `dynamic.service_plans`, the Compose entry |
+| `success` | `http_answer`, `port_open`, `window` or `listener_exit_or_live_process` | the rules of [start and readiness](#4-start-and-readiness) |
+
+The declaring file of the start and the source of the choice are beside the recipe. What is missing is in its reasons.
+An Electron or Tauri start that is explored succeeds with its window, like a desktop one, so it has no port to look for.
+A build context that is an address and not a folder is written `remote`: the address can hold credentials. A path outside
+the project is written `outside`.
+
+### The three states
+
+`incomplete` wins over `to_verify`, which wins over `ready`. A recipe keeps all its reasons, not only the first.
+
+**Incomplete.** A check Daodan already applies prevents the start, on facts known before building.
+
+| Reason | What stops the start |
+| --- | --- |
+| `start_runner_not_supported`, `build_command_missing`, `ui_execution_deferred:<surface>` | the plan refuses it, with this gap |
+| `not_planned` | the plan leaves it out and gives no gap of its own |
+| `private_settings_unavailable` | the run cannot give it its private settings: they no longer match the choice, the copy of the project does not carry the chosen file (Git ignores it, or it is gone), the image does not mount it, or the image runs beside CI steps; `about` names the file or the variable |
+| `image_outside_project` | the Dockerfile or the build context of its image lies outside the project |
+| `value_missing` | a variable the person chose to supply has no value; `about` names it |
+| `chosen_command_gone` | the project no longer offers the chosen start |
+
+**Example.** The person says they will write `DB_PASSWORD` for the shop's API and never does. The recipe says
+«incomplete: `DB_PASSWORD` has no value». The API stops as it always did, after its image was built, and the shop's other
+starts go on. The record shows that the cause was known before the build.
+
+**To verify.** The start can be attempted and a condition is uncertain. A reason names what is uncertain (`about`) and
+the observation that settles it (`settled_by`). A reason without the two does not enter.
+
+| Reason | What is uncertain | What settles it |
+| --- | --- | --- |
+| `image_port` | the port of an image that declares none | the ports of the built image |
+| `process_port` | the port of a web process that declares none | the listener that belongs to the started process |
+| `served_address` | whether a command of no stated kind serves the web | a listener, a clean exit or a live process at the deadline |
+| `variable_sources_disagree` | a variable to which two CI jobs give different values, so none is chosen | the outcome of the start without it |
+| `variable_not_selected` | a variable that a source of the folder names and nothing selects, or whose chosen source is gone | the outcome of the start without it |
+| `variable_not_delivered` | a variable of an example file chosen for an image: only a run with private settings gives it to the container | the outcome of the start without it |
+| `companion_unresolved` | a service, a CI step or an example file that cannot be used as declared (`gap` says why) | the outcome of the start without it |
+
+**Example.** Two jobs of the shop's CI give `LOG_FORMAT` two different values, and Daodan chooses neither. The recipe
+says «to verify: `LOG_FORMAT` has two sources that disagree; the start without it will tell». It does not say that the
+variable is required. A variable the person left out in the App is their decision and raises no doubt.
+
+**Ready.** Every applicable check passed and nothing above applies. It does not promise success: Daodan holds no list of
+the variables a program reads, so a missing one that no source names cannot be flagged.
+
+### The record of the attempts
+
+`dynamic-runs/app/attempts.jsonl`, one JSON object per line, only added to. Each attempt has two rows with the same
+`attempt` identifier.
+
+| Row | Written | Fields |
+| --- | --- | --- |
+| `predicted` | before the kept result is looked up and before any build | `run` (shared by the starts of one run), `at`, `snapshot`, `root`, `declared_in`, `source` of the choice, `recipe`, `state`, `reasons` |
+| `ended` | when the run returns | `at`, `state` as the run returned it, `stopped_at`, `causes`, `launched`, `environment`, `reused` |
+
+- `stopped_at` is `plan`, `preparation`, `build`, `launch`, `readiness` or `verification`; none for a start that
+  succeeded and for one of which the run says nothing (no container engine, a network answer still awaited, a run that
+  stopped whole, memory that ran out in a step the run does not name, a gap that can belong to another start).
+- `launched` says whether the program was started: yes, no, or none where the run cannot tell. An image whose container
+  does not become ready stops at `launch` with none: the run does not separate a program that ended from a port that
+  never opened.
+- `causes` are the gap kinds of this start. `environment` are the kinds the whole run said that another try can clear
+  (`execution_cache.RETRIED`): a host, a service, memory.
+- A test that fails after the start gives `not_verified`, `stopped_at: verification` and `launched: true`.
+- A `predicted` row with no `ended` row is an interrupted run. A run that raises an exception has its `ended` rows, with
+  the cause `explore_failed`.
+- A new run is a new attempt, a kept result included (`reused`). The retries inside one run belong to the same attempt.
+  A start the person leaves out is no attempt.
+- No row holds a value, a hash of a value, a command argument, the text of a gap or the output of a process. An argument
+  can carry a secret that no detector recognises.
+- A failure to describe or to write is logged and changes no run. The recipe enters neither the plan nor the key of the
+  kept result, and starts nothing a second time.
+
+[`benchmarks/start-recipe`](../../benchmarks/start-recipe/README.md) reads the records as a matrix of prediction and
+outcome.
+
 ## Environment files in Kiri
 
 **Today.** A locally approved command can [select assignments by file and name](../architecture/services/secrets-and-masking.md#reading-a-private-file-at-start)
@@ -297,6 +398,8 @@ in the ADRs of the build tools, listed in the [ADR index](../adr/README.md).
 | Own listener, two listeners, a server that answers 503 | same file (`test_verified_web_module_uses_its_own_listener_when_no_url_is_declared`, `test_verified_web_module_with_two_listeners_needs_an_explicit_address`) |
 | Real Kiri, each module with its own tools and passed tests (Modal only) | same file (`test_real_kiri_runs_the_selected_node_modules_with_their_own_tools_and_passed_tests`) |
 | Toolchains and restores | `tests/test_codebase_map_preparation.py` |
+| The state of each start, its record, no value in it and no change to the run | `tests/test_start_recipe.py` |
+| Whether the predictions of the recipe hold | [`benchmarks/start-recipe`](../../benchmarks/start-recipe/README.md) |
 | Start of every project of `examples/`, with versions, tests, outcome and gaps | [`benchmarks/module-runtime`](../../benchmarks/module-runtime/README.md) |
 | The pnpm version rule | [`benchmarks/pnpm-version`](../../benchmarks/pnpm-version/README.md) |
 | Kiri started on Linux as root | [`benchmarks/kiri-everywhere`](../../benchmarks/kiri-everywhere/README.md) |

@@ -32,7 +32,7 @@ from daodan.core.analysis_services import AppResult, Observer, control_observers
 from daodan.core import dynamic, preparation
 from daodan.core.dynamic import javascript
 from daodan.core.dynamic import python as python_tests
-from daodan.core.dynamic import module_runtime, passive_run, runner, zap
+from daodan.core.dynamic import module_runtime, passive_run, recipe, runner, zap
 from daodan.core.preparation import node_runtime
 from daodan.core.indexers import typescript
 from daodan.core.paths import inside
@@ -1231,6 +1231,7 @@ def explore(
         verify=picked is not None or choices is not None,
         checks=checks,
     )
+    attempts = recipe.predict(folder, record_, planned, project, picked, choices, digest)
     cache = Path(folder) / "explore.json"
     drivers = hashlib.sha256()
     prep_files = sorted(Path(runner.preparation.__file__).resolve().parent.glob("*.py"))
@@ -1263,11 +1264,14 @@ def explore(
     try:
         kept = json.loads(cache.read_text(encoding="utf-8"))
         if choices is None and graph_key is not None and kept["key"] == key and planned["apps"]:
-            return {**kept["result"], "reused": True}
+            again = {**kept["result"], "reused": True}
+            recipe.ended(folder, attempts, planned, again)
+            return again
     except (OSError, ValueError, KeyError, TypeError):
         pass
     cache.unlink(missing_ok=True)
-    seen = observe(project, planned, folder, engine, **({"report": report} if report else {}))
+    seen = recipe.recorded(folder, attempts, planned, lambda: observe(
+        project, planned, folder, engine, **({"report": report} if report else {})))
     if isinstance(seen.get("sites"), dict):  # each start's calls replace only those it gave before
         seen["sites"] = startup(folder, digest, seen["sites"])
     seen["kept"] = record(manifest, planned, folder, digest, read=seen["state"] != "failed")

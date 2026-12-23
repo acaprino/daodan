@@ -115,12 +115,14 @@ def test_an_unchanged_plan_or_a_model_that_did_not_answer_runs_nothing():
 
 
 def test_a_revision_kiri_does_not_run_leaves_the_result_and_its_plan():
-    first = _result(_app("web", "not_started"), reports={"web": _said("a")})
-    result, model, history, ended = correction.correct(
-        first, _record("r0"), lambda record, reports: _record("r1"),
-        lambda record, roots: {"state": "blocked", "cause": "exit 1"}, 3)
-    assert ended == "run_blocked" and result is first and model["output"]["revision"] == "r0"
-    assert history[1]["apps"] == []
+    first = {**_result(_app("web", "not_started"), reports={"web": _said("a")}), "attempts": [1, 2]}
+    # the record of the machine only grows; one that was lost returns none
+    for returned, kept in (({}, [1, 2]), ({"attempts": [1, 2, 3, 4]}, [1, 2, 3, 4])):
+        result, model, history, ended = correction.correct(
+            first, _record("r0"), lambda record, reports: _record("r1"),
+            lambda record, roots, returned=returned: {"state": "blocked", "cause": "exit 1", **returned}, 3)
+        assert ended == "run_blocked" and result == {**first, "attempts": kept}
+        assert model["output"]["revision"] == "r0" and history[1]["apps"] == []
 
 
 def test_partial_rerun_keeps_the_missing_folders_test_and_gap_and_updates_only_returned_folders():

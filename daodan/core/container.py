@@ -719,6 +719,23 @@ def secret(values: dict[str, dict[str, str]], public=(), protected=()) -> dict[s
     return {path: found for path, found in kept.items() if found}
 
 
+# How a run says it cannot give a start its private settings. `dynamic/recipe.py` says the same before the build.
+def no_variable(file: str, name: str) -> str:
+    return f"{file}: cannot supply the selected variable {name}"
+
+
+def no_selection(file: str) -> str:
+    return f"{file}: unavailable or invalid .env selection"
+
+
+def not_isolated(service: str) -> str:
+    return f"{service}: cannot isolate the selected start inputs in this image"
+
+
+def no_mount(service: str, file: str) -> str:
+    return f"{service}: no bind mount for {file}"
+
+
 def exported(dotenv_env, values: dict[str, dict[str, str]]) -> dict[str, str]:
     """The variables `dotenv_env` exports from the tracked .env files' `values`: `(name, file)` the one `name` of
     `file`, `("*", file)` every variable of it (an example file the project publishes: `example`)."""
@@ -730,7 +747,7 @@ def exported(dotenv_env, values: dict[str, dict[str, str]]) -> dict[str, str]:
         elif name != "*" and name in found:
             out[name] = found[name]
         else:
-            raise Gap(f"{file}: cannot supply the selected variable {name}",
+            raise Gap(no_variable(file, name),
                       "select an available variable by name or remove the selection")
     return out
 
@@ -2587,7 +2604,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                 raise Gap("incompatible .env copy modes", "use only the selected .env assignments for this run")
             for path, keys in file_env.items():
                 if path not in files or secrets.is_env_example(path) or not keys or "*" in keys:
-                    raise Gap(f"{path}: unavailable or invalid .env selection", "select named keys of a private .env file")
+                    raise Gap(no_selection(path), "select named keys of a private .env file")
             private = bool(file_env or merged_secrets or prepare_dotenv or any(s.get("dotenv") for s in services)
                            or any(not secrets.is_env_example(p) for _, p in dotenv_env))
             values, public = dotenv_values(engine_cli, copy, files, token, digest["published"], placeholders=named_texts,
@@ -2604,7 +2621,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             exported_values = exported(dotenv_env, values)
             prepare_values = exported(prepare_dotenv, values)
             if app_service and (steps or sum(s["name"] == app_service for s in services) != 1):
-                raise Gap(f"{app_service}: cannot isolate the selected start inputs in this image",
+                raise Gap(not_isolated(app_service),
                           "use a process start or a unique app service without earlier service steps")
             service_files = {}
             for number, item in enumerate(services):
@@ -2614,7 +2631,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                     if app_service and service["name"] == app_service:
                         for path in selected:
                             if not any(inside(path, src) for src, _ in service.get("files", ())):
-                                raise Gap(f"{app_service}: no bind mount for {path}", "select a mounted .env file")
+                                raise Gap(no_mount(app_service, path), "select a mounted .env file")
                         service_files[app_service] = selected
                         service = {**service, "env": {**exported_values, **service.get("env", {}), **merged_secrets}}
                     if service.get("local_image"):
@@ -3110,6 +3127,11 @@ def _buildkit_failure(stderr_text: str, dockerfile: str, stages: list[dict] | No
     return line, tail[-600:]
 
 
+def outside(rel: str) -> bool:
+    """Whether a normalized path leaves the project: an image's build reads nothing there."""
+    return posixpath.isabs(rel) or rel == ".." or rel.startswith("../")
+
+
 def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engine | str | None = None,
                       timeout: float = 900, memory: int = BUILD_LEAST, pids: int = 1024,
                       registries: tuple[str, ...] = REGISTRIES, keep_engine: bool = False,
@@ -3125,7 +3147,7 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
     build_row = {"phase": "image_build", "dockerfile": df_posix, "context": ctx_posix,
                  **{key: spec[key] for key in ("compose_file", "compose_service") if spec.get(key)}}
     for label, rel in (("dockerfile", df_posix), ("context", ctx_posix)):
-        if posixpath.isabs(rel) or rel == ".." or rel.startswith("../"):
+        if outside(rel):
             return {"state": "failed", "dockerfile": df_posix, "line": None,
                     "cause": f"{label} path escapes the project: {rel}", "gaps": []}
     try:

@@ -1649,6 +1649,19 @@ def test_changed_project_memory_invalidates_test_results(tmp_path, monkeypatch):
         assert ran == [[("svc", tuple(PROJECT["argv"]))]] * 2
 
 
+def test_a_chosen_start_the_project_no_longer_offers_is_recorded_as_an_attempt(tmp_path):
+    from daodan.core import commands, premap
+    from daodan.core.dynamic import recipe
+    manifest, project, stub, _ran = chooser(tmp_path)
+    commands.choose(project, [{"kind": "starts", "root": "web", "runner": None, "source": "project",
+                               "argv": ["npm", "start"], "declared_in": "web/package.json#scripts.start"}])
+    with mock.patch.object(premap, "current", return_value=go_record(CI, PROJECT)), \
+            mock.patch.object(dynamic, "observers", return_value=[stub]):
+        step(manifest, run_commands="chosen")
+    predicted, ended = recipe.read(manifest.parent / dynamic.RUNS / dynamic.APP)
+    assert (predicted["root"], predicted["state"], ended["causes"]) == ("web", "incomplete", ["chosen_command_gone"])
+
+
 def test_a_chosen_command_the_project_no_longer_offers_is_a_gap_and_does_not_run(tmp_path):
     from daodan.core import commands
     from daodan.core import premap
