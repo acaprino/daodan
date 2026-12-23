@@ -1066,6 +1066,13 @@
       "before": [
         {
           "argv": [
+            "scripts/lint-ui-tests.sh"
+          ],
+          "declared_in": ".github/workflows/run_e2e_ui_tests.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
             "sudo",
             "xcode-select",
             "-switch",
@@ -1084,13 +1091,6 @@
             "available"
           ],
           "declared_in": ".github/actions/prepare-simulator/action.yml:56",
-          "root": "."
-        },
-        {
-          "argv": [
-            "scripts/lint-ui-tests.sh"
-          ],
-          "declared_in": ".github/workflows/run_e2e_ui_tests.yml:37",
           "root": "."
         }
       ],
@@ -2375,16 +2375,6 @@
       "has": "lane :submit_for_review do",
       "what": "Archive the Wikipedia scheme, upload it to the App Store and send it to review when SUBMIT_FOR_REVIEW is true. Only the disabled App Store workflow called this lane; submit_appstore replaces it.",
       "in_daodan": "not measured",
-      "before": [
-        {
-          "argv": [
-            "bundle",
-            "install"
-          ],
-          "declared_in": ".github/workflows/v2_deploy_alpha.yml:345",
-          "root": "."
-        }
-      ],
       "note": "The word order of the command is the one the active workflows use for the other lanes.",
       "needs": {
         "env": [
@@ -2417,6 +2407,14 @@
           {
             "name": "Ruby 3.4.12",
             "at": ".ruby-version:1"
+          },
+          {
+            "name": "Bundler",
+            "at": "Gemfile.lock:265"
+          },
+          {
+            "name": "fastlane",
+            "at": "Gemfile:3"
           }
         ],
         "services": [
@@ -3321,6 +3319,10 @@
           {
             "name": "swiftc",
             "at": "scripts/check-widget-feed-contract.sh:76"
+          },
+          {
+            "name": "curl",
+            "at": "scripts/check-widget-feed-contract.sh:87"
           }
         ],
         "services": [
@@ -3919,7 +3921,7 @@
         ".github/workflows/run_saved_ui_tests.yml:75",
         ".github/workflows/run_ui_tests.yml:55"
       ],
-      "default_in": ".github/workflows/run_ui_tests.yml:17",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -4019,7 +4021,7 @@
       "read_in": [
         ".github/workflows/strict_concurrency_check.yml:73"
       ],
-      "default_in": ".github/workflows/strict_concurrency_check.yml:36",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -6301,29 +6303,6 @@
       "what": "Path of the signed app in Xcode Cloud; without it no tag is pushed. Xcode Cloud sets it."
     },
     {
-      "name": "IPA_WORKSPACE",
-      "units": [
-        "Wikipedia"
-      ],
-      "secret": false,
-      "required": false,
-      "used_for": [
-        "release"
-      ],
-      "read_in": [
-        "fastlane/.env:1"
-      ],
-      "default_in": null,
-      "set_in": [
-        {
-          "where": "env file",
-          "at": "fastlane/.env:1",
-          "how": "literal"
-        }
-      ],
-      "what": "Names a workspace that is not in the repository. fastlane loads the file fastlane/.env, but no lane of the Fastfile uses this value."
-    },
-    {
       "name": "IPA_DESTINATION",
       "units": [
         "Wikipedia"
@@ -6640,6 +6619,23 @@
         }
       ],
       "what": "Result of the tests of one scheme. The final check of the workflow fails when it is not success."
+    },
+    {
+      "name": "PHAB_BOT_API_KEY",
+      "units": [
+        "Wikipedia"
+      ],
+      "secret": true,
+      "required": true,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/post_phab.yml:37"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "Repository secret read directly by the Phabricator comment workflow. Required for this job only."
     }
   ],
   "logins": [

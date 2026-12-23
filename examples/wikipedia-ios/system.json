@@ -1225,8 +1225,12 @@
    "what": "Command line tool of the developers that rewrites the lists of wikis, namespaces and languages bundled in the app.",
    "proof": [
     {
-     "at": "Command Line Tools/Update Languages/main.swift:14",
-     "has": "exit(0)"
+     "at": "Command Line Tools/Update Languages/main.swift:13",
+     "has": "utility.run"
+    },
+    {
+     "at": "Command Line Tools/Update Languages/WikipediaLanguageCommandLineUtility.swift:50",
+     "has": "try data.write(to: outputFileURL)"
     }
    ],
    "members": [
@@ -1356,7 +1360,8 @@
     "Wikipedia iOS reader",
     "Article screen",
     "Article request builder",
-    "Article WebKit view"
+    "Article WebKit view",
+    "App group shared cache"
    ],
    "arrows": [
     {
@@ -1390,6 +1395,14 @@
      "data": "Load the request in the WebKit view",
      "cite": "Wikipedia/Code/ArticleViewController.swift:917",
      "has": "webView.load(request)"
+    },
+    {
+     "from": "Wikipedia iOS reader",
+     "to": "App group shared cache",
+     "kind": "chiama",
+     "cite": "Wikipedia/Code/AppDelegate.swift:52",
+     "has": "WMFSharedContainerCacheStore()",
+     "data": "When daily notifications are enabled and the store is absent, initialize the shared cache at launch before background logging."
     }
    ],
    "entries": [
@@ -1809,9 +1822,9 @@
      "from": "Reader",
      "to": "Article screen",
      "kind": "attiva",
-     "data": "Choose a language and open its article",
-     "cite": "Wikipedia/Code/ArticleViewController+ArticleInformation.swift:77",
-     "has": "articleURL: language.articleURL"
+     "data": "Start the article coordinator for the selected language.",
+     "cite": "Wikipedia/Code/ArticleViewController+ArticleInformation.swift:78",
+     "has": "articleCoordinator.start()"
     }
    ],
    "entries": [
@@ -3091,9 +3104,9 @@
      "from": "Reader",
      "to": "User data export",
      "kind": "attiva",
-     "data": "Ask for the export and confirm it",
-     "cite": "Wikipedia/Code/HelpViewController.swift:115",
-     "has": "@objc func exportUserData() {"
+     "data": "Confirm and start the export from Help.",
+     "cite": "Wikipedia/Code/HelpViewController.swift:122",
+     "has": "self.kickoffExportUserDataProcess()"
     },
     {
      "from": "User data export",
@@ -3110,6 +3123,46 @@
      "data": "Copy the app group container with the databases",
      "cite": "Wikipedia/Code/HelpViewController.swift:377",
      "has": "try fileManager.copyItem(at: containerURL, to: temporaryAppContainerURL)"
+    },
+    {
+     "from": "User data export",
+     "to": "User data export",
+     "kind": "trasforma",
+     "cite": "Wikipedia/Code/HelpViewController.swift:389",
+     "has": "self.zipUpAndShare(",
+     "data": "After copying the container, adding logs and pruning files, prepare the archive."
+    },
+    {
+     "from": "User data export",
+     "to": "User data export",
+     "kind": "trasforma",
+     "cite": "Wikipedia/Code/HelpViewController.swift:275",
+     "has": ".forUploading",
+     "data": "Coordinate a temporary container read for upload."
+    },
+    {
+     "from": "User data export",
+     "to": "User data export",
+     "kind": "trasforma",
+     "cite": "Wikipedia/Code/HelpViewController.swift:286",
+     "has": "fileManager.moveItem(at: url, to: zipURL)",
+     "data": "Move the archive to the temporary ZIP URL."
+    },
+    {
+     "from": "User data export",
+     "to": "User data export",
+     "kind": "trasforma",
+     "cite": "Wikipedia/Code/HelpViewController.swift:304",
+     "has": "UIActivityViewController(activityItems: [zipURL]",
+     "data": "When a ZIP URL is available, pass it to the share sheet."
+    },
+    {
+     "from": "User data export",
+     "to": "Reader",
+     "kind": "trasferisce",
+     "cite": "Wikipedia/Code/HelpViewController.swift:306",
+     "has": "self.present(avc",
+     "data": "Present the share sheet to the reader."
     }
    ],
    "entries": [
@@ -3122,7 +3175,7 @@
    "effects": [
     {
      "node": "User data export",
-     "what": "A compressed copy of the app library is offered in the share sheet."
+     "what": "On success the reader can share the ZIP archive of the prepared container."
     }
    ]
   },
@@ -4176,7 +4229,8 @@
     "Reader",
     "Page history and diff screens",
     "Wikipedia MediaWiki API",
-    "Wikimedia metrics API"
+    "Wikimedia metrics API",
+    "iOS device services"
    ],
    "arrows": [
     {
@@ -4210,6 +4264,22 @@
      "data": "Thank the author of the revision",
      "cite": "Wikipedia/Code/DiffThanker.swift:28",
      "has": "performTokenizedMediaWikiAPIPOST(to: siteURL, with: parameters) { (result, respo"
+    },
+    {
+     "from": "Page history and diff screens",
+     "to": "iOS device services",
+     "kind": "chiama",
+     "cite": "Wikipedia/Code/ThanksGiving.swift:212",
+     "has": "UIAccessibility.post",
+     "data": "Announce success with VoiceOver or show a visual hint."
+    },
+    {
+     "from": "Page history and diff screens",
+     "to": "iOS device services",
+     "kind": "chiama",
+     "cite": "Wikipedia/Code/ThanksGiving.swift:221",
+     "has": "UIAccessibility.post",
+     "data": "Announce the error with VoiceOver when thanking the author fails."
     }
    ],
    "entries": [
@@ -4895,6 +4965,30 @@
      "data": "Update the feed",
      "cite": "Wikipedia/Code/WMFAppViewController.swift:367",
      "has": "backgroundFetcherController.add(dataStore.feedContentController)"
+    },
+    {
+     "from": "Background task scheduler",
+     "to": "Background task scheduler",
+     "kind": "trasforma",
+     "cite": "Wikipedia/Code/AppDelegate.swift:85",
+     "has": "DDLogError",
+     "data": "Log the scheduling error when submitting the app refresh request fails."
+    },
+    {
+     "from": "Background task scheduler",
+     "to": "Background task scheduler",
+     "kind": "trasforma",
+     "cite": "Wikipedia/Code/AppDelegate.swift:92",
+     "has": "requiresNetworkConnectivity = false",
+     "data": "Schedule housekeeping without requiring network access."
+    },
+    {
+     "from": "Background task scheduler",
+     "to": "iOS device services",
+     "kind": "chiama",
+     "cite": "Wikipedia/Code/AppDelegate.swift:101",
+     "has": "cancelAllTaskRequests()",
+     "data": "The cancellation path clears all pending background requests."
     }
    ],
    "entries": [
@@ -5027,6 +5121,30 @@
      "data": "Keep whether the reader completed the removed 2026 reading challenge",
      "cite": "WMFData/Sources/WMFData/Data Controllers/Reading Challenge/WMFReadingChallengeCompletionDataController.swift:102",
      "has": "save(key: WMFUserDefaultsKey.completedReadingChallenge2026.rawValue"
+    },
+    {
+     "from": "Article library database",
+     "to": "Wikipedia iOS reader",
+     "kind": "legge",
+     "cite": "WMF Framework/MWKDataStore+LegacyPageViews.swift:24",
+     "has": "fetch(articleRequest)",
+     "data": "Read the articles with legacy page views."
+    },
+    {
+     "from": "Wikipedia iOS reader",
+     "to": "Activity database",
+     "kind": "scrive",
+     "cite": "WMF Framework/MWKDataStore+LegacyPageViews.swift:46",
+     "has": "importPageViews(requests:",
+     "data": "Import legacy page views into the activity database."
+    },
+    {
+     "from": "Wikipedia iOS reader",
+     "to": "App preferences",
+     "kind": "scrive",
+     "cite": "Wikipedia/Code/AppDelegate.swift:40",
+     "has": "wmf_migrateFontSizeMultiplier()",
+     "data": "Migrate the font size preference at startup."
     }
    ],
    "entries": [
@@ -5429,18 +5547,42 @@
      "has": "- main"
     },
     {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "cite": ".github/workflows/v2_deploy_alpha.yml:8",
+     "has": "workflow_dispatch",
+     "data": "A manual dispatch may also override the configured builder."
+    },
+    {
+     "from": "Github Actions",
+     "to": "Github Actions",
+     "kind": "trasforma",
+     "cite": ".github/workflows/v2_deploy_alpha.yml:84",
+     "has": "ALPHA_BUILDER=",
+     "data": "For a nonempty explicit builder other than variable use the manual input."
+    },
+    {
      "from": "Github Actions",
      "to": "Release workflows",
      "kind": "attiva",
-     "data": "Choose the builder",
+     "data": "Select GitHub or Xcode Cloud, defaulting to Xcode Cloud. Reject unknown builders.",
      "cite": ".github/workflows/v2_deploy_alpha.yml:87",
      "has": "case \"${ALPHA_BUILDER:-xcode-cloud}\" in"
+    },
+    {
+     "from": "Release workflows",
+     "to": "Release workflows",
+     "kind": "trasforma",
+     "cite": ".github/workflows/v2_deploy_alpha.yml:96",
+     "has": "LOOKUP_ONLY",
+     "data": "Reject lookup-only runs with the GitHub builder."
     },
     {
      "from": "GitHub",
      "to": "Release workflows",
      "kind": "legge",
-     "data": "Read the merged pull requests for the notes",
+     "data": "Read merged pull requests for release notes on a full release.",
      "cite": ".github/actions/alpha-release-notes/action.yml:161",
      "has": "with urllib.request.urlopen(req) as resp:"
     },
@@ -5448,15 +5590,39 @@
      "from": "Release workflows",
      "to": "Fastlane lanes",
      "kind": "chiama",
-     "data": "Run the Xcode Cloud lane",
+     "cite": ".github/workflows/v2_deploy_alpha.yml:258",
+     "has": "bundle exec fastlane alpha",
+     "data": "For a GitHub build that passes preparation, archive with the alpha lane."
+    },
+    {
+     "from": "Fastlane lanes",
+     "to": "App Store Connect",
+     "kind": "invia",
+     "cite": "fastlane/Fastfile:107",
+     "has": "upload_to_testflight(",
+     "data": "Upload the GitHub archive for internal TestFlight testing."
+    },
+    {
+     "from": "Release workflows",
+     "to": "Fastlane lanes",
+     "kind": "chiama",
+     "data": "Run the Xcode Cloud lane when that builder is selected and preparation permits it.",
      "cite": ".github/workflows/v2_deploy_alpha.yml:355",
      "has": "run: bundle exec fastlane xcode_cloud_alpha"
     },
     {
      "from": "Fastlane lanes",
+     "to": "Fastlane lanes",
+     "kind": "trasforma",
+     "cite": "fastlane/Fastfile:162",
+     "has": "XCODE_CLOUD_LOOKUP_ONLY",
+     "data": "In lookup-only mode end after resolving the Xcode Cloud workflow and reference, without a build."
+    },
+    {
+     "from": "Fastlane lanes",
      "to": "Xcode Cloud",
      "kind": "chiama",
-     "data": "Start the build and wait for it",
+     "data": "For a full Xcode Cloud build start a run with the selected workflow and reference.",
      "cite": "fastlane/xcode_cloud.rb:82",
      "has": "post(\"/v1/ciBuildRuns\", body)[\"data\"]"
     },
@@ -5478,9 +5644,17 @@
     },
     {
      "from": "Fastlane lanes",
+     "to": "Xcode Cloud",
+     "kind": "chiama",
+     "cite": "fastlane/Fastfile:187",
+     "has": "client.wait_for_build_run",
+     "data": "Wait for the requested Xcode Cloud run to complete."
+    },
+    {
+     "from": "Fastlane lanes",
      "to": "App Store Connect",
      "kind": "invia",
-     "data": "Write the test notes on the TestFlight build",
+     "data": "On a full Xcode Cloud release set the test notes after obtaining the build ID.",
      "cite": "fastlane/Fastfile:208",
      "has": "client.set_what_to_test(build_id, notes)"
     },
@@ -5488,7 +5662,7 @@
      "from": "Release workflows",
      "to": "Phabricator",
      "kind": "invia",
-     "data": "Comment the related tasks",
+     "data": "Comment on related tasks for a full release.",
      "cite": ".github/actions/alpha-phabricator-comments/action.yml:46",
      "has": "https://phabricator.wikimedia.org/api/maniphest.edit \\"
     }
@@ -5503,11 +5677,11 @@
    "effects": [
     {
      "node": "App Store Connect",
-     "what": "The alpha is on TestFlight with its notes."
+     "what": "A successful full release publishes an alpha build to TestFlight. Lookup-only runs stop after checking the workflow and reference."
     },
     {
      "node": "Phabricator",
-     "what": "The tasks carry the build number."
+     "what": "On a full release a successful comment reports the build number to related tasks."
     }
    ]
   },
@@ -6049,6 +6223,14 @@
     },
     {
      "from": "Github Actions",
+     "to": "Github Actions",
+     "kind": "trasforma",
+     "cite": ".github/workflows/localization.yml:25",
+     "has": "continue-on-error: true",
+     "data": "The update step permits failure, so workflow completion alone does not establish a successful conversion or push."
+    },
+    {
+     "from": "Github Actions",
      "to": "Localization sync tool",
      "kind": "chiama",
      "data": "Convert the translations",
@@ -6082,7 +6264,7 @@
    "effects": [
     {
      "node": "GitHub",
-     "what": "The branch holds translations that the app can load."
+     "what": "The branch receives the new strings only if conversion and push both succeed."
     }
    ]
   },
@@ -6221,6 +6403,98 @@
     {
      "node": "Phabricator",
      "what": "The task carries the link of the pull request."
+    }
+   ]
+  },
+  {
+   "name": "Move articles to another reading list",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Article screen",
+    "Article library database"
+   ],
+   "entries": [
+    {
+     "node": "Article screen",
+     "kind": "controllo dell'interfaccia",
+     "what": "The destination list reports an addition."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Article screen",
+     "to": "Article library database",
+     "kind": "scrive",
+     "cite": "Wikipedia/Code/AddArticlesToReadingListViewController.swift:199",
+     "has": "readingListsController.remove",
+     "data": "When moving, remove the articles from the source list and log removal errors."
+    },
+    {
+     "from": "Article screen",
+     "to": "Article screen",
+     "kind": "trasforma",
+     "cite": "Wikipedia/Code/AddArticlesToReadingListViewController.swift:206",
+     "has": ".milliseconds(200)",
+     "data": "Notify the delegate and, only when automatic dismissal is requested, dismiss after 200 milliseconds."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Article screen",
+     "what": "The delegate receives the destination and articles. Removal errors do not suppress that callback."
+    }
+   ]
+  },
+  {
+   "name": "Choose the article font size",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "App preferences",
+    "Article screen"
+   ],
+   "entries": [
+    {
+     "node": "App preferences",
+     "kind": "controllo dell'interfaccia",
+     "what": "A reader changes the font size slider."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "App preferences",
+     "to": "Article screen",
+     "kind": "legge",
+     "cite": "Wikipedia/Code/FontSizeSliderViewController.swift:73",
+     "has": "wmf_articleFontSizeMultiplier",
+     "data": "Look up the saved font size."
+    },
+    {
+     "from": "Article screen",
+     "to": "Article screen",
+     "kind": "trasforma",
+     "cite": "Wikipedia/Code/FontSizeSliderViewController.swift:78",
+     "has": "fontSizeMultipliers.count / 2",
+     "data": "Fall back to the middle position if the preference cannot be mapped."
+    },
+    {
+     "from": "Article screen",
+     "to": "Article screen",
+     "kind": "trasforma",
+     "cite": "Wikipedia/Code/FontSizeSliderViewController.swift:67",
+     "has": "NotificationCenter.default.post",
+     "data": "Post the selected font multiplier after the slider value changes."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Article screen",
+     "what": "Observers receive an article font size change notification."
     }
    ]
   }

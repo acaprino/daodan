@@ -1288,7 +1288,12 @@
       {
         "module": "Wikipedia",
         "what": "The article page sends a message to the app (link, reference, image, edit and other page actions)",
-        "at": "Wikipedia/Code/ArticleWebMessagingController.swift:387"
+        "at": "Wikipedia/Code/ArticleWebMessagingController.swift:579"
+      },
+      {
+        "module": "Wikipedia",
+        "what": "The font size slider posts a change notification for the chosen article font multiplier.",
+        "at": "Wikipedia/Code/FontSizeSliderViewController.swift:59"
       }
     ],
     "scheduled": [
@@ -2204,11 +2209,13 @@
       ],
       "reads": [
         "WMF Framework/NSManagedObjectContext+WMFUtilities.swift:42",
-        "ContinueReadingWidget/WMFTodayContinueReadingWidgetViewController.swift:98"
+        "ContinueReadingWidget/WMFTodayContinueReadingWidgetViewController.swift:98",
+        "WMF Framework/MWKDataStore+LegacyPageViews.swift:24"
       ],
       "writes": [
         "Wikipedia/Code/MWKDataStore.m:967",
-        "WMF Framework/ReadingListsSyncOperation.swift:347"
+        "WMF Framework/ReadingListsSyncOperation.swift:347",
+        "Wikipedia/Code/AddArticlesToReadingListViewController.swift:199"
       ]
     },
     "Cache.sqlite": {
@@ -2233,7 +2240,8 @@
         "WMF Framework/CacheFileWriterHelper.swift:8"
       ],
       "reads": [
-        "WMF Framework/PermanentlyPersistableURLCache.swift:575"
+        "WMF Framework/PermanentlyPersistableURLCache.swift:599",
+        "WMF Framework/PermanentlyPersistableURLCache.swift:603"
       ],
       "writes": [
         "WMF Framework/CacheFileWriterHelper.swift:15",
@@ -2250,11 +2258,15 @@
       ],
       "reads": [
         "WMF Framework/Remote Notifications/Model/RemoteNotificationsModelController.swift:195",
-        "WMF Framework/Remote Notifications/Model/RemoteNotificationsModelController.swift:379"
+        "WMF Framework/Remote Notifications/Model/RemoteNotificationsModelController.swift:379",
+        "WMF Framework/Remote Notifications/Model/RemoteNotificationsModelController.swift:393"
       ],
       "writes": [
         "WMF Framework/Remote Notifications/Model/RemoteNotificationsModelController.swift:404",
-        "WMF Framework/Remote Notifications/Model/RemoteNotificationsModelController.swift:323"
+        "WMF Framework/Remote Notifications/Model/RemoteNotificationsModelController.swift:323",
+        "WMF Framework/Remote Notifications/Model/RemoteNotificationsModelController.swift:210",
+        "WMF Framework/Remote Notifications/Model/RemoteNotificationsModelController.swift:247",
+        "WMF Framework/Remote Notifications/Model/RemoteNotificationsModelController.swift:275"
       ]
     },
     "EventPlatformEvents.sqlite": {
@@ -2268,7 +2280,9 @@
       ],
       "writes": [
         "WMF Framework/Event Platform/StorageManager.swift:67",
-        "WMF Framework/Event Platform/StorageManager.swift:115"
+        "WMF Framework/Event Platform/StorageManager.swift:115",
+        "WMF Framework/Event Platform/StorageManager.swift:40",
+        "WMF Framework/Event Platform/StorageManager.swift:165"
       ]
     },
     "WMFData.sqlite": {
@@ -2282,7 +2296,8 @@
         "WMFData/Sources/WMFData/Store/WMFCoreDataStore.swift:118"
       ],
       "writes": [
-        "WMFData/Sources/WMFData/Store/WMFCoreDataStore.swift:157"
+        "WMFData/Sources/WMFData/Store/WMFCoreDataStore.swift:157",
+        "WMF Framework/MWKDataStore+LegacyPageViews.swift:46"
       ]
     },
     "App group JSON cache": {
@@ -2290,7 +2305,8 @@
       "kind": "JSON files in the app group container shared by the app, the widgets and the notification extension: widget content, push notifications, stream configurations, talk pages",
       "declared_in": [
         "WMFData/Sources/WMFData/Store/WMFSharedContainerCache.swift:22",
-        "WMF Framework/SharedContainerCacheCommonNames.swift:5"
+        "WMF Framework/SharedContainerCacheCommonNames.swift:5",
+        "Wikipedia/Code/AppDelegate.swift:52"
       ],
       "reads": [
         "WMFData/Sources/WMFData/Store/WMFSharedContainerCache.swift:58"
@@ -2308,10 +2324,12 @@
       ],
       "reads": [
         "WMFData/Sources/WMFData/Store/WMFUserDefaultsStore.swift:12",
-        "Widgets/Widgets/RandomWidget.swift:83"
+        "Widgets/Widgets/RandomWidget.swift:83",
+        "Wikipedia/Code/FontSizeSliderViewController.swift:73"
       ],
       "writes": [
-        "WMFData/Sources/WMFData/Store/WMFUserDefaultsStore.swift:51"
+        "WMFData/Sources/WMFData/Store/WMFUserDefaultsStore.swift:51",
+        "Wikipedia/Code/AppDelegate.swift:40"
       ]
     },
     "iOS Keychain credentials": {
@@ -2892,7 +2910,8 @@
       "key": "ALPHA_BUILDER",
       "kind": "environment variable",
       "declared_in": [
-        ".github/workflows/v2_deploy_alpha.yml:78"
+        ".github/workflows/v2_deploy_alpha.yml:78",
+        ".github/workflows/v2_deploy_alpha.yml:84"
       ],
       "reads": [
         ".github/workflows/v2_deploy_alpha.yml:87"
