@@ -642,6 +642,36 @@
     "docs"
    ],
    "depends_on": []
+  },
+  {
+   "name": null,
+   "kind": "docker-project",
+   "root": "release/docker",
+   "manifest": "release/docker/Dockerfile",
+   "source_roots": [
+    "release/docker"
+   ],
+   "depends_on": [],
+   "config": {
+    "entry_files": [
+     "release/docker/docker-entrypoint.sh"
+    ]
+   }
+  },
+  {
+   "name": null,
+   "kind": "docker-project",
+   "root": "docs/scripts/clirecording",
+   "manifest": "docs/scripts/clirecording/Dockerfile",
+   "source_roots": [
+    "docs/scripts/clirecording"
+   ],
+   "depends_on": [],
+   "config": {
+    "entry_files": [
+     "docs/scripts/clirecording/record.py"
+    ]
+   }
   }
  ],
  "workspace": null,
@@ -1519,9 +1549,14 @@
    "evidence": ".github/workflows/main.yml#L269"
   },
   {
+   "name": "Microsoft Entra ID OAuth",
+   "kind": "authentication",
+   "evidence": "release/deploy-microsoft-store.py#L71"
+  },
+  {
    "name": "Microsoft Store",
    "kind": "app-store",
-   "evidence": "release/deploy-microsoft-store.py#L80"
+   "evidence": "release/deploy-microsoft-store.py#L110"
   },
   {
    "name": "Codecov",
@@ -1532,6 +1567,16 @@
    "name": "Apple notary service",
    "kind": "code-signing",
    "evidence": "release/build.py#L181"
+  },
+  {
+   "name": "GitHub",
+   "kind": "api",
+   "evidence": "release/release.py#L137"
+  },
+  {
+   "name": "autofix.ci",
+   "kind": "ci",
+   "evidence": ".github/workflows/autofix.yml#L41"
   }
  ],
  "needs": {
@@ -1635,6 +1680,20 @@
    "evidence": [
     "web/vite.config.ts",
     "mitmproxy/tools/web/app.py"
+   ]
+  },
+  {
+   "kind": "generated-code",
+   "key": "web/gen/web_columns.py",
+   "provided_by": [
+    "web"
+   ],
+   "used_by": [
+    "."
+   ],
+   "evidence": [
+    "web/gen/web_columns.py",
+    "mitmproxy/tools/web/web_columns.py"
    ]
   }
  ]
