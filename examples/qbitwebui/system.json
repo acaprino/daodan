@@ -5630,10 +5630,10 @@
     {
      "from": "HTTP entrypoint and static host",
      "to": "Database",
-     "data": "schema initialization, WAL mode, and automatic migrations",
-     "kind": "chiama",
+     "data": "Load the database module, whose top-level statements open the database and initialize the schema.",
+     "kind": "usa",
      "cite": "src/server/index.ts:4",
-     "has": "from './db'"
+     "has": "'./db'"
     },
     {
      "from": "Database",
@@ -5650,6 +5650,22 @@
      "kind": "scrive",
      "cite": "src/server/db/index.ts:11",
      "has": "new Database(dbPath)"
+    },
+    {
+     "from": "Database",
+     "to": "SQLite database file",
+     "data": "Set write-ahead logging on the open database.",
+     "kind": "scrive",
+     "cite": "src/server/db/index.ts:12",
+     "has": "PRAGMA journal_mode = WAL"
+    },
+    {
+     "from": "Database",
+     "to": "SQLite database file",
+     "data": "Execute the startup schema statements.",
+     "kind": "scrive",
+     "cite": "src/server/db/index.ts:15",
+     "has": "db.exec("
     },
     {
      "from": "Database",
