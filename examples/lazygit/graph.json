@@ -124,7 +124,41 @@
         "pkg/integration/components/shell.go:62",
         "pkg/integration/components/runner.go:233",
         "cmd/author_colors_repo/main.go:133",
-        "Dockerfile:13"
+        "Dockerfile:13",
+        "pkg/commands/git_commands/working_tree.go:46",
+        "pkg/commands/git_commands/version.go:18",
+        "pkg/commands/git_commands/repo_paths.go:301",
+        "pkg/commands/git.go:203",
+        "pkg/commands/git_commands/file_loader.go:162",
+        "pkg/commands/git_commands/git_command_builder.go:206",
+        "pkg/commands/git_commands/commit.go:79",
+        "pkg/commands/git_commands/diff.go:78",
+        "pkg/commands/git_commands/commit_file_loader.go:26",
+        "pkg/commands/git_commands/patch.go:558",
+        "pkg/commands/git_commands/commit_loader.go:318",
+        "pkg/commands/git_commands/reflog_commit_loader.go:28",
+        "pkg/commands/git_commands/blame.go:25",
+        "pkg/commands/git_commands/rebase.go:231",
+        "pkg/commands/git_commands/sequencer.go:52",
+        "pkg/commands/git_commands/branch.go:28",
+        "pkg/commands/git_commands/branch_loader.go:236",
+        "pkg/commands/git_commands/ahead_behind.go:99",
+        "pkg/commands/git_commands/main_branches.go:73",
+        "pkg/commands/git_commands/status.go:177",
+        "pkg/commands/git_commands/remote.go:22",
+        "pkg/commands/git_commands/remote_loader.go:43",
+        "pkg/commands/git_commands/config.go:81",
+        "pkg/commands/git_commands/github.go:41",
+        "pkg/commands/git_commands/sync.go:120",
+        "pkg/commands/git_commands/tag.go:22",
+        "pkg/commands/git_commands/tag_loader.go:31",
+        "pkg/commands/git_commands/stash.go:29",
+        "pkg/commands/git_commands/stash_loader.go:35",
+        "pkg/commands/git_commands/bisect.go:109",
+        "pkg/commands/git_commands/submodule.go:274",
+        "pkg/commands/git_commands/worktree.go:37",
+        "pkg/commands/git_commands/worktree_loader.go:25",
+        "pkg/commands/git_commands/flow.go:40"
       ]
     },
     {
@@ -256,7 +290,8 @@
         "pkg/app/app.go:180",
         "pkg/gui/controllers/helpers/repos_helper.go:406",
         "pkg/gui/controllers/helpers/repos_helper.go:459",
-        "pkg/gui/controllers/helpers/repos_helper.go:462"
+        "pkg/gui/controllers/helpers/repos_helper.go:462",
+        "pkg/commands/direnv/direnv.go:41"
       ]
     },
     {

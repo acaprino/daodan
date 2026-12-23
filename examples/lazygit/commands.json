@@ -2876,6 +2876,33 @@
         "demo/rerecord_demos.sh:109"
       ],
       "note": "It publishes documentation media, not the program. Other pages can be given as arguments."
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "argv": [
+        "make",
+        "all"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:2",
+      "has": "all: build",
+      "what": "Run the default target, which depends on the debug-friendly Go build.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:2"
+          },
+          {
+            "name": "go",
+            "at": "Makefile:6"
+          }
+        ]
+      }
     }
   ],
   "environment": [
@@ -4358,6 +4385,45 @@
         }
       ],
       "note": "It serves a repository automation, not the release of the program: no word of used_for says that."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/ci.yml:194",
+        ".github/workflows/release.yml:162",
+        ".github/workflows/release.yml:180",
+        ".github/workflows/release.yml:83"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "prepares",
+        "release",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the file used to export variables to later steps to the cited steps."
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/ci.yml:84",
+        ".github/workflows/ci.yml:85",
+        ".github/workflows/ci.yml:90"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/jesseduffield/lazygit"
+      ],
+      "used_for": [
+        "tests",
+        "prepares"
+      ],
+      "what": "The Git build and install steps locate the selected Git version under the runner home directory."
     }
   ],
   "logins": [
