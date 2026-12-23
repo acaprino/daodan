@@ -1539,7 +1539,9 @@
         "desktop-app/src/main/main.ts:182",
         "desktop-app/src/main/menu/view.ts:4",
         "desktop-app/src/main/logging.ts:12",
-        "desktop-app/src/main/menu/index.ts:26"
+        "desktop-app/src/main/menu/index.ts:26",
+        "desktop-app/.erb/configs/webpack.config.main.prod.ts:19",
+        "desktop-app/.erb/configs/webpack.config.renderer.prod.ts:22"
       ]
     },
     {
@@ -1550,7 +1552,15 @@
       ],
       "reads": [
         "desktop-app/src/main/main.ts:174",
-        "desktop-app/src/main/app-updater.ts:31"
+        "desktop-app/src/main/app-updater.ts:31",
+        "desktop-app/src/main/main.ts:248",
+        "desktop-app/src/main/main.ts:252",
+        "desktop-app/src/main/main.ts:330",
+        "desktop-app/src/main/main.ts:332",
+        "desktop-app/src/main/app-meta/index.ts:29",
+        "desktop-app/src/main/app-meta/index.ts:35",
+        "desktop-app/src/main/browser-sync.ts:9",
+        "desktop-app/src/main/screenshot/index.ts:107"
       ]
     },
     {
@@ -1560,7 +1570,8 @@
         "desktop-app/e2e/fixtures/electron-app.ts:45"
       ],
       "reads": [
-        "desktop-app/src/store/index.ts:9"
+        "desktop-app/src/store/index.ts:9",
+        "desktop-app/src/store/index.ts:8"
       ]
     },
     {
@@ -1592,7 +1603,9 @@
         ".github/workflows/test.yml:58"
       ],
       "reads": [
-        "desktop-app/src/main/main.ts:330"
+        "desktop-app/src/main/main.ts:330",
+        "desktop-app/e2e/fixtures/electron-app.ts:48",
+        "desktop-app/e2e/tests/app-launch.spec.ts:9"
       ]
     },
     {
@@ -1602,7 +1615,236 @@
         "desktop-app/.erb/configs/webpack.config.renderer.dev.ts:220"
       ],
       "reads": [
-        "desktop-app/.erb/configs/webpack.config.renderer.dev.ts:220"
+        "desktop-app/.erb/configs/webpack.config.renderer.dev.ts:220",
+        "desktop-app/.erb/configs/webpack.config.renderer.dev.ts:221"
+      ]
+    },
+    {
+      "key": "NODE_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        "desktop-app/package.json:28",
+        "desktop-app/package.json:29",
+        "desktop-app/package.json:30",
+        "desktop-app/package.json:39",
+        "desktop-app/package.json:40",
+        "desktop-app/package.json:38",
+        "desktop-app/package.json:31",
+        "desktop-app/package.json:41",
+        "desktop-app/e2e/fixtures/electron-app.ts:43"
+      ],
+      "reads": [
+        "desktop-app/.erb/scripts/check-node-env.js:8",
+        "desktop-app/.erb/configs/webpack.config.renderer.dev.ts:16",
+        "desktop-app/.erb/configs/webpack.config.preload.dev.ts:11",
+        "desktop-app/.erb/configs/webpack.config.preload-webview.dev.ts:11",
+        "desktop-app/.erb/configs/webpack.config.renderer.prod.ts:163",
+        "desktop-app/src/main/util.ts:9",
+        "desktop-app/src/main/util.ts:20",
+        "desktop-app/src/main/main.ts:167",
+        "desktop-app/src/main/main.ts:182",
+        "desktop-app/src/main/logging.ts:12",
+        "desktop-app/src/main/menu/index.ts:26",
+        "desktop-app/src/main/menu/view.ts:4"
+      ]
+    },
+    {
+      "key": "CWS_EXTENSION_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-extension.yml:47"
+      ],
+      "reads": [
+        ".github/workflows/publish-extension.yml:47"
+      ]
+    },
+    {
+      "key": "CWS_CLIENT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-extension.yml:48"
+      ],
+      "reads": [
+        ".github/workflows/publish-extension.yml:48"
+      ]
+    },
+    {
+      "key": "CWS_CLIENT_SECRET",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-extension.yml:49"
+      ],
+      "reads": [
+        ".github/workflows/publish-extension.yml:49"
+      ]
+    },
+    {
+      "key": "CWS_REFRESH_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-extension.yml:50"
+      ],
+      "reads": [
+        ".github/workflows/publish-extension.yml:50"
+      ]
+    },
+    {
+      "key": "AMO_JWT_ISSUER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-extension.yml:61"
+      ],
+      "reads": [
+        ".github/workflows/publish-extension.yml:61"
+      ]
+    },
+    {
+      "key": "AMO_JWT_SECRET",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-extension.yml:62"
+      ],
+      "reads": [
+        ".github/workflows/publish-extension.yml:62"
+      ]
+    },
+    {
+      "key": "APPLE_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish.yml:71"
+      ],
+      "reads": [
+        "desktop-app/.erb/scripts/notarize.js:15",
+        "desktop-app/.erb/scripts/notarize.js:29"
+      ]
+    },
+    {
+      "key": "APPLE_ID_PASS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish.yml:72"
+      ],
+      "reads": [
+        "desktop-app/.erb/scripts/notarize.js:16",
+        "desktop-app/.erb/scripts/notarize.js:30"
+      ]
+    },
+    {
+      "key": "APPLE_TEAM_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "desktop-app/.erb/scripts/notarize.js:17"
+      ],
+      "reads": [
+        "desktop-app/.erb/scripts/notarize.js:17",
+        "desktop-app/.erb/scripts/notarize.js:31"
+      ]
+    },
+    {
+      "key": "ACT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish.yml:38"
+      ],
+      "reads": [
+        ".github/workflows/publish.yml:38",
+        ".github/workflows/test.yml:32",
+        ".github/workflows/test.yml:86"
+      ]
+    },
+    {
+      "key": "CI",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yml:56"
+      ],
+      "reads": [
+        "desktop-app/e2e/playwright.config.ts:72",
+        "desktop-app/e2e/playwright.config.ts:73",
+        "desktop-app/e2e/fixtures/electron-app.ts:48",
+        "desktop-app/e2e/fixtures/electron-app.ts:56",
+        "desktop-app/.erb/scripts/notarize.js:9",
+        "desktop-app/src/main/app-updater.ts:31"
+      ]
+    },
+    {
+      "key": "E2E_WORKERS",
+      "kind": "environment variable",
+      "declared_in": [
+        "desktop-app/e2e/playwright.config.ts:69"
+      ],
+      "reads": [
+        "desktop-app/e2e/playwright.config.ts:69",
+        "desktop-app/e2e/playwright.config.ts:70"
+      ]
+    },
+    {
+      "key": "ANALYZE",
+      "kind": "environment variable",
+      "declared_in": [
+        "desktop-app/.erb/configs/webpack.config.main.prod.ts:58"
+      ],
+      "reads": [
+        "desktop-app/.erb/configs/webpack.config.main.prod.ts:58",
+        "desktop-app/.erb/configs/webpack.config.renderer.prod.ts:151",
+        "desktop-app/.erb/configs/webpack.config.preload.dev.ts:34",
+        "desktop-app/.erb/configs/webpack.config.preload-webview.dev.ts:34"
+      ]
+    },
+    {
+      "key": "PLAYWRIGHT_CHROMIUM",
+      "kind": "environment variable",
+      "declared_in": [
+        "desktop-app/.erb/scripts/device-frames/generate.ts:740"
+      ],
+      "reads": [
+        "desktop-app/.erb/scripts/device-frames/generate.ts:740"
+      ]
+    },
+    {
+      "key": "APPDATA",
+      "kind": "environment variable",
+      "declared_in": [
+        "desktop-app/src/main/main.ts:151"
+      ],
+      "reads": [
+        "desktop-app/src/main/main.ts:151",
+        "desktop-app/src/mcp-cli/beacon.ts:17",
+        "responsively-mcp/lib/resolve.js:28"
+      ]
+    },
+    {
+      "key": "LOCALAPPDATA",
+      "kind": "environment variable",
+      "declared_in": [
+        "desktop-app/src/mcp-cli/launch.ts:93"
+      ],
+      "reads": [
+        "desktop-app/src/mcp-cli/launch.ts:93",
+        "desktop-app/src/mcp-cli/launch.ts:94",
+        "responsively-mcp/lib/resolve.js:75"
+      ]
+    },
+    {
+      "key": "XDG_CONFIG_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "desktop-app/src/mcp-cli/beacon.ts:19"
+      ],
+      "reads": [
+        "desktop-app/src/mcp-cli/beacon.ts:19",
+        "responsively-mcp/lib/resolve.js:30"
+      ]
+    },
+    {
+      "key": "APPIMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "desktop-app/src/main/mcp/beacon.ts:36"
+      ],
+      "reads": [
+        "desktop-app/src/main/mcp/beacon.ts:36"
       ]
     }
   ],
