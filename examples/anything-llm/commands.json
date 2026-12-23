@@ -8551,7 +8551,7 @@
           "how": "literal"
         },
         {
-          "where": "deployment",
+          "where": "template",
           "at": "cloud-deployments/helm/charts/anythingllm/values.yaml:128",
           "how": "secret"
         },
@@ -11929,6 +11929,37 @@
         }
       ],
       "what": "Node switch for the check of server certificates: the Confluence loader turns it off for the whole process while it reads a site with SSL bypass, then on again (line 79)."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/build-and-push-image-semver.yaml:28",
+        ".github/workflows/build-and-push-image-semver.yaml:31",
+        ".github/workflows/build-and-push-image.yaml:47",
+        ".github/workflows/build-and-push-image.yaml:50"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/build-qa-tag.yaml:56",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [
