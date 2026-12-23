@@ -8243,7 +8243,7 @@
       ],
       "required": false,
       "feature": "origin allowlist",
-      "default_in": "workers/ai-proxy/wrangler.jsonc:21",
+      "default_in": null,
       "set_in": [
         {
           "where": "deployment",
@@ -8265,7 +8265,10 @@
       ],
       "read_in": [
         "workers/collab/src/index.ts:92",
-        "workers/collab-node/src/server.ts:108"
+        "workers/collab/src/index.ts:144",
+        "workers/collab-node/src/server.ts:188",
+        "docker-compose.yml:63",
+        "docker-compose.yml:101"
       ],
       "required": false,
       "feature": "signed-in collaboration identity enforcement",
@@ -10062,7 +10065,7 @@
       "read_in": "workers/ai-proxy/src/index.ts:419",
       "required": false,
       "feature": "model allowlist",
-      "default_in": "workers/ai-proxy/wrangler.jsonc:22",
+      "default_in": null,
       "set_in": [
         {
           "where": "deployment",
@@ -10084,7 +10087,7 @@
       "read_in": "workers/ai-proxy/src/index.ts:421",
       "required": false,
       "feature": "default model",
-      "default_in": "workers/ai-proxy/wrangler.jsonc:23",
+      "default_in": null,
       "set_in": [
         {
           "where": "deployment",
@@ -10106,7 +10109,7 @@
       "read_in": "workers/ai-proxy/src/index.ts:402",
       "required": false,
       "feature": "request limits",
-      "default_in": "workers/ai-proxy/wrangler.jsonc:25",
+      "default_in": null,
       "set_in": [
         {
           "where": "deployment",
@@ -10128,7 +10131,7 @@
       "read_in": "workers/ai-proxy/src/index.ts:426",
       "required": false,
       "feature": "request limits",
-      "default_in": "workers/ai-proxy/wrangler.jsonc:26",
+      "default_in": null,
       "set_in": [
         {
           "where": "deployment",
@@ -12874,10 +12877,10 @@
         "at": "e2e/enterprise-sso/geolibre-realm.json:7"
       },
       "needed_for": [
-        "tests of geolibre (test:e2e:sso)",
         "Share account and enterprise OIDC sign-in"
       ],
-      "what": "Organization enterprise OIDC SSO federation; the E2E suite seeds a local Keycloak realm with test user 'grace' (e2e/enterprise-sso/geolibre-realm.json)."
+      "what": "Organization enterprise OIDC SSO federation; the E2E suite seeds a local Keycloak realm with test user 'grace' (e2e/enterprise-sso/geolibre-realm.json).",
+      "note": "Command context · tests of geolibre (test:e2e:sso)."
     },
     {
       "interface": null,
@@ -13092,9 +13095,10 @@
         "at": "apps/geolibre-desktop/src-tauri/src/jupyter.rs:217"
       },
       "needed_for": [
-        "Embedded notebook server"
+        "Notebook opening beside the map"
       ],
-      "what": "Token of the local JupyterLab server: the desktop app creates it at each start, gives it to the server and opens the notebook panel with it."
+      "what": "Token of the local JupyterLab server: the desktop app creates it at each start, gives it to the server and opens the notebook panel with it.",
+      "note": "Component · Embedded notebook server."
     },
     {
       "interface": "Add data dialogs",
