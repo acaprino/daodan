@@ -2968,6 +2968,32 @@
         "src/ui/Logic/Config/Se.cs:1652"
       ],
       "holds": "error-log.txt and tools-log.txt of the data folder"
+    },
+    "localStorage/se-ocr-html-theme": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "src/ui/Features/Ocr/OcrHtmlExporter.cs:314"
+      ],
+      "writes": [
+        "src/ui/Features/Ocr/OcrHtmlExporter.cs:314"
+      ],
+      "reads": [
+        "src/ui/Features/Ocr/OcrHtmlExporter.cs:333"
+      ]
+    },
+    "localStorage/se-ocr-html-shot": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "src/ui/Features/Ocr/OcrHtmlExporter.cs:326"
+      ],
+      "writes": [
+        "src/ui/Features/Ocr/OcrHtmlExporter.cs:326"
+      ],
+      "reads": [
+        "src/ui/Features/Ocr/OcrHtmlExporter.cs:334"
+      ]
     }
   },
   "config": [
@@ -3042,6 +3068,251 @@
     {
       "name": "Documentation site",
       "at": "docs/_config.yml:2"
+    },
+    {
+      "key": "APP_VER_FULL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ui.yml:392",
+        ".github/workflows/build-ui.yml:602",
+        ".github/workflows/build-ui.yml:874",
+        ".github/workflows/build-seconv.yml:80",
+        ".github/workflows/build-seconv.yml:156",
+        ".github/workflows/build-seconv.yml:230"
+      ],
+      "reads": [
+        ".github/workflows/build-ui.yml:708",
+        ".github/workflows/build-ui.yml:893",
+        ".github/workflows/build-ui.yml:908",
+        ".github/workflows/build-seconv.yml:168",
+        ".github/workflows/build-seconv.yml:178",
+        ".github/workflows/build-seconv.yml:244",
+        ".github/workflows/build-seconv.yml:253"
+      ]
+    },
+    {
+      "key": "APP_VER_DISPLAY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ui.yml:391",
+        ".github/workflows/build-ui.yml:601",
+        ".github/workflows/build-ui.yml:873",
+        ".github/workflows/build-seconv.yml:79",
+        ".github/workflows/build-seconv.yml:155",
+        ".github/workflows/build-seconv.yml:229"
+      ],
+      "reads": [
+        ".github/workflows/build-ui.yml:710",
+        ".github/workflows/build-ui.yml:895",
+        ".github/workflows/build-ui.yml:910",
+        ".github/workflows/build-seconv.yml:170",
+        ".github/workflows/build-seconv.yml:180",
+        ".github/workflows/build-seconv.yml:246",
+        ".github/workflows/build-seconv.yml:255"
+      ]
+    },
+    {
+      "key": "PROJECTS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/tests.yml:58"
+      ],
+      "reads": [
+        ".github/workflows/tests.yml:81",
+        ".github/workflows/tests.yml:98"
+      ]
+    },
+    {
+      "key": "FILTER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/tests.yml:59"
+      ],
+      "reads": [
+        ".github/workflows/tests.yml:82",
+        ".github/workflows/tests.yml:99"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-seconv.yml:333",
+        ".github/workflows/build-ui.yml:996",
+        ".github/workflows/stale.yml:18"
+      ],
+      "reads": [
+        ".github/workflows/build-seconv.yml:333",
+        ".github/workflows/build-ui.yml:996",
+        ".github/workflows/stale.yml:18"
+      ]
+    },
+    {
+      "key": "MACOS_CERTIFICATE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ui.yml:686"
+      ],
+      "reads": [
+        ".github/workflows/build-ui.yml:686",
+        ".github/workflows/build-ui.yml:688"
+      ]
+    },
+    {
+      "key": "MACOS_CERTIFICATE_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ui.yml:689"
+      ],
+      "reads": [
+        ".github/workflows/build-ui.yml:689",
+        ".github/workflows/build-ui.yml:691",
+        ".github/workflows/build-ui.yml:692",
+        ".github/workflows/build-ui.yml:693"
+      ]
+    },
+    {
+      "key": "MACOS_CERTIFICATE_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ui.yml:768"
+      ],
+      "reads": [
+        ".github/workflows/build-ui.yml:768",
+        ".github/workflows/build-ui.yml:822"
+      ]
+    },
+    {
+      "key": "APPLE_ID_USER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ui.yml:686"
+      ],
+      "reads": [
+        ".github/workflows/build-ui.yml:686",
+        ".github/workflows/build-ui.yml:826"
+      ]
+    },
+    {
+      "key": "APPLE_APP_SPECIFIC_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ui.yml:826"
+      ],
+      "reads": [
+        ".github/workflows/build-ui.yml:826"
+      ]
+    },
+    {
+      "key": "APPLE_TEAM_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ui.yml:826"
+      ],
+      "reads": [
+        ".github/workflows/build-ui.yml:826"
+      ]
+    },
+    {
+      "key": "SIGNING_AVAILABLE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ui.yml:695",
+        ".github/workflows/build-ui.yml:698"
+      ],
+      "reads": [
+        ".github/workflows/build-ui.yml:767",
+        ".github/workflows/build-ui.yml:797",
+        ".github/workflows/build-ui.yml:820",
+        ".github/workflows/build-ui.yml:834"
+      ]
+    },
+    {
+      "key": "IINA_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ui.yml:37"
+      ],
+      "reads": [
+        ".github/workflows/build-ui.yml:639"
+      ]
+    },
+    {
+      "key": "IINA_SHA256",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ui.yml:38"
+      ],
+      "reads": [
+        ".github/workflows/build-ui.yml:640"
+      ]
+    },
+    {
+      "key": "DOTNET_RUNTIME_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-flatpak.yml:26"
+      ],
+      "reads": [
+        "installer/flatpak/generate-nuget-sources.sh:104",
+        "installer/flatpak/generate-nuget-sources.sh:106"
+      ]
+    },
+    {
+      "key": "RUNTIME",
+      "kind": "environment variable",
+      "declared_in": [
+        "installer/flatpak/dk.nikse.subtitleedit.yaml:444",
+        "installer/flatpak/dk.nikse.subtitleedit.yaml:447"
+      ],
+      "reads": [
+        "installer/flatpak/dk.nikse.subtitleedit.yaml:456",
+        "installer/flatpak/flathub/dk.nikse.subtitleedit.yaml:456"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ui.yml:601"
+      ],
+      "reads": [
+        ".github/workflows/build-ui.yml:601",
+        ".github/workflows/build-ui.yml:602",
+        ".github/workflows/build-ui.yml:695",
+        ".github/workflows/build-ui.yml:698",
+        ".github/workflows/build-ui.yml:873",
+        ".github/workflows/build-ui.yml:874",
+        ".github/workflows/build-seconv.yml:155",
+        ".github/workflows/build-seconv.yml:156",
+        ".github/workflows/build-seconv.yml:229",
+        ".github/workflows/build-seconv.yml:230"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-ui.yml:961"
+      ],
+      "reads": [
+        ".github/workflows/build-ui.yml:961",
+        ".github/workflows/build-ui.yml:964",
+        ".github/workflows/build-ui.yml:990",
+        ".github/workflows/build-seconv.yml:294",
+        ".github/workflows/build-seconv.yml:297"
+      ]
+    },
+    {
+      "key": "FLATPAK_BUILDER_N_JOBS",
+      "kind": "environment variable",
+      "declared_in": [
+        "installer/flatpak/dk.nikse.subtitleedit.yaml:390"
+      ],
+      "reads": [
+        "installer/flatpak/dk.nikse.subtitleedit.yaml:390",
+        "installer/flatpak/flathub/dk.nikse.subtitleedit.yaml:390"
+      ]
     }
   ],
   "gaps": [
