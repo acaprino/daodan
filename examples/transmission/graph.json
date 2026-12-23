@@ -1366,7 +1366,10 @@
         "libtransmission/peer-mgr.cc::initiate_connection",
         "libtransmission/peer-msgs.cc",
         "libtransmission/bep55-holepunch.cc",
-        "libtransmission/tr-lpd.cc"
+        "libtransmission/tr-lpd.cc",
+        "libtransmission/session.cc",
+        "libtransmission/tr-utp.cc",
+        "libtransmission/peer-io.cc"
       ]
     },
     {
@@ -1461,7 +1464,8 @@
       ],
       "used_by": [
         "macosx/Controller.mm",
-        "macosx/SparkleProxy.mm"
+        "macosx/SparkleProxy.mm",
+        "macosx/Info.plist.in"
       ]
     },
     {
@@ -1541,7 +1545,8 @@
       ],
       "used_by": [
         "qt/FaviconCache.cc",
-        "gtk/FaviconCache.cc"
+        "gtk/FaviconCache.cc",
+        "libtransmission-app/favicon-cache.h"
       ]
     },
     {
@@ -3450,6 +3455,20 @@
       "reads": [
         "web/src/prefs.js:93"
       ]
+    },
+    "localStorage/protocol-handler-registered": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "web/src/prefs-dialog.js:243"
+      ],
+      "writes": [
+        "web/src/prefs-dialog.js:243",
+        "web/src/prefs-dialog.js:251"
+      ],
+      "reads": [
+        "web/src/prefs-dialog.js:210"
+      ]
     }
   },
   "config": [
@@ -3646,7 +3665,8 @@
         "CMakeLists.txt:205"
       ],
       "reads": [
-        "CMakeLists.txt:205"
+        "CMakeLists.txt:205",
+        "update-version-h.sh:67"
       ]
     },
     {
@@ -3655,7 +3675,8 @@
         "CMakeLists.txt:206"
       ],
       "reads": [
-        "CMakeLists.txt:206"
+        "CMakeLists.txt:206",
+        "update-version-h.sh:67"
       ]
     },
     {
@@ -3664,7 +3685,8 @@
         "CMakeLists.txt:207"
       ],
       "reads": [
-        "CMakeLists.txt:207"
+        "CMakeLists.txt:207",
+        "update-version-h.sh:69"
       ]
     },
     {
@@ -3673,7 +3695,8 @@
         "CMakeLists.txt:208"
       ],
       "reads": [
-        "CMakeLists.txt:208"
+        "CMakeLists.txt:208",
+        "update-version-h.sh:69"
       ]
     },
     {
@@ -3803,6 +3826,214 @@
       ],
       "reads": [
         "dist/msi/UtilityFunctions.cmake:27"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/update-copyright.yml:19"
+      ],
+      "reads": [
+        ".github/workflows/update-copyright.yml:19",
+        ".github/workflows/update-copyright.yml:25",
+        ".github/workflows/update-copyright.yml:33",
+        ".github/workflows/update-copyright.yml:44"
+      ]
+    },
+    {
+      "key": "GITHUB_BASE_REF",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/webapp.yml:46"
+      ],
+      "reads": [
+        ".github/workflows/webapp.yml:46",
+        ".github/workflows/webapp.yml:105",
+        ".github/workflows/webapp.yml:47",
+        ".github/workflows/webapp.yml:112"
+      ]
+    },
+    {
+      "key": "DEPS_PREFIX",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/prepare-deps-win32/action.yml:16"
+      ],
+      "reads": [
+        ".github/actions/prepare-deps-win32/action.yml:42",
+        ".github/actions/prepare-deps-win32/action.yml:60"
+      ]
+    },
+    {
+      "key": "RUNNER_TEMP",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/run-tests/action.yml:122"
+      ],
+      "reads": [
+        ".github/actions/run-tests/action.yml:122"
+      ]
+    },
+    {
+      "key": "OS_FAMILY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/detect-platform/detect-platform.sh:39"
+      ],
+      "reads": [
+        ".github/actions/install-deps/action.yml:35",
+        ".github/actions/install-deps/action.yml:161",
+        ".github/actions/install-deps/action.yml:186",
+        ".github/actions/install-deps/action.yml:211",
+        ".github/actions/install-deps/action.yml:233",
+        ".github/actions/install-deps/action.yml:243",
+        ".github/actions/run-tests/action.yml:121",
+        ".github/actions/run-tests/action.yml:127",
+        ".github/actions/run-tests/action.yml:139",
+        ".github/actions/set-test-env/action.yml:71"
+      ]
+    },
+    {
+      "key": "PKG_FAMILY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/detect-platform/detect-platform.sh:42"
+      ],
+      "reads": [
+        ".github/actions/install-deps/action.yml:40",
+        ".github/actions/install-deps/action.yml:76",
+        ".github/actions/install-deps/action.yml:156",
+        ".github/actions/install-deps/action.yml:161"
+      ]
+    },
+    {
+      "key": "DISTRO",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/detect-platform/detect-platform.sh:40"
+      ],
+      "reads": [
+        ".github/actions/install-deps/action.yml:86",
+        ".github/actions/install-deps/action.yml:120"
+      ]
+    },
+    {
+      "key": "DISTRO_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/detect-platform/detect-platform.sh:41"
+      ],
+      "reads": [
+        ".github/actions/install-deps/action.yml:86"
+      ]
+    },
+    {
+      "key": "NUMBER_OF_PROCESSORS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/run-tests/action.yml:102"
+      ],
+      "reads": [
+        ".github/actions/run-tests/action.yml:102"
+      ]
+    },
+    {
+      "key": "GITHUB_EVENT_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/actions.yml:39"
+      ],
+      "reads": [
+        ".github/workflows/actions.yml:39",
+        ".github/workflows/webapp.yml:31",
+        ".github/workflows/webapp.yml:43"
+      ]
+    },
+    {
+      "key": "GITHUB_REF_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/actions.yml:39"
+      ],
+      "reads": [
+        ".github/workflows/actions.yml:39",
+        ".github/workflows/webapp.yml:31",
+        ".github/workflows/webapp.yml:43"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/actions.yml:127"
+      ],
+      "reads": [
+        ".github/workflows/actions.yml:127",
+        ".github/workflows/webapp.yml:91",
+        ".github/workflows/webapp.yml:109"
+      ]
+    },
+    {
+      "key": "GITHUB_ACTION_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/detect-platform/action.yml:23"
+      ],
+      "reads": [
+        ".github/actions/detect-platform/action.yml:23"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/install-deps/action.yml:152"
+      ],
+      "reads": [
+        ".github/actions/install-deps/action.yml:152",
+        ".github/actions/install-deps/action.yml:153",
+        ".github/actions/set-test-env/action.yml:45",
+        ".github/actions/set-test-env/action.yml:46",
+        ".github/actions/set-test-env/action.yml:60",
+        ".github/actions/set-test-env/action.yml:61",
+        ".github/actions/set-test-env/action.yml:63",
+        ".github/actions/set-test-env/action.yml:64",
+        ".github/actions/set-test-env/action.yml:66",
+        ".github/actions/set-test-env/action.yml:67",
+        ".github/actions/set-test-env/action.yml:81",
+        ".github/actions/set-test-env/action.yml:89",
+        ".github/actions/set-test-env/action.yml:97"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/actions.yml:40"
+      ],
+      "reads": [
+        ".github/workflows/actions.yml:40",
+        ".github/workflows/actions.yml:42",
+        ".github/workflows/actions.yml:61",
+        ".github/workflows/actions.yml:78",
+        ".github/workflows/actions.yml:113",
+        ".github/workflows/actions.yml:351",
+        ".github/workflows/webapp.yml:32",
+        ".github/workflows/webapp.yml:34",
+        ".github/workflows/webapp.yml:51",
+        ".github/workflows/webapp.yml:75"
+      ]
+    },
+    {
+      "key": "GITHUB_RUN_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/actions.yml:127"
+      ],
+      "reads": [
+        ".github/workflows/actions.yml:127",
+        ".github/workflows/webapp.yml:91"
       ]
     }
   ],

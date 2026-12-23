@@ -7065,7 +7065,9 @@
       ],
       "read_in": [
         ".github/workflows/webapp.yml:46",
-        ".github/workflows/webapp.yml:105"
+        ".github/workflows/webapp.yml:105",
+        ".github/workflows/webapp.yml:47",
+        ".github/workflows/webapp.yml:112"
       ],
       "required": false,
       "default_in": null,
@@ -8142,6 +8144,80 @@
         }
       ],
       "what": "Announce addresses of the trackers, separated by commas, given to the script a person sets for a torrent that is added, done or finished seeding."
+    },
+    {
+      "name": "GITHUB_ACTION_PATH",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/actions/detect-platform/action.yml:23",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_ACTION_PATH provided to the job on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        ".github/actions/install-deps/action.yml:152",
+        ".github/actions/install-deps/action.yml:153",
+        ".github/actions/set-test-env/action.yml:45",
+        ".github/actions/set-test-env/action.yml:46",
+        ".github/actions/set-test-env/action.yml:60",
+        ".github/actions/set-test-env/action.yml:61",
+        ".github/actions/set-test-env/action.yml:63",
+        ".github/actions/set-test-env/action.yml:64",
+        ".github/actions/set-test-env/action.yml:66",
+        ".github/actions/set-test-env/action.yml:67",
+        ".github/actions/set-test-env/action.yml:81",
+        ".github/actions/set-test-env/action.yml:89",
+        ".github/actions/set-test-env/action.yml:97"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/actions.yml:40",
+        ".github/workflows/actions.yml:42",
+        ".github/workflows/actions.yml:61",
+        ".github/workflows/actions.yml:78",
+        ".github/workflows/actions.yml:113",
+        ".github/workflows/actions.yml:351",
+        ".github/workflows/webapp.yml:32",
+        ".github/workflows/webapp.yml:34",
+        ".github/workflows/webapp.yml:51",
+        ".github/workflows/webapp.yml:75"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_RUN_ID",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/actions.yml:127",
+        ".github/workflows/webapp.yml:91"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_RUN_ID provided to the job on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [

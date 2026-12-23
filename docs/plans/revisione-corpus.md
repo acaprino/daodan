@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 173 di 238** · in corso 65 · da iniziare 0 · terzo passaggio fatto su 23 · aggiornato il 23/12/2026 alle 11:48, ora italiana
+**Chiusi 173 di 238** · in corso 65 · da iniziare 0 · terzo passaggio fatto su 24 · aggiornato il 23/12/2026 alle 11:48, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 53556 voci aggiunte, 14936 corrette e 3969 rimosse. Una voce sostituita con una più precisa conta
+In tutto 53577 voci aggiunte, 14938 corrette e 3969 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [transmission](../../examples/transmission/) | 422 | 124 | 37 | 25 → 55 | 44 → 155 | 1 → 1 | 30 → 38 | 23/12 11:48 |
 | [paperless-ngx](../../examples/paperless-ngx/) | 624 | 205 | 26 | 91 → 129 | 89 → 126 | 2 → 7 | 45 → 35 | 23/12 11:48 |
 | [netbox](../../examples/netbox/) | 489 | 89 | 20 | 80 → 133 | 66 → 121 | 2 → 5 | 46 → 39 | 23/12 11:48 |
 | [blueprint](../../examples/blueprint/) | 208 | 106 | 28 | 21 → 48 | 122 → 183 | 4 → 4 | 39 → 50 | 23/12 11:48 |
@@ -183,7 +184,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [flameshot](../../examples/flameshot/) | 122 | 48 | 16 | 17 → 24 | 37 → 98 | 2 → 3 | 26 → 30 | 23/12 08:48 |
 | [pake](../../examples/pake/) | 274 | 77 | 19 | 22 → 48 | 40 → 74 | 6 → 10 | 21 → 22 | 23/12 08:47 |
 | [ctfd](../../examples/ctfd/) | 674 | 175 | 29 | 56 → 73 | 44 → 61 | 1 → 2 | 49 → 40 | 23/12 08:47 |
-| [transmission](../../examples/transmission/) | 401 | 122 | 37 | 25 → 55 | 44 → 155 | 1 → 1 | 30 → 38 | 23/12 08:46 |
 | [hono](../../examples/hono/) | 393 | 78 | 24 | 21 → 43 | 57 → 87 | 5 → 8 | 32 → 31 | 23/12 08:46 |
 | [rich](../../examples/rich/) | 170 | 53 | 16 | 24 → 45 | 25 → 58 | 0 → 1 | 26 → 26 | 23/12 08:43 |
 | [iced-lib](../../examples/iced-lib/) | 327 | 192 | 11 | 4 → 46 | 27 → 67 | 1 → 1 | 5 → 20 | 23/12 08:43 |
