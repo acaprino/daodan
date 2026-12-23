@@ -281,6 +281,16 @@
   ],
   "units": [
     {
+      "name": ".",
+      "kind": "cargo-crate",
+      "root": ".",
+      "manifest": "Cargo.toml",
+      "source_roots": [
+        "."
+      ],
+      "depends_on": []
+    },
+    {
       "name": "yazi-actor",
       "kind": "cargo-crate",
       "root": "yazi-actor",
@@ -3938,7 +3948,7 @@
     {
       "name": "mlua",
       "unit": "yazi-actor",
-      "evidence": "yazi-actor/Cargo.toml#L17"
+      "evidence": "yazi-actor/Cargo.toml#L49"
     },
     {
       "name": "Ratatui",
@@ -3958,12 +3968,12 @@
     {
       "name": "Tokio",
       "unit": "yazi-binding",
-      "evidence": "yazi-binding/Cargo.toml#L36"
+      "evidence": "yazi-binding/Cargo.toml#L50"
     },
     {
       "name": "mlua",
       "unit": "yazi-binding",
-      "evidence": "yazi-binding/Cargo.toml#L17"
+      "evidence": "yazi-binding/Cargo.toml#L39"
     },
     {
       "name": "clap",
@@ -4008,7 +4018,7 @@
     {
       "name": "mlua",
       "unit": "yazi-core",
-      "evidence": "yazi-core/Cargo.toml#L17"
+      "evidence": "yazi-core/Cargo.toml#L40"
     },
     {
       "name": "Tokio",
@@ -4018,7 +4028,7 @@
     {
       "name": "mlua",
       "unit": "yazi-dds",
-      "evidence": "yazi-dds/Cargo.toml#L17"
+      "evidence": "yazi-dds/Cargo.toml#L32"
     },
     {
       "name": "Tokio",
@@ -4053,7 +4063,7 @@
     {
       "name": "mlua",
       "unit": "yazi-fm",
-      "evidence": "yazi-fm/Cargo.toml#L17"
+      "evidence": "yazi-fm/Cargo.toml#L50"
     },
     {
       "name": "Tokio",
@@ -4083,7 +4093,7 @@
     {
       "name": "mlua",
       "unit": "yazi-parser",
-      "evidence": "yazi-parser/Cargo.toml#L17"
+      "evidence": "yazi-parser/Cargo.toml#L38"
     },
     {
       "name": "Ratatui",
@@ -4098,7 +4108,7 @@
     {
       "name": "mlua",
       "unit": "yazi-plugin",
-      "evidence": "yazi-plugin/Cargo.toml#L17"
+      "evidence": "yazi-plugin/Cargo.toml#L46"
     },
     {
       "name": "Tokio",
@@ -4113,7 +4123,7 @@
     {
       "name": "mlua",
       "unit": "yazi-runner",
-      "evidence": "yazi-runner/Cargo.toml#L17"
+      "evidence": "yazi-runner/Cargo.toml#L33"
     },
     {
       "name": "Tokio",
@@ -4123,7 +4133,7 @@
     {
       "name": "mlua",
       "unit": "yazi-scheduler",
-      "evidence": "yazi-scheduler/Cargo.toml#L17"
+      "evidence": "yazi-scheduler/Cargo.toml#L37"
     },
     {
       "name": "Tokio",
@@ -4163,7 +4173,7 @@
     {
       "name": "mlua",
       "unit": "yazi-shim",
-      "evidence": "yazi-shim/Cargo.toml#L17"
+      "evidence": "yazi-shim/Cargo.toml#L34"
     },
     {
       "name": "Tokio",
@@ -4198,7 +4208,7 @@
     {
       "name": "Tokio",
       "unit": "yazi-vfs",
-      "evidence": "yazi-vfs/Cargo.toml#L29"
+      "evidence": "yazi-vfs/Cargo.toml#L41"
     },
     {
       "name": "mlua",
@@ -4223,7 +4233,7 @@
     {
       "name": "mlua",
       "unit": "yazi-widgets",
-      "evidence": "yazi-widgets/Cargo.toml#L17"
+      "evidence": "yazi-widgets/Cargo.toml#L32"
     }
   ],
   "services": [
@@ -4255,7 +4265,7 @@
     {
       "name": "WinGet",
       "kind": "distribution",
-      "evidence": ".github/workflows/publish.yml#L51"
+      "evidence": ".github/workflows/publish.yml#L48"
     },
     {
       "name": "GitHub Container Registry",
@@ -4265,7 +4275,17 @@
     {
       "name": "crates.io",
       "kind": "registry",
-      "evidence": "yazi-build/build.rs#L22"
+      "evidence": "yazi-build/src/dest.rs#L35"
+    },
+    {
+      "name": "NuGet",
+      "kind": "registry",
+      "evidence": ".github/workflows/draft.yml#L184"
+    },
+    {
+      "name": "rustup",
+      "kind": "registry",
+      "evidence": ".github/workflows/test.yml#L52"
     }
   ],
   "needs": {
@@ -4314,14 +4334,28 @@
         "yazi-build"
       ],
       "used_by": [
-        "yazi-fm",
-        "yazi-cli",
-        "yazi-packing"
+        "."
       ],
       "evidence": [
         ".cargo/config.toml",
         "yazi-build/src/dest.rs",
         "scripts/build.sh"
+      ]
+    },
+    {
+      "kind": "shared-folder",
+      "key": "plugins and flavors of the configuration directory",
+      "provided_by": [
+        "yazi-cli"
+      ],
+      "used_by": [
+        "yazi-runner",
+        "yazi-config"
+      ],
+      "evidence": [
+        "yazi-cli/src/package/deploy.rs",
+        "yazi-runner/src/loader/loader.rs",
+        "yazi-config/src/theme/flavor.rs"
       ]
     }
   ],
@@ -4333,7 +4367,7 @@
     "yazi-build/build.rs clones https://github.com/sxyazi/yazi.git and spawns cargo run when built from a crates.io or git checkout path; yazi-fm/build.rs and yazi-cli/build.rs panic in those paths or on Windows release profile.",
     "yazi-packing is an empty library crate whose manifest holds [package.metadata.deb] metadata for cargo-deb packaging.",
     "yazi-codegen is a proc-macro crate (lib.proc-macro = true).",
-    "yazi-plugin/preset/ embeds Lua 5.5 UI components and preset plugins into the binary at compile time via yazi-macro.",
+    "Release builds embed the Lua and TOML presets of yazi-plugin/preset/ and yazi-config/preset/ in the binary (yazi-macro/src/asset.rs); debug builds read the same files from the checkout at run time.",
     "assets/completions/_yazi and assets/completions/_ya are extensionless Zsh completion scripts that invoke yazi --completion=zsh and ya cmp at runtime."
   ],
   "cases": [
