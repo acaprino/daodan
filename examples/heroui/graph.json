@@ -2354,7 +2354,8 @@
         "apps/docs/.env.example:2"
       ],
       "reads": [
-        "apps/docs/src/utils/env.ts:26"
+        "apps/docs/src/utils/env.ts:26",
+        "apps/docs/env.ts:25"
       ]
     },
     {
@@ -2434,7 +2435,9 @@
         "packages/react/src/components/color-slider/color-slider.tsx:70",
         "packages/react/src/utils/collection-prop-injection.tsx:14",
         "packages/react/src/utils/dom.tsx:43",
-        "packages/storybook/.storybook/utils/css-variable-reader.ts:52"
+        "packages/storybook/.storybook/utils/css-variable-reader.ts:52",
+        "packages/storybook/.storybook/utils/css-variable-reader.ts:149",
+        "packages/storybook/.storybook/utils/css-variable-reader.ts:246"
       ],
       "default": "development"
     },
@@ -2587,7 +2590,8 @@
         "apps/docs/skills/install.sh:20"
       ],
       "reads": [
-        "apps/docs/skills/install.sh:21"
+        "apps/docs/skills/install.sh:21",
+        "apps/docs/skills/install.sh:20"
       ],
       "default": "the {{BASE_URL}} the /install route fills in"
     },
@@ -2597,7 +2601,8 @@
         "apps/docs/skills/install.sh:16"
       ],
       "reads": [
-        "apps/docs/skills/install.sh:26"
+        "apps/docs/skills/install.sh:26",
+        "apps/docs/skills/install.sh:16"
       ],
       "default": "global"
     },
@@ -2617,7 +2622,8 @@
         ".github/workflows/release.yml:65"
       ],
       "reads": [
-        ".github/workflows/release.yml:63"
+        ".github/workflows/release.yml:63",
+        ".github/workflows/release.yml:65"
       ],
       "secret": true
     },
@@ -2629,7 +2635,9 @@
       ],
       "reads": [
         ".github/workflows/trigger-mcp-extraction.yml:18",
-        ".github/workflows/trigger-mcp-extraction.yml:37"
+        ".github/workflows/trigger-mcp-extraction.yml:37",
+        ".github/workflows/trigger-mcp-extraction.yml:20",
+        ".github/workflows/trigger-mcp-extraction.yml:39"
       ],
       "secret": true
     },

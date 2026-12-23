@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e la scansione delle credenziali censite non segnala valori esposti. La verifica è statica e
 le lacune documentano i punti che restano aperti.
 
-**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 184 · aggiornato il 23/12/2026 alle 12:07, ora italiana
+**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 185 · aggiornato il 23/12/2026 alle 12:07, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63243 voci aggiunte, 16350 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63243 voci aggiunte, 16355 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [heroui](../../examples/heroui/) | 125 | 79 | 16 | 25 → 43 | 53 → 67 | 2 → 6 | 32 → 36 | 23/12 12:07 |
 | [documenso](../../examples/documenso/) | 648 | 138 | 20 | 95 → 126 | 107 → 135 | 11 → 23 | 63 → 69 | 23/12 12:07 |
 | [youtube-downloader](../../examples/youtube-downloader/) | 14 | 0 | 1 | 16 → 16 | 10 → 11 | 2 → 2 | 16 → 16 | 23/12 12:06 |
 | [wger](../../examples/wger/) | 99 | 9 | 0 | 86 → 89 | 52 → 52 | 3 → 3 | 50 → 51 | 23/12 12:06 |
@@ -156,7 +157,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [mealie](../../examples/mealie/) | 378 | 100 | 14 | 126 → 152 | 71 → 108 | 5 → 10 | 39 → 45 | 23/12 11:56 |
 | [jellyfin](../../examples/jellyfin/) | 249 | 207 | 23 | 91 → 138 | 63 → 68 | 2 → 5 | 42 → 53 | 23/12 11:56 |
 | [ionic-react-conference](../../examples/ionic-react-conference/) | 9 | 3 | 0 | 4 → 5 | 23 → 23 | 0 → 0 | 7 → 9 | 23/12 11:56 |
-| [heroui](../../examples/heroui/) | 125 | 74 | 16 | 25 → 43 | 53 → 67 | 2 → 6 | 32 → 36 | 23/12 11:56 |
 | [got](../../examples/got/) | 285 | 4 | 3 | 19 → 21 | 8 → 9 | 1 → 1 | 17 → 15 | 23/12 11:56 |
 | [gin](../../examples/gin/) | 26 | 4 | 2 | 17 → 17 | 7 → 8 | 1 → 1 | 22 → 21 | 23/12 11:56 |
 | [files-winui](../../examples/files-winui/) | 466 | 74 | 12 | 6 → 95 | 25 → 46 | 2 → 3 | 9 → 19 | 23/12 11:56 |
