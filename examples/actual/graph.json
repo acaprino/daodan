@@ -1069,7 +1069,8 @@
     "packages/sync-server/src/app-gocardless/services/gocardless-api.ts"
    ],
    "used_by": [
-    "packages/sync-server/src/app-gocardless/services/gocardless-service.ts"
+    "packages/sync-server/src/app-gocardless/services/gocardless-service.ts",
+    "packages/sync-server/src/app-gocardless/services/gocardless-api.ts"
    ]
   },
   {
@@ -1145,7 +1146,9 @@
     "packages/desktop-client/bin/validate-theme-catalog.mts::fetchCss",
     "bin/package-browser:30",
     "packages/ci-actions/bin/release-notes-generate.mjs:27",
-    "bin/release-note-generator.mts:128"
+    "bin/release-note-generator.mts:128",
+    "bin/package-electron",
+    ".github/actions/handle-feature-requests.js"
    ]
   },
   {
@@ -7240,7 +7243,8 @@
    ],
    "reads": [
     "packages/loot-core/src/platform/server/fs/fs.legacy.ts:295",
-    "packages/loot-core/src/platform/server/sqlite/wasm.ts:56"
+    "packages/loot-core/src/platform/server/sqlite/wasm.ts:56",
+    "packages/loot-core/vite.config.mts:115"
    ]
   },
   {
@@ -7362,6 +7366,932 @@
    "reads": [
     "packages/desktop-client/e2e/fixtures.ts:81",
     "packages/desktop-client/e2e/fixtures.ts:102"
+   ]
+  },
+  {
+   "key": "CI",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build.yml:8",
+    ".github/workflows/electron-master.yml:8",
+    ".github/workflows/electron-pr.yml:8",
+    ".github/workflows/netlify-release.yml:8",
+    ".github/workflows/publish-nightly-electron.yml:14"
+   ],
+   "reads": [
+    "packages/desktop-client/playwright.config.ts:11"
+   ]
+  },
+  {
+   "key": "VITEST",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/desktop-client/vite.config.mts:263"
+   ],
+   "reads": [
+    "packages/desktop-client/vite.config.mts:263"
+   ]
+  },
+  {
+   "key": "HTTPS",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker-compose.yml:12",
+    "packages/desktop-client/README.md:38"
+   ],
+   "reads": [
+    "packages/desktop-client/vite.config.mts:441"
+   ]
+  },
+  {
+   "key": "BROWSER",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/desktop-client/package.json:140",
+    "bin/docker-start:13"
+   ],
+   "reads": [
+    "packages/desktop-client/vite.config.mts:359"
+   ]
+  },
+  {
+   "key": "BROWSER_OPEN",
+   "kind": "environment variable",
+   "declared_in": [
+    "package.json:24"
+   ],
+   "reads": [
+    "packages/desktop-client/vite.config.mts:311"
+   ]
+  },
+  {
+   "key": "REVIEW_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/desktop-client/vite.config.mts:270"
+   ],
+   "reads": [
+    "packages/desktop-client/vite.config.mts:270"
+   ]
+  },
+  {
+   "key": "BRANCH",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/desktop-client/vite.config.mts:272"
+   ],
+   "reads": [
+    "packages/desktop-client/vite.config.mts:272"
+   ]
+  },
+  {
+   "key": "COMMIT_REF",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/desktop-client/vite.config.mts:280"
+   ],
+   "reads": [
+    "packages/desktop-client/vite.config.mts:280"
+   ]
+  },
+  {
+   "key": "GITHUB_SHA",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/desktop-client/vite.config.mts:280"
+   ],
+   "reads": [
+    "packages/desktop-client/vite.config.mts:280"
+   ]
+  },
+  {
+   "key": "GITHUB_REF_TYPE",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/desktop-client/vite.config.mts:279"
+   ],
+   "reads": [
+    "packages/desktop-client/vite.config.mts:279"
+   ]
+  },
+  {
+   "key": "SHARD_TOTAL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/e2e-test.yml:92",
+    ".github/workflows/e2e-test.yml:147",
+    ".github/workflows/e2e-test.yml:252"
+   ],
+   "reads": [
+    ".github/workflows/e2e-test.yml:93"
+   ]
+  },
+  {
+   "key": "TZ",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/loot-core/src/server/schedules/app.test.ts:854"
+   ],
+   "reads": [
+    "packages/loot-core/src/server/schedules/app.test.ts:853"
+   ]
+  },
+  {
+   "key": "XCODEBUILD_AUTH_ARGS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/publish-ios.yml:102"
+   ],
+   "reads": [
+    "packages/mobile-client/package.json:14"
+   ]
+  },
+  {
+   "key": "APPLE_TEAM_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/publish-ios.yml:98",
+    ".github/workflows/electron-master.yml:121",
+    ".github/workflows/publish-nightly-electron.yml:98"
+   ],
+   "reads": [
+    "packages/mobile-client/package.json:14"
+   ]
+  },
+  {
+   "key": "APPLE_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/electron-master.yml:119",
+    ".github/workflows/publish-nightly-electron.yml:96"
+   ],
+   "reads": [
+    ".github/workflows/electron-master.yml:119"
+   ]
+  },
+  {
+   "key": "APPLE_APP_SPECIFIC_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/electron-master.yml:120",
+    ".github/workflows/publish-nightly-electron.yml:97"
+   ],
+   "reads": [
+    ".github/workflows/electron-master.yml:120"
+   ]
+  },
+  {
+   "key": "CSC_LINK",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/electron-master.yml:118",
+    ".github/workflows/publish-mac-app-store.yml:82",
+    ".github/workflows/publish-nightly-electron.yml:95"
+   ],
+   "reads": [
+    "packages/desktop-electron/afterSignHook.ts:9"
+   ]
+  },
+  {
+   "key": "CSC_KEY_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/electron-master.yml:117",
+    ".github/workflows/publish-mac-app-store.yml:83",
+    ".github/workflows/publish-nightly-electron.yml:94"
+   ],
+   "reads": [
+    ".github/workflows/electron-master.yml:117"
+   ]
+  },
+  {
+   "key": "PROFILE_BASE64",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/publish-mac-app-store.yml:76"
+   ],
+   "reads": [
+    ".github/workflows/publish-mac-app-store.yml:77"
+   ]
+  },
+  {
+   "key": "MICROSOFT_STORE_CLIENT_SECRET",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/publish-microsoft-store.yml:98"
+   ],
+   "reads": [
+    ".github/workflows/publish-microsoft-store.yml:98"
+   ]
+  },
+  {
+   "key": "MICROSOFT_STORE_CLIENT_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/publish-microsoft-store.yml:99"
+   ],
+   "reads": [
+    ".github/workflows/publish-microsoft-store.yml:99"
+   ]
+  },
+  {
+   "key": "MICROSOFT_STORE_TENANT_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/publish-microsoft-store.yml:100"
+   ],
+   "reads": [
+    ".github/workflows/publish-microsoft-store.yml:100"
+   ]
+  },
+  {
+   "key": "MICROSOFT_STORE_PRODUCT_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/publish-microsoft-store.yml:104",
+    ".github/workflows/publish-microsoft-store.yml:110"
+   ],
+   "reads": [
+    ".github/workflows/publish-microsoft-store.yml:104"
+   ]
+  },
+  {
+   "key": "NETLIFY_SITE_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/netlify-release.yml:47"
+   ],
+   "reads": [
+    ".github/workflows/netlify-release.yml:47"
+   ]
+  },
+  {
+   "key": "DOCKERHUB_USERNAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker-release.yml:70",
+    ".github/workflows/docker-nightly.yml:65"
+   ],
+   "reads": [
+    ".github/workflows/docker-release.yml:70"
+   ]
+  },
+  {
+   "key": "DOCKERHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker-release.yml:71",
+    ".github/workflows/docker-nightly.yml:66"
+   ],
+   "reads": [
+    ".github/workflows/docker-release.yml:71"
+   ]
+  },
+  {
+   "key": "GITHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/size-compare.yml:185",
+    ".github/workflows/count-points.yml:33",
+    ".github/actions/release-notes/generate/action.yml:27",
+    ".github/workflows/fork-pr-welcome.yml:36",
+    ".github/workflows/issues-feature-implemented.yml:39",
+    ".github/workflows/vrt-update-apply.yml:133",
+    ".github/workflows/electron-master.yml:143",
+    ".github/workflows/electron-master.yml:31",
+    ".github/workflows/docker-nightly.yml:74",
+    ".github/workflows/docker-nightly.yml:117",
+    ".github/workflows/docker-release.yml:78",
+    ".github/workflows/e2e-vrt-comment.yml:26",
+    ".github/workflows/migration-warnings-comment.yml:33",
+    ".github/workflows/vrt-update-apply.yml:27",
+    ".github/workflows/vrt-update-apply.yml:35"
+   ],
+   "reads": [
+    "packages/ci-actions/bin/release-notes-generate.mjs:30"
+   ]
+  },
+  {
+   "key": "DISCORD_WEBHOOK_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/discord-release-notifications.yml:33",
+    ".github/workflows/discord-release-notifications.yml:45",
+    ".github/workflows/nightly-theme-catalog-scan.yml:42"
+   ],
+   "reads": [
+    ".github/workflows/discord-release-notifications.yml:33"
+   ]
+  },
+  {
+   "key": "FLATHUB_GITHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/publish-flathub.yml:105",
+    ".github/workflows/publish-flathub.yml:128"
+   ],
+   "reads": [
+    ".github/workflows/publish-flathub.yml:105"
+   ]
+  },
+  {
+   "key": "WEBLATE_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/i18n-string-extract-master.yml:37"
+   ],
+   "reads": [
+    ".github/workflows/i18n-string-extract-master.yml:45"
+   ]
+  },
+  {
+   "key": "STRING_IMPORT_DEPLOY_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/i18n-string-extract-master.yml:69"
+   ],
+   "reads": [
+    ".github/workflows/i18n-string-extract-master.yml:69"
+   ]
+  },
+  {
+   "key": "ACTIONS_UPDATE_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/vrt-update-apply.yml:64",
+    ".github/workflows/vrt-update-apply.yml:133"
+   ],
+   "reads": [
+    ".github/workflows/vrt-update-apply.yml:64"
+   ]
+  },
+  {
+   "key": "GITHUB_REPOSITORY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/size-compare.yml:186"
+   ],
+   "reads": [
+    "packages/ci-actions/bin/release-notes-generate.mjs:10",
+    ".github/workflows/cut-release-branch.yml:59",
+    ".github/workflows/cut-release-branch.yml:81",
+    ".github/workflows/cut-release-branch.yml:82",
+    ".github/workflows/cut-release-branch.yml:130",
+    ".github/workflows/release-notes.yml:83",
+    ".github/workflows/release-notes.yml:90"
+   ]
+  },
+  {
+   "key": "GITHUB_OUTPUT",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/ci-actions/bin/get-next-package-version.ts:83"
+   ],
+   "reads": [
+    "packages/ci-actions/bin/get-next-package-version.ts:83",
+    ".github/actions/setup/action.yml:32",
+    ".github/workflows/cut-release-branch.yml:60",
+    ".github/workflows/cut-release-branch.yml:69",
+    ".github/workflows/cut-release-branch.yml:72",
+    ".github/workflows/e2e-vrt-comment.yml:37",
+    ".github/workflows/e2e-vrt-comment.yml:45",
+    ".github/workflows/e2e-vrt-comment.yml:46",
+    ".github/workflows/e2e-vrt-comment.yml:47",
+    ".github/workflows/e2e-vrt-comment.yml:50",
+    ".github/workflows/e2e-vrt-comment.yml:53",
+    ".github/workflows/electron-master.yml:28",
+    ".github/workflows/electron-master.yml:83",
+    ".github/workflows/publish-crdt.yml:44",
+    ".github/workflows/publish-crdt.yml:47",
+    ".github/workflows/publish-flathub.yml:54",
+    ".github/workflows/publish-flathub.yml:55",
+    ".github/workflows/publish-microsoft-store.yml:54",
+    ".github/workflows/publish-microsoft-store.yml:55",
+    ".github/workflows/release-notes.yml:58",
+    ".github/workflows/release-notes.yml:61",
+    ".github/workflows/release-notes.yml:84",
+    ".github/workflows/release-notes.yml:85",
+    ".github/workflows/release-notes.yml:93",
+    ".github/workflows/release-notes.yml:96",
+    ".github/workflows/release-notes.yml:98",
+    ".github/workflows/vrt-update-apply.yml:52",
+    ".github/workflows/vrt-update-apply.yml:53",
+    ".github/workflows/vrt-update-apply.yml:54",
+    ".github/workflows/vrt-update-apply.yml:88",
+    ".github/workflows/vrt-update-apply.yml:89",
+    ".github/workflows/vrt-update-apply.yml:111",
+    ".github/workflows/vrt-update-apply.yml:118",
+    ".github/workflows/vrt-update-apply.yml:121",
+    ".github/workflows/vrt-update-apply.yml:122",
+    ".github/workflows/vrt-update-generate.yml:141",
+    ".github/workflows/vrt-update-generate.yml:146",
+    ".github/workflows/vrt-update-generate.yml:210",
+    ".github/workflows/vrt-update-generate.yml:215",
+    ".github/workflows/vrt-update-generate.yml:268",
+    ".github/workflows/vrt-update-generate.yml:293",
+    ".github/workflows/vrt-update-generate.yml:298"
+   ]
+  },
+  {
+   "key": "GITHUB_STEP_SUMMARY",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/ci-actions/bin/release-notes-check.mjs:31"
+   ],
+   "reads": [
+    "packages/ci-actions/bin/release-notes-check.mjs:31",
+    ".github/workflows/publish-ios.yml:122",
+    ".github/workflows/publish-mac-app-store.yml:103"
+   ]
+  },
+  {
+   "key": "GITHUB_ACTOR",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/ci-actions/bin/release-notes-generate.mjs:80"
+   ],
+   "reads": [
+    "packages/ci-actions/bin/release-notes-generate.mjs:80"
+   ]
+  },
+  {
+   "key": "RUNNER_TEMP",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/ci-actions/bin/release-notes-generate.mjs:111"
+   ],
+   "reads": [
+    "packages/ci-actions/bin/release-notes-generate.mjs:111",
+    ".github/workflows/cut-release-branch.yml:171",
+    ".github/workflows/cut-release-branch.yml:177",
+    ".github/workflows/publish-ios.yml:73",
+    ".github/workflows/publish-ios.yml:75",
+    ".github/workflows/publish-ios.yml:80",
+    ".github/workflows/publish-ios.yml:85",
+    ".github/workflows/publish-ios.yml:93",
+    ".github/workflows/publish-ios.yml:94",
+    ".github/workflows/publish-ios.yml:102",
+    ".github/workflows/publish-ios.yml:108",
+    ".github/workflows/publish-ios.yml:109",
+    ".github/workflows/publish-ios.yml:136",
+    ".github/workflows/publish-ios.yml:140",
+    ".github/workflows/publish-ios.yml:142"
+   ]
+  },
+  {
+   "key": "BASE_REF",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/release-notes/check/action.yml:15",
+    ".github/workflows/crdt-version-check.yml:23",
+    ".github/workflows/size-compare.yml:58"
+   ],
+   "reads": [
+    "packages/ci-actions/bin/release-notes-check.mjs:18"
+   ]
+  },
+  {
+   "key": "RELEASE_BRANCH",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/release-notes/generate/action.yml:28"
+   ],
+   "reads": [
+    "packages/ci-actions/bin/release-notes-generate.mjs:15"
+   ]
+  },
+  {
+   "key": "NOTES_BRANCH",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/release-notes/generate/action.yml:29"
+   ],
+   "reads": [
+    "packages/ci-actions/bin/release-notes-generate.mjs:16"
+   ]
+  },
+  {
+   "key": "VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/release-notes/generate/action.yml:30",
+    ".github/workflows/cut-release-branch.yml:77",
+    ".github/workflows/cut-release-branch.yml:95",
+    ".github/workflows/cut-release-branch.yml:120"
+   ],
+   "reads": [
+    "packages/ci-actions/bin/release-notes-generate.mjs:17"
+   ]
+  },
+  {
+   "key": "PR_NUMBER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/issues-feature-implemented.yml:38",
+    ".github/workflows/ai-generated-label.yml:28",
+    ".github/workflows/check.yml:156",
+    ".github/workflows/e2e-test.yml:318",
+    ".github/workflows/size-compare.yml:187",
+    ".github/workflows/vrt-update-apply.yml:147"
+   ],
+   "reads": [
+    "packages/ci-actions/bin/update-bundle-stats-comment.mjs:93"
+   ]
+  },
+  {
+   "key": "START_DATE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/count-points.yml:34"
+   ],
+   "reads": [
+    ".github/scripts/count-points.mjs:128"
+   ]
+  },
+  {
+   "key": "NETLIFY_API_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/netlify-release.yml:48"
+   ],
+   "reads": [
+    ".github/workflows/netlify-release.yml:48"
+   ]
+  },
+  {
+   "key": "APP_STORE_CONNECT_API_KEY_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/publish-ios.yml:151",
+    ".github/workflows/publish-mac-app-store.yml:111",
+    ".github/workflows/publish-ios.yml:99",
+    ".github/workflows/publish-ios.yml:130"
+   ],
+   "reads": [
+    ".github/workflows/publish-ios.yml:151"
+   ]
+  },
+  {
+   "key": "APP_STORE_CONNECT_API_ISSUER_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/publish-ios.yml:152",
+    ".github/workflows/publish-mac-app-store.yml:112",
+    ".github/workflows/publish-ios.yml:100",
+    ".github/workflows/publish-ios.yml:131"
+   ],
+   "reads": [
+    ".github/workflows/publish-ios.yml:152"
+   ]
+  },
+  {
+   "key": "APP_STORE_CONNECT_API_KEY_P8",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/publish-ios.yml:153",
+    ".github/workflows/publish-mac-app-store.yml:113",
+    ".github/workflows/publish-ios.yml:91",
+    ".github/workflows/publish-ios.yml:132"
+   ],
+   "reads": [
+    ".github/workflows/publish-ios.yml:153"
+   ]
+  },
+  {
+   "key": "APPLE_SIGNING_P12_BASE64",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/publish-ios.yml:70",
+    ".github/workflows/publish-mac-app-store.yml:82"
+   ],
+   "reads": [
+    ".github/workflows/publish-ios.yml:70"
+   ]
+  },
+  {
+   "key": "APPLE_SIGNING_P12_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/publish-ios.yml:71",
+    ".github/workflows/publish-mac-app-store.yml:83"
+   ],
+   "reads": [
+    ".github/workflows/publish-ios.yml:71"
+   ]
+  },
+  {
+   "key": "APPLE_MAS_INSTALLER_P12_BASE64",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/publish-mac-app-store.yml:84"
+   ],
+   "reads": [
+    ".github/workflows/publish-mac-app-store.yml:84"
+   ]
+  },
+  {
+   "key": "APPLE_MAS_INSTALLER_P12_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/publish-mac-app-store.yml:85"
+   ],
+   "reads": [
+    ".github/workflows/publish-mac-app-store.yml:85"
+   ]
+  },
+  {
+   "key": "APPLE_MAS_PROVISIONING_PROFILE_BASE64",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/publish-mac-app-store.yml:76"
+   ],
+   "reads": [
+    ".github/workflows/publish-mac-app-store.yml:76"
+   ]
+  },
+  {
+   "key": "WEBLATE_API_KEY_CI_STRINGS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/i18n-string-extract-master.yml:37"
+   ],
+   "reads": [
+    ".github/workflows/i18n-string-extract-master.yml:37"
+   ]
+  },
+  {
+   "key": "NPM_DIST_TAG",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/publish-npm-packages.yml:104"
+   ],
+   "reads": [
+    ".github/workflows/publish-npm-packages.yml:122"
+   ]
+  },
+  {
+   "key": "GEM_HOME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/publish-ios.yml:136"
+   ],
+   "reads": [
+    ".github/workflows/publish-ios.yml:141"
+   ]
+  },
+  {
+   "key": "ARTIFACT_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/app-store-connect-publish/action.yml:34"
+   ],
+   "reads": [
+    ".github/actions/app-store-connect-publish/action.yml:47"
+   ]
+  },
+  {
+   "key": "PLATFORM",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/app-store-connect-publish/action.yml:35"
+   ],
+   "reads": [
+    ".github/actions/app-store-connect-publish/action.yml:47"
+   ]
+  },
+  {
+   "key": "SUBMIT_FOR_REVIEW",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/app-store-connect-publish/action.yml:36"
+   ],
+   "reads": [
+    ".github/actions/app-store-connect-publish/action.yml:39"
+   ]
+  },
+  {
+   "key": "TAG",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/electron-master.yml:33",
+    ".github/workflows/electron-master.yml:145"
+   ],
+   "reads": [
+    ".github/workflows/electron-master.yml:48"
+   ]
+  },
+  {
+   "key": "RELEASE_NOTES",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/electron-master.yml:34"
+   ],
+   "reads": [
+    ".github/workflows/electron-master.yml:48"
+   ]
+  },
+  {
+   "key": "EVENT_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/publish-flathub.yml:32",
+    ".github/workflows/publish-microsoft-store.yml:32"
+   ],
+   "reads": [
+    ".github/workflows/publish-flathub.yml:36"
+   ]
+  },
+  {
+   "key": "RELEASE_TAG",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/publish-flathub.yml:33",
+    ".github/workflows/publish-microsoft-store.yml:33"
+   ],
+   "reads": [
+    ".github/workflows/publish-flathub.yml:37"
+   ]
+  },
+  {
+   "key": "INPUT_TAG",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/publish-flathub.yml:34",
+    ".github/workflows/publish-microsoft-store.yml:34"
+   ],
+   "reads": [
+    ".github/workflows/publish-flathub.yml:39"
+   ]
+  },
+  {
+   "key": "INPUT_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/cut-release-branch.yml:48"
+   ],
+   "reads": [
+    ".github/workflows/cut-release-branch.yml:51"
+   ]
+  },
+  {
+   "key": "INPUT_DATE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/cut-release-branch.yml:66"
+   ],
+   "reads": [
+    ".github/workflows/cut-release-branch.yml:68"
+   ]
+  },
+  {
+   "key": "IMAGES",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker-nightly.yml:19",
+    ".github/workflows/docker-release.yml:13"
+   ],
+   "reads": [
+    ".github/workflows/docker-release.yml:51"
+   ]
+  },
+  {
+   "key": "TAGS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker-nightly.yml:27",
+    ".github/workflows/docker-release.yml:23"
+   ],
+   "reads": [
+    ".github/workflows/docker-release.yml:54"
+   ]
+  },
+  {
+   "key": "DEBUG",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/docs/docs/troubleshooting/server.md:17"
+   ],
+   "reads": [
+    "packages/docs/docs/troubleshooting/server.md:17"
+   ]
+  },
+  {
+   "key": "NO_COLOR",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/sync-server/src/util/middlewares.ts:61"
+   ],
+   "reads": [
+    "packages/sync-server/src/util/middlewares.ts:61"
+   ]
+  },
+  {
+   "key": "USERNAME",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/sync-server/docker/ubuntu.Dockerfile:34",
+    "packages/sync-server/docker/alpine.Dockerfile:44",
+    "sync-server.Dockerfile:60"
+   ],
+   "reads": [
+    "packages/sync-server/docker/ubuntu.Dockerfile:38"
+   ]
+  },
+  {
+   "key": "USER_UID",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/sync-server/docker/ubuntu.Dockerfile:35",
+    "packages/sync-server/docker/alpine.Dockerfile:45",
+    "sync-server.Dockerfile:61"
+   ],
+   "reads": [
+    "packages/sync-server/docker/ubuntu.Dockerfile:38"
+   ]
+  },
+  {
+   "key": "USER_GID",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/sync-server/docker/ubuntu.Dockerfile:36",
+    "packages/sync-server/docker/alpine.Dockerfile:46",
+    "sync-server.Dockerfile:62"
+   ],
+   "reads": [
+    "packages/sync-server/docker/ubuntu.Dockerfile:38"
+   ]
+  },
+  {
+   "key": "ACT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/setup/action.yml:29"
+   ],
+   "reads": [
+    ".github/actions/setup/action.yml:29"
+   ]
+  },
+  {
+   "key": "GITHUB_REF_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/electron-master.yml:28"
+   ],
+   "reads": [
+    ".github/workflows/electron-master.yml:28",
+    ".github/workflows/electron-master.yml:83"
+   ]
+  },
+  {
+   "key": "GITHUB_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/e2e-test.yml:88"
+   ],
+   "reads": [
+    ".github/workflows/e2e-test.yml:88",
+    ".github/workflows/e2e-test.yml:143",
+    ".github/workflows/e2e-test.yml:248",
+    ".github/workflows/publish-flathub.yml:96",
+    ".github/workflows/publish-flathub.yml:97"
+   ]
+  },
+  {
+   "key": "GITHUB_WORKSPACE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/e2e-test.yml:80"
+   ],
+   "reads": [
+    ".github/workflows/e2e-test.yml:80",
+    ".github/workflows/api-browser-test.yml:36",
+    ".github/workflows/e2e-test.yml:135",
+    ".github/workflows/e2e-test.yml:196",
+    ".github/workflows/e2e-test.yml:240",
+    ".github/workflows/vrt-update-generate.yml:117",
+    ".github/workflows/vrt-update-generate.yml:183",
+    ".github/workflows/vrt-update-generate.yml:257"
+   ]
+  },
+  {
+   "key": "GITHUB_BASE_REF",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release-notes.yml:53"
+   ],
+   "reads": [
+    ".github/workflows/release-notes.yml:53",
+    ".github/workflows/release-notes.yml:54"
+   ]
+  },
+  {
+   "key": "GITHUB_SERVER_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release-notes.yml:90"
+   ],
+   "reads": [
+    ".github/workflows/release-notes.yml:90"
    ]
   }
  ],

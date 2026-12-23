@@ -8309,7 +8309,15 @@
       "used_for": [
         "release"
       ],
-      "read_in": "packages/ci-actions/bin/release-notes-generate.mjs:10",
+      "read_in": [
+        "packages/ci-actions/bin/release-notes-generate.mjs:10",
+        ".github/workflows/cut-release-branch.yml:59",
+        ".github/workflows/cut-release-branch.yml:81",
+        ".github/workflows/cut-release-branch.yml:82",
+        ".github/workflows/cut-release-branch.yml:130",
+        ".github/workflows/release-notes.yml:83",
+        ".github/workflows/release-notes.yml:90"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
@@ -8330,7 +8338,50 @@
       "used_for": [
         "release"
       ],
-      "read_in": "packages/ci-actions/bin/get-next-package-version.ts:83",
+      "read_in": [
+        "packages/ci-actions/bin/get-next-package-version.ts:83",
+        ".github/actions/setup/action.yml:32",
+        ".github/workflows/cut-release-branch.yml:60",
+        ".github/workflows/cut-release-branch.yml:69",
+        ".github/workflows/cut-release-branch.yml:72",
+        ".github/workflows/e2e-vrt-comment.yml:37",
+        ".github/workflows/e2e-vrt-comment.yml:45",
+        ".github/workflows/e2e-vrt-comment.yml:46",
+        ".github/workflows/e2e-vrt-comment.yml:47",
+        ".github/workflows/e2e-vrt-comment.yml:50",
+        ".github/workflows/e2e-vrt-comment.yml:53",
+        ".github/workflows/electron-master.yml:28",
+        ".github/workflows/electron-master.yml:83",
+        ".github/workflows/publish-crdt.yml:44",
+        ".github/workflows/publish-crdt.yml:47",
+        ".github/workflows/publish-flathub.yml:54",
+        ".github/workflows/publish-flathub.yml:55",
+        ".github/workflows/publish-microsoft-store.yml:54",
+        ".github/workflows/publish-microsoft-store.yml:55",
+        ".github/workflows/release-notes.yml:58",
+        ".github/workflows/release-notes.yml:61",
+        ".github/workflows/release-notes.yml:84",
+        ".github/workflows/release-notes.yml:85",
+        ".github/workflows/release-notes.yml:93",
+        ".github/workflows/release-notes.yml:96",
+        ".github/workflows/release-notes.yml:98",
+        ".github/workflows/vrt-update-apply.yml:52",
+        ".github/workflows/vrt-update-apply.yml:53",
+        ".github/workflows/vrt-update-apply.yml:54",
+        ".github/workflows/vrt-update-apply.yml:88",
+        ".github/workflows/vrt-update-apply.yml:89",
+        ".github/workflows/vrt-update-apply.yml:111",
+        ".github/workflows/vrt-update-apply.yml:118",
+        ".github/workflows/vrt-update-apply.yml:121",
+        ".github/workflows/vrt-update-apply.yml:122",
+        ".github/workflows/vrt-update-generate.yml:141",
+        ".github/workflows/vrt-update-generate.yml:146",
+        ".github/workflows/vrt-update-generate.yml:210",
+        ".github/workflows/vrt-update-generate.yml:215",
+        ".github/workflows/vrt-update-generate.yml:268",
+        ".github/workflows/vrt-update-generate.yml:293",
+        ".github/workflows/vrt-update-generate.yml:298"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -8346,7 +8397,11 @@
       "used_for": [
         "release"
       ],
-      "read_in": "packages/ci-actions/bin/release-notes-check.mjs:31",
+      "read_in": [
+        "packages/ci-actions/bin/release-notes-check.mjs:31",
+        ".github/workflows/publish-ios.yml:122",
+        ".github/workflows/publish-mac-app-store.yml:103"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -8376,7 +8431,23 @@
       "used_for": [
         "release"
       ],
-      "read_in": "packages/ci-actions/bin/release-notes-generate.mjs:111",
+      "read_in": [
+        "packages/ci-actions/bin/release-notes-generate.mjs:111",
+        ".github/workflows/cut-release-branch.yml:171",
+        ".github/workflows/cut-release-branch.yml:177",
+        ".github/workflows/publish-ios.yml:73",
+        ".github/workflows/publish-ios.yml:75",
+        ".github/workflows/publish-ios.yml:80",
+        ".github/workflows/publish-ios.yml:85",
+        ".github/workflows/publish-ios.yml:93",
+        ".github/workflows/publish-ios.yml:94",
+        ".github/workflows/publish-ios.yml:102",
+        ".github/workflows/publish-ios.yml:108",
+        ".github/workflows/publish-ios.yml:109",
+        ".github/workflows/publish-ios.yml:136",
+        ".github/workflows/publish-ios.yml:140",
+        ".github/workflows/publish-ios.yml:142"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -9568,7 +9639,10 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/electron-master.yml:28",
+      "read_in": [
+        ".github/workflows/electron-master.yml:28",
+        ".github/workflows/electron-master.yml:83"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [],
@@ -9582,7 +9656,13 @@
         "tests",
         "release"
       ],
-      "read_in": ".github/workflows/e2e-test.yml:88",
+      "read_in": [
+        ".github/workflows/e2e-test.yml:88",
+        ".github/workflows/e2e-test.yml:143",
+        ".github/workflows/e2e-test.yml:248",
+        ".github/workflows/publish-flathub.yml:96",
+        ".github/workflows/publish-flathub.yml:97"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [],
@@ -9595,7 +9675,16 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/e2e-test.yml:80",
+      "read_in": [
+        ".github/workflows/e2e-test.yml:80",
+        ".github/workflows/api-browser-test.yml:36",
+        ".github/workflows/e2e-test.yml:135",
+        ".github/workflows/e2e-test.yml:196",
+        ".github/workflows/e2e-test.yml:240",
+        ".github/workflows/vrt-update-generate.yml:117",
+        ".github/workflows/vrt-update-generate.yml:183",
+        ".github/workflows/vrt-update-generate.yml:257"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [],
@@ -9608,7 +9697,10 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/release-notes.yml:53",
+      "read_in": [
+        ".github/workflows/release-notes.yml:53",
+        ".github/workflows/release-notes.yml:54"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [],
