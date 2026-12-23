@@ -570,6 +570,26 @@
    "name": "npm",
    "kind": "package registry",
    "evidence": ".github/workflows/npm-publish.yml#L78"
+  },
+  {
+   "name": "Github Actions",
+   "kind": "ci",
+   "evidence": ".github/workflows/ci.yml#L28"
+  },
+  {
+   "name": "GitHub CodeQL",
+   "kind": "code scanning",
+   "evidence": ".github/workflows/codeql.yml#L74"
+  },
+  {
+   "name": "OpenSSF Scorecard",
+   "kind": "security score",
+   "evidence": ".github/workflows/scorecard.yml#L40"
+  },
+  {
+   "name": "Dependabot",
+   "kind": "automation",
+   "evidence": ".github/dependabot.yml#L1"
   }
  ],
  "needs": {
@@ -581,11 +601,11 @@
   "package.json has no main field: npm resolves the package to the root index.js, which only re-exports lib/express.js",
   ".npmrc sets package-lock=false, so there is no lockfile and no resolved version; it also sets ignore-scripts=true and allow-git=none",
   "one npm package holds the library, 25 example servers under examples/ (none has its own package.json) and the test suite; all example dependencies (ejs, hbs, express-session, connect-redis, morgan, ...) are devDependencies of the root",
-  "examples/online and examples/search require the packages redis and online, which no manifest declares (their comments say npm install redis online), and they need a running Redis server",
+  "examples/online requires the packages redis and online and examples/search requires redis, which no manifest declares (their comments say to npm install them), and both need a running Redis server",
   "examples/session/redis.js calls require('connect-redis')(session), the factory form of older connect-redis majors, while package.json asks for connect-redis ^8.0.1",
-  "the template engines ejs and hbs are never required by the code that uses them: lib/view.js:81 requires the module named after the view file's extension, and examples/ejs registers ejs for .html files, so its views/*.html are EJS templates",
+  "hbs is never required by the example that uses it and ejs only by examples/ejs: lib/view.js:81 requires the module named after the view file's extension, and examples/ejs/index.js:23 registers ejs for .html files, so its views/*.html are EJS templates",
   "examples/search/index.js:70 sends examples/search/client.js, a file that does not exist; the earlier express.static(public) serves public/client.js before that route is reached",
-  "the test script runs mocha over test/ and test/acceptance/ with --require test/support/env, which sets NODE_ENV=test; the acceptance tests load the example apps with require and drive them with SuperTest, so no example listens during tests (each listens only when !module.parent)",
+  "the test script runs mocha over test/ and test/acceptance/ with --require test/support/env, which sets NODE_ENV=test; the acceptance tests load the example apps with require and drive them with SuperTest, so no example listens on port 3000 during tests: the eighteen examples they load listen only when !module.parent, while examples/static-files and examples/session/redis.js always listen and are not loaded by a test",
   "test-ci and test-cov wrap npm test in nyc and exclude examples, test and a benchmarks folder that does not exist at this commit",
   "two CI matrices: ci.yml tests Node.js 18 to 26 and legacy.yml 16 and 17, both on ubuntu-latest and windows-latest, while package.json#engines asks for >= 18",
   "the lint job installs with --ignore-scripts --include=dev; the publish job upgrades npm to latest and runs npm stage publish with a dist-tag computed from package.json",
