@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "flower",
   "commit": "15d22672a3a71415fffc868d0f1befb936baed6d",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -651,6 +651,626 @@
       "has": "docker/build-push-action@v7",
       "what": "Build and push the container image.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flower",
+      "root": "docs",
+      "argv": [
+        "make",
+        "dirhtml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:57",
+      "has": "dirhtml:",
+      "what": "Build the Sphinx documentation target dirhtml.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:57"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:58"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "flower",
+      "root": "docs",
+      "argv": [
+        "make",
+        "singlehtml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:62",
+      "has": "singlehtml:",
+      "what": "Build the Sphinx documentation target singlehtml.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:62"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:63"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "flower",
+      "root": "docs",
+      "argv": [
+        "make",
+        "pickle"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:67",
+      "has": "pickle:",
+      "what": "Build the Sphinx documentation target pickle.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:67"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:68"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "flower",
+      "root": "docs",
+      "argv": [
+        "make",
+        "json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:72",
+      "has": "json:",
+      "what": "Build the Sphinx documentation target json.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:72"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:73"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "flower",
+      "root": "docs",
+      "argv": [
+        "make",
+        "htmlhelp"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:77",
+      "has": "htmlhelp:",
+      "what": "Build the Sphinx documentation target htmlhelp.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:77"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:78"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "flower",
+      "root": "docs",
+      "argv": [
+        "make",
+        "qthelp"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:83",
+      "has": "qthelp:",
+      "what": "Build the Sphinx documentation target qthelp.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:83"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:84"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "flower",
+      "root": "docs",
+      "argv": [
+        "make",
+        "devhelp"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:92",
+      "has": "devhelp:",
+      "what": "Build the Sphinx documentation target devhelp.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:92"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:93"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "flower",
+      "root": "docs",
+      "argv": [
+        "make",
+        "epub"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:101",
+      "has": "epub:",
+      "what": "Build the Sphinx documentation target epub.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:101"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:102"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "flower",
+      "root": "docs",
+      "argv": [
+        "make",
+        "latex"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:106",
+      "has": "latex:",
+      "what": "Build the Sphinx documentation target latex.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:106"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:107"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "flower",
+      "root": "docs",
+      "argv": [
+        "make",
+        "latexpdf"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:113",
+      "has": "latexpdf:",
+      "what": "Build the Sphinx documentation target latexpdf.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:113"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:114"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "flower",
+      "root": "docs",
+      "argv": [
+        "make",
+        "latexpdfja"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:119",
+      "has": "latexpdfja:",
+      "what": "Build the Sphinx documentation target latexpdfja.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:119"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:120"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "flower",
+      "root": "docs",
+      "argv": [
+        "make",
+        "text"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:125",
+      "has": "text:",
+      "what": "Build the Sphinx documentation target text.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:125"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:126"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "flower",
+      "root": "docs",
+      "argv": [
+        "make",
+        "man"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:130",
+      "has": "man:",
+      "what": "Build the Sphinx documentation target man.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:130"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:131"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "flower",
+      "root": "docs",
+      "argv": [
+        "make",
+        "texinfo"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:135",
+      "has": "texinfo:",
+      "what": "Build the Sphinx documentation target texinfo.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:135"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:136"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "flower",
+      "root": "docs",
+      "argv": [
+        "make",
+        "info"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:142",
+      "has": "info:",
+      "what": "Build the Sphinx documentation target info.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:142"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:143"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "flower",
+      "root": "docs",
+      "argv": [
+        "make",
+        "gettext"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:148",
+      "has": "gettext:",
+      "what": "Build the Sphinx documentation target gettext.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:148"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:149"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "flower",
+      "root": "docs",
+      "argv": [
+        "make",
+        "changes"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:153",
+      "has": "changes:",
+      "what": "Build the Sphinx documentation target changes.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:153"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:154"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "flower",
+      "root": "docs",
+      "argv": [
+        "make",
+        "doctest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:164",
+      "has": "doctest:",
+      "what": "Execute the documentation examples under Sphinx.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:164"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:165"
+          }
+        ]
+      },
+      "runner": "Sphinx doctest",
+      "scope": "unit"
+    },
+    {
+      "kind": "builds",
+      "unit": "flower",
+      "root": "docs",
+      "argv": [
+        "make",
+        "xml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:169",
+      "has": "xml:",
+      "what": "Build the Sphinx documentation target xml.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:169"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:170"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "flower",
+      "root": "docs",
+      "argv": [
+        "make",
+        "pseudoxml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/Makefile:174",
+      "has": "pseudoxml:",
+      "what": "Build the Sphinx documentation target pseudoxml.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docs/Makefile:174"
+          },
+          {
+            "name": "sphinx-build",
+            "at": "docs/Makefile:175"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/pycharm-configurations/Redis.run.xml:2",
+      "has": "type=\"docker-deploy\"",
+      "what": "Launch the Redis example service using its Docker image profile.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "PyCharm",
+        "profile": "Redis",
+        "configured_in": "examples/pycharm-configurations/Redis.run.xml:2"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker",
+            "at": "examples/pycharm-configurations/Redis.run.xml:2"
+          }
+        ]
+      },
+      "whole_system": true
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/pycharm-configurations/Prometheus.run.xml:2",
+      "has": "type=\"docker-deploy\"",
+      "what": "Launch the Prometheus example service using its Docker image profile.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "PyCharm",
+        "profile": "Prometheus",
+        "configured_in": "examples/pycharm-configurations/Prometheus.run.xml:2"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker",
+            "at": "examples/pycharm-configurations/Prometheus.run.xml:2"
+          }
+        ]
+      },
+      "whole_system": true
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/pycharm-configurations/Grafana.run.xml:2",
+      "has": "type=\"docker-deploy\"",
+      "what": "Launch the Grafana example service using its Docker image profile.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "PyCharm",
+        "profile": "Grafana",
+        "configured_in": "examples/pycharm-configurations/Grafana.run.xml:2"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker",
+            "at": "examples/pycharm-configurations/Grafana.run.xml:2"
+          }
+        ]
+      },
+      "whole_system": true
     }
   ],
   "environment": [
@@ -1374,7 +1994,7 @@
         "Dockerfile:34"
       ],
       "required": false,
-      "default_in": "Dockerfile:21",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -1393,7 +2013,7 @@
       ],
       "read_in": "Dockerfile:16",
       "required": false,
-      "default_in": "Dockerfile:16",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -1412,7 +2032,7 @@
       ],
       "read_in": "Dockerfile:16",
       "required": false,
-      "default_in": "Dockerfile:16",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -1431,7 +2051,7 @@
       ],
       "read_in": "Dockerfile:16",
       "required": false,
-      "default_in": "Dockerfile:16",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -1654,6 +2274,23 @@
         }
       ],
       "what": "Docker Hub access token secret used by GitHub Actions to publish mher/flower images."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/docker.yml:72",
+        ".github/workflows/docker.yml:73",
+        ".github/workflows/docker.yml:74",
+        ".github/workflows/docker.yml:75"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "GitHub Actions supplies the file used to pass step outputs to subsequent steps or jobs to the cited steps."
     }
   ],
   "logins": [
@@ -1829,6 +2466,12 @@
       "unit": "flower",
       "what": "Default RabbitMQ fallback username/password literals appear in broker helper and README example",
       "why": "flower/utils/broker.py:55-56 defaults empty RabbitMQ HTTP API credentials to RabbitMQ's built-in guest account and README.rst:62 shows an example amqp:// URL with inline credentials; values are not copied here."
+    },
+    {
+      "what": "No declared debugger invocation for this checkout.",
+      "why": "Checked tracked editor profiles, task definitions, workflows and setup instructions. Debug builds or logging alone do not declare how to attach a debugger.",
+      "class": "no_debug",
+      "unit": "flower"
     }
   ]
 }

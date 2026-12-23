@@ -3,7 +3,7 @@
  "root": "flower",
  "scope": "sistema",
  "commit": "15d22672a3a71415fffc868d0f1befb936baed6d",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Flower",
@@ -1213,11 +1213,20 @@
     "API client",
     "Authentication and XSRF guard",
     "Workers overview",
-    "Worker control API"
+    "Worker control API",
+    "Browser"
    ],
    "arrows": [
     {
      "from": "Cluster operator",
+     "to": "Browser",
+     "data": "use the web interface to initiate this request",
+     "kind": "attiva",
+     "cite": "flower/views/__init__.py:131",
+     "has": "auth_header = self.request.headers.get(\"Authorization\", \"\")"
+    },
+    {
+     "from": "Browser",
      "to": "Authentication and XSRF guard",
      "data": "HTTP request with Basic Authorization header",
      "kind": "attiva",
@@ -1369,10 +1378,10 @@
     {
      "from": "Cluster operator",
      "to": "OAuth2 login handlers",
-     "data": "GET /login request with GithubLoginHandler auth_provider",
+     "data": "Check the GitHub callback for an authorization code before choosing the login branch.",
      "kind": "attiva",
-     "cite": "flower/views/auth.py:139",
-     "has": "async def get(self):"
+     "cite": "flower/views/auth.py:141",
+     "has": "self.get_argument('code', False)"
     },
     {
      "from": "OAuth2 login handlers",
@@ -1444,10 +1453,10 @@
     {
      "from": "Cluster operator",
      "to": "OAuth2 login handlers",
-     "data": "GET /login request with GitLabLoginHandler auth_provider",
+     "data": "Check the GitLab callback for an authorization code before choosing the login branch.",
      "kind": "attiva",
-     "cite": "flower/views/auth.py:225",
-     "has": "async def get(self):"
+     "cite": "flower/views/auth.py:227",
+     "has": "self.get_argument('code', False)"
     },
     {
      "from": "OAuth2 login handlers",
@@ -1519,10 +1528,10 @@
     {
      "from": "Cluster operator",
      "to": "OAuth2 login handlers",
-     "data": "GET /login request with OktaLoginHandler auth_provider",
+     "data": "Check the Okta callback for an authorization code before choosing the login branch.",
      "kind": "attiva",
-     "cite": "flower/views/auth.py:329",
-     "has": "async def get(self):"
+     "cite": "flower/views/auth.py:331",
+     "has": "self.get_argument('code', False)"
     },
     {
      "from": "OAuth2 login handlers",
@@ -1918,10 +1927,10 @@
     {
      "from": "Cluster operator",
      "to": "Broker queues",
-     "data": "GET /broker page navigation",
+     "data": "Request queue depths for the active queue names.",
      "kind": "attiva",
-     "cite": "flower/views/broker.py:12",
-     "has": "async def get(self):"
+     "cite": "flower/views/broker.py:15",
+     "has": "await broker.queues"
     },
     {
      "from": "API client",
@@ -1962,6 +1971,14 @@
      "kind": "legge",
      "cite": "flower/utils/broker.py:146",
      "has": "pipeline.llen(queue)"
+    },
+    {
+     "from": "Broker queues",
+     "to": "Broker queues",
+     "kind": "trasforma",
+     "data": "If broker inspection fails, render an empty list of queues.",
+     "cite": "flower/views/broker.py:17",
+     "has": "queues = []"
     }
    ],
    "entries": [
