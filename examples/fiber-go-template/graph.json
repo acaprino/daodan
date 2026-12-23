@@ -77,7 +77,8 @@
         "app/queries/user_query.go::UserQueries",
         "app/queries/book_query.go::BookQueries",
         "platform/migrations/000001_create_init_tables.up.sql",
-        "platform/migrations/000001_create_init_tables.down.sql"
+        "platform/migrations/000001_create_init_tables.down.sql",
+        "Makefile"
       ]
     },
     {
@@ -136,7 +137,8 @@
       "used_by": [
         "Makefile:46",
         "Makefile:56",
-        "Makefile:67"
+        "Makefile:67",
+        "Dockerfile"
       ]
     },
     {

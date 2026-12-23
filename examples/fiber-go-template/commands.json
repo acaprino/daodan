@@ -2838,6 +2838,12 @@
       "unit": "github.com/create-go-app/fiber-go-template",
       "what": "Whether an empty JWT_SECRET_KEY and an empty DB_SSL_MODE are accepted and an empty SERVER_PORT makes the system choose the port (all three are written as not required), and whether a token that expires the second it is made is refused (JWT_SECRET_KEY_EXPIRE_MINUTES_COUNT is written as required).",
       "why": "No line of the project refuses an empty value; what the libraries do with it is outside the checkout."
+    },
+    {
+      "unit": "github.com/create-go-app/fiber-go-template",
+      "class": "no_debug",
+      "what": "An explicit debugger launch or attach command.",
+      "why": "The review included go.mod, the tracked IDE configurations, scripts and workflow steps. No debugger profile or invocation was confirmed. The suggested command remains a proposal."
     }
   ]
 }
