@@ -187,6 +187,19 @@ def mapped(run: Path) -> dict:
             "names": sorted(item["name"] for item in envelope["entities"] if item["type"] == "schermata")[:60]}
 
 
+def answer_waiting(project: str, asked: list) -> None:
+    """Answers what the runs of the project ask now, as the App does (`egress.groups`: each analysis keeps its questions
+    apart), and adds the decisions to `asked`. AGENTS.md, «Approvazioni di rete nei test Kiri»: each public host is allowed
+    once, for this project's analysis only. The benchmark preapproves no host and opens no private network."""
+    from daodan.core import egress
+    for group in egress.groups([project]):
+        for host in dict.fromkeys(row["host"] for row in group["requests"]):
+            rows = [row for row in group["requests"] if row["host"] == host]
+            decision = "no" if any(row["network"] for row in rows) else "once"
+            egress.reply(project, [host], decision, analysis=group.get("analysis"))
+            asked.extend({"host": host, "port": row["port"], "tool": group["tool"], "reply": decision} for row in rows)
+
+
 def inside(case: str, layout: bool = False) -> dict:
     """One project, in the sandbox only: the pipeline with the app's exploration, then its counts. With `layout` the
     exploration carries the measure of `layout.md`, and its presses come back too."""
@@ -215,13 +228,7 @@ def inside(case: str, layout: bool = False) -> dict:
     def answer() -> None:
         while not stop.is_set():
             try:
-                rows = egress.pending(key)
-                # AGENTS.md, «Approvazioni di rete nei test Kiri»: each host Kiri asks for is allowed once, for this
-                # project's analysis only, and the decision is recorded; the benchmark preapproves no host.
-                if rows:
-                    egress.reply(key, list(dict.fromkeys(row["host"] for row in rows)), "once")
-                asked.extend({"host": row["host"], "port": row.get("port"), "tool": row.get("tool") or "",
-                              "reply": "once"} for row in rows)
+                answer_waiting(key, asked)
             except (OSError, ValueError) as error:  # a request answered meanwhile: asked again at the next turn
                 print("EGRESS", type(error).__name__, error, flush=True)
             stop.wait(0.3)

@@ -121,7 +121,8 @@ drawn again when it turns off, and the focus goes to the new one. It shows why t
   The limit of rule 5 was not touched.
 - **An independent reading** of the trial before the full run found nine faults, all corrected. The worst two would have
   compared different presses with each other and could have lost runs already paid. A first pair of runs of `flower`,
-  started before the corrections, is a rehearsal and is not in the figures.
+  started before the corrections, is a rehearsal and is not in the figures. It pressed nothing: the harness no longer
+  saw the network questions of an analysis, so the image of the app was never fetched. That is corrected too.
 
 ### Projects without Sigrid (rules 2 to 5): not measured yet
 
