@@ -5049,6 +5049,42 @@
         }
       ],
       "what": "Path of the temporary dex configuration of the manual Microsoft connector test, a shell variable the guide sets with mktemp."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/artifacts.yaml:72",
+        ".github/workflows/artifacts.yaml:99",
+        ".github/workflows/artifacts.yaml:152",
+        ".github/workflows/artifacts.yaml:177",
+        ".github/workflows/artifacts.yaml:226",
+        ".github/workflows/trivydb-cache.yaml:22"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_WORKSPACE",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/trivydb-cache.yaml:26",
+        ".github/workflows/trivydb-cache.yaml:28",
+        ".github/workflows/trivydb-cache.yaml:33",
+        ".github/workflows/trivydb-cache.yaml:35"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the workflow working directory on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [

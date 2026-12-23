@@ -3883,6 +3883,288 @@
       "reads": [
         "examples/k8s/dex.yaml:90"
       ]
+    },
+    {
+      "key": "DEX_LDAP_HOST",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:171"
+      ],
+      "reads": [
+        "connector/ldap/ldap_test.go:689"
+      ]
+    },
+    {
+      "key": "DEX_LDAP_PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:172"
+      ],
+      "reads": [
+        "connector/ldap/ldap_test.go:701"
+      ]
+    },
+    {
+      "key": "DEX_LDAP_TLS_PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:173"
+      ],
+      "reads": [
+        "connector/ldap/ldap_test.go:705"
+      ]
+    },
+    {
+      "key": "DEX_VAULT_ADDR",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:180"
+      ],
+      "reads": [
+        "server/signer/vault_integration_test.go:45"
+      ]
+    },
+    {
+      "key": "DEX_VAULT_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:181"
+      ],
+      "reads": [
+        "server/signer/vault_integration_test.go:46"
+      ]
+    },
+    {
+      "key": "DEX_OPENBAO_ADDR",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:182"
+      ],
+      "reads": [
+        "server/signer/vault_integration_test.go:56"
+      ]
+    },
+    {
+      "key": "DEX_OPENBAO_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:183"
+      ],
+      "reads": [
+        "server/signer/vault_integration_test.go:57"
+      ]
+    },
+    {
+      "key": "DEX_POSTGRES_PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:161"
+      ],
+      "reads": [
+        "storage/sql/config_test.go:224"
+      ]
+    },
+    {
+      "key": "DEX_POSTGRES_DATABASE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:157"
+      ],
+      "reads": [
+        "storage/sql/config_test.go:235"
+      ]
+    },
+    {
+      "key": "DEX_POSTGRES_USER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:158"
+      ],
+      "reads": [
+        "storage/sql/config_test.go:236"
+      ]
+    },
+    {
+      "key": "DEX_POSTGRES_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:159"
+      ],
+      "reads": [
+        "storage/sql/config_test.go:237"
+      ]
+    },
+    {
+      "key": "DOCKER_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yaml:17",
+        ".github/workflows/ci.yaml:212"
+      ],
+      "reads": [
+        ".github/workflows/artifacts.yaml:122"
+      ]
+    },
+    {
+      "key": "DOCKER_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yaml:18",
+        ".github/workflows/ci.yaml:213"
+      ],
+      "reads": [
+        ".github/workflows/artifacts.yaml:123"
+      ]
+    },
+    {
+      "key": "DEX_MYSQL_PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:137"
+      ],
+      "reads": [
+        "storage/sql/config_test.go:258"
+      ]
+    },
+    {
+      "key": "DEX_MYSQL_DATABASE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:133"
+      ],
+      "reads": [
+        "storage/sql/config_test.go:269"
+      ]
+    },
+    {
+      "key": "DEX_MYSQL_USER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:134"
+      ],
+      "reads": [
+        "storage/sql/config_test.go:270"
+      ]
+    },
+    {
+      "key": "DEX_MYSQL_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:135"
+      ],
+      "reads": [
+        "storage/sql/config_test.go:271"
+      ]
+    },
+    {
+      "key": "DEX_MYSQL8_PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:149"
+      ],
+      "reads": [
+        "storage/sql/config_test.go:295"
+      ]
+    },
+    {
+      "key": "DEX_MYSQL8_DATABASE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:145"
+      ],
+      "reads": [
+        "storage/sql/config_test.go:306"
+      ]
+    },
+    {
+      "key": "DEX_MYSQL8_USER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:146"
+      ],
+      "reads": [
+        "storage/sql/config_test.go:307"
+      ]
+    },
+    {
+      "key": "DEX_MYSQL8_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:147"
+      ],
+      "reads": [
+        "storage/sql/config_test.go:308"
+      ]
+    },
+    {
+      "key": "BASE_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/artifacts.yaml:134"
+      ],
+      "reads": [
+        "Dockerfile:56"
+      ]
+    },
+    {
+      "key": "SAN",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/grpc-client/cert-gen:3"
+      ],
+      "reads": [
+        "examples/grpc-client/cert-gen:3"
+      ]
+    },
+    {
+      "key": "GOTESTSUM_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "Makefile:191"
+      ],
+      "reads": [
+        "Makefile:191"
+      ]
+    },
+    {
+      "key": "CONFIG_FILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "connector/microsoft/TESTING.md:72",
+        "connector/microsoft/TESTING.md:238",
+        "connector/microsoft/TESTING.md:346"
+      ],
+      "reads": [
+        "connector/microsoft/TESTING.md:112"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/artifacts.yaml:72"
+      ],
+      "reads": [
+        ".github/workflows/artifacts.yaml:72",
+        ".github/workflows/artifacts.yaml:99",
+        ".github/workflows/artifacts.yaml:152",
+        ".github/workflows/artifacts.yaml:177",
+        ".github/workflows/artifacts.yaml:226",
+        ".github/workflows/trivydb-cache.yaml:22"
+      ]
+    },
+    {
+      "key": "GITHUB_WORKSPACE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/trivydb-cache.yaml:26"
+      ],
+      "reads": [
+        ".github/workflows/trivydb-cache.yaml:26",
+        ".github/workflows/trivydb-cache.yaml:28",
+        ".github/workflows/trivydb-cache.yaml:33",
+        ".github/workflows/trivydb-cache.yaml:35"
+      ]
     }
   ],
   "gaps": [
