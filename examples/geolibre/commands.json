@@ -1069,6 +1069,17 @@
         {
           "root": ".",
           "argv": [
+            "npx",
+            "playwright",
+            "install",
+            "--with-deps",
+            "chromium"
+          ],
+          "declared_in": ".github/workflows/e2e-full.yml:158"
+        },
+        {
+          "root": ".",
+          "argv": [
             "python",
             "-m",
             "pip",
@@ -1077,17 +1088,6 @@
             "backend/geolibre_server_api[test]"
           ],
           "declared_in": ".github/workflows/e2e-full.yml:170"
-        },
-        {
-          "root": ".",
-          "argv": [
-            "npx",
-            "playwright",
-            "install",
-            "--with-deps",
-            "chromium"
-          ],
-          "declared_in": ".github/workflows/e2e-full.yml:158"
         }
       ],
       "what": "Runs the nightly enterprise OIDC SSO Playwright test after starting Keycloak and geolibre-server-api.",
@@ -1105,8 +1105,23 @@
             "name": "geolibre-server-api",
             "at": ".github/workflows/e2e-full.yml:196"
           }
+        ],
+        "tools": [
+          {
+            "name": "npm",
+            "at": ".github/workflows/e2e-full.yml:143"
+          },
+          {
+            "name": "npx",
+            "at": ".github/workflows/e2e-full.yml:158"
+          },
+          {
+            "name": "python",
+            "at": ".github/workflows/e2e-full.yml:170"
+          }
         ]
-      }
+      },
+      "note": "Playwright runs before installation of the Python package. Line 158 applies on a browser cache miss. On a hit the job installs only the system dependencies at line 162."
     },
     {
       "kind": "tests",
