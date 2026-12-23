@@ -88,6 +88,98 @@
      "holds": true
     }
    ]
+  },
+  "internal/base/middleware/auth.go:158": {
+   "why": "the tests run one after the other, each returns",
+   "when": [
+    {
+     "at": "internal/base/middleware/auth.go:153",
+     "holds": false
+    },
+    {
+     "at": "internal/base/middleware/auth.go:158",
+     "holds": true
+    }
+   ]
+  },
+  "internal/base/middleware/auth.go:164": {
+   "why": "the tests run one after the other, each returns",
+   "when": [
+    {
+     "at": "internal/base/middleware/auth.go:153",
+     "holds": false
+    },
+    {
+     "at": "internal/base/middleware/auth.go:158",
+     "holds": false
+    },
+    {
+     "at": "internal/base/middleware/auth.go:164",
+     "holds": true
+    }
+   ]
+  },
+  "internal/base/middleware/auth.go:170": {
+   "why": "the tests run one after the other, each returns",
+   "when": [
+    {
+     "at": "internal/base/middleware/auth.go:153",
+     "holds": false
+    },
+    {
+     "at": "internal/base/middleware/auth.go:158",
+     "holds": false
+    },
+    {
+     "at": "internal/base/middleware/auth.go:164",
+     "holds": false
+    },
+    {
+     "at": "internal/base/middleware/auth.go:170",
+     "holds": true
+    }
+   ],
+   "else": [
+    {
+     "at": "internal/base/middleware/auth.go:153",
+     "holds": false
+    },
+    {
+     "at": "internal/base/middleware/auth.go:158",
+     "holds": false
+    },
+    {
+     "at": "internal/base/middleware/auth.go:164",
+     "holds": false
+    },
+    {
+     "at": "internal/base/middleware/auth.go:170",
+     "holds": false
+    }
+   ]
+  },
+  "internal/controller/question_controller.go:460": {
+   "why": "tested once the captcha is passed or not needed",
+   "when": [
+    {
+     "at": "internal/controller/question_controller.go:443",
+     "holds": false
+    },
+    {
+     "at": "internal/controller/question_controller.go:460",
+     "holds": true
+    }
+   ],
+   "else": [
+    {
+     "at": "internal/controller/question_controller.go:443",
+     "holds": false
+    },
+    {
+     "at": "internal/controller/question_controller.go:460",
+     "holds": false
+    }
+   ]
   }
  },
  "unsaid": {
@@ -102,9 +194,7 @@
   "ui/src/pages/Questions/Ask/index.tsx:393": "the flow starts from the form of a new question, not from its edit mode"
  },
  "beyond": {
-  "ui/src/pages/Questions/Ask/index.tsx:358": "saveQuestion(params) is the caller of the request at common.ts:195. The sheet has only the inner line (fact post), so this is the outer half of the same act and not a new one.",
-  "internal/repo/limit/limit.go:47": "The read of the record in the cache. The sheet has no fact for the read: it has its condition (limit.go:51), the refusal (dup_reject) and the write (dup_record), which this arrow also says in words. The five minutes are right (cache_key.go:55).",
-  "internal/service/tag_common/tag_common.go:298": "The site settings are read here for the minimum number of tags. The sheet has the rules (min_tags, min_content, recommend, reserved) but no fact for the read. The part on reserved tags has the wrong origin: see errors."
+  "ui/src/pages/Questions/Ask/index.tsx:358": "saveQuestion(params) is the caller of the request at common.ts:195. The sheet has only the inner line (fact post), so this is the outer half of the same act and not a new one."
  },
  "facts": [
   {
@@ -511,6 +601,43 @@
    ]
   },
   {
+   "id": "dup_check",
+   "kind": "protection",
+   "what": "The record of the same request (hash of user, route and body) is read from the cache",
+   "critical": true,
+   "at": "internal/repo/limit/limit.go:47",
+   "has": "_, exist, err := lr.data.Cache.GetString(ctx, constant.RateLimitCacheKeyPrefix+key)",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "route"
+   ]
+  },
+  {
    "id": "dup_reject",
    "kind": "protection",
    "what": "Duplicate protection: the same user sending the same content to the same route again is refused with 400 (duplicate request) while the earlier record is in the cache",
@@ -556,7 +683,7 @@
     }
    ],
    "after": [
-    "route"
+    "dup_check"
    ]
   },
   {
@@ -599,7 +726,7 @@
     }
    ],
    "after": [
-    "route"
+    "dup_check"
    ],
    "left_out": "Not a step of its own: the map says it in the words of check-duplicate («without one, this question is recorded») and in the effect on the Cache store."
   },
@@ -1120,6 +1247,67 @@
    ]
   },
   {
+   "id": "rules",
+   "kind": "access",
+   "what": "The rules of the site for a question are read, starting from the minimum number of tags",
+   "critical": true,
+   "at": "internal/service/tag_common/tag_common.go:298",
+   "has": "siteInfo, err := ts.siteInfoService.GetSiteQuestion(ctx)",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "all tags exist, or the user may add tags",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "newtag_check"
+   ]
+  },
+  {
    "id": "min_tags",
    "kind": "protection",
    "what": "The question must have at least the minimum number of tags of the site settings, or it is refused as a form error",
@@ -1183,7 +1371,7 @@
     }
    ],
    "after": [
-    "newtag_check"
+    "rules"
    ]
   },
   {
@@ -1256,7 +1444,7 @@
     }
    ],
    "after": [
-    "newtag_check"
+    "rules"
    ]
   },
   {
@@ -1335,7 +1523,7 @@
     }
    ],
    "after": [
-    "newtag_check"
+    "rules"
    ]
   },
   {
@@ -1426,7 +1614,7 @@
     }
    ],
    "after": [
-    "newtag_check"
+    "rules"
    ],
    "left_out": "Finer than the map as a step: one of the rules folded into show-form-errors."
   },
@@ -1494,7 +1682,7 @@
     }
    ],
    "after": [
-    "newtag_check",
+    "rules",
     "min_tags",
     "min_content",
     "recommend",
@@ -1620,7 +1808,7 @@
     }
    ],
    "after": [
-    "newtag_check"
+    "rules"
    ],
    "left_out": "Not a step of its own: the map says it in the words of save-question («new question row, with the pending status»)."
   },
@@ -2951,8 +3139,6 @@
     }
    ],
    "after": [
-    "q_status",
-    "q_parsed",
     "tag_count"
    ]
   },

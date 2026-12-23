@@ -295,7 +295,7 @@ def _system(rows: Rows, system: dict, stores: dict, folders: frozenset, *, stric
         edges = [rows.edge(keys[system_map.key(arrow["from"])], keys[system_map.key(arrow["to"])], arrow["kind"],
                            at=[arrow["cite"]], attributes={"data": arrow["data"], "has": arrow["has"],
                                                            **({"condition": arrow["when"]} if arrow.get("when") else {})},
-                           tag=f"{arrow['cite']}:{arrow['data']}") for arrow in flow["arrows"]]
+                           tag=":".join(filter(None, (arrow["cite"], arrow["data"], arrow.get("when"))))) for arrow in flow["arrows"]]
         walked = [(arrow, edge) for arrow, edge in zip(flow["arrows"], edges) if arrow["kind"] != "stessa informazione"]
         starts = [keys[system_map.key(arrow["from"])] for arrow in arrows]
         ends = [keys[system_map.key(arrow["to"])] for arrow in arrows]

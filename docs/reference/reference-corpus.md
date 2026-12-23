@@ -176,7 +176,7 @@ Without them it would list «save as paid» and «save as held» one after the o
 | 2 | Coherence across the files: the shape rules above, no reference dropped silently by the generator, stores and externals that agree, species that agree with the service registry, one root, and a navigable view | the files |
 | 3 | Completeness against the repository's tree: every `manifest` is a file, every `root` exists, a workspace manifest at the root is covered by a module or named in a gap, no alias left, the unit roots of `expected.json` equal to those of the graph | the file tree of the commit, from GitHub or from `--cache` |
 | 4 | Veracity against the commit: every cited path, line, `has`, symbol and route literal | the files of the commit, from GitHub |
-| 5 | What the App answers of a flow: every critical fact of the case's sheet has its step, and the steps lead from one to another as the source does, under the same conditions. A case without a sheet has nothing to compare | the files |
+| 5 | What the App answers of a flow: every critical fact of the case's sheet has its step or is the line of a passage, and the steps lead from one to another as the source does, under the same conditions. A case without a sheet has nothing to compare | the files |
 
 The default is layers 1, 2 and 3, so a default run reads the file tree from GitHub or from `--cache`. The exit code
 is 1 when any selected layer finds an error; `--json` writes the full report.
@@ -188,7 +188,8 @@ is 1 when any selected layer finds an error; `--json` writes the full report.
 `after`. It is written from the source by someone who has not read the case's `system.json`: a sheet copied from the
 reference would only confirm its mistakes. The two meet on the lines, never on the words, and the order the steps are
 listed in does not count. Where the map cites the other end of the same call, `same` lists that line. `left_out` gives
-the reason a fact has no step, and `beyond` the lines of true steps the sheet does not have.
+the reason a fact has no step, and `beyond` the lines of true steps the sheet does not have. These, with `conditions` and
+`unsaid`, are added when the sheet is compared with the map, each verified in the source; `flow_facts.py` defines them.
 
 **Example.** In the shop, the sheet says that `pay()` calls the bank only when the order has a total above zero. If the
 reference loses that condition, or swaps the two ways out of the check, layer 5 names the fact and the condition. If the

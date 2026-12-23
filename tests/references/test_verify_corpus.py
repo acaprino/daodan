@@ -394,34 +394,56 @@ def test_l5_does_not_depend_on_the_order_the_steps_are_listed_in(tmp_path, case)
     assert flow_facts.problems(answer, flow_facts.sheet_of(case)) == []
 
 
-def _branches(flow: dict) -> list[dict]:
-    """The steps that lead one way when a condition holds and another when it does not."""
-    return [arrow for arrow in flow["arrows"] if {"when", "else"} <= {key for item in arrow["next"] for key in item}]
+def _else_of(step: dict) -> dict:
+    return next(follower for follower in step["next"] if "else" in follower)
+
+
+def _wrong(answer: dict, step: dict, wrong: str) -> None:
+    """One mistake at a `step` that leads one way when a condition holds and another when it does not."""
+    when, other = next(follower for follower in step["next"] if "when" in follower), _else_of(step)
+    if wrong == "condition removed":
+        when.pop("when")
+        other.pop("else")
+    elif wrong == "destinations swapped":
+        when["to"], other["to"] = other["to"], when["to"]
+    elif wrong == "wrong citation":
+        when["site"] = other["site"] = f"{when['site']}0"
+    elif wrong == "branch deleted":
+        step["next"].remove(other)
+    elif wrong == "false link":
+        next(one for one in answer["steps"] if not one["next"])["next"] = [{"to": step["n"], "site": step["relation"]["site"]}]
+    else:
+        del step["next"]
 
 
 @pytest.mark.parametrize("case", SHEETS)
-@pytest.mark.parametrize("wrong", ["condition removed", "destinations swapped", "wrong citation", "false link", "succession dropped"])
-def test_l5_fails_on_each_wrong_answer(tmp_path, case, wrong):
-    sheet = flow_facts.sheet_of(case)
-    count = len(_branches(next(one for one in json.loads((real_references.FIXTURES / case / "system.json").read_text(
-        encoding="utf-8"))["flows"] if one["name"] == sheet["flow"])))
-    assert count
-    for index in range(count):
-        def change(flow):
-            arrow = _branches(flow)[index]
-            when = next(item for item in arrow["next"] if "when" in item)
-            other = next(item for item in arrow["next"] if "else" in item)
-            if wrong == "condition removed":
-                for item in arrow["next"]:
-                    item.pop("when", None)
-                    item.pop("else", None)
-            elif wrong == "destinations swapped":
-                when["to"], other["to"] = other["to"], when["to"]
-            elif wrong == "wrong citation":
-                when["cite"] = other["cite"] = f"{when['cite']}0"
-            elif wrong == "false link":
-                next(one for one in flow["arrows"] if not one["next"])["next"] = [
-                    {"to": arrow["id"], "cite": arrow["cite"], "has": arrow["has"]}]
-            else:
-                del arrow["next"]
-        assert flow_facts.problems(_answer(tmp_path, case, change), sheet), (wrong, index)
+def test_l5_fails_on_each_wrong_answer(tmp_path, case):
+    right, sheet = _answer(tmp_path, case), flow_facts.sheet_of(case)
+    branches = [index for index, step in enumerate(right["steps"]) if {"when", "else"} <= {key for item in step["next"] for key in item}]
+    assert branches
+    for wrong in ("condition removed", "destinations swapped", "wrong citation", "branch deleted", "false link", "succession dropped"):
+        for index in branches:
+            answer = copy.deepcopy(right)
+            _wrong(answer, answer["steps"][index], wrong)
+            assert flow_facts.problems(answer, sheet), (wrong, index + 1)
+
+
+def test_l5_sees_a_shortcut_and_a_refusal_that_goes_on(tmp_path):
+    """The two mistakes a path to every fact would hide: a step that skips the ones after it, a lost `else`."""
+    right, sheet = _answer(tmp_path, "apache-answer"), flow_facts.sheet_of("apache-answer")
+    at = {step["relation"]["site"]: index for index, step in enumerate(right["steps"])}
+    saved, answered = at["internal/service/content/question_service.go:389"], at["internal/controller/question_controller.go:509"]
+    shortcut = copy.deepcopy(right)
+    shortcut["steps"][saved]["next"].append({"to": answered + 1, "site": "internal/controller/question_controller.go:509"})
+    assert flow_facts.problems(shortcut, sheet)
+    goes_on = copy.deepcopy(right)
+    _else_of(goes_on["steps"][at["internal/service/tag_common/tag_common.go:264"]]).pop("else")
+    assert flow_facts.problems(goes_on, sheet)
+
+
+def test_l5_names_a_flow_that_is_not_there_and_one_without_a_start(monkeypatch):
+    sheet = flow_facts.sheet_of("apache-answer")
+    monkeypatch.setattr(flow_facts, "sheet_of", lambda case: {**sheet, "flow": "Renamed"})
+    assert verify_corpus.check_l5_answer("apache-answer") == ['apache-answer [L5]: the run has no flow "flow:Renamed"']
+    loop = {"steps": [{"n": 1, "relation": {"site": "a.py:1"}, "next": [{"to": 1, "site": "a.py:2"}]}]}
+    assert flow_facts.problems(loop, {"facts": []}) == ["every step follows another: the flow has no start"]

@@ -445,8 +445,8 @@ Only a flow with the attribute `succession` has transitions read in the source
 ([ADR](../adr/2026-12-23-show-a-flows-branches-only-where-their-succession-was-read.md)): one item per step, `{step, next}`,
 with `step` and `to` as `display_order` and each follower's `when`, `else`, `gap`, `cite` and `has`
 ([what they mean](../reference/reference-corpus.md#what-follows-a-step)). Its `step_transitions` say the same: `condition`
-is the `when`, `else`, or `unknown: <gap>`. In every other file the transitions are the order of the steps, and the App
-does not show them.
+is the `when`, `else`, or `unknown: <gap>`. In any other flow they were not read in the source, and
+the App does not show them: an analysis writes the order of the steps, the corpus generator joins the ends of the arrows.
 
 In the App's files a flow without profile variants has one variant named `predefinita` (default), with no profile;
 a flow whose envelope carries variants has one per entry, keyed `<flow>#variant:<profile>`. Each variant has one
@@ -867,7 +867,8 @@ to search the entries by command, path or service. The ten sections are `technol
 `entry_points` by kind, `config`, `areas`, `packages`, `commands`, `environment`, `logins` and command `gaps`.
 The flow attributes preserve the declared entries and effects with their types. When the source gives no causal
 link for an independent step, its variant has an extra starting point and the flow carries a gap for the unknown
-trigger. Display order alone creates no transition.
+trigger. In a flow with a `succession`, a start that ends on a declared entry is how that entry is reached and has no gap.
+Display order alone creates no transition.
 The stated-command and execution-choice logs stay empty.
 
 How the corpus files are generated and verified is in [08 ·

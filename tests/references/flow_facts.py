@@ -1,16 +1,19 @@
 """What the App answers of a flow against a sheet of facts read in the source by someone who had not seen the reference.
 
 A sheet is `tests/references/flow_facts/<case>.json`: the `flow`, the `commit` and its `facts`. A fact has the line of the
-source that does it (`at`, with `has`), the conditions it is `under` (each the line that decides it, and whether it
-`holds`) and the facts right before it (`after`). The two texts are written apart, in different words, so they meet only
+source that does it (`at`, with `has`), whether a reader cannot do without it (`critical`), the conditions it is `under`
+(each the line that decides it, and whether it `holds`) and the facts right before it (`after`). The two texts are written apart, in different words, so they meet only
 on the lines of the source: the App's steps must lead from one fact to another exactly as the sheet says, and under the
-same conditions. The order the steps are listed in plays no part.
+same conditions. A fact can also be the line of a passage between two steps. The order the steps are listed in plays no part.
 
 The same act can be cited where it is called or where it is done. `same` on a fact lists the other lines of its call
 chain. `left_out` says why the map has no step for a fact: finer than its nodes, outside the flow, said in the words of
 another step or told by another flow. `beyond` names the lines of true steps the sheet left out. `conditions` says what a
 condition the map cites means in the sheet's terms, where they differ: `when` and `else` are the conditions of the sheet
 each way out implies. `unsaid` gives the reason the map does not state a condition. Each is verified in the source.
+
+A flow whose every step follows another has no start and cannot be judged: it is refused. An `else` lost where both ways
+meet again passes: it changes the conditions of no fact.
 """
 from __future__ import annotations
 
@@ -45,7 +48,7 @@ class _Walk:
                     line, holds = guard
                     told = conditions.get(line, {}).get("when" if holds else "else")
                     self.means[guard] = {(item["at"], item["holds"]) for item in told} if told else {guard}
-        self.known = set().union(*self.means.values())
+        self.known = {(line, side) for line, _ in set().union(*self.means.values()) for side in (True, False)}
 
     def reached(self, starts: set[int], without: frozenset = frozenset()) -> set[int]:
         return graph_algorithms.reachable(starts, lambda n: [
@@ -55,9 +58,10 @@ class _Walk:
         """Whether every way to these steps goes through one of these conditions."""
         return not self.reached(self.starts, frozenset(guards)) & steps
 
-    def after(self, steps: frozenset[int]) -> set[int]:
-        """The steps a path from these leads to."""
-        return self.reached({follower["to"] for n in steps for follower in self.next[n]})
+    def after(self, steps: frozenset[int], placed: set[int]) -> set[int]:
+        """The steps right after these, seen through the ones that hold no fact."""
+        follow = lambda n: [follower["to"] for follower in self.next[n]]
+        return graph_algorithms.reachable({to for n in steps for to in follow(n)}, lambda n: () if n in placed else follow(n))
 
 
 def _guard(follower: dict) -> tuple[str, bool] | None:
@@ -71,6 +75,8 @@ def problems(answer: dict, sheet: dict) -> list[str]:
     if not any("next" in step for step in steps):
         return ["the flow declares no succession"]
     walk = _Walk(steps, sheet.get("conditions", {}))
+    if not walk.starts:
+        return ["every step follows another: the flow has no start"]
     found = [f"step {step['n']}: nobody verified what follows it" for step in steps if "next" not in step]
     found += [f"step {step['n']}: the condition to step {follower['to']} is not known"
               for step in steps for follower in step.get("next", ()) if "when" in follower and follower["when"] is None]
@@ -90,6 +96,7 @@ def problems(answer: dict, sheet: dict) -> list[str]:
             follows[before].add(fact["id"])
         if here[fact["id"]]:
             places[here[fact["id"]]].append(fact)
+    placed = set().union(*places)
     for place, held in places.items():
         name = ", ".join(fact["id"] for fact in held)
         under = set.intersection(*({(guard["at"], guard["holds"]) for guard in fact["under"]} for fact in held))
@@ -101,13 +108,14 @@ def problems(answer: dict, sheet: dict) -> list[str]:
             last = next(((guard["at"], guard["holds"]) for guard in reversed(fact["under"]) if guard["at"] not in sheet.get("unsaid", {})), None)
             if fact["critical"] and last and last not in walk.known:
                 found.append(f"{fact['id']}: the App does not know the condition {last}")
-        led = walk.after(place)
-        later = graph_algorithms.reachable({one for fact in held for one in follows[fact["id"]]}, lambda one: follows[one])
+        led = walk.after(place, placed)
+        later = graph_algorithms.reachable({one for fact in held for one in follows[fact["id"]]},
+                                           lambda one: () if here[one] else follows[one])
         for other, reached in places.items():
-            if place & other:
+            if place & other and place != other:
                 continue
             expected, given = bool(later & {fact["id"] for fact in reached}), bool(led & other)
-            if expected != given:
+            if expected != given and (given or place != other):
                 ends = f"{name} -> {', '.join(fact['id'] for fact in reached)}"
-                found.append(f"{ends}: the App leads there, the source does not" if given else f"{ends}: the source leads there, the App does not")
+                found.append(f"{ends}: the App leads straight there, the source does not" if given else f"{ends}: the source leads straight there, the App does not")
     return found

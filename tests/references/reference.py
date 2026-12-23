@@ -5,8 +5,7 @@
     python reference.py pin EXPECTED.json PROJECT_ROOT [REPOSITORY_FOLDER ...]
 
 A reference is the system map a person who knows the product would draw (`docs/reference/reference-corpus.md`, «The system map
-(`reference.py`)»): the fields of `daodan/system-map/v1` plus `inside`, `what`, `proof`, `routes`, `registry`, `family`,
-`role` and `mode` on a node, `has`, `entries` and `effects` on a flow, and `packages` and `gaps` on the map. Every
+(`reference.py`)»): the fields of `daodan/system-map/v1` plus those that page lists. Every
 node and every arrow cites a line of the project and a text that line holds, so a wrong citation is found without
 reading the reference by hand. With `commit` (an id, or folder to id when the case spans repositories) the files are
 those of that commit, read with git: the project goes on, the reference stays where it was written. `pin` binds a
@@ -255,7 +254,7 @@ def _flows(value: dict, nodes: dict, project: Project) -> list[str]:
             problems += project.cited(arrow.get("cite", ""), arrow.get("has"), link) if arrow.get("cite") else [f"{link}: no cite"]
         if flow.get("arrows") and (unused := [n for n in flow.get("nodes", []) if system_map.key(n) not in touched]):
             problems.append(f"{where}: nodes not touched by any arrow: {', '.join(unused)}")
-        problems += _succession(flow, {gap.get("what") for gap in value.get("gaps", []) if isinstance(gap, dict)}, project, where)
+        problems += _succession(flow, {gap.get("what") for gap in value.get("gaps", []) if isinstance(gap, dict) and gap.get("what")}, project, where)
         for end, kinds in (("entries", ENTRY_KINDS), ("effects", None)):
             for item in flow.get(end, []):
                 if system_map.key(item.get("node", "")) not in inside or not item.get("what"):

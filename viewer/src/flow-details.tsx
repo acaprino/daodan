@@ -92,7 +92,7 @@ export function FlowDetailsContent({
         below={told && (
           <Column gap="xs">
             {row.label && <Text as="p">{row.label}</Text>}
-            {row.followers.map(follower => <Text key={`${follower.to}:${follower.text}`} as="p" variant="note">{follower.text}</Text>)}
+            {row.followers.map((follower, at) => <Text key={at} as="p" variant="note">{follower.text}</Text>)}
           </Column>
         )}
         current={isCurrent}

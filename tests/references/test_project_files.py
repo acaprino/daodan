@@ -803,6 +803,15 @@ def test_the_app_answers_the_declared_branches_with_their_conditions(tmp_path):
     assert steps["order"]["condition"] == "SHOP_OPEN" and "condition" not in steps["card"]
 
 
+def test_one_arrow_in_two_flows_keeps_the_condition_of_each():
+    flow = lambda name, **extra: {**SYSTEM["flows"][0], "name": name, "arrows": [
+        {"from": "Shop", "to": "Orders", "data": "order", "kind": "chiama", "cite": "app.py:3", "has": "buy", **extra}]}
+    rows = {r["key"]: r for r in project_files.rows_of(
+        {}, {**SYSTEM, "flows": [flow("Always"), flow("Open", when="SHOP_OPEN")]}, GRAPH, COMMANDS)}
+    condition = lambda name: rows[rows[f"flow:{name}#step:0"]["edges"][0]]["attributes"].get("condition")
+    assert (condition("Always"), condition("Open")) == (None, "SHOP_OPEN")
+
+
 def test_a_condition_nobody_could_read_reaches_the_app_with_its_gap(tmp_path):
     from daodan.core import app_view
 

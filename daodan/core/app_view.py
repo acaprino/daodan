@@ -677,12 +677,12 @@ def flow(
     Each step, in the order the flow was followed (`n`), goes from `source` to `target` as the graph shows its ends
     now (a symbol's file, a file's closed group; the same node at both ends is a step inside it), names the step that
     reached its source (`parent`, none from the entry), and keeps the arc it was (`relation`: ends, type, origin,
-    site) and its site (`proof`, plus any profile configuration site). A step carries `profile` and `condition` only
-    where a profile source establishes them; common steps omit both keys. In a flow whose succession was read in the
+    site) and its site (`proof`, plus any profile configuration site). A step carries `profile` only where a
+    profile source establishes it, and `condition` where that source or a reference gives one; common steps omit both
+    keys. In a flow whose succession was read in the
     source, `next` lists what follows a step (`to`, `site`, and `when`, `else` or the `gap` of an unknown condition),
     is empty where the flow ends and absent where nobody verified it, and `parent` is the first step that leads to it.
-    With `profile`, selects the matching profile
-    variant (or filters steps to common + `profile`); without `profile`, returns all profiles' steps together with any
+    With `profile`, selects the matching profile variant (or filters steps to common + `profile`); without `profile`, returns all profiles' steps together with any
     `variants` and `divergences`. With `natures` and `mode="hide"`, `step["edge"]` resolves onto the projected `via`
     arrow of the hidden-node view. Each closed node the flow crosses (`groups`) lists where it enters (`entries`) and
     leaves (`exits`): the step and its end inside. A closed group summarises its arrows, and reads as a path from what

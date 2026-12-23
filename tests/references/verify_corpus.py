@@ -756,8 +756,11 @@ def check_l5_answer(case: str, *, fixtures: Path = real_references.FIXTURES) -> 
     source = _load_json(fixtures / case, "source.json") or {}
     if sheet["commit"] != source.get("commit"):
         return [f"{case} [L5]: the sheet of facts is of another commit"]
-    with closing(project_file.open_project(fixtures / case / f"{case}.daodan")) as db:
-        answer = app_view.flow(project_rows.to_envelope(db), f"flow:{sheet['flow']}")
+    try:
+        with closing(project_file.open_project(fixtures / case / f"{case}.daodan")) as db:
+            answer = app_view.flow(project_rows.to_envelope(db), f"flow:{sheet['flow']}")
+    except ValueError as error:
+        return [f"{case} [L5]: {error}"]
     return [f"{case} [L5]: {problem}" for problem in flow_facts.problems(answer, sheet)]
 
 
