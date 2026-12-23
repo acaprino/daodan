@@ -19,6 +19,22 @@
     {
       "path": ".github/workflows/test.yml",
       "language": "YAML"
+    },
+    {
+      "path": "scripts/test.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "scripts/docker/Dockerfile",
+      "language": "Dockerfile"
+    },
+    {
+      "path": "docs/css/custom.css",
+      "language": "CSS"
+    },
+    {
+      "path": "docs/js/custom.js",
+      "language": "JavaScript"
     }
   ],
   "excluded": [
@@ -54,6 +70,36 @@
       "tool": "Python",
       "version": "3.11",
       "declared_in": ".python-version"
+    },
+    {
+      "tool": "Python",
+      "version": ">=3.11",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "tool": "Python",
+      "version": "3.12",
+      "declared_in": ".github/workflows/test.yml"
+    },
+    {
+      "tool": "Python",
+      "version": "3.13",
+      "declared_in": ".github/workflows/test.yml"
+    },
+    {
+      "tool": "Python",
+      "version": "3.14",
+      "declared_in": ".github/workflows/test.yml"
+    },
+    {
+      "tool": "Python",
+      "version": "3.15",
+      "declared_in": ".github/workflows/test.yml"
+    },
+    {
+      "tool": "Python",
+      "version": "3.15t",
+      "declared_in": ".github/workflows/test.yml"
     }
   ],
   "dependencies": [
@@ -113,16 +159,258 @@
       "resolved": "0.0.67",
       "scope": "dev",
       "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "typer",
+      "name": "prek",
+      "declared": ">=0.3.2",
+      "resolved": "0.5.7",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "typer",
+      "name": "zizmor",
+      "declared": ">=1.23.1",
+      "resolved": "1.32.0",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "typer",
+      "name": "cairosvg",
+      "declared": ">=2.8.2",
+      "resolved": "2.9.1",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "typer",
+      "name": "griffe-typingdoc",
+      "declared": ">=0.3.0",
+      "resolved": "0.3.1",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "typer",
+      "name": "griffe-warnings-deprecated",
+      "declared": ">=1.1.0",
+      "resolved": "1.1.1",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "typer",
+      "name": "markdown-include-variants",
+      "declared": ">=0.0.10",
+      "resolved": "0.0.10",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "typer",
+      "name": "mdx-include",
+      "declared": ">=1.4.1",
+      "resolved": "1.4.2",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "typer",
+      "name": "mkdocstrings",
+      "declared": ">=1.0.3",
+      "resolved": "1.0.4",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "typer",
+      "name": "pillow",
+      "declared": ">=11.3.0",
+      "resolved": "12.3.0",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "typer",
+      "name": "pyyaml",
+      "declared": ">=5.3.1",
+      "resolved": "6.0.3",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "typer",
+      "name": "httpx",
+      "declared": ">=0.27.0",
+      "resolved": "0.28.1",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "typer",
+      "name": "pydantic",
+      "declared": ">=2.5.3",
+      "resolved": "2.14.1",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "typer",
+      "name": "pydantic-settings",
+      "declared": ">=2.1.0",
+      "resolved": "2.15.0",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "typer",
+      "name": "pygithub",
+      "declared": ">=2.3.0",
+      "resolved": "2.10.0",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "typer",
+      "name": "smokeshow",
+      "declared": ">=0.5.0",
+      "resolved": "0.5.0",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "typer",
+      "name": "coverage",
+      "declared": ">=7.13",
+      "resolved": "7.13.1",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "typer",
+      "name": "mypy",
+      "declared": ">=1.19.1",
+      "resolved": "2.4.0",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "typer",
+      "name": "ty",
+      "declared": ">=0.0.25",
+      "resolved": "0.0.85",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "typer",
+      "name": "pytest-cov",
+      "declared": ">=7.0.0",
+      "resolved": "7.1.0",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "typer",
+      "name": "pytest-sugar",
+      "declared": ">=1.0.0",
+      "resolved": "1.1.1",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "typer",
+      "name": "pytest-xdist",
+      "declared": ">=3.6.1",
+      "resolved": "3.8.0",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "typer",
+      "name": "rich",
+      "declared": ">=12.3.0",
+      "resolved": "15.0.0",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "typer",
+      "name": "ruff",
+      "declared": ">=0.16.0",
+      "resolved": "0.17.2",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "typer",
+      "name": "shellingham",
+      "declared": ">=1.3.0",
+      "resolved": "1.5.4",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "typer",
+      "name": "pdm-backend",
+      "declared": null,
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "pyproject.toml"
     }
   ],
-  "frameworks": [],
-  "services": [],
+  "frameworks": [
+    {
+      "name": "pytest",
+      "unit": "typer",
+      "evidence": "pyproject.toml"
+    },
+    {
+      "name": "Zensical",
+      "unit": "typer",
+      "evidence": "mkdocs.yml"
+    }
+  ],
+  "services": [
+    {
+      "name": "GitHub Actions",
+      "kind": "ci",
+      "evidence": ".github/workflows/test.yml#L3"
+    },
+    {
+      "name": "GitHub",
+      "kind": "api",
+      "evidence": "scripts/deploy_docs_status.py#L34"
+    },
+    {
+      "name": "PyPI",
+      "kind": "registry",
+      "evidence": ".github/workflows/publish.yml#L37"
+    },
+    {
+      "name": "Cloudflare Pages",
+      "kind": "hosting",
+      "evidence": ".github/workflows/deploy-docs.yml#L68"
+    },
+    {
+      "name": "Smokeshow",
+      "kind": "hosting",
+      "evidence": ".github/workflows/smokeshow.yml#L43"
+    }
+  ],
   "needs": {
     "container": false,
     "reason": "The declared workflows use the native package toolchain."
   },
   "traps": [
     "The installed typer console script executes a file/module chosen by the user. README main.py examples are snippets supplied by the user.",
-    "The CLI and imported Python library have no service port. Port 8008 belongs to the developer documentation preview."
+    "The CLI and imported Python library have no service port. Port 8008 belongs to the developer documentation preview.",
+    "The site has a mkdocs.yml, but Zensical reads it: scripts/docs.py runs zensical build. mkdocs is in uv.lock only as a dependency of other packages.",
+    "Click is copied in typer/_click and is not a dependency of the package. The click entry of uv.lock belongs to the development tools.",
+    "scripts/docker/Dockerfile installs requirements.txt, which the repository does not track, so its image cannot be built from this commit alone.",
+    "The pdm-backend build system reads the version from typer/__init__.py. It has no version in pyproject.toml and no entry in uv.lock.",
+    "The Python files of docs_src are tutorial programs and not units. The tests import them."
   ]
 }

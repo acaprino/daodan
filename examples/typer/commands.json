@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "typer",
   "commit": "6d6383fca42f7f451cc04c49b7bf828e18245a53",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "unit": "typer",
@@ -16,11 +16,33 @@
       ],
       "declared_in": ".github/workflows/test.yml:65",
       "has": "uv sync --no-dev --group tests",
-      "what": "Prepares the pinned test dependencies.",
+      "what": "Installs Typer and the tests dependency group for each entry of the test matrix. It does not use the lock as it is: UV_RESOLUTION picks the highest or the lowest direct versions, so the versions are not pinned.",
       "source": "ci",
       "root": ".",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/test.yml:55"
+          },
+          {
+            "name": "uv",
+            "at": ".github/workflows/test.yml:57"
+          }
+        ],
+        "env": [
+          {
+            "name": "UV_PYTHON",
+            "at": ".github/workflows/test.yml:42"
+          },
+          {
+            "name": "UV_RESOLUTION",
+            "at": ".github/workflows/test.yml:43"
+          }
+        ]
+      }
     },
     {
       "unit": "typer",
@@ -35,7 +57,7 @@
       ],
       "declared_in": ".github/workflows/build-docs.yml:67",
       "has": "uv sync --locked --no-dev --group docs",
-      "what": "Prepares the locked Zensical documentation environment.",
+      "what": "Installs the locked docs dependency group (Zensical and its extensions) without the dev group.",
       "source": "ci",
       "root": ".",
       "grade": "dichiarato",
@@ -63,7 +85,8 @@
         "docs_src/first_steps/tutorial002.py:4",
         "typer/cli.py:146"
       ],
-      "why": "The installed wrapper accepts a file path and creates its generated run command."
+      "why": "No line of the project runs this file: the project declares the console script (pyproject.toml:52) and documents it on files the reader writes. The installed wrapper accepts a file path and creates its generated run command.",
+      "interface": "Typer wrapper command"
     },
     {
       "unit": "typer",
@@ -74,17 +97,11 @@
         "./scripts/docs.py",
         "live"
       ],
-      "what": "Serves the project documentation locally with live reload.",
-      "source": "proposal",
+      "what": "Serves the project documentation on loopback with live reload and line numbers in the code blocks (LINENUMS). The option --dirty is passed on to Zensical.",
+      "source": "project",
       "root": ".",
-      "grade": "proposto",
+      "grade": "dichiarato",
       "in_daodan": "not measured",
-      "rests_on": [
-        ".github/workflows/build-docs.yml:69",
-        "scripts/docs.py:74",
-        "scripts/docs.py:85"
-      ],
-      "why": "The same checked-in helper is invoked for CI builds and declares live as a CLI subcommand.",
       "before": [
         {
           "root": ".",
@@ -102,7 +119,14 @@
       "surface": "web",
       "port": 8008,
       "port_in": "scripts/docs.py:85",
-      "interface": "Documentation server"
+      "interface": "Documentation server",
+      "declared_in": "scripts/docs.py:74",
+      "has": "def live(",
+      "evidence": [
+        "scripts/docs.py:113",
+        ".pre-commit-config.yaml:61"
+      ],
+      "note": "A subcommand of the Typer app of the script. The script itself tells people to use it for development (scripts/docs.py:113); the form uv run ./scripts/docs.py is the one of the pre-commit hook and of the workflow."
     },
     {
       "unit": "typer",
@@ -115,7 +139,7 @@
       ],
       "declared_in": ".github/workflows/build-docs.yml:69",
       "has": "uv run ./scripts/docs.py build",
-      "what": "Builds the Zensical documentation site.",
+      "what": "Builds the Zensical documentation site into ./site, which the workflow uploads as the artifact docs-site for the Deploy Docs workflow. It publishes nothing by itself.",
       "source": "ci",
       "root": ".",
       "grade": "dichiarato",
@@ -133,7 +157,8 @@
           ],
           "declared_in": ".github/workflows/build-docs.yml:67"
         }
-      ]
+      ],
+      "configured_in": "mkdocs.yml:2"
     },
     {
       "unit": "typer",
@@ -146,7 +171,7 @@
       ],
       "declared_in": ".github/workflows/test.yml:69",
       "has": "uv run bash scripts/test.sh",
-      "what": "Runs the test suite with pytest, coverage, and xdist.",
+      "what": "Runs the whole pytest suite with coverage and xdist on Linux, Windows and macOS. Most tests call the apps in process with CliRunner; the tutorial, completion and typer command tests also start child processes.",
       "source": "ci",
       "root": ".",
       "grade": "dichiarato",
@@ -163,9 +188,38 @@
             "tests"
           ],
           "declared_in": ".github/workflows/test.yml:65"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "mkdir",
+            "coverage"
+          ],
+          "declared_in": ".github/workflows/test.yml:66"
         }
       ],
-      "scope": "integration"
+      "scope": "integration",
+      "also_in": [
+        ".github/workflows/test-cpython-nightly.yml:50"
+      ],
+      "configured_in": "pyproject.toml:103",
+      "note": "The nightly workflow runs the same line on a CPython built from its main branch.",
+      "needs": {
+        "env": [
+          {
+            "name": "COVERAGE_FILE",
+            "at": ".github/workflows/test.yml:71"
+          },
+          {
+            "name": "CONTEXT",
+            "at": ".github/workflows/test.yml:72"
+          },
+          {
+            "name": "UV_NO_SYNC",
+            "at": ".github/workflows/test.yml:15"
+          }
+        ]
+      }
     },
     {
       "unit": "typer",
@@ -180,7 +234,9 @@
       "source": "ci",
       "root": ".",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "configured_in": "pyproject.toml:2",
+      "note": "The version is read from typer/__init__.py (pyproject.toml:93); the source distribution also carries tests/, docs_src/ and scripts/ (pyproject.toml:97)."
     },
     {
       "kind": "deploys",
@@ -199,8 +255,40 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/create-draft-release.yml:50",
       "has": "gh release create",
-      "what": "Create the GitHub release as a draft.",
-      "in_daodan": "not measured"
+      "what": "Creates the GitHub release of the version in typer/__init__.py as a draft, with the notes taken from docs/release-notes.md. It runs when a pull request with the label release is merged; a person then publishes the draft, which starts the Publish workflow.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "run",
+            "python",
+            "scripts/prepare_release.py",
+            "current-version"
+          ],
+          "declared_in": ".github/workflows/create-draft-release.yml:41"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "run",
+            "python",
+            "scripts/prepare_release.py",
+            "release-notes"
+          ],
+          "declared_in": ".github/workflows/create-draft-release.yml:42"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/create-draft-release.yml:46"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -218,8 +306,40 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/deploy-docs.yml:64",
       "has": "cloudflare/wrangler-action@v4.1.3",
-      "what": "Deploy to Cloudflare with Wrangler.",
-      "in_daodan": "not measured"
+      "what": "Uploads ./site to the Cloudflare Pages project typertiangolo with wrangler pages deploy (line 68): the branch main for a build of master of this repository, a preview named after the commit for any other. It runs after Build Docs, and only when that run left a docs-site artifact.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "CLOUDFLARE_API_TOKEN",
+            "at": ".github/workflows/deploy-docs.yml:66"
+          },
+          {
+            "name": "CLOUDFLARE_ACCOUNT_ID",
+            "at": ".github/workflows/deploy-docs.yml:67"
+          },
+          {
+            "name": "PROJECT_NAME",
+            "at": ".github/workflows/deploy-docs.yml:62"
+          },
+          {
+            "name": "BRANCH",
+            "at": ".github/workflows/deploy-docs.yml:63"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "run",
+            "./scripts/docs.py",
+            "build"
+          ],
+          "declared_in": ".github/workflows/build-docs.yml:69"
+        }
+      ]
     },
     {
       "kind": "deploys",
@@ -240,15 +360,721 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish.yml:37",
       "has": "uv publish",
-      "what": "Publish the Python distributions.",
-      "in_daodan": "not measured"
+      "what": "Publishes the wheel and the source distribution to PyPI when a GitHub release is published. The job passes no credential: it asks for an identity token (id-token: write, line 14), which is what PyPI trusted publishing uses.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "build"
+          ],
+          "declared_in": ".github/workflows/publish.yml:35"
+        }
+      ]
+    },
+    {
+      "unit": "typer",
+      "kind": "starts",
+      "argv": [
+        "typer"
+      ],
+      "declared_in": "pyproject.toml:52",
+      "has": "typer = \"typer.cli:main\"",
+      "what": "The console script the package installs: it loads the file or module it is given and runs its app with run, or writes its Markdown documentation with utils docs.",
+      "source": "convention",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "interface": "Typer wrapper command"
+    },
+    {
+      "unit": "typer",
+      "kind": "starts",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "-m",
+        "typer"
+      ],
+      "declared_in": "docs/tutorial/typer-command.md:52",
+      "has": "uv run python -m typer",
+      "what": "Runs the same command as a module, through typer/__main__.py.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "interface": "Typer wrapper command",
+      "from_docs": true
+    },
+    {
+      "unit": "typer",
+      "kind": "starts",
+      "argv": [
+        "zensical",
+        "serve",
+        "--dev-addr",
+        "127.0.0.1:8008"
+      ],
+      "declared_in": "scripts/docs.py:85",
+      "has": "\"zensical\", \"serve\"",
+      "what": "The Zensical development server that the live subcommand starts as a child process.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "inside": "scripts/docs.py",
+      "surface": "web",
+      "port": 8008,
+      "port_in": "scripts/docs.py:85",
+      "interface": "Documentation server",
+      "env": {
+        "LINENUMS": "true"
+      }
+    },
+    {
+      "unit": "typer",
+      "kind": "starts",
+      "argv": [
+        "uv",
+        "run",
+        "./scripts/docs.py",
+        "serve"
+      ],
+      "declared_in": "scripts/docs.py:102",
+      "has": "def serve(",
+      "what": "Serves the already built ./site folder with the HTTP server of the Python standard library, only to preview it.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "port": 8008,
+      "port_in": "scripts/docs.py:117",
+      "interface": "Documentation server",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "run",
+            "./scripts/docs.py",
+            "build"
+          ],
+          "declared_in": ".github/workflows/build-docs.yml:69"
+        }
+      ],
+      "note": "It listens on all addresses, unlike live, and needs the build command first (scripts/docs.py:115)."
+    },
+    {
+      "unit": "typer",
+      "kind": "builds",
+      "argv": [
+        "zensical",
+        "build"
+      ],
+      "declared_in": "scripts/docs.py:97",
+      "has": "\"zensical\", \"build\"",
+      "what": "The Zensical build that the build subcommand starts as a child process.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "inside": "scripts/docs.py",
+      "configured_in": "mkdocs.yml:2"
+    },
+    {
+      "unit": "typer",
+      "kind": "prepares",
+      "argv": [
+        "uv",
+        "sync",
+        "--locked",
+        "--no-dev",
+        "--group",
+        "tests"
+      ],
+      "declared_in": ".github/workflows/test.yml:110",
+      "has": "uv sync --locked --no-dev --group tests",
+      "what": "Installs the locked tests group in the job that combines the coverage files.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/test.yml:92"
+          },
+          {
+            "name": "uv",
+            "at": ".github/workflows/test.yml:96"
+          }
+        ]
+      }
+    },
+    {
+      "unit": "typer",
+      "kind": "prepares",
+      "argv": [
+        "uv",
+        "sync",
+        "--locked",
+        "--no-dev",
+        "--group",
+        "tests",
+        "--python",
+        "./.cpython/python"
+      ],
+      "declared_in": ".github/workflows/test-cpython-nightly.yml:44",
+      "has": "--python ./.cpython/python",
+      "what": "Installs the locked tests group on the CPython the nightly job has just built.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cd",
+            "./.cpython",
+            "&&",
+            "./configure",
+            "&&",
+            "make",
+            "-j",
+            "$(nproc)"
+          ],
+          "declared_in": ".github/workflows/test-cpython-nightly.yml:34"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/test-cpython-nightly.yml:36"
+          }
+        ]
+      }
+    },
+    {
+      "unit": "typer",
+      "kind": "prepares",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "update",
+        "&&",
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "build-essential",
+        "pkg-config",
+        "libssl-dev",
+        "zlib1g-dev"
+      ],
+      "declared_in": ".github/workflows/test-cpython-nightly.yml:30",
+      "has": "apt-get install -y build-essential",
+      "what": "Installs the system packages that building CPython needs in the nightly job.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "shell": true,
+      "platform": "linux"
+    },
+    {
+      "unit": "typer",
+      "kind": "prepares",
+      "argv": [
+        "cd",
+        "./.cpython",
+        "&&",
+        "./configure",
+        "&&",
+        "make",
+        "-j",
+        "$(nproc)"
+      ],
+      "declared_in": ".github/workflows/test-cpython-nightly.yml:34",
+      "has": "./configure && make -j",
+      "what": "Builds the interpreter of the nightly tests from the main branch of python/cpython, checked out in ./.cpython. It builds no part of Typer.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "shell": true,
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update",
+            "&&",
+            "sudo",
+            "apt-get",
+            "install",
+            "-y",
+            "build-essential",
+            "pkg-config",
+            "libssl-dev",
+            "zlib1g-dev"
+          ],
+          "declared_in": ".github/workflows/test-cpython-nightly.yml:30"
+        }
+      ]
+    },
+    {
+      "unit": "typer",
+      "kind": "prepares",
+      "argv": [
+        "uv",
+        "sync",
+        "--locked"
+      ],
+      "declared_in": ".github/workflows/pre-commit.yml:53",
+      "has": "uv sync --locked",
+      "what": "Installs the locked default environment, with the dev group (tests, docs, prek and zizmor), for the pre-commit job.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/pre-commit.yml:42"
+          },
+          {
+            "name": "uv",
+            "at": ".github/workflows/pre-commit.yml:46"
+          }
+        ]
+      }
+    },
+    {
+      "unit": "typer",
+      "kind": "prepares",
+      "argv": [
+        "uv",
+        "sync",
+        "--locked",
+        "--no-dev",
+        "--group",
+        "github-actions"
+      ],
+      "declared_in": ".github/workflows/deploy-docs.yml:38",
+      "has": "uv sync --locked --no-dev --group github-actions",
+      "what": "Installs the locked github-actions group: PyGithub and pydantic-settings for the deployment status script, smokeshow for the coverage page.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/smokeshow.yml:36"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/deploy-docs.yml:29"
+          },
+          {
+            "name": "uv",
+            "at": ".github/workflows/deploy-docs.yml:33"
+          }
+        ]
+      }
+    },
+    {
+      "unit": "typer",
+      "kind": "tests",
+      "argv": [
+        "pytest",
+        "--cov",
+        "--cov-report=term-missing",
+        "-o",
+        "console_output_style=progress",
+        "--showlocals",
+        "--numprocesses=auto",
+        "${@}"
+      ],
+      "declared_in": "scripts/test.sh:13",
+      "has": "pytest --cov --cov-report=term-missing",
+      "what": "The pytest line of scripts/test.sh. The script first sets a wide terminal, turns the forced terminal off and allows the tests that install shell completion.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "inside": "scripts/test.sh",
+      "shell": true,
+      "runner": "pytest",
+      "scope": "integration",
+      "configured_in": "pyproject.toml:103",
+      "needs": {
+        "env": [
+          {
+            "name": "TERMINAL_WIDTH",
+            "at": "scripts/test.sh:7"
+          },
+          {
+            "name": "_TYPER_FORCE_DISABLE_TERMINAL",
+            "at": "scripts/test.sh:9"
+          },
+          {
+            "name": "_TYPER_RUN_INSTALL_COMPLETION_TESTS",
+            "at": "scripts/test.sh:11"
+          }
+        ]
+      }
+    },
+    {
+      "unit": "typer",
+      "kind": "tests",
+      "argv": [
+        "bash",
+        "scripts/test-cov-html.sh"
+      ],
+      "declared_in": "scripts/test-cov-html.sh:6",
+      "has": "bash scripts/test.sh --cov-report=html",
+      "what": "Runs the same pytest suite and also writes the coverage as HTML pages.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "runner": "pytest",
+      "scope": "integration"
+    },
+    {
+      "unit": "typer",
+      "kind": "prepares",
+      "argv": [
+        "pip",
+        "install",
+        "build"
+      ],
+      "declared_in": ".github/workflows/test-redistribute.yml:30",
+      "has": "pip install build",
+      "what": "Installs the build front end in the job that checks the redistribution of the package.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/test-redistribute.yml:23"
+          }
+        ]
+      }
+    },
+    {
+      "unit": "typer",
+      "kind": "builds",
+      "argv": [
+        "python",
+        "-m",
+        "build",
+        "--sdist"
+      ],
+      "declared_in": ".github/workflows/test-redistribute.yml:32",
+      "has": "python -m build --sdist",
+      "what": "Builds only the source distribution, to test it as a redistributor would. It publishes nothing.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "build"
+          ],
+          "declared_in": ".github/workflows/test-redistribute.yml:30"
+        }
+      ]
+    },
+    {
+      "unit": "typer",
+      "kind": "prepares",
+      "argv": [
+        "cd",
+        "dist/typer*/",
+        "&&",
+        "pip",
+        "install",
+        "--group",
+        "tests",
+        "--editable",
+        "."
+      ],
+      "declared_in": ".github/workflows/test-redistribute.yml:40",
+      "has": "pip install --group tests --editable .",
+      "what": "Installs the tests group and the package in editable mode from the unpacked source distribution.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "build",
+            "--sdist"
+          ],
+          "declared_in": ".github/workflows/test-redistribute.yml:32"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cd",
+            "dist",
+            "&&",
+            "tar",
+            "xvf",
+            "typer*.tar.gz"
+          ],
+          "declared_in": ".github/workflows/test-redistribute.yml:36"
+        }
+      ]
+    },
+    {
+      "unit": "typer",
+      "kind": "tests",
+      "argv": [
+        "cd",
+        "dist/typer*/",
+        "&&",
+        "bash",
+        "scripts/test.sh"
+      ],
+      "declared_in": ".github/workflows/test-redistribute.yml:44",
+      "has": "bash scripts/test.sh",
+      "what": "Runs the pytest suite from the unpacked source distribution, which proves that the archive carries the tests, the tutorial sources and the scripts.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "shell": true,
+      "runner": "pytest",
+      "scope": "integration",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "build",
+            "--sdist"
+          ],
+          "declared_in": ".github/workflows/test-redistribute.yml:32"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cd",
+            "dist/typer*/",
+            "&&",
+            "pip",
+            "install",
+            "--group",
+            "tests",
+            "--editable",
+            "."
+          ],
+          "declared_in": ".github/workflows/test-redistribute.yml:40"
+        }
+      ]
+    },
+    {
+      "unit": "typer",
+      "kind": "builds",
+      "argv": [
+        "cd",
+        "dist",
+        "&&",
+        "pip",
+        "wheel",
+        "--no-deps",
+        "typer*.tar.gz"
+      ],
+      "declared_in": ".github/workflows/test-redistribute.yml:48",
+      "has": "pip wheel --no-deps typer*.tar.gz",
+      "what": "Builds a wheel from the source distribution. It publishes nothing.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "build",
+            "--sdist"
+          ],
+          "declared_in": ".github/workflows/test-redistribute.yml:32"
+        }
+      ]
+    },
+    {
+      "unit": "typer",
+      "kind": "builds",
+      "argv": [
+        "docker",
+        "compose",
+        "build"
+      ],
+      "declared_in": "scripts/docker/compose.yaml:3",
+      "has": "build:",
+      "what": "Builds the image used to try shell completion by hand: Python with bash, zsh, fish, PowerShell, nano, vim and uv.",
+      "source": "convention",
+      "root": "scripts/docker",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker Compose",
+            "at": "docs/contributing.md:13"
+          }
+        ]
+      },
+      "note": "At this commit the image cannot finish its build: Dockerfile:28 installs requirements.txt, which the repository no longer has (docs/release-notes.md:516)."
+    },
+    {
+      "unit": "typer",
+      "kind": "starts",
+      "argv": [
+        "docker",
+        "compose",
+        "run",
+        "typer",
+        "bash"
+      ],
+      "declared_in": "docs/contributing.md:32",
+      "has": "docker compose run typer bash",
+      "what": "Opens a shell in the completion container, with the repository mounted on /code. It serves nothing: the person installs and tries the typer command inside.",
+      "source": "project",
+      "root": "scripts/docker",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "interactive": true,
+      "configured_in": "scripts/docker/compose.yaml:2",
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker Compose",
+            "at": "docs/contributing.md:13"
+          }
+        ]
+      },
+      "note": "bash takes the place of the service's own command, sleep infinity (scripts/docker/compose.yaml:8). At this commit the image cannot finish its build: Dockerfile:28 installs requirements.txt, which the repository no longer has (docs/release-notes.md:516)."
+    },
+    {
+      "unit": "typer",
+      "kind": "prepares",
+      "argv": [
+        "uv",
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "declared_in": "scripts/docker/Dockerfile:28",
+      "has": "uv pip install -r requirements.txt",
+      "what": "Installs the dependencies in the completion image, and by hand inside the container.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/contributing.md:40"
+      ],
+      "inside": "scripts/docker/Dockerfile",
+      "needs": {
+        "files": [
+          {
+            "name": "requirements.txt",
+            "at": "scripts/docker/Dockerfile:28"
+          }
+        ],
+        "tools": [
+          {
+            "name": "uv",
+            "at": "scripts/docker/Dockerfile:20"
+          }
+        ]
+      },
+      "note": "It runs in /code inside the image. requirements.txt is not in the repository at this commit, so the command fails."
+    },
+    {
+      "unit": "typer",
+      "kind": "prepares",
+      "argv": [
+        "typer",
+        "--install-completion"
+      ],
+      "declared_in": "docs/contributing.md:59",
+      "has": "typer --install-completion",
+      "what": "Writes the completion script of the shell in use and enables it in the configuration file of that shell.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "also_in": [
+        "docs/tutorial/typer-command.md:62",
+        "docs/tutorial/install.md:85"
+      ],
+      "interface": "Typer wrapper command"
+    },
+    {
+      "unit": "typer",
+      "kind": "prepares",
+      "argv": [
+        "bash",
+        "scripts/get-pwsh-activate.sh"
+      ],
+      "declared_in": "scripts/get-pwsh-activate.sh:1",
+      "has": "-o Activate.ps1",
+      "what": "Downloads the PowerShell activation script of Python virtual environments from the main branch of CPython into the current folder.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "curl",
+            "at": "scripts/get-pwsh-activate.sh:1"
+          }
+        ]
+      },
+      "note": "No document, script or workflow names this file."
     }
   ],
   "environment": [
     {
       "name": "CLOUDFLARE_API_TOKEN",
       "secret": true,
-      "required": false,
+      "required": true,
       "units": [],
       "read_in": ".github/workflows/deploy-docs.yml:66",
       "default_in": null,
@@ -262,12 +1088,12 @@
       "used_for": [
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "API token wrangler deploys the documentation to Cloudflare Pages with; a repository secret given to the action."
     },
     {
       "name": "CLOUDFLARE_ACCOUNT_ID",
       "secret": true,
-      "required": false,
+      "required": true,
       "units": [],
       "read_in": ".github/workflows/deploy-docs.yml:67",
       "default_in": null,
@@ -281,7 +1107,1338 @@
       "used_for": [
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "Cloudflare account that holds the Pages project; kept as a repository secret though it is only an identifier."
+    },
+    {
+      "name": "TERMINAL_WIDTH",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": "typer/rich_utils.py:71",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": ".env",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/test.sh:7",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "Width in columns of the help and error output drawn with Rich; without it Rich measures the terminal."
+    },
+    {
+      "name": "_TYPER_FORCE_DISABLE_TERMINAL",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": "typer/rich_utils.py:76",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/test.sh:9",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Any value turns the forced terminal mode off, even with GITHUB_ACTIONS set. Internal, for the tests."
+    },
+    {
+      "name": "GITHUB_ACTIONS",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": "typer/rich_utils.py:79",
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "Set by the GitHub Actions runner: it makes Rich treat the output as a terminal."
+    },
+    {
+      "name": "FORCE_COLOR",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": "typer/rich_utils.py:79",
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "Any value makes Rich treat the output as a terminal."
+    },
+    {
+      "name": "PY_COLORS",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": "typer/rich_utils.py:79",
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "Any value makes Rich treat the output as a terminal."
+    },
+    {
+      "name": "TYPER_USE_RICH",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": "typer/core.py:35",
+      "default_in": "typer/core.py:35",
+      "set_in": [],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "False or 0 turns Rich off for help and errors; it is on by default."
+    },
+    {
+      "name": "TYPER_STANDARD_TRACEBACK",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": "typer/main.py:57",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/tutorial/exceptions.md:241",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "Any value shows the standard Python traceback instead of the one Typer formats."
+    },
+    {
+      "name": "_TYPER_STANDARD_TRACEBACK",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": "typer/main.py:57",
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "Older name of TYPER_STANDARD_TRACEBACK, read when that one is not set; documented as deprecated (docs/tutorial/exceptions.md:234)."
+    },
+    {
+      "name": "_TYPER_COMPLETE",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": "typer/core.py:1000",
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "Asks the typer command for completion instead of a normal run, with an instruction such as complete_bash. The name is built from the program name (typer/core.py:998), so every app has its own; the installed completion scripts set it."
+    },
+    {
+      "name": "COMP_WORDS",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": "typer/_completion_classes.py:40",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "typer/_completion_shared.py:25",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "The words typed so far, given by the bash completion script. Needed only in a completion call from bash."
+    },
+    {
+      "name": "COMP_CWORD",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": "typer/_completion_classes.py:41",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "typer/_completion_shared.py:26",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "The position of the word to complete, given by the bash completion script. Needed only in a completion call from bash."
+    },
+    {
+      "name": "_TYPER_COMPLETE_ARGS",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": [
+        "typer/_completion_classes.py:110",
+        "typer/_completion_classes.py:161",
+        "typer/_completion_classes.py:214"
+      ],
+      "default_in": "typer/_completion_classes.py:110",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "typer/_completion_shared.py:38",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "typer/_completion_shared.py:44",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "typer/_completion_shared.py:52",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "The command line typed so far, given by the zsh, fish and PowerShell completion scripts."
+    },
+    {
+      "name": "_TYPER_COMPLETE_FISH_ACTION",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": "typer/_completion_classes.py:185",
+      "default_in": "typer/_completion_classes.py:185",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "typer/_completion_shared.py:44",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "Tells the fish completion whether to return the arguments or to say whether there are any."
+    },
+    {
+      "name": "_TYPER_COMPLETE_WORD_TO_COMPLETE",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": "typer/_completion_classes.py:215",
+      "default_in": "typer/_completion_classes.py:215",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "typer/_completion_shared.py:53",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "The incomplete word, given by the PowerShell completion script."
+    },
+    {
+      "name": "_TYPER_COMPLETE_TEST_DISABLE_SHELL_DETECTION",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": [
+        "typer/_completion_shared.py:213",
+        "typer/completion.py:19",
+        "typer/completion.py:49"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Any value stops the detection of the shell, so that --install-completion and --show-completion take the shell as an argument. Set by the completion tests."
+    },
+    {
+      "name": "_TYPER_RUN_INSTALL_COMPLETION_TESTS",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": "tests/utils.py:31",
+      "default_in": "tests/utils.py:31",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/test.sh:11",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Allows the tests that install completion in the shell configuration of the person who runs them; without it they are skipped."
+    },
+    {
+      "name": "PYDANTIC_DISABLE_PLUGINS",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": "typer/_adapters.py:51",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "typer/_adapters.py:52",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "Saved, set to 1 while Typer builds its Pydantic adapters, then put back."
+    },
+    {
+      "name": "XDG_CONFIG_HOME",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": "typer/_click/utils.py:373",
+      "default_in": "typer/_click/utils.py:373",
+      "set_in": [],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "Base of the folder typer.get_app_dir returns on Linux; ~/.config when it is not set."
+    },
+    {
+      "name": "APPDATA",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": "typer/_click/utils.py:362",
+      "default_in": "typer/_click/utils.py:364",
+      "set_in": [],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "Base of the folder typer.get_app_dir returns on Windows for a roaming profile; the home folder when it is not set."
+    },
+    {
+      "name": "LOCALAPPDATA",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": "typer/_click/utils.py:362",
+      "default_in": "typer/_click/utils.py:364",
+      "set_in": [],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "Base of the folder typer.get_app_dir returns on Windows without a roaming profile; the home folder when it is not set."
+    },
+    {
+      "name": "AWESOME_NAME",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": [
+        "docs_src/arguments/envvar/tutorial001.py:9",
+        "docs_src/arguments/envvar/tutorial002.py:10",
+        "docs_src/arguments/envvar/tutorial003.py:11"
+      ],
+      "default_in": "docs_src/arguments/envvar/tutorial001.py:9",
+      "set_in": [],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "Value of the name argument in the tutorial on environment variables, when the command line gives none."
+    },
+    {
+      "name": "GOD_NAME",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": "docs_src/arguments/envvar/tutorial002.py:10",
+      "default_in": "docs_src/arguments/envvar/tutorial002.py:10",
+      "set_in": [],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "Second variable the same tutorial reads for the name argument, after AWESOME_NAME."
+    },
+    {
+      "name": "LINENUMS",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": "mkdocs.env.yml:5",
+      "default_in": "mkdocs.env.yml:5",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/docs.py:88",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "what": "Shows line numbers in the code blocks of the documentation."
+    },
+    {
+      "name": "DYLD_FALLBACK_LIBRARY_PATH",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": "scripts/docs.py:23",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/docs.py:23",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "what": "Set by the docs helper before every subcommand, so that macOS finds the Homebrew Cairo library."
+    },
+    {
+      "name": "COVERAGE_FILE",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": [
+        ".github/workflows/test.yml:71",
+        ".github/workflows/test-cpython-nightly.yml:52"
+      ],
+      "default_in": "pyproject.toml:118",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test.yml:71",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-cpython-nightly.yml:52",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "File coverage writes to, one per system and Python version; otherwise the data_file of pyproject.toml."
+    },
+    {
+      "name": "CONTEXT",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": "pyproject.toml:127",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test.yml:72",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-cpython-nightly.yml:53",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Static coverage context, to tell the runs of the matrix apart in the HTML report."
+    },
+    {
+      "name": "UV_NO_SYNC",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": [
+        ".github/workflows/test.yml:15",
+        ".github/workflows/test-cpython-nightly.yml:11"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test.yml:15",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-cpython-nightly.yml:11",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Stops uv run from changing the environment that the install step prepared."
+    },
+    {
+      "name": "UV_PYTHON",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": ".github/workflows/test.yml:42",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test.yml:42",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "tests",
+        "prepares"
+      ],
+      "what": "Python version uv uses, from the test matrix."
+    },
+    {
+      "name": "UV_RESOLUTION",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": ".github/workflows/test.yml:43",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test.yml:43",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "tests",
+        "prepares"
+      ],
+      "what": "Resolution strategy of uv, highest or lowest-direct, from the test matrix."
+    },
+    {
+      "name": "UV_SYSTEM_PYTHON",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": "scripts/docker/Dockerfile:22",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "scripts/docker/Dockerfile:22",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "what": "Makes uv install into the system Python of the completion image."
+    },
+    {
+      "name": "PREPARE_RELEASE_BUMP",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": "scripts/prepare_release.py:102",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/prepare-release.yml:49",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Size of the version step: major, minor or patch. The argument of the prepare subcommand is the alternative."
+    },
+    {
+      "name": "PREPARE_RELEASE_DATE",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": "scripts/prepare_release.py:134",
+      "default_in": "scripts/prepare_release.py:137",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/prepare-release.yml:50",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Date of the release section, today when it is empty. The option --date is the alternative."
+    },
+    {
+      "name": "PREPARE_RELEASE_VERSION_FILE",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": [
+        "scripts/prepare_release.py:109",
+        "scripts/prepare_release.py:164",
+        "scripts/prepare_release.py:181"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/prepare-release.yml:29",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/create-draft-release.yml:18",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "File that holds __version__. The option --version-file is the alternative."
+    },
+    {
+      "name": "PREPARE_RELEASE_RELEASE_NOTES_FILE",
+      "secret": false,
+      "required": false,
+      "units": [
+        "typer"
+      ],
+      "read_in": [
+        "scripts/prepare_release.py:121",
+        "scripts/prepare_release.py:192"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/prepare-release.yml:30",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/create-draft-release.yml:19",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "File of the release notes. The option --release-notes-file is the alternative."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": true,
+      "units": [],
+      "read_in": [
+        "scripts/deploy_docs_status.py:14",
+        ".github/workflows/deploy-docs.yml:55",
+        ".github/workflows/smokeshow.yml:41",
+        ".github/workflows/conflict.yml:21",
+        ".github/workflows/issue-manager.yml:34"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy-docs.yml:42",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy-docs.yml:73",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy-docs.yml:80",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy-docs.yml:55",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/smokeshow.yml:41",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/conflict.yml:21",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/issue-manager.yml:34",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Token of the workflow run: the status and the preview comment of the documentation deployment, the download of artifacts, and the conflict and issue bots."
+    },
+    {
+      "name": "GITHUB_REPOSITORY",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": "scripts/deploy_docs_status.py:13",
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Repository whose pull request gets the status; the GitHub Actions runner sets it."
+    },
+    {
+      "name": "COMMIT_SHA",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": "scripts/deploy_docs_status.py:16",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy-docs.yml:43",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy-docs.yml:74",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy-docs.yml:82",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Commit of the documentation build, to find its pull request."
+    },
+    {
+      "name": "RUN_ID",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": "scripts/deploy_docs_status.py:17",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy-docs.yml:44",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy-docs.yml:75",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy-docs.yml:83",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Workflow run the commit status links to."
+    },
+    {
+      "name": "STATE",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "read_in": "scripts/deploy_docs_status.py:18",
+      "default_in": "scripts/deploy_docs_status.py:18",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy-docs.yml:45",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy-docs.yml:76",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy-docs.yml:84",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Status to write: pending, success or error."
+    },
+    {
+      "name": "DEPLOY_URL",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "read_in": "scripts/deploy_docs_status.py:15",
+      "default_in": "scripts/deploy_docs_status.py:15",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy-docs.yml:81",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Address of the deployed preview; empty means that the documentation did not change."
+    },
+    {
+      "name": "PROJECT_NAME",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": ".github/workflows/deploy-docs.yml:68",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy-docs.yml:62",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Name of the Cloudflare Pages project."
+    },
+    {
+      "name": "BRANCH",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": ".github/workflows/deploy-docs.yml:68",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy-docs.yml:63",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Pages branch: main for a build of master of this repository, otherwise the commit, which gives a preview."
+    },
+    {
+      "name": "GH_TOKEN",
+      "secret": true,
+      "required": true,
+      "units": [],
+      "read_in": [
+        ".github/workflows/create-draft-release.yml:50",
+        ".github/workflows/prepare-release.yml:75",
+        ".github/workflows/bump-pre-commit-hooks.yml:60",
+        ".github/workflows/pre-commit.yml:77"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/create-draft-release.yml:46",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/prepare-release.yml:63",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/bump-pre-commit-hooks.yml:44",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pre-commit.yml:73",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Token gh uses: the token of the run for the draft release, short-lived tokens of the pr-submit and pr-push actions for the pull requests and the format commit."
+    },
+    {
+      "name": "VERSION",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": [
+        ".github/workflows/create-draft-release.yml:50",
+        ".github/workflows/prepare-release.yml:67"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/create-draft-release.yml:47",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/prepare-release.yml:64",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Version of the release, printed by scripts/prepare_release.py current-version."
+    },
+    {
+      "name": "SMOKESHOW_AUTH_KEY",
+      "secret": true,
+      "required": true,
+      "units": [],
+      "read_in": ".github/workflows/smokeshow.yml:50",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/smokeshow.yml:50",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Key to upload the coverage pages to Smokeshow; a repository secret."
+    },
+    {
+      "name": "SMOKESHOW_GITHUB_TOKEN",
+      "secret": true,
+      "required": true,
+      "units": [],
+      "read_in": ".github/workflows/smokeshow.yml:48",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/smokeshow.yml:48",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Token Smokeshow writes the coverage status of the commit with."
+    },
+    {
+      "name": "SMOKESHOW_GITHUB_PR_HEAD_SHA",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": ".github/workflows/smokeshow.yml:49",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/smokeshow.yml:49",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Commit that gets the coverage status."
+    },
+    {
+      "name": "SMOKESHOW_GITHUB_STATUS_DESCRIPTION",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/smokeshow.yml:45",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/smokeshow.yml:45",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Text of the coverage status."
+    },
+    {
+      "name": "SMOKESHOW_GITHUB_COVERAGE_THRESHOLD",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/smokeshow.yml:46",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/smokeshow.yml:46",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Coverage percentage below which the status fails."
+    },
+    {
+      "name": "SMOKESHOW_GITHUB_CONTEXT",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "read_in": ".github/workflows/smokeshow.yml:47",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/smokeshow.yml:47",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Name of the coverage status."
+    },
+    {
+      "name": "PROJECTS_TOKEN",
+      "secret": true,
+      "required": true,
+      "units": [],
+      "read_in": ".github/workflows/add-to-project.yml:21",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/add-to-project.yml:21",
+          "how": "secret"
+        }
+      ],
+      "used_for": [],
+      "what": "Token that adds new issues and pull requests to the GitHub project of the organization; a repository secret given to the action."
+    },
+    {
+      "name": "BASE_BRANCH",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": ".github/workflows/bump-pre-commit-hooks.yml:62",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/bump-pre-commit-hooks.yml:45",
+          "how": "reference"
+        }
+      ],
+      "used_for": [],
+      "what": "Branch the pull request of the pre-commit hook update goes to."
+    },
+    {
+      "name": "CAN_PUSH",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": [
+        ".github/workflows/pre-commit.yml:24",
+        ".github/workflows/pre-commit.yml:35",
+        ".github/workflows/pre-commit.yml:68",
+        ".github/workflows/pre-commit.yml:71",
+        ".github/workflows/pre-commit.yml:86"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/pre-commit.yml:8",
+          "how": "reference"
+        }
+      ],
+      "used_for": [],
+      "what": "True when the pull request comes from this repository and not from Dependabot, so that the job can push the automatic format."
+    },
+    {
+      "name": "GITHUB_BASE_REF",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": ".github/workflows/pre-commit.yml:56",
+      "default_in": null,
+      "set_in": [],
+      "used_for": [],
+      "what": "Target branch of the pull request, set by the runner: prek checks only the files changed since it."
+    },
+    {
+      "name": "GITHUB_RUN_ID",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": ".github/workflows/prepare-release.yml:67",
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Set by the runner; part of the name of the release branch."
+    },
+    {
+      "name": "GITHUB_RUN_ATTEMPT",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": ".github/workflows/prepare-release.yml:67",
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Set by the runner; part of the name of the release branch."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "required": true,
+      "units": [],
+      "read_in": [
+        ".github/workflows/create-draft-release.yml:43",
+        ".github/workflows/prepare-release.yml:57",
+        ".github/workflows/pre-commit.yml:62",
+        ".github/workflows/pre-commit.yml:64"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "File of the runner where a step writes its outputs."
+    },
+    {
+      "name": "GITHUB_CONTEXT",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "read_in": [
+        ".github/workflows/build-docs.yml:50",
+        ".github/workflows/bump-pre-commit-hooks.yml:22",
+        ".github/workflows/create-draft-release.yml:24",
+        ".github/workflows/deploy-docs.yml:24",
+        ".github/workflows/issue-manager.yml:31",
+        ".github/workflows/pre-commit.yml:21",
+        ".github/workflows/pre-commit.yml:104",
+        ".github/workflows/prepare-release.yml:35",
+        ".github/workflows/publish.yml:21",
+        ".github/workflows/smokeshow.yml:22",
+        ".github/workflows/test-redistribute.yml:18",
+        ".github/workflows/test.yml:48",
+        ".github/workflows/test.yml:88",
+        ".github/workflows/test.yml:134"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-docs.yml:49",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/bump-pre-commit-hooks.yml:21",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/create-draft-release.yml:23",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy-docs.yml:23",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/issue-manager.yml:30",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pre-commit.yml:20",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pre-commit.yml:103",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/prepare-release.yml:34",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish.yml:20",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/smokeshow.yml:21",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-redistribute.yml:17",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/test.yml:47",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/test.yml:87",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/test.yml:133",
+          "how": "reference"
+        }
+      ],
+      "used_for": [],
+      "what": "The github context as JSON, printed in the log for debugging a workflow."
     }
   ],
   "logins": [],
@@ -289,8 +2446,62 @@
     {
       "class": "other_kind",
       "unit": "typer",
-      "what": "CI verifies tutorial snippets before running pytest.",
-      "why": "The command in .github/workflows/test.yml:67 runs grep checks from scripts/test-files.sh. The actual pytest suite is declared separately at line 69."
+      "what": "Checks, format and reports: scripts/test-files.sh (.github/workflows/test.yml:67, test-cpython-nightly.yml:48), scripts/lint.sh (test-cpython-nightly.yml:46), scripts/format.sh, prek run (pre-commit.yml:56) with the hooks of .pre-commit-config.yaml, the zizmor action (zizmor.yml:25), coverage combine, html and report --fail-under=100 (test.yml:112, 113 and 120), smokeshow upload (smokeshow.yml:43).",
+      "why": "test-files.sh only searches the documentation for copy errors with grep. Lint, types, format, a security scan of the workflows and the merge, threshold and upload of coverage run no test and publish no product, so they have no kind."
+    },
+    {
+      "class": "other_kind",
+      "unit": "typer",
+      "what": "Release preparation and upkeep of the documentation: scripts/prepare_release.py prepare, current-version and release-notes (prepare-release.yml:51 and 55, create-draft-release.yml:41 and 42), the release pull request (prepare-release.yml:75), scripts/add_latest_release_date.py (.pre-commit-config.yaml:54), scripts/docs.py generate-readme (.pre-commit-config.yaml:61), verify-readme and remove-unused-docs-src (scripts/docs.py:57 and 124), scripts/deploy_docs_status.py (deploy-docs.yml:40, 71 and 78).",
+      "why": "They write tracked files, open a pull request, or report the state of a deployment that another command makes. None of them installs, builds, tests, starts or publishes by itself."
+    },
+    {
+      "class": "other_kind",
+      "unit": "typer",
+      "what": "Repository automation: bump-pre-commit-hooks.yml, add-to-project.yml, conflict.yml, guard-dependencies.yml, issue-manager.yml and the jobs of re-actors/alls-green.",
+      "why": "They keep hooks, issues, pull requests and branch protection in order and run nothing of the product."
+    },
+    {
+      "class": "other_kind",
+      "unit": "typer",
+      "what": "The commands of README.md and of the tutorials under docs/ (about 460 prompt lines, such as uv add typer, uv run python main.py, uv build and uv publish in docs/tutorial/package.md, and uvx library-skills in docs/ai-development.md:10).",
+      "why": "They run in a project the reader creates, on files this repository does not have at those paths. Only the forms that start or set up the typer command itself have an entry."
+    },
+    {
+      "class": "no_debug",
+      "unit": "typer",
+      "what": "No debug configuration or command is declared.",
+      "why": ".vscode and .idea are ignored (.gitignore:1 and 8) and none is tracked; a search of the tracked files for debugpy, pdb and breakpoint finds nothing. .env says only that VS Code reads it when it runs the tests."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "typer",
+      "what": "No test opens the documentation site.",
+      "why": "tests/test_docs_cleanup.py and the other tests of the scripts work on files; no test starts the live or serve server, and no browser driver is among the dependency groups (pyproject.toml:54 to 90)."
+    },
+    {
+      "class": "no_login",
+      "unit": "typer",
+      "what": "Typer has no login.",
+      "why": "It is a library and a local command. The only credentials are those of the workflows, listed in environment; the password option of docs_src/options/password only prints what is typed."
+    },
+    {
+      "class": "not_established",
+      "unit": "typer",
+      "what": "How the completion container is meant to be built at this commit.",
+      "why": "scripts/docker/Dockerfile:28 and docs/contributing.md:40 install requirements.txt; git ls-files has no such file and docs/release-notes.md:516 says it was removed. No other file replaces it."
+    },
+    {
+      "class": "not_established",
+      "unit": "typer",
+      "what": "The names of the variables that a user's app reads are not in environment.",
+      "why": "Typer reads the names the app declares with envvar (typer/_click/core.py:946 and 952), <auto_envvar_prefix>_<PARAMETER> (typer/core.py:818) and _<PROGRAM>_COMPLETE (typer/core.py:998). They exist only in the app. The tests give some to throwaway apps (APP_NAME, tests/test_core.py:202; NAMES, tests/test_types.py:141), which are not listed; nor are the variables of other programs that tests only set for a child process or a test (SHELL, TERM, NO_COLOR, PYTHONPATH, PYTHONIOENCODING) and _TYPER_COMPLETE_TESTING, which tests set and nothing reads."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "typer",
+      "what": "The settings of the publishing services: the trusted publisher on PyPI, and the Cloudflare Pages project with the domain typer.tiangolo.com.",
+      "why": "The repository holds only the workflow side: id-token: write (publish.yml:14) and the project name (deploy-docs.yml:62). A search for wrangler.toml, a CNAME file and a PyPI token among the workflows finds none."
     }
   ]
 }
