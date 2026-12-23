@@ -2307,7 +2307,34 @@
         "bookmarks/views/access.py::bookmark_write",
         "bookmarks/views/settings.py::bookmark_export",
         "bookmarks/api/routes.py::BookmarkViewSet",
-        "bookmarks/feeds.py::BaseBookmarksFeed"
+        "bookmarks/feeds.py::BaseBookmarksFeed",
+        "bookmarks/api/serializers.py:169",
+        "bookmarks/services/bookmarks.py:57",
+        "bookmarks/services/bookmarks.py:200",
+        "bookmarks/services/bookmarks.py:211",
+        "bookmarks/services/bookmarks.py:97",
+        "bookmarks/services/bookmarks.py:112",
+        "bookmarks/services/bookmarks.py:120",
+        "bookmarks/services/bookmarks.py:125",
+        "bookmarks/services/bookmarks.py:141",
+        "bookmarks/services/bookmarks.py:148",
+        "bookmarks/services/bookmarks.py:161",
+        "bookmarks/services/bookmarks.py:169",
+        "bookmarks/services/bookmarks.py:177",
+        "bookmarks/services/bookmarks.py:185",
+        "bookmarks/services/bookmarks.py:193",
+        "bookmarks/services/importer.py:144",
+        "bookmarks/services/importer.py:222",
+        "bookmarks/services/tasks.py:153",
+        "bookmarks/services/tasks.py:169",
+        "bookmarks/services/tasks.py:208",
+        "bookmarks/services/tasks.py:72",
+        "bookmarks/services/tasks.py:129",
+        "bookmarks/services/tasks.py:184",
+        "bookmarks/services/tasks.py:229",
+        "bookmarks/services/tasks.py:370",
+        "bookmarks/services/tasks.py:377",
+        "bookmarks/views/tags.py:128"
       ]
     },
     "database/bookmarks_bookmarkasset": {
@@ -2329,7 +2356,8 @@
         "bookmarks/views/access.py::asset_write",
         "bookmarks/services/tasks.py::_get_next_pending_asset",
         "bookmarks/api/routes.py::BookmarkAssetViewSet",
-        "bookmarks/admin.py::AdminBookmarkAsset"
+        "bookmarks/admin.py::AdminBookmarkAsset",
+        "bookmarks/services/assets.py:271"
       ]
     },
     "database/bookmarks_tag": {
@@ -2354,7 +2382,13 @@
         "bookmarks/queries.py::query_shared_bookmark_tags",
         "bookmarks/queries.py::get_user_tags",
         "bookmarks/views/tags.py::tags_index",
-        "bookmarks/api/routes.py::TagViewSet"
+        "bookmarks/api/routes.py::TagViewSet",
+        "bookmarks/forms.py:140",
+        "bookmarks/forms.py:181",
+        "bookmarks/forms.py:199",
+        "bookmarks/services/importer.py:33",
+        "bookmarks/services/tags.py:20",
+        "bookmarks/services/tags.py:28"
       ]
     },
     "database/bookmarks_bookmarkbundle": {
@@ -2375,7 +2409,10 @@
         "bookmarks/views/bundles.py::index",
         "bookmarks/views/contexts.py::BundlesContext",
         "bookmarks/models.py::BookmarkSearch.from_request",
-        "bookmarks/api/routes.py::BookmarkBundleViewSet"
+        "bookmarks/api/routes.py::BookmarkBundleViewSet",
+        "bookmarks/services/bundles.py:34",
+        "bookmarks/services/bundles.py:9",
+        "bookmarks/services/bundles.py:19"
       ]
     },
     "database/auth_user": {
@@ -2394,7 +2431,17 @@
         "bookmarks/queries.py::query_shared_bookmark_users",
         "bookmarks/views/auth.py::LinkdingLoginView",
         "bookmarks/middlewares.py::LinkdingMiddleware",
-        "bookmarks/management/commands/import_netscape.py::Command"
+        "bookmarks/management/commands/import_netscape.py::Command",
+        "bookmarks/api/routes.py:65",
+        "bookmarks/feeds.py:22",
+        "bookmarks/management/commands/create_initial_superuser.py:26",
+        "bookmarks/management/commands/ensure_superuser.py:15",
+        "bookmarks/services/tasks.py:152",
+        "bookmarks/services/tasks.py:168",
+        "bookmarks/services/tasks.py:207",
+        "bookmarks/views/contexts.py:116",
+        "bookmarks/views/contexts.py:123",
+        "bookmarks/views/contexts.py:531"
       ]
     },
     "database/bookmarks_userprofile": {
@@ -2649,7 +2696,10 @@
         "bookmarks/urls.py:162",
         "bookmarks/admin.py:94",
         "bookmarks/middlewares.py:65",
-        "bookmarks/views/manifest.py:12"
+        "bookmarks/views/manifest.py:12",
+        "bookmarks/settings/base.py:111",
+        "docker/default.Dockerfile:80",
+        "docker/alpine.Dockerfile:85"
       ]
     },
     {
@@ -2658,7 +2708,8 @@
         "bookmarks/settings/base.py:263"
       ],
       "reads": [
-        "bookmarks/settings/base.py:271"
+        "bookmarks/settings/base.py:271",
+        "bookmarks/settings/base.py:263"
       ],
       "value": "sqlite"
     },
@@ -2668,7 +2719,8 @@
         "bookmarks/settings/base.py:264"
       ],
       "reads": [
-        "bookmarks/settings/base.py:277"
+        "bookmarks/settings/base.py:277",
+        "bookmarks/settings/base.py:264"
       ],
       "value": "localhost"
     },
@@ -2678,7 +2730,8 @@
         "bookmarks/settings/base.py:265"
       ],
       "reads": [
-        "bookmarks/settings/base.py:274"
+        "bookmarks/settings/base.py:274",
+        "bookmarks/settings/base.py:265"
       ],
       "value": "linkding"
     },
@@ -2688,7 +2741,8 @@
         "bookmarks/settings/base.py:266"
       ],
       "reads": [
-        "bookmarks/settings/base.py:275"
+        "bookmarks/settings/base.py:275",
+        "bookmarks/settings/base.py:266"
       ],
       "value": "linkding"
     },
@@ -2698,7 +2752,8 @@
         "bookmarks/settings/base.py:267"
       ],
       "reads": [
-        "bookmarks/settings/base.py:276"
+        "bookmarks/settings/base.py:276",
+        "bookmarks/settings/base.py:267"
       ]
     },
     {
@@ -2707,7 +2762,8 @@
         "bookmarks/settings/base.py:268"
       ],
       "reads": [
-        "bookmarks/settings/base.py:278"
+        "bookmarks/settings/base.py:278",
+        "bookmarks/settings/base.py:268"
       ]
     },
     {
@@ -2717,7 +2773,8 @@
       ],
       "reads": [
         "bookmarks/settings/base.py:279",
-        "bookmarks/settings/base.py:285"
+        "bookmarks/settings/base.py:285",
+        "bookmarks/settings/base.py:269"
       ]
     },
     {
@@ -2745,7 +2802,8 @@
       ],
       "reads": [
         "bookmarks/urls.py:153",
-        "bookmarks/views/auth.py:21"
+        "bookmarks/views/auth.py:21",
+        "bookmarks/settings/base.py:210"
       ]
     },
     {
@@ -2754,7 +2812,8 @@
         "bookmarks/settings/base.py:231"
       ],
       "reads": [
-        "bookmarks/settings/base.py:242"
+        "bookmarks/settings/base.py:242",
+        "bookmarks/settings/base.py:231"
       ]
     },
     {
@@ -2772,7 +2831,8 @@
         "bookmarks/settings/base.py:240"
       ],
       "reads": [
-        "bookmarks/settings/base.py:249"
+        "bookmarks/settings/base.py:249",
+        "bookmarks/settings/base.py:240"
       ]
     },
     {
@@ -2781,7 +2841,8 @@
         "bookmarks/settings/base.py:202"
       ],
       "reads": [
-        "bookmarks/views/auth.py:22"
+        "bookmarks/views/auth.py:22",
+        "bookmarks/settings/base.py:202"
       ]
     },
     {
@@ -2795,7 +2856,9 @@
         "bookmarks/services/tasks.py:110",
         "bookmarks/services/tasks.py:117",
         "bookmarks/services/tasks.py:222",
-        "bookmarks/services/tasks.py:247"
+        "bookmarks/services/tasks.py:247",
+        "bookmarks/settings/base.py:170",
+        "bootstrap.sh:36"
       ]
     },
     {
@@ -2808,7 +2871,8 @@
         "bookmarks/services/tasks.py:247",
         "bookmarks/views/settings.py:34",
         "bookmarks/views/contexts.py:241",
-        "bookmarks/views/contexts.py:590"
+        "bookmarks/views/contexts.py:590",
+        "bookmarks/settings/base.py:325"
       ]
     },
     {
@@ -2820,7 +2884,8 @@
         "bookmarks/api/routes.py:138",
         "bookmarks/api/routes.py:209",
         "bookmarks/views/bookmarks.py:288",
-        "bookmarks/views/contexts.py:591"
+        "bookmarks/views/contexts.py:591",
+        "bookmarks/settings/base.py:331"
       ]
     },
     {
@@ -2829,7 +2894,8 @@
         "bookmarks/settings/base.py:301"
       ],
       "reads": [
-        "bookmarks/services/favicon_loader.py:71"
+        "bookmarks/services/favicon_loader.py:71",
+        "bookmarks/settings/base.py:301"
       ]
     },
     {
@@ -2838,7 +2904,8 @@
         "bookmarks/settings/base.py:167"
       ],
       "reads": [
-        "bookmarks/services/http_client.py:176"
+        "bookmarks/services/http_client.py:176",
+        "bookmarks/settings/base.py:167"
       ]
     },
     {
@@ -2847,7 +2914,8 @@
         "bookmarks/settings/base.py:258"
       ],
       "reads": [
-        "bookmarks/middlewares.py:67"
+        "bookmarks/middlewares.py:67",
+        "bookmarks/settings/base.py:258"
       ]
     },
     {
@@ -2856,7 +2924,8 @@
         "bookmarks/settings/base.py:253"
       ],
       "reads": [
-        "bookmarks/settings/base.py:254"
+        "bookmarks/settings/base.py:254",
+        "bookmarks/settings/base.py:253"
       ]
     },
     {
@@ -2876,7 +2945,8 @@
       ],
       "reads": [
         "bootstrap.sh:39",
-        "supervisord-all.conf:9"
+        "supervisord-all.conf:9",
+        "bootstrap.sh:4"
       ]
     },
     {
@@ -2888,7 +2958,10 @@
       ],
       "reads": [
         "bootstrap.sh:39",
-        "supervisord-all.conf:9"
+        "supervisord-all.conf:9",
+        "bootstrap.sh:5",
+        "docker/default.Dockerfile:80",
+        "docker/alpine.Dockerfile:85"
       ]
     },
     {
@@ -2897,7 +2970,8 @@
         "bookmarks/settings/prod.py:26"
       ],
       "reads": [
-        "bookmarks/settings/prod.py:27"
+        "bookmarks/settings/prod.py:27",
+        "bookmarks/settings/prod.py:26"
       ]
     },
     {
