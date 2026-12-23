@@ -3,7 +3,7 @@
  "root": "gotify",
  "scope": "sistema",
  "commit": "03dfc3d7cbb4c1f5a99f28ad560bf05a42445f3d",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Gotify",
@@ -1141,12 +1141,13 @@
    "position": "external",
    "family": "piattaforma di integrazione",
    "role": "source of the notifications pushed into Gotify",
-   "mode": "REST POST /message and MCP tool calls with an application token",
+   "mode": "REST POST /message, MCP tool calls with an application token, and plugin webhook routes",
    "evidence": [
     "router/router.go:211",
-    "api/mcp.go:18"
+    "api/mcp.go:18",
+    "plugin/example/echo/echo.go:77"
    ],
-   "what": "External script, service, or AI agent publishing notifications to Gotify with an application token via POST /message or the /mcp endpoint.",
+   "what": "External script, service, or AI agent publishing notifications to Gotify with an application token via POST /message or the /mcp endpoint, or through the webhook of a plugin.",
    "proof": [
     {
      "at": "api/mcp.go:18",
@@ -1160,12 +1161,14 @@
    "position": "external",
    "registry": "docker",
    "family": "provider",
-   "role": "container runtime that runs the image and its health check",
-   "mode": "HEALTHCHECK command declared in the image",
+   "role": "container runtime for the image, its health check, the cross-platform builds and the Dex test container",
+   "mode": "HEALTHCHECK declared in the image, and docker run in the Makefile and in the UI tests",
    "evidence": [
-    "docker/Dockerfile:72"
+    "docker/Dockerfile:72",
+    "Makefile:8",
+    "ui/src/tests/dex.ts:74"
    ],
-   "what": "Container runtime that runs the gotify/server image and probes GET /health every 30 seconds.",
+   "what": "Container runtime that runs the gotify/server image and probes GET /health every 30 seconds, runs the build containers and starts Dex for the UI tests.",
    "proof": [
     {
      "at": "docker/Dockerfile:72",
@@ -1474,22 +1477,42 @@
    "position": "external",
    "registry": "github",
    "family": "provider",
-   "role": "release asset host, GHCR container registry, and commit/release link target",
-   "mode": "release zip upload action, ghcr.io container push, and header hyperlinks",
+   "role": "release asset host, dependency pull requests and commit or release link target",
+   "mode": "release zip upload action, Renovate pull requests, and header hyperlinks",
    "evidence": [
-    ".github/workflows/build.yml:59",
     ".github/workflows/build.yml:69",
     "ui/src/layout/Header.tsx:96"
    ],
-   "what": "GitHub Releases, GitHub Container Registry (ghcr.io), and repository commit/tag pages.",
+   "what": "GitHub Releases, pull requests, and repository commit and tag pages.",
+   "proof": [
+    {
+     "at": ".github/workflows/build.yml:69",
+     "has": "svenstaro/upload-release-action@v2"
+    }
+   ]
+  },
+  {
+   "name": "GitHub Container Registry",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "container registry for the published images and source of the Dex image",
+   "mode": "docker/login-action and buildx multi-arch pushes in CI, image pulls",
+   "evidence": [
+    ".github/workflows/build.yml:59",
+    "Makefile:76",
+    "Makefile:117",
+    "ui/src/tests/dex.ts:14"
+   ],
+   "what": "ghcr.io repositories of the gotify/server images, beside Docker Hub.",
    "proof": [
     {
      "at": ".github/workflows/build.yml:59",
      "has": "registry: ghcr.io"
     },
     {
-     "at": ".github/workflows/build.yml:69",
-     "has": "svenstaro/upload-release-action@v2"
+     "at": "Makefile:76",
+     "has": "-t ghcr.io/gotify/server:latest"
     }
    ]
   },
@@ -1583,8 +1606,8 @@
      "to": "Messages",
      "data": "redirect to home feed once authenticated",
      "kind": "attiva",
-     "cite": "ui/src/layout/Layout.tsx:127",
-     "has": "element={authed(<Messages />)}"
+     "cite": "ui/src/user/Login.tsx:36",
+     "has": "navigate('/')"
     }
    ],
    "entries": [
@@ -1733,6 +1756,120 @@
    ]
   },
   {
+   "name": "Web UI loading and session restore",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Browser",
+    "Server core and CLI",
+    "UI layout and state",
+    "Authentication middleware",
+    "Client",
+    "User routes",
+    "User",
+    "Login"
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "Server core and CLI",
+     "data": "GET / for the embedded page",
+     "kind": "chiama",
+     "cite": "ui/serve.go:54",
+     "has": "ui.GET(\"/\", serveFile(\"index.html\""
+    },
+    {
+     "from": "Server core and CLI",
+     "to": "Server core and CLI",
+     "data": "version, registration and sign-in options written in place of %CONFIG%",
+     "kind": "trasforma",
+     "cite": "ui/serve.go:50",
+     "has": "\"%CONFIG%\""
+    },
+    {
+     "from": "Server core and CLI",
+     "to": "UI layout and state",
+     "data": "window.config read by the page",
+     "kind": "trasferisce",
+     "cite": "ui/src/config.ts:27",
+     "has": "...window.config"
+    },
+    {
+     "from": "UI layout and state",
+     "to": "Authentication middleware",
+     "data": "GET /current/user with the session cookie",
+     "kind": "chiama",
+     "cite": "ui/src/CurrentUser.ts:86",
+     "has": "'current/user'"
+    },
+    {
+     "from": "Client",
+     "to": "Authentication middleware",
+     "data": "client record for the cookie token",
+     "kind": "legge",
+     "cite": "auth/authentication.go:254",
+     "has": "a.DB.GetClientByToken(token)"
+    },
+    {
+     "from": "Authentication middleware",
+     "to": "User routes",
+     "data": "authenticated client context",
+     "kind": "chiama",
+     "cite": "router/router.go:251",
+     "has": "userHandler.GetCurrentUser"
+    },
+    {
+     "from": "User",
+     "to": "User routes",
+     "data": "current user record",
+     "kind": "legge",
+     "cite": "api/user.go:130",
+     "has": "a.DB.GetUserByID(auth.GetUserID(ctx))"
+    },
+    {
+     "from": "User routes",
+     "to": "UI layout and state",
+     "data": "user profile that marks the session as signed in",
+     "kind": "trasferisce",
+     "cite": "ui/src/CurrentUser.ts:89",
+     "has": "this.user = passThrough.data"
+    },
+    {
+     "from": "UI layout and state",
+     "to": "UI layout and state",
+     "data": "retry with a delay that doubles from 7.5 seconds to 2 minutes when the server is unreachable or answers 5xx",
+     "kind": "trasforma",
+     "cite": "ui/src/CurrentUser.ts:154",
+     "has": "this.reconnectTime * 2"
+    },
+    {
+     "from": "UI layout and state",
+     "to": "Login",
+     "data": "redirect to #/login when there is no valid session",
+     "kind": "attiva",
+     "cite": "ui/src/layout/Layout.tsx:192",
+     "has": "to=\"/login\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "UI layout and state",
+     "kind": "avvio di un processo",
+     "what": "page load runs clientJS in ui/src/index.tsx"
+    }
+   ],
+   "effects": [
+    {
+     "node": "UI layout and state",
+     "kind": "shown value",
+     "what": "last session restored, connection error banner, or Login screen"
+    }
+   ]
+  },
+  {
    "name": "User self-registration",
    "area": "accesso e identità",
    "types": [
@@ -1744,7 +1881,8 @@
     "User routes",
     "User",
     "Plugin runtime and routes",
-    "Plugin config"
+    "Plugin config",
+    "Session routes"
    ],
    "arrows": [
     {
@@ -1762,6 +1900,14 @@
      "kind": "chiama",
      "cite": "ui/src/CurrentUser.ts:27",
      "has": ".post(config.get('url') + 'user'"
+    },
+    {
+     "from": "User routes",
+     "to": "User routes",
+     "data": "check that registration is enabled and that the new user is not an admin",
+     "kind": "trasforma",
+     "cite": "api/user.go:209",
+     "has": "if !a.Registration"
     },
     {
      "from": "User",
@@ -1794,6 +1940,22 @@
      "kind": "scrive",
      "cite": "plugin/manager.go:424",
      "has": "m.db.CreatePluginConf(pluginConf)"
+    },
+    {
+     "from": "User routes",
+     "to": "Login",
+     "data": "created user profile",
+     "kind": "trasferisce",
+     "cite": "api/user.go:232",
+     "has": "ctx.JSON(200, toExternalUser(internal))"
+    },
+    {
+     "from": "Login",
+     "to": "Session routes",
+     "data": "automatic sign-in with the credentials just registered",
+     "kind": "chiama",
+     "cite": "ui/src/CurrentUser.ts:30",
+     "has": "this.login("
     }
    ],
    "entries": [
@@ -1831,7 +1993,8 @@
     "Client",
     "Session cookie",
     "Plugin runtime and routes",
-    "Plugin config"
+    "Plugin config",
+    "UI layout and state"
    ],
    "arrows": [
     {
@@ -1921,6 +2084,14 @@
      "kind": "scrive",
      "cite": "api/oidc.go:317",
      "has": "auth.SetCookie(w, client.Token"
+    },
+    {
+     "from": "OIDC routes",
+     "to": "UI layout and state",
+     "data": "relative redirect back to the Web UI root",
+     "kind": "trasferisce",
+     "cite": "api/oidc.go:321",
+     "has": "\"Location\", \"../../\""
     }
    ],
    "entries": [
@@ -1964,7 +2135,9 @@
     "OIDC routes",
     "OpenID Connect provider",
     "User",
-    "Client"
+    "Client",
+    "Plugin runtime and routes",
+    "Plugin config"
    ],
    "arrows": [
     {
@@ -2009,6 +2182,30 @@
     },
     {
      "from": "OIDC routes",
+     "to": "User",
+     "data": "auto-registered user when the identity is unknown",
+     "kind": "scrive",
+     "cite": "api/oidc.go:588",
+     "has": "a.DB.CreateUser(user)"
+    },
+    {
+     "from": "OIDC routes",
+     "to": "Plugin runtime and routes",
+     "data": "user-added callback for an auto-registered user",
+     "kind": "chiama",
+     "cite": "api/oidc.go:592",
+     "has": "fireUserAdded(user.ID)"
+    },
+    {
+     "from": "Plugin runtime and routes",
+     "to": "Plugin config",
+     "data": "default plugin configurations for the new user",
+     "kind": "scrive",
+     "cite": "plugin/manager.go:424",
+     "has": "m.db.CreatePluginConf(pluginConf)"
+    },
+    {
+     "from": "OIDC routes",
      "to": "Client",
      "data": "new client token for native app",
      "kind": "scrive",
@@ -2046,6 +2243,11 @@
      "node": "Native client",
      "kind": "returned value",
      "what": "client token and user metadata returned as JSON"
+    },
+    {
+     "node": "User",
+     "kind": "state change",
+     "what": "user resolved, linked by username or auto-registered"
     }
    ]
   },
@@ -2060,17 +2262,15 @@
     "Clients",
     "Authentication middleware",
     "Client routes",
-    "OIDC elevation confirmation",
-    "OIDC routes",
-    "OpenID Connect provider",
     "User",
-    "Client"
+    "Client",
+    "User routes"
    ],
    "arrows": [
     {
      "from": "Account user",
      "to": "Clients",
-     "data": "password or OIDC elevation request",
+     "data": "password entered in the elevation form",
      "kind": "attiva",
      "cite": "ui/src/common/ElevationForm.tsx:25",
      "has": "elevateStore.localElevate("
@@ -2100,12 +2300,89 @@
      "has": "clientHandler.ElevateClient"
     },
     {
+     "from": "Client",
+     "to": "Client routes",
+     "data": "client to elevate, which must belong to the user",
+     "kind": "legge",
+     "cite": "api/client.go:313",
+     "has": "a.DB.GetClientByID(id)"
+    },
+    {
      "from": "Client routes",
      "to": "Client",
      "data": "updated elevated_until timestamp",
      "kind": "scrive",
      "cite": "api/client.go:324",
      "has": "UpdateClientElevatedUntil("
+    },
+    {
+     "from": "Client routes",
+     "to": "Clients",
+     "data": "204 without a body",
+     "kind": "trasferisce",
+     "cite": "api/client.go:329",
+     "has": "ctx.Status(204)"
+    },
+    {
+     "from": "Clients",
+     "to": "User routes",
+     "data": "GET /current/user to read the new elevation expiry",
+     "kind": "chiama",
+     "cite": "ui/src/ElevateStore.ts:43",
+     "has": "this.currentUser.tryAuthenticate()"
+    },
+    {
+     "from": "User routes",
+     "to": "Clients",
+     "data": "current user with elevatedUntil, which unlocks the guarded actions",
+     "kind": "trasferisce",
+     "cite": "api/user.go:144",
+     "has": "result.ElevatedUntil = client.ElevatedUntil"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Clients",
+     "kind": "controllo dell'interfaccia",
+     "what": "password field and Elevate button of the elevation form"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Client",
+     "kind": "state change",
+     "what": "client elevated_until extended in database"
+    },
+    {
+     "node": "Clients",
+     "kind": "shown value",
+     "what": "guarded actions unlocked until the elevation expires"
+    }
+   ]
+  },
+  {
+   "name": "OIDC session elevation",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Account user",
+    "Clients",
+    "OIDC elevation confirmation",
+    "OIDC routes",
+    "OpenID Connect provider",
+    "Client",
+    "User routes"
+   ],
+   "arrows": [
+    {
+     "from": "Account user",
+     "to": "Clients",
+     "data": "click on the OIDC elevation button",
+     "kind": "attiva",
+     "cite": "ui/src/common/ElevationForm.tsx:94",
+     "has": "elevateStore.oidcElevate("
     },
     {
      "from": "Clients",
@@ -2118,7 +2395,15 @@
     {
      "from": "OIDC elevation confirmation",
      "to": "OIDC routes",
-     "data": "confirmed elevation start via GET or POST /auth/oidc/elevate",
+     "data": "direct start when the session cookie belongs to the client to elevate",
+     "kind": "chiama",
+     "cite": "api/oidc.go:201",
+     "has": "a.startElevation(ctx, &elevate)"
+    },
+    {
+     "from": "OIDC elevation confirmation",
+     "to": "OIDC routes",
+     "data": "elevation confirmed on the page for another client session (POST /auth/oidc/elevate)",
      "kind": "chiama",
      "cite": "api/oidc.go:246",
      "has": "a.startElevation(ctx, &elevate)"
@@ -2140,24 +2425,61 @@
      "has": "a.handleElevationCallback("
     },
     {
+     "from": "Client",
+     "to": "OIDC routes",
+     "data": "client to elevate, which must belong to the authenticated user",
+     "kind": "legge",
+     "cite": "api/oidc.go:328",
+     "has": "a.DB.GetClientByID(elevate.ClientID)"
+    },
+    {
      "from": "OIDC routes",
      "to": "Client",
      "data": "updated elevated_until timestamp after OIDC verification",
      "kind": "scrive",
      "cite": "api/oidc.go:338",
      "has": "UpdateClientElevatedUntil("
+    },
+    {
+     "from": "OIDC routes",
+     "to": "Clients",
+     "data": "success page that closes the popup the screen polls",
+     "kind": "trasferisce",
+     "cite": "api/oidc.go:355",
+     "has": "window.close()"
+    },
+    {
+     "from": "Clients",
+     "to": "User routes",
+     "data": "GET /current/user to read the new elevation expiry",
+     "kind": "chiama",
+     "cite": "ui/src/ElevateStore.ts:79",
+     "has": "this.currentUser.tryAuthenticate()"
+    },
+    {
+     "from": "User routes",
+     "to": "Clients",
+     "data": "current user with elevatedUntil, which unlocks the guarded actions",
+     "kind": "trasferisce",
+     "cite": "api/user.go:144",
+     "has": "result.ElevatedUntil = client.ElevatedUntil"
     }
    ],
    "entries": [
     {
      "node": "Clients",
      "kind": "controllo dell'interfaccia",
-     "what": "Elevate with Password or Elevate via OIDC controls"
+     "what": "Elevate via OIDC button of the elevation form"
     },
     {
      "node": "OIDC elevation confirmation",
      "kind": "controllo dell'interfaccia",
-     "what": "Continue to IDP button on confirmation page"
+     "what": "Continue to IDP button on the confirmation page"
+    },
+    {
+     "node": "OIDC routes",
+     "kind": "rotta",
+     "what": "GET /auth/oidc/callback with an elevation state"
     }
    ],
    "effects": [
@@ -2165,6 +2487,11 @@
      "node": "Client",
      "kind": "state change",
      "what": "client elevated_until extended in database"
+    },
+    {
+     "node": "Clients",
+     "kind": "shown value",
+     "what": "popup closed and guarded actions unlocked"
     }
    ]
   },
@@ -2257,6 +2584,14 @@
    ],
    "arrows": [
     {
+     "from": "Messages",
+     "to": "WebSocket stream",
+     "data": "WebSocket subscription on GET /stream after sign-in",
+     "kind": "chiama",
+     "cite": "ui/src/message/WebSocketStore.ts:23",
+     "has": "new WebSocket(wsUrl + 'stream')"
+    },
+    {
      "from": "Message sender",
      "to": "Authentication middleware",
      "data": "POST /message with application or client token and message payload",
@@ -2297,12 +2632,20 @@
      "has": "a.Notifier.Notify(app.UserID"
     },
     {
+     "from": "Message routes",
+     "to": "Message sender",
+     "data": "created message as JSON",
+     "kind": "trasferisce",
+     "cite": "api/message.go:390",
+     "has": "ctx.JSON(200, created)"
+    },
+    {
      "from": "WebSocket stream",
      "to": "Messages",
      "data": "JSON message frame over GET /stream WebSocket",
      "kind": "trasferisce",
-     "cite": "api/stream/stream.go:89",
-     "has": "case c.write <- msg:"
+     "cite": "api/stream/client.go:96",
+     "has": "writeJSON(c.conn, message)"
     },
     {
      "from": "Messages",
@@ -2331,6 +2674,11 @@
      "node": "WebSocket stream",
      "kind": "rotta",
      "what": "GET /stream WebSocket subscription"
+    },
+    {
+     "node": "Messages",
+     "kind": "cambio di un dato",
+     "what": "sign-in state becoming true (ui/src/reactions.ts:39), which opens the stream subscription"
     }
    ],
    "effects": [
@@ -2348,6 +2696,87 @@
      "node": "Browser",
      "kind": "shown value",
      "what": "browser notification and sound emitted for priority >= 4"
+    }
+   ]
+  },
+  {
+   "name": "Message stream keep-alive and reconnection",
+   "area": "comunicazioni",
+   "types": [
+    "tecnico",
+    "operativo"
+   ],
+   "nodes": [
+    "WebSocket stream",
+    "Messages",
+    "Authentication middleware",
+    "Client",
+    "Account user"
+   ],
+   "arrows": [
+    {
+     "from": "WebSocket stream",
+     "to": "Messages",
+     "data": "periodic WebSocket ping, after which a missing pong closes the connection",
+     "kind": "trasferisce",
+     "cite": "api/stream/client.go:102",
+     "has": "ping(c.conn)"
+    },
+    {
+     "from": "Messages",
+     "to": "Authentication middleware",
+     "data": "GET /current/user to check the session when the socket closes",
+     "kind": "chiama",
+     "cite": "ui/src/message/WebSocketStore.ts:38",
+     "has": ".tryAuthenticate()"
+    },
+    {
+     "from": "Client",
+     "to": "Authentication middleware",
+     "data": "client record for the cookie token",
+     "kind": "legge",
+     "cite": "auth/authentication.go:254",
+     "has": "a.DB.GetClientByToken(token)"
+    },
+    {
+     "from": "Messages",
+     "to": "WebSocket stream",
+     "data": "new subscription 30 seconds later when the session is still valid",
+     "kind": "chiama",
+     "cite": "ui/src/message/WebSocketStore.ts:41",
+     "has": "this.listen(callback), 30000"
+    },
+    {
+     "from": "Messages",
+     "to": "Account user",
+     "data": "snackbar about the closed connection or the refused token",
+     "kind": "trasferisce",
+     "cite": "ui/src/message/WebSocketStore.ts:40",
+     "has": "WebSocket connection closed"
+    }
+   ],
+   "entries": [
+    {
+     "node": "WebSocket stream",
+     "kind": "orario",
+     "what": "ping ticker of each connection (GOTIFY_SERVER_STREAM_PINGPERIODSECONDS)"
+    },
+    {
+     "node": "Messages",
+     "kind": "messaggio",
+     "what": "close event of the WebSocket"
+    }
+   ],
+   "effects": [
+    {
+     "node": "WebSocket stream",
+     "kind": "state change",
+     "what": "connection registered again"
+    },
+    {
+     "node": "Messages",
+     "kind": "shown value",
+     "what": "notice about the closed connection"
     }
    ]
   },
@@ -2414,6 +2843,14 @@
      "kind": "chiama",
      "cite": "api/message.go:408",
      "has": "a.Notifier.Notify(app.UserID"
+    },
+    {
+     "from": "MCP endpoint",
+     "to": "Message sender",
+     "data": "tool result with the id of the message sent",
+     "kind": "trasferisce",
+     "cite": "api/mcp.go:92",
+     "has": "Message sent (id %d)"
     }
    ],
    "entries": [
@@ -2433,11 +2870,16 @@
      "node": "WebSocket stream",
      "kind": "state change",
      "what": "connected clients notified"
+    },
+    {
+     "node": "Message sender",
+     "kind": "returned value",
+     "what": "tool result \"Message sent\" with the message id"
     }
    ]
   },
   {
-   "name": "Message browsing, sending, and deletion",
+   "name": "Message browsing",
    "area": "funzioni principali",
    "types": [
     "funzionale"
@@ -2447,13 +2889,13 @@
     "Messages",
     "Message routes",
     "Message",
-    "WebSocket stream"
+    "Application"
    ],
    "arrows": [
     {
      "from": "Account user",
      "to": "Messages",
-     "data": "open feed, push message, or delete single/all messages",
+     "data": "opening the feed of all messages or of one application, or scrolling to its end",
      "kind": "attiva",
      "cite": "ui/src/message/Messages.tsx:56",
      "has": "messagesStore.loadMore(appId)"
@@ -2461,61 +2903,327 @@
     {
      "from": "Messages",
      "to": "Message routes",
-     "data": "GET /message or /application/:id/message, POST /message, DELETE /message/*",
+     "data": "GET /message with the since cursor",
      "kind": "chiama",
      "cite": "ui/src/message/MessagesStore.ts:188",
      "has": "'message?since='"
     },
     {
+     "from": "Messages",
+     "to": "Message routes",
+     "data": "GET /application/:id/message with the since cursor",
+     "kind": "chiama",
+     "cite": "ui/src/message/MessagesStore.ts:191",
+     "has": "'/message?since='"
+    },
+    {
+     "from": "Application",
+     "to": "Message routes",
+     "data": "application that must belong to the user",
+     "kind": "legge",
+     "cite": "api/message.go:179",
+     "has": "a.DB.GetApplicationByID(id)"
+    },
+    {
      "from": "Message",
      "to": "Message routes",
-     "data": "paginated messages since cursor",
+     "data": "page of the messages of the user",
      "kind": "legge",
      "cite": "api/message.go:92",
      "has": "GetMessagesByUserSince("
     },
     {
-     "from": "Message routes",
-     "to": "Message",
-     "data": "created or deleted messages",
-     "kind": "scrive",
-     "cite": "api/message.go:318",
-     "has": "a.DB.DeleteMessageByID(id)"
-    },
-    {
-     "from": "Message routes",
-     "to": "WebSocket stream",
-     "data": "broadcast of messages pushed from UI",
-     "kind": "chiama",
-     "cite": "api/message.go:408",
-     "has": "a.Notifier.Notify(app.UserID"
+     "from": "Message",
+     "to": "Message routes",
+     "data": "page of the messages of one application",
+     "kind": "legge",
+     "cite": "api/message.go:185",
+     "has": "GetMessagesByApplicationSince("
     },
     {
      "from": "Message routes",
      "to": "Messages",
-     "data": "paged message list",
+     "data": "page of messages with the cursor of the next one",
      "kind": "trasferisce",
-     "cite": "api/message.go:100",
-     "has": "func buildWithPaging("
+     "cite": "api/message.go:96",
+     "has": "buildWithPaging(ctx, params, messages)"
     }
    ],
    "entries": [
     {
      "node": "Messages",
      "kind": "controllo dell'interfaccia",
-     "what": "Messages feed load, Push Message dialog, and Delete controls"
+     "what": "opening #/ or #/messages/:id, scrolling to the end, Refresh button"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Messages",
+     "kind": "shown value",
+     "what": "virtualized feed extended with older messages"
+    }
+   ]
+  },
+  {
+   "name": "Message push from the Web UI",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Account user",
+    "Messages",
+    "Message routes",
+    "Application",
+    "Message",
+    "WebSocket stream"
+   ],
+   "arrows": [
+    {
+     "from": "Account user",
+     "to": "Messages",
+     "data": "message, title and priority in the Push Message dialog",
+     "kind": "attiva",
+     "cite": "ui/src/message/Messages.tsx:166",
+     "has": "messagesStore.sendMessage("
+    },
+    {
+     "from": "Messages",
+     "to": "Message routes",
+     "data": "POST /message with the application id and the client session",
+     "kind": "chiama",
+     "cite": "ui/src/message/MessagesStore.ts:152",
+     "has": "axios.post("
+    },
+    {
+     "from": "Application",
+     "to": "Message routes",
+     "data": "application that must belong to the user, with its default title and priority",
+     "kind": "legge",
+     "cite": "api/message.go:375",
+     "has": "a.DB.GetApplicationByID(message.ApplicationID)"
+    },
+    {
+     "from": "Message routes",
+     "to": "Message",
+     "data": "new message record",
+     "kind": "scrive",
+     "cite": "api/message.go:405",
+     "has": "a.DB.CreateMessage(msgInternal)"
+    },
+    {
+     "from": "Message routes",
+     "to": "WebSocket stream",
+     "data": "message event for the user",
+     "kind": "chiama",
+     "cite": "api/message.go:408",
+     "has": "a.Notifier.Notify(app.UserID"
+    },
+    {
+     "from": "WebSocket stream",
+     "to": "Messages",
+     "data": "JSON message frame that adds the message to the feed",
+     "kind": "trasferisce",
+     "cite": "api/stream/client.go:96",
+     "has": "writeJSON(c.conn, message)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Messages",
+     "kind": "controllo dell'interfaccia",
+     "what": "Push Message button on #/messages/:id"
     }
    ],
    "effects": [
     {
      "node": "Message",
      "kind": "state change",
-     "what": "messages created or deleted in database"
+     "what": "message saved in database"
     },
     {
      "node": "Messages",
      "kind": "shown value",
-     "what": "updated virtualized message feed"
+     "what": "new message on top of the feed"
+    }
+   ]
+  },
+  {
+   "name": "Single message deletion with undo",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Account user",
+    "Messages",
+    "Message routes",
+    "Message",
+    "Application"
+   ],
+   "arrows": [
+    {
+     "from": "Account user",
+     "to": "Messages",
+     "data": "click on the delete button of a message",
+     "kind": "attiva",
+     "cite": "ui/src/message/Messages.tsx:63",
+     "has": "fDelete={() => deleteMessage(message)}"
+    },
+    {
+     "from": "Messages",
+     "to": "Messages",
+     "data": "message hidden and kept pending while the Undo snackbar is open",
+     "kind": "trasforma",
+     "cite": "ui/src/message/Messages.tsx:51",
+     "has": "messagesStore.addPendingDelete("
+    },
+    {
+     "from": "Account user",
+     "to": "Messages",
+     "data": "Undo, which cancels the pending deletion",
+     "kind": "attiva",
+     "cite": "ui/src/message/Messages.tsx:42",
+     "has": "messagesStore.cancelPendingDelete(message)"
+    },
+    {
+     "from": "Messages",
+     "to": "Message routes",
+     "data": "DELETE /message/:id when the snackbar closes or the page is left (keepalive request)",
+     "kind": "chiama",
+     "cite": "ui/src/message/MessagesStore.ts:129",
+     "has": "axios.delete("
+    },
+    {
+     "from": "Message",
+     "to": "Message routes",
+     "data": "message to delete",
+     "kind": "legge",
+     "cite": "api/message.go:305",
+     "has": "a.DB.GetMessageByID(id)"
+    },
+    {
+     "from": "Application",
+     "to": "Message routes",
+     "data": "application of the message, which must belong to the user",
+     "kind": "legge",
+     "cite": "api/message.go:313",
+     "has": "a.DB.GetApplicationByID(msg.ApplicationID)"
+    },
+    {
+     "from": "Message routes",
+     "to": "Message",
+     "data": "deletion of the message row",
+     "kind": "scrive",
+     "cite": "api/message.go:318",
+     "has": "a.DB.DeleteMessageByID(id)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Messages",
+     "kind": "controllo dell'interfaccia",
+     "what": "delete button of a message"
+    },
+    {
+     "node": "Messages",
+     "kind": "evento del sistema operativo",
+     "what": "pagehide event of the browser, which runs the pending deletions (ui/src/reactions.ts:8)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Message",
+     "kind": "state change",
+     "what": "message deleted from database unless undone"
+    },
+    {
+     "node": "Messages",
+     "kind": "shown value",
+     "what": "message removed from the feed"
+    }
+   ]
+  },
+  {
+   "name": "Bulk message deletion",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Account user",
+    "Messages",
+    "Message routes",
+    "Application",
+    "Message"
+   ],
+   "arrows": [
+    {
+     "from": "Account user",
+     "to": "Messages",
+     "data": "confirmation of the Delete All dialog",
+     "kind": "attiva",
+     "cite": "ui/src/message/Messages.tsx:157",
+     "has": "messagesStore.removeByApp(appId)"
+    },
+    {
+     "from": "Messages",
+     "to": "Message routes",
+     "data": "DELETE /message for the messages of every application",
+     "kind": "chiama",
+     "cite": "ui/src/message/MessagesStore.ts:91",
+     "has": "axios.delete(config.get('url') + 'message')"
+    },
+    {
+     "from": "Messages",
+     "to": "Message routes",
+     "data": "DELETE /application/:id/message for one application",
+     "kind": "chiama",
+     "cite": "ui/src/message/MessagesStore.ts:95",
+     "has": "'application/' + appId + '/message'"
+    },
+    {
+     "from": "Application",
+     "to": "Message routes",
+     "data": "application that must belong to the user",
+     "kind": "legge",
+     "cite": "api/message.go:257",
+     "has": "a.DB.GetApplicationByID(id)"
+    },
+    {
+     "from": "Message routes",
+     "to": "Message",
+     "data": "deletion of all messages of the user",
+     "kind": "scrive",
+     "cite": "api/message.go:218",
+     "has": "a.DB.DeleteMessagesByUser(userID)"
+    },
+    {
+     "from": "Message routes",
+     "to": "Message",
+     "data": "deletion of all messages of one application",
+     "kind": "scrive",
+     "cite": "api/message.go:262",
+     "has": "a.DB.DeleteMessagesByApplication(id)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Messages",
+     "kind": "controllo dell'interfaccia",
+     "what": "Delete All button"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Message",
+     "kind": "state change",
+     "what": "messages of the user or of one application deleted"
+    },
+    {
+     "node": "Messages",
+     "kind": "shown value",
+     "what": "empty feed"
     }
    ]
   },
@@ -2577,7 +3285,7 @@
    ]
   },
   {
-   "name": "Application lifecycle and icon uploads",
+   "name": "Application creation, editing and ordering",
    "area": "funzioni principali",
    "types": [
     "funzionale"
@@ -2586,49 +3294,419 @@
     "Account user",
     "Applications",
     "Application routes",
-    "Application",
-    "Uploaded images folder"
+    "Application"
    ],
    "arrows": [
     {
      "from": "Account user",
      "to": "Applications",
-     "data": "create, edit, reorder, regenerate token, upload/delete image, or delete app",
+     "data": "name, description and default priority of a new application",
      "kind": "attiva",
      "cite": "ui/src/application/Applications.tsx:175",
      "has": "fOnSubmit={appStore.create}"
     },
     {
+     "from": "Account user",
+     "to": "Applications",
+     "data": "changed fields of an application",
+     "kind": "attiva",
+     "cite": "ui/src/application/Applications.tsx:182",
+     "has": "appStore.update("
+    },
+    {
+     "from": "Account user",
+     "to": "Applications",
+     "data": "application dragged to a new position",
+     "kind": "attiva",
+     "cite": "ui/src/application/Applications.tsx:101",
+     "has": "appStore.reorder("
+    },
+    {
+     "from": "Applications",
+     "to": "Applications",
+     "data": "fractional sort key between the two neighbours",
+     "kind": "trasforma",
+     "cite": "ui/src/application/AppStore.ts:73",
+     "has": "generateKeyBetween("
+    },
+    {
      "from": "Applications",
      "to": "Application routes",
-     "data": "REST requests to /application, /application/:id, /security, and /image",
+     "data": "POST /application",
      "kind": "chiama",
      "cite": "ui/src/application/AppStore.ts:102",
-     "has": "`${config.get('url')}application`"
+     "has": "axios.post(`${config.get('url')}application`"
+    },
+    {
+     "from": "Applications",
+     "to": "Application routes",
+     "data": "PUT /application/:id for an edit or a new position",
+     "kind": "chiama",
+     "cite": "ui/src/application/AppStore.ts:91",
+     "has": "axios.put("
     },
     {
      "from": "Application",
      "to": "Application routes",
-     "data": "user's application list and ownership check",
+     "data": "application to update, which must belong to the user",
      "kind": "legge",
-     "cite": "api/application.go:148",
-     "has": "a.DB.GetApplicationsByUser(userID)"
+     "cite": "api/application.go:263",
+     "has": "a.DB.GetApplicationByID(id)"
     },
     {
      "from": "Application routes",
      "to": "Application",
-     "data": "created, updated, reordered, token-rotated, or deleted application row",
+     "data": "new application with its generated token",
      "kind": "scrive",
      "cite": "api/application.go:112",
      "has": "a.DB.CreateApplication(&app)"
     },
     {
      "from": "Application routes",
+     "to": "Application",
+     "data": "updated fields and sort key",
+     "kind": "scrive",
+     "cite": "api/application.go:280",
+     "has": "a.DB.UpdateApplication(app)"
+    },
+    {
+     "from": "Application",
+     "to": "Application routes",
+     "data": "applications of the user in sort order",
+     "kind": "legge",
+     "cite": "api/application.go:148",
+     "has": "a.DB.GetApplicationsByUser(userID)"
+    },
+    {
+     "from": "Application routes",
+     "to": "Applications",
+     "data": "refreshed application list without the tokens",
+     "kind": "trasferisce",
+     "cite": "api/application.go:155",
+     "has": "ctx.JSON(200, apps)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Applications",
+     "kind": "controllo dell'interfaccia",
+     "what": "create and edit dialogs and drag handle on #/applications"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application",
+     "kind": "state change",
+     "what": "application created, edited or reordered in database"
+    },
+    {
+     "node": "Applications",
+     "kind": "shown value",
+     "what": "refreshed list, and the token of a new application"
+    }
+   ]
+  },
+  {
+   "name": "Application token regeneration",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Account user",
+    "Applications",
+    "Authentication middleware",
+    "Client",
+    "Application routes",
+    "Application"
+   ],
+   "arrows": [
+    {
+     "from": "Account user",
+     "to": "Applications",
+     "data": "confirmation of the regenerate token dialog",
+     "kind": "attiva",
+     "cite": "ui/src/application/Applications.tsx:199",
+     "has": "appStore.regenerateToken("
+    },
+    {
+     "from": "Applications",
+     "to": "Authentication middleware",
+     "data": "PUT /application/:id/security with an elevated session",
+     "kind": "chiama",
+     "cite": "ui/src/application/AppStore.ts:40",
+     "has": "/security`"
+    },
+    {
+     "from": "Client",
+     "to": "Authentication middleware",
+     "data": "client record with its elevation expiry",
+     "kind": "legge",
+     "cite": "auth/authentication.go:254",
+     "has": "a.DB.GetClientByToken(token)"
+    },
+    {
+     "from": "Authentication middleware",
+     "to": "Application routes",
+     "data": "elevated client context",
+     "kind": "chiama",
+     "cite": "router/router.go:260",
+     "has": "applicationHandler.UpdateApplicationSecurity"
+    },
+    {
+     "from": "Application",
+     "to": "Application routes",
+     "data": "application that must belong to the user",
+     "kind": "legge",
+     "cite": "api/application.go:343",
+     "has": "a.DB.GetApplicationByID(id)"
+    },
+    {
+     "from": "Application routes",
+     "to": "Application",
+     "data": "application with the new token, so that the old one stops working",
+     "kind": "scrive",
+     "cite": "api/application.go:362",
+     "has": "a.DB.UpdateApplication(app)"
+    },
+    {
+     "from": "Application routes",
+     "to": "Applications",
+     "data": "new application token, shown once",
+     "kind": "trasferisce",
+     "cite": "api/application.go:365",
+     "has": "ctx.JSON(200, response)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Applications",
+     "kind": "controllo dell'interfaccia",
+     "what": "regenerate token button of an application"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application",
+     "kind": "state change",
+     "what": "application token replaced"
+    },
+    {
+     "node": "Applications",
+     "kind": "shown value",
+     "what": "new token shown to the user"
+    }
+   ]
+  },
+  {
+   "name": "Application deletion with its messages",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Account user",
+    "Applications",
+    "Authentication middleware",
+    "Client",
+    "Application routes",
+    "Application",
+    "Message",
+    "Uploaded images folder",
+    "Messages"
+   ],
+   "arrows": [
+    {
+     "from": "Account user",
+     "to": "Applications",
+     "data": "confirmation of the delete application dialog",
+     "kind": "attiva",
+     "cite": "ui/src/application/Applications.tsx:211",
+     "has": "appStore.remove("
+    },
+    {
+     "from": "Applications",
+     "to": "Authentication middleware",
+     "data": "DELETE /application/:id with an elevated session",
+     "kind": "chiama",
+     "cite": "ui/src/application/AppStore.ts:23",
+     "has": "axios.delete("
+    },
+    {
+     "from": "Client",
+     "to": "Authentication middleware",
+     "data": "client record with its elevation expiry",
+     "kind": "legge",
+     "cite": "auth/authentication.go:254",
+     "has": "a.DB.GetClientByToken(token)"
+    },
+    {
+     "from": "Authentication middleware",
+     "to": "Application routes",
+     "data": "elevated client context",
+     "kind": "chiama",
+     "cite": "router/router.go:259",
+     "has": "applicationHandler.DeleteApplication"
+    },
+    {
+     "from": "Application",
+     "to": "Application routes",
+     "data": "application that must belong to the user and not be internal to a plugin",
+     "kind": "legge",
+     "cite": "api/application.go:197",
+     "has": "a.DB.GetApplicationByID(id)"
+    },
+    {
+     "from": "Application routes",
+     "to": "Application",
+     "data": "deletion of the application row",
+     "kind": "scrive",
+     "cite": "api/application.go:206",
+     "has": "a.DB.DeleteApplicationByID(id)"
+    },
+    {
+     "from": "Application routes",
+     "to": "Message",
+     "data": "deletion of every message of the application",
+     "kind": "scrive",
+     "cite": "database/application.go:59",
+     "has": "d.DeleteMessagesByApplication(id)"
+    },
+    {
+     "from": "Application routes",
      "to": "Uploaded images folder",
-     "data": "validated image file written or old icon deleted on disk",
+     "data": "removal of the custom icon file",
+     "kind": "scrive",
+     "cite": "api/application.go:210",
+     "has": "os.Remove(a.ImageDir + app.Image)"
+    },
+    {
+     "from": "Applications",
+     "to": "Messages",
+     "data": "loaded feeds cleared",
+     "kind": "chiama",
+     "cite": "ui/src/application/AppStore.ts:24",
+     "has": "this.onDelete()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Applications",
+     "kind": "controllo dell'interfaccia",
+     "what": "delete button of an application"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application",
+     "kind": "state change",
+     "what": "application deleted"
+    },
+    {
+     "node": "Message",
+     "kind": "state change",
+     "what": "messages of the application deleted"
+    },
+    {
+     "node": "Uploaded images folder",
+     "kind": "state change",
+     "what": "custom icon file removed"
+    }
+   ]
+  },
+  {
+   "name": "Application icon upload and removal",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Account user",
+    "Applications",
+    "Application routes",
+    "Uploaded images folder",
+    "Application"
+   ],
+   "arrows": [
+    {
+     "from": "Account user",
+     "to": "Applications",
+     "data": "image file chosen for an application",
+     "kind": "attiva",
+     "cite": "ui/src/application/Applications.tsx:94",
+     "has": "appStore.uploadImage("
+    },
+    {
+     "from": "Account user",
+     "to": "Applications",
+     "data": "confirmation of the delete image dialog",
+     "kind": "attiva",
+     "cite": "ui/src/application/Applications.tsx:220",
+     "has": "appStore.deleteImage("
+    },
+    {
+     "from": "Applications",
+     "to": "Application routes",
+     "data": "POST /application/:id/image as multipart form data",
+     "kind": "chiama",
+     "cite": "ui/src/application/AppStore.ts:32",
+     "has": "/image`"
+    },
+    {
+     "from": "Applications",
+     "to": "Application routes",
+     "data": "DELETE /application/:id/image",
+     "kind": "chiama",
+     "cite": "ui/src/application/AppStore.ts:51",
+     "has": "/image`"
+    },
+    {
+     "from": "Application routes",
+     "to": "Application routes",
+     "data": "check that the content and the extension are of an image",
+     "kind": "trasforma",
+     "cite": "api/application.go:443",
+     "has": "filetype.IsImage(head)"
+    },
+    {
+     "from": "Application routes",
+     "to": "Uploaded images folder",
+     "data": "image file under a generated name",
      "kind": "scrive",
      "cite": "api/application.go:571",
-     "has": "out, err := os.Create(dst)"
+     "has": "os.Create(dst)"
+    },
+    {
+     "from": "Application routes",
+     "to": "Application",
+     "data": "name of the new image",
+     "kind": "scrive",
+     "cite": "api/application.go:466",
+     "has": "a.DB.UpdateApplication(app)"
+    },
+    {
+     "from": "Application routes",
+     "to": "Application",
+     "data": "empty image name after a removal",
+     "kind": "scrive",
+     "cite": "api/application.go:537",
+     "has": "a.DB.UpdateApplication(app)"
+    },
+    {
+     "from": "Application routes",
+     "to": "Uploaded images folder",
+     "data": "removal of the replaced image file",
+     "kind": "scrive",
+     "cite": "api/application.go:475",
+     "has": "os.Remove(a.ImageDir + oldImage)"
+    },
+    {
+     "from": "Application routes",
+     "to": "Uploaded images folder",
+     "data": "removal of the deleted image file",
+     "kind": "scrive",
+     "cite": "api/application.go:540",
+     "has": "os.Remove(a.ImageDir + image)"
     },
     {
      "from": "Uploaded images folder",
@@ -2641,7 +3719,7 @@
     {
      "from": "Application routes",
      "to": "Applications",
-     "data": "icon image fetched by the screen's img tag from GET /image",
+     "data": "icon fetched by the screen's img tag",
      "kind": "trasferisce",
      "cite": "ui/src/application/Applications.tsx:274",
      "has": "src={config.get('url') + app.image}"
@@ -2651,19 +3729,24 @@
     {
      "node": "Applications",
      "kind": "controllo dell'interfaccia",
-     "what": "Applications screen CRUD, drag-reorder, token rotation, and image controls"
+     "what": "upload and delete image controls of an application"
     }
    ],
    "effects": [
     {
-     "node": "Application",
-     "kind": "state change",
-     "what": "application records updated in database"
-    },
-    {
      "node": "Uploaded images folder",
      "kind": "state change",
-     "what": "application icon files written or removed on disk"
+     "what": "icon file written or removed on disk"
+    },
+    {
+     "node": "Application",
+     "kind": "state change",
+     "what": "image name updated"
+    },
+    {
+     "node": "Applications",
+     "kind": "shown value",
+     "what": "new icon, or the default one"
     }
    ]
   },
@@ -2678,24 +3761,65 @@
     "Clients",
     "Client routes",
     "Client",
-    "WebSocket stream"
+    "WebSocket stream",
+    "Authentication middleware"
    ],
    "arrows": [
     {
      "from": "Account user",
      "to": "Clients",
-     "data": "create, rename, configure inactivity expiry, elevate, or delete client",
+     "data": "name and inactivity expiry of a new client",
      "kind": "attiva",
      "cite": "ui/src/client/Clients.tsx:95",
      "has": "fOnSubmit={clientStore.create}"
     },
     {
+     "from": "Account user",
+     "to": "Clients",
+     "data": "changed name or inactivity expiry",
+     "kind": "attiva",
+     "cite": "ui/src/client/Clients.tsx:102",
+     "has": "clientStore.update("
+    },
+    {
+     "from": "Account user",
+     "to": "Clients",
+     "data": "confirmation of the delete client dialog",
+     "kind": "attiva",
+     "cite": "ui/src/client/Clients.tsx:115",
+     "has": "clientStore.remove("
+    },
+    {
      "from": "Clients",
      "to": "Client routes",
-     "data": "REST requests to /client and /client/:id",
+     "data": "POST /client",
      "kind": "chiama",
      "cite": "ui/src/client/ClientStore.ts:41",
-     "has": "`${config.get('url')}client`"
+     "has": "axios.post(`${config.get('url')}client`"
+    },
+    {
+     "from": "Clients",
+     "to": "Client routes",
+     "data": "PUT /client/:id",
+     "kind": "chiama",
+     "cite": "ui/src/client/ClientStore.ts:28",
+     "has": "axios.put("
+    },
+    {
+     "from": "Clients",
+     "to": "Authentication middleware",
+     "data": "DELETE /client/:id with an elevated session",
+     "kind": "chiama",
+     "cite": "ui/src/client/ClientStore.ts:18",
+     "has": "client/${id}"
+    },
+    {
+     "from": "Authentication middleware",
+     "to": "Client routes",
+     "data": "elevated client context",
+     "kind": "chiama",
+     "cite": "router/router.go:261",
+     "has": "clientHandler.DeleteClient"
     },
     {
      "from": "Client",
@@ -2708,10 +3832,18 @@
     {
      "from": "Client routes",
      "to": "Client",
-     "data": "created, updated, elevated, or deleted client token",
+     "data": "new client with its generated token",
      "kind": "scrive",
      "cite": "api/client.go:164",
      "has": "a.DB.CreateClient(&client)"
+    },
+    {
+     "from": "Client routes",
+     "to": "Client",
+     "data": "updated name and inactivity expiry",
+     "kind": "scrive",
+     "cite": "api/client.go:106",
+     "has": "a.DB.UpdateClient(client)"
     },
     {
      "from": "Client routes",
@@ -2723,18 +3855,34 @@
     },
     {
      "from": "Client routes",
+     "to": "Client",
+     "data": "deletion of the client row",
+     "kind": "scrive",
+     "cite": "api/client.go:261",
+     "has": "a.DB.DeleteClientByID(id)"
+    },
+    {
+     "from": "Client routes",
      "to": "Clients",
-     "data": "updated client list and newly created token",
+     "data": "token of the new client, shown once",
      "kind": "trasferisce",
-     "cite": "ui/src/client/ClientStore.ts:14",
-     "has": "`${config.get('url')}client`"
+     "cite": "api/client.go:168",
+     "has": "ctx.JSON(200, client)"
+    },
+    {
+     "from": "Client routes",
+     "to": "Clients",
+     "data": "refreshed client list without the tokens",
+     "kind": "trasferisce",
+     "cite": "api/client.go:206",
+     "has": "ctx.JSON(200, clients)"
     }
    ],
    "entries": [
     {
      "node": "Clients",
      "kind": "controllo dell'interfaccia",
-     "what": "Clients screen create, edit, elevate, and delete controls"
+     "what": "create, edit and delete controls on #/clients"
     }
    ],
    "effects": [
@@ -2751,25 +3899,30 @@
    ]
   },
   {
-   "name": "Plugin configuration and webhook dispatch",
+   "name": "Plugin configuration",
    "area": "funzioni principali",
    "types": [
-    "funzionale",
-    "operativo"
+    "funzionale"
    ],
    "nodes": [
     "Account user",
     "Plugins",
     "Plugin runtime and routes",
-    "Plugin config",
-    "Message",
-    "WebSocket stream"
+    "Plugin config"
    ],
    "arrows": [
     {
      "from": "Account user",
      "to": "Plugins",
-     "data": "toggle plugin enabled state or save YAML configuration",
+     "data": "switch that enables or disables a plugin",
+     "kind": "attiva",
+     "cite": "ui/src/plugin/Plugins.tsx:48",
+     "has": "pluginStore.changeEnabledState("
+    },
+    {
+     "from": "Account user",
+     "to": "Plugins",
+     "data": "edited YAML configuration",
      "kind": "attiva",
      "cite": "ui/src/plugin/PluginDetailView.tsx:52",
      "has": "pluginStore.changeConfig(pluginID, newConfig)"
@@ -2777,31 +3930,163 @@
     {
      "from": "Plugins",
      "to": "Plugin runtime and routes",
-     "data": "GET/POST /plugin/:id/config, /display, /enable, /disable",
+     "data": "GET /plugin/:id/config and /plugin/:id/display",
+     "kind": "chiama",
+     "cite": "ui/src/plugin/PluginStore.ts:16",
+     "has": "/config`"
+    },
+    {
+     "from": "Plugins",
+     "to": "Plugin runtime and routes",
+     "data": "POST /plugin/:id/enable or /plugin/:id/disable",
+     "kind": "chiama",
+     "cite": "ui/src/plugin/PluginStore.ts:45",
+     "has": "'enable' : 'disable'"
+    },
+    {
+     "from": "Plugins",
+     "to": "Plugin runtime and routes",
+     "data": "POST /plugin/:id/config with the YAML text",
      "kind": "chiama",
      "cite": "ui/src/plugin/PluginStore.ts:36",
-     "has": "`${config.get('url')}plugin/${id}/config`"
+     "has": "/config`"
     },
     {
      "from": "Plugin config",
      "to": "Plugin runtime and routes",
-     "data": "plugin state, YAML config, and opaque storage",
+     "data": "plugins of the user with their state",
      "kind": "legge",
      "cite": "api/plugin.go:65",
      "has": "c.DB.GetPluginConfByUser(userID)"
     },
     {
+     "from": "Plugin config",
+     "to": "Plugin runtime and routes",
+     "data": "stored YAML configuration of a plugin of the user",
+     "kind": "legge",
+     "cite": "api/plugin.go:306",
+     "has": "c.DB.GetPluginConfByID(id)"
+    },
+    {
+     "from": "Plugin runtime and routes",
+     "to": "Plugin runtime and routes",
+     "data": "configuration parsed and validated by the plugin instance",
+     "kind": "trasforma",
+     "cite": "api/plugin.go:398",
+     "has": "instance.ValidateAndSetConfig(newConf)"
+    },
+    {
      "from": "Plugin runtime and routes",
      "to": "Plugin config",
-     "data": "updated enabled state, YAML config, and plugin storage bytes",
+     "data": "accepted YAML configuration",
      "kind": "scrive",
      "cite": "api/plugin.go:403",
      "has": "c.DB.UpdatePluginConf(conf)"
     },
     {
      "from": "Plugin runtime and routes",
+     "to": "Plugin config",
+     "data": "enabled flag after the plugin started or stopped",
+     "kind": "scrive",
+     "cite": "plugin/manager.go:137",
+     "has": "m.db.UpdatePluginConf(conf)"
+    },
+    {
+     "from": "Plugin runtime and routes",
+     "to": "Plugins",
+     "data": "YAML configuration for the editor",
+     "kind": "trasferisce",
+     "cite": "api/plugin.go:325",
+     "has": "ctx.Writer.Write(conf.Config)"
+    },
+    {
+     "from": "Plugin runtime and routes",
+     "to": "Plugins",
+     "data": "Markdown text the plugin displays",
+     "kind": "trasferisce",
+     "cite": "api/plugin.go:258",
+     "has": "instance.GetDisplay(location.Get(ctx))"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Plugins",
+     "kind": "controllo dell'interfaccia",
+     "what": "enable switch on #/plugins and Save button of the YAML editor on #/plugins/:id"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Plugin config",
+     "kind": "state change",
+     "what": "plugin enabled flag or YAML configuration updated"
+    },
+    {
+     "node": "Plugins",
+     "kind": "shown value",
+     "what": "plugin state, configuration and display text"
+    }
+   ]
+  },
+  {
+   "name": "Plugin webhook call and plugin message delivery",
+   "area": "comunicazioni",
+   "types": [
+    "funzionale",
+    "operativo"
+   ],
+   "nodes": [
+    "Message sender",
+    "Plugin runtime and routes",
+    "Plugin config",
+    "Message",
+    "WebSocket stream"
+   ],
+   "arrows": [
+    {
+     "from": "Message sender",
+     "to": "Plugin runtime and routes",
+     "data": "request to a route the plugin registered below /plugin/:id/custom/:token/ (GET /echo in the example plugin)",
+     "kind": "chiama",
+     "cite": "plugin/example/echo/echo.go:77",
+     "has": "g.GET(\"/echo\""
+    },
+    {
+     "from": "Plugin config",
+     "to": "Plugin runtime and routes",
+     "data": "enabled flag checked before every plugin route",
+     "kind": "legge",
+     "cite": "plugin/pluginenabled.go:11",
+     "has": "db.GetPluginConfByID(id)"
+    },
+    {
+     "from": "Plugin config",
+     "to": "Plugin runtime and routes",
+     "data": "storage bytes of the plugin",
+     "kind": "legge",
+     "cite": "plugin/storagehandler.go:18",
+     "has": "c.db.GetPluginConfByID(c.pluginID)"
+    },
+    {
+     "from": "Plugin runtime and routes",
+     "to": "Plugin config",
+     "data": "updated storage bytes of the plugin",
+     "kind": "scrive",
+     "cite": "plugin/storagehandler.go:14",
+     "has": "c.db.UpdatePluginConf(conf)"
+    },
+    {
+     "from": "Plugin runtime and routes",
+     "to": "Plugin runtime and routes",
+     "data": "plugin message queued on the channel of the manager for the internal application of the plugin",
+     "kind": "trasforma",
+     "cite": "plugin/messagehandler.go:32",
+     "has": "c.Messages <- MessageWithUserID{"
+    },
+    {
+     "from": "Plugin runtime and routes",
      "to": "Message",
-     "data": "message emitted by a Messenger plugin on manager.messages channel",
+     "data": "message taken from the channel",
      "kind": "scrive",
      "cite": "plugin/manager.go:80",
      "has": "db.CreateMessage(internalMsg)"
@@ -2809,39 +4094,47 @@
     {
      "from": "Plugin runtime and routes",
      "to": "WebSocket stream",
-     "data": "real-time broadcast of plugin-generated message",
+     "data": "real-time event for the user of the plugin",
      "kind": "chiama",
      "cite": "plugin/manager.go:82",
      "has": "notifier.Notify(message.UserID"
+    },
+    {
+     "from": "Plugin runtime and routes",
+     "to": "Message sender",
+     "data": "response the plugin writes",
+     "kind": "trasferisce",
+     "cite": "plugin/example/echo/echo.go:93",
+     "has": "ctx.Writer.WriteString("
     }
    ],
    "entries": [
     {
-     "node": "Plugins",
-     "kind": "controllo dell'interfaccia",
-     "what": "Plugin toggle switch and YAML config Save button"
+     "node": "Plugin runtime and routes",
+     "kind": "rotta",
+     "what": "plugin route below /plugin/:id/custom/:token/"
     },
     {
      "node": "Plugin runtime and routes",
-     "kind": "rotta",
-     "what": "Custom plugin webhook under /plugin/:id/custom/:token/*"
+     "kind": "orario",
+     "what": "cron of the clock example plugin (plugin/example/clock/main.go:30), which sends through the same channel"
     }
    ],
    "effects": [
     {
-     "node": "Plugin config",
-     "kind": "state change",
-     "what": "plugin enabled status, config, or storage updated"
-    },
-    {
      "node": "Message",
      "kind": "state change",
-     "what": "plugin messages persisted"
+     "what": "plugin message saved in database"
     },
     {
      "node": "WebSocket stream",
      "kind": "state change",
-     "what": "plugin messages delivered to connected clients"
+     "what": "plugin message delivered to the connected clients"
+    },
+    {
+     "node": "Plugin config",
+     "kind": "state change",
+     "what": "plugin storage updated"
     }
    ]
   },
@@ -2923,7 +4216,6 @@
     "Authentication middleware",
     "User routes",
     "User",
-    "WebSocket stream",
     "Plugin runtime and routes",
     "Plugin config"
    ],
@@ -2931,18 +4223,34 @@
     {
      "from": "Administrator",
      "to": "Users",
-     "data": "create, edit, or delete user request",
+     "data": "name, password and role of a new user",
      "kind": "attiva",
      "cite": "ui/src/user/Users.tsx:91",
      "has": "fOnSubmit={userStore.create}"
     },
     {
+     "from": "Administrator",
+     "to": "Users",
+     "data": "changed name, password or role of a user",
+     "kind": "attiva",
+     "cite": "ui/src/user/Users.tsx:96",
+     "has": "userStore.update.bind(this, editUser.id)"
+    },
+    {
      "from": "Users",
      "to": "Authentication middleware",
-     "data": "GET/POST/DELETE /user and /user/:id with elevated admin session",
+     "data": "POST /user with an elevated admin session",
      "kind": "chiama",
      "cite": "ui/src/user/UserStore.ts:24",
      "has": "`${config.get('url')}user`"
+    },
+    {
+     "from": "Users",
+     "to": "Authentication middleware",
+     "data": "POST /user/:id with an elevated admin session",
+     "kind": "chiama",
+     "cite": "ui/src/user/UserStore.ts:31",
+     "has": "'user/' + id"
     },
     {
      "from": "Authentication middleware",
@@ -2955,66 +4263,211 @@
     {
      "from": "User",
      "to": "User routes",
-     "data": "user list and last-admin safeguard count",
+     "data": "count of the admins, so that the last one keeps the role",
      "kind": "legge",
-     "cite": "api/user.go:335",
-     "has": "a.DB.CountUser(&model.User{Admin: true})"
+     "cite": "api/user.go:462",
+     "has": "a.DB.CountUser("
     },
     {
      "from": "User routes",
      "to": "User",
-     "data": "created, updated, or deleted user record",
+     "data": "new user record with hashed password",
      "kind": "scrive",
-     "cite": "api/user.go:347",
-     "has": "a.DB.DeleteUserByID(id)"
+     "cite": "api/user.go:225",
+     "has": "a.DB.CreateUser(internal)"
     },
     {
      "from": "User routes",
-     "to": "WebSocket stream",
-     "data": "close all active streams of deleted user",
-     "kind": "chiama",
-     "cite": "router/router.go:125",
-     "has": "OnUserDeleted(streamHandler.NotifyDeletedUser)"
+     "to": "User",
+     "data": "updated user record",
+     "kind": "scrive",
+     "cite": "api/user.go:486",
+     "has": "a.DB.UpdateUser(dbUser)"
     },
     {
      "from": "User routes",
      "to": "Plugin runtime and routes",
-     "data": "initialize plugins on user creation or disable/remove on deletion",
+     "data": "user-added callback that initializes the plugins",
      "kind": "chiama",
-     "cite": "router/router.go:126",
-     "has": "OnUserDeleted(pluginManager.RemoveUser)"
+     "cite": "api/user.go:228",
+     "has": "fireUserAdded(internal.ID)"
     },
     {
      "from": "Plugin runtime and routes",
      "to": "Plugin config",
-     "data": "plugin instances initialized or torn down",
+     "data": "default plugin configurations of the new user",
      "kind": "scrive",
      "cite": "plugin/manager.go:424",
      "has": "m.db.CreatePluginConf(pluginConf)"
+    },
+    {
+     "from": "User",
+     "to": "User routes",
+     "data": "user list",
+     "kind": "legge",
+     "cite": "api/user.go:94",
+     "has": "a.DB.GetUsers()"
+    },
+    {
+     "from": "User routes",
+     "to": "Users",
+     "data": "refreshed user list",
+     "kind": "trasferisce",
+     "cite": "api/user.go:103",
+     "has": "ctx.JSON(200, resp)"
     }
    ],
    "entries": [
     {
      "node": "Users",
      "kind": "controllo dell'interfaccia",
-     "what": "Users screen create, edit, and delete dialogs"
+     "what": "create and edit dialogs on #/users"
     }
    ],
    "effects": [
     {
      "node": "User",
      "kind": "state change",
-     "what": "user records added, modified, or deleted"
-    },
-    {
-     "node": "WebSocket stream",
-     "kind": "state change",
-     "what": "deleted user's WebSockets disconnected"
+     "what": "user record added or modified"
     },
     {
      "node": "Plugin config",
      "kind": "state change",
-     "what": "per-user plugin configs initialized or disabled"
+     "what": "plugin configurations of a new user created"
+    },
+    {
+     "node": "Users",
+     "kind": "shown value",
+     "what": "refreshed user list"
+    }
+   ]
+  },
+  {
+   "name": "User account deletion with its data",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Administrator",
+    "Users",
+    "Authentication middleware",
+    "User routes",
+    "User",
+    "WebSocket stream",
+    "Plugin runtime and routes",
+    "Application",
+    "Message",
+    "Client",
+    "Plugin config"
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Users",
+     "data": "confirmation of the delete user dialog",
+     "kind": "attiva",
+     "cite": "ui/src/user/Users.tsx:107",
+     "has": "userStore.remove("
+    },
+    {
+     "from": "Users",
+     "to": "Authentication middleware",
+     "data": "DELETE /user/:id with an elevated admin session",
+     "kind": "chiama",
+     "cite": "ui/src/user/UserStore.ts:18",
+     "has": "user/${id}`"
+    },
+    {
+     "from": "Authentication middleware",
+     "to": "User routes",
+     "data": "verified elevated admin context",
+     "kind": "chiama",
+     "cite": "router/router.go:269",
+     "has": "userHandler.DeleteUserByID"
+    },
+    {
+     "from": "User",
+     "to": "User routes",
+     "data": "count of the admins, because the last one cannot be deleted",
+     "kind": "legge",
+     "cite": "api/user.go:335",
+     "has": "a.DB.CountUser(&model.User{Admin: true})"
+    },
+    {
+     "from": "User routes",
+     "to": "WebSocket stream",
+     "data": "user-deleted callback that closes the streams of the user",
+     "kind": "chiama",
+     "cite": "api/user.go:343",
+     "has": "fireUserDeleted(id)"
+    },
+    {
+     "from": "User routes",
+     "to": "Plugin runtime and routes",
+     "data": "user-deleted callback that disables and drops the plugin instances of the user",
+     "kind": "chiama",
+     "cite": "api/user.go:343",
+     "has": "fireUserDeleted(id)"
+    },
+    {
+     "from": "User routes",
+     "to": "User",
+     "data": "deletion of the user row",
+     "kind": "scrive",
+     "cite": "api/user.go:347",
+     "has": "a.DB.DeleteUserByID(id)"
+    },
+    {
+     "from": "User routes",
+     "to": "Application",
+     "data": "deletion of the applications of the user",
+     "kind": "scrive",
+     "cite": "database/user.go:71",
+     "has": "d.DeleteApplicationByID(app.ID)"
+    },
+    {
+     "from": "User routes",
+     "to": "Message",
+     "data": "deletion of the messages of those applications",
+     "kind": "scrive",
+     "cite": "database/application.go:59",
+     "has": "d.DeleteMessagesByApplication(id)"
+    },
+    {
+     "from": "User routes",
+     "to": "Client",
+     "data": "deletion of the clients of the user",
+     "kind": "scrive",
+     "cite": "database/user.go:75",
+     "has": "d.DeleteClientByID(client.ID)"
+    },
+    {
+     "from": "User routes",
+     "to": "Plugin config",
+     "data": "deletion of the plugin configurations of the user",
+     "kind": "scrive",
+     "cite": "database/user.go:79",
+     "has": "d.DeletePluginConfByID(conf.ID)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Users",
+     "kind": "controllo dell'interfaccia",
+     "what": "delete button of a user"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User",
+     "kind": "state change",
+     "what": "user deleted with the applications, messages, clients and plugin configurations"
+    },
+    {
+     "node": "WebSocket stream",
+     "kind": "state change",
+     "what": "streams of the user closed"
     }
    ]
   },
@@ -3054,6 +4507,14 @@
      "kind": "chiama",
      "cite": "docs/ui.go:50",
      "has": "url: \"swagger?base=\""
+    },
+    {
+     "from": "Health and API spec",
+     "to": "Swagger UI",
+     "data": "Swagger 2.0 JSON with the host replaced",
+     "kind": "trasferisce",
+     "cite": "docs/swagger.go:20",
+     "has": "getSwaggerJSON(base)"
     }
    ],
    "entries": [
@@ -3091,6 +4552,14 @@
      "kind": "chiama",
      "cite": "runner/runner.go:142",
      "has": "acmeClient := &acme.Client{"
+    },
+    {
+     "from": "Let's Encrypt",
+     "to": "Server core and CLI",
+     "data": "HTTP-01 challenge answered on the plain listener",
+     "kind": "chiama",
+     "cite": "runner/runner.go:157",
+     "has": "certManager.HTTPHandler(s.Handler)"
     },
     {
      "from": "Server core and CLI",
@@ -3147,7 +4616,11 @@
     "Plugin runtime and routes",
     "OIDC routes",
     "OpenID Connect provider",
-    "Uploaded images folder"
+    "Uploaded images folder",
+    "SQLite",
+    "Postgres",
+    "Mysql",
+    "Application"
    ],
    "arrows": [
     {
@@ -3192,6 +4665,30 @@
     },
     {
      "from": "Database",
+     "to": "SQLite",
+     "data": "connection with the sqlite3 dialect (default)",
+     "kind": "usa",
+     "cite": "database/database.go:58",
+     "has": "sqlite.Open(connection)"
+    },
+    {
+     "from": "Database",
+     "to": "Postgres",
+     "data": "connection with the postgres dialect",
+     "kind": "chiama",
+     "cite": "database/database.go:56",
+     "has": "postgres.Open(connection)"
+    },
+    {
+     "from": "Database",
+     "to": "Mysql",
+     "data": "connection with the mysql dialect",
+     "kind": "chiama",
+     "cite": "database/database.go:54",
+     "has": "mysql.Open(connection)"
+    },
+    {
+     "from": "Database",
      "to": "SQLite database file",
      "data": "SQLite file creation and schema migration (default dialect)",
      "kind": "scrive",
@@ -3205,6 +4702,14 @@
      "kind": "scrive",
      "cite": "database/database.go:101",
      "has": "db.Create(&model.User{Name: defaultUser"
+    },
+    {
+     "from": "Database",
+     "to": "Application",
+     "data": "sort keys filled in for applications of older versions",
+     "kind": "scrive",
+     "cite": "database/database.go:104",
+     "has": "fillMissingSortKeys"
     },
     {
      "from": "Server core and CLI",
@@ -3223,6 +4728,14 @@
      "has": "plugin.Open(pluginPath)"
     },
     {
+     "from": "User",
+     "to": "Plugin runtime and routes",
+     "data": "every user, to create the plugin instances of each",
+     "kind": "legge",
+     "cite": "plugin/manager.go:90",
+     "has": "manager.db.GetUsers()"
+    },
+    {
      "from": "Server core and CLI",
      "to": "OIDC routes",
      "data": "initialize OIDC relying party when GOTIFY_OIDC_ENABLED is true",
@@ -3237,6 +4750,14 @@
      "kind": "chiama",
      "cite": "api/oidc.go:63",
      "has": "rp.NewRelyingPartyOIDC("
+    },
+    {
+     "from": "Server core and CLI",
+     "to": "Server core and CLI",
+     "data": "listener opened on the TCP address or Unix socket",
+     "kind": "trasforma",
+     "cite": "runner/runner.go:86",
+     "has": "lc.Listen("
     }
    ],
    "entries": [
@@ -3261,6 +4782,124 @@
      "node": "Server core and CLI",
      "kind": "state change",
      "what": "HTTP (and optional HTTPS) server listening"
+    }
+   ]
+  },
+  {
+   "name": "Graceful server shutdown",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "tecnico"
+   ],
+   "nodes": [
+    "Docker engine",
+    "Server core and CLI",
+    "WebSocket stream",
+    "Database"
+   ],
+   "arrows": [
+    {
+     "from": "Docker engine",
+     "to": "Server core and CLI",
+     "data": "SIGTERM of the container stop, or Ctrl+C in a terminal",
+     "kind": "attiva",
+     "cite": "runner/runner.go:65",
+     "has": "signal.Notify(onSignal, os.Interrupt, syscall.SIGTERM)"
+    },
+    {
+     "from": "Server core and CLI",
+     "to": "Server core and CLI",
+     "data": "HTTP server stopped, with 5 seconds for the running requests",
+     "kind": "trasforma",
+     "cite": "runner/runner.go:60",
+     "has": "s.Shutdown(ctx)"
+    },
+    {
+     "from": "Server core and CLI",
+     "to": "WebSocket stream",
+     "data": "all stream connections closed",
+     "kind": "chiama",
+     "cite": "app.go:117",
+     "has": "defer closeable()"
+    },
+    {
+     "from": "Server core and CLI",
+     "to": "Database",
+     "data": "database connection closed",
+     "kind": "chiama",
+     "cite": "app.go:114",
+     "has": "defer db.Close()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Server core and CLI",
+     "kind": "evento del sistema operativo",
+     "what": "SIGINT or SIGTERM"
+    }
+   ],
+   "effects": [
+    {
+     "node": "WebSocket stream",
+     "kind": "state change",
+     "what": "connections closed"
+    },
+    {
+     "node": "Database",
+     "kind": "state change",
+     "what": "connection closed"
+    }
+   ]
+  },
+  {
+   "name": "Plain HTTP redirect to HTTPS",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Browser",
+    "Server core and CLI"
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "Server core and CLI",
+     "data": "plain HTTP request while GOTIFY_SERVER_SSL_REDIRECTTOHTTPS is true",
+     "kind": "chiama",
+     "cite": "router/router.go:54",
+     "has": "ctx.Request.TLS != nil"
+    },
+    {
+     "from": "Server core and CLI",
+     "to": "Browser",
+     "data": "302 to the HTTPS address with the TLS port",
+     "kind": "trasferisce",
+     "cite": "router/router.go:70",
+     "has": "ctx.Redirect(http.StatusFound"
+    },
+    {
+     "from": "Server core and CLI",
+     "to": "Browser",
+     "data": "400 \"Use HTTPS\" for methods other than GET and HEAD",
+     "kind": "trasferisce",
+     "cite": "router/router.go:59",
+     "has": "\"Use HTTPS\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "Server core and CLI",
+     "kind": "rotta",
+     "what": "any path on the plain HTTP listener"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "returned value",
+     "what": "redirect or refusal"
     }
    ]
   },
@@ -3396,6 +5035,14 @@
     },
     {
      "from": "Server core and CLI",
+     "to": "Server core and CLI",
+     "data": "old YAML file parsed and rendered as GOTIFY_* variables",
+     "kind": "trasforma",
+     "cite": "config/migrate/migrate.go:88",
+     "has": "godotenv.Marshal(buildEnv(migrated))"
+    },
+    {
+     "from": "Server core and CLI",
      "to": "Developer",
      "data": "converted GOTIFY_* dotenv text printed to stdout",
      "kind": "trasferisce",
@@ -3419,7 +5066,7 @@
    ]
   },
   {
-   "name": "CI test, build, and release pipeline",
+   "name": "CI build and tests",
    "area": "esercizio",
    "types": [
     "devops"
@@ -3432,8 +5079,7 @@
     "End-to-end UI tests",
     "Dex",
     "Codecov",
-    "Docker Hub",
-    "GitHub"
+    "Docker engine"
    ],
    "arrows": [
     {
@@ -3455,7 +5101,15 @@
     {
      "from": "CI and release workflow",
      "to": "Gotify server",
-     "data": "golangci-lint, Go race/coverage tests, Swagger check, and cross-arch binaries",
+     "data": "golangci-lint on the Go code",
+     "kind": "chiama",
+     "cite": ".github/workflows/build.yml:22",
+     "has": "golangci/golangci-lint-action@v9"
+    },
+    {
+     "from": "CI and release workflow",
+     "to": "Gotify server",
+     "data": "Go tests with race detector and coverage, then the end-to-end UI tests",
      "kind": "chiama",
      "cite": ".github/workflows/build.yml:29",
      "has": "make test"
@@ -3470,11 +5124,35 @@
     },
     {
      "from": "End-to-end UI tests",
-     "to": "Dex",
-     "data": "Docker container spawned for OIDC browser tests",
+     "to": "Gotify server",
+     "data": "gotify serve started on a free port",
+     "kind": "attiva",
+     "cite": "ui/src/tests/setup.ts:163",
+     "has": "spawn(filename, ['serve']"
+    },
+    {
+     "from": "End-to-end UI tests",
+     "to": "Docker engine",
+     "data": "docker run of the Dex image for the OIDC tests",
      "kind": "chiama",
      "cite": "ui/src/tests/dex.ts:74",
      "has": "spawn('docker'"
+    },
+    {
+     "from": "Docker engine",
+     "to": "Dex",
+     "data": "Dex container with a generated configuration",
+     "kind": "attiva",
+     "cite": "ui/src/tests/dex.ts:84",
+     "has": "DEX_IMAGE"
+    },
+    {
+     "from": "CI and release workflow",
+     "to": "Gotify server",
+     "data": "check that docs/spec.json matches the code, with the UI lint and format checks",
+     "kind": "chiama",
+     "cite": ".github/workflows/build.yml:30",
+     "has": "make check-ci"
     },
     {
      "from": "CI and release workflow",
@@ -3483,22 +5161,6 @@
      "kind": "scrive",
      "cite": ".github/workflows/build.yml:31",
      "has": "codecov/codecov-action@v7"
-    },
-    {
-     "from": "CI and release workflow",
-     "to": "Docker Hub",
-     "data": "multi-arch gotify/server container image push",
-     "kind": "scrive",
-     "cite": ".github/workflows/build.yml:64",
-     "has": "make DOCKER_BUILD_PUSH=true build-docker"
-    },
-    {
-     "from": "CI and release workflow",
-     "to": "GitHub",
-     "data": "multi-arch ghcr.io image push and release zip archives",
-     "kind": "scrive",
-     "cite": ".github/workflows/build.yml:69",
-     "has": "svenstaro/upload-release-action@v2"
     }
    ],
    "entries": [
@@ -3515,14 +5177,283 @@
      "what": "coverage report uploaded"
     },
     {
+     "node": "CI and release workflow",
+     "kind": "returned value",
+     "what": "job passed or failed on the commit"
+    }
+   ]
+  },
+  {
+   "name": "Tagged release publication",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "CI and release workflow",
+    "Docker engine",
+    "Docker Hub",
+    "GitHub Container Registry",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "CI and release workflow",
+     "data": "push of a v* tag",
+     "kind": "attiva",
+     "cite": ".github/workflows/build.yml:36",
+     "has": "startsWith(github.ref, 'refs/tags/v')"
+    },
+    {
+     "from": "CI and release workflow",
+     "to": "Docker engine",
+     "data": "gotify/build containers that compile the binaries of seven platforms",
+     "kind": "chiama",
+     "cite": "Makefile:134",
+     "has": "${DOCKER_RUN} ${DOCKER_BUILD_IMAGE}"
+    },
+    {
+     "from": "CI and release workflow",
+     "to": "CI and release workflow",
+     "data": "one zip for each binary with the licences",
+     "kind": "trasforma",
+     "cite": "Makefile:62",
+     "has": "zip -j $$BUILD.zip"
+    },
+    {
+     "from": "CI and release workflow",
+     "to": "Docker Hub",
+     "data": "multi-platform gotify/server images tagged latest and by version",
+     "kind": "scrive",
+     "cite": "Makefile:72",
+     "has": "-t gotify/server:latest"
+    },
+    {
+     "from": "CI and release workflow",
+     "to": "GitHub Container Registry",
+     "data": "the same images under ghcr.io/gotify/server",
+     "kind": "scrive",
+     "cite": "Makefile:76",
+     "has": "-t ghcr.io/gotify/server:latest"
+    },
+    {
+     "from": "CI and release workflow",
+     "to": "GitHub",
+     "data": "zip archives uploaded to the release of the tag",
+     "kind": "scrive",
+     "cite": ".github/workflows/build.yml:69",
+     "has": "svenstaro/upload-release-action@v2"
+    }
+   ],
+   "entries": [
+    {
+     "node": "CI and release workflow",
+     "kind": "evento del repository",
+     "what": "push of a tag that starts with v"
+    }
+   ],
+   "effects": [
+    {
      "node": "Docker Hub",
      "kind": "state change",
-     "what": "multi-arch Docker images published on tags and master"
+     "what": "version images published"
+    },
+    {
+     "node": "GitHub Container Registry",
+     "kind": "state change",
+     "what": "version images published"
     },
     {
      "node": "GitHub",
      "kind": "state change",
-     "what": "GHCR images and release zip artifacts published"
+     "what": "release archives published"
+    }
+   ]
+  },
+  {
+   "name": "Master image publication",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "CI and release workflow",
+    "Docker Hub",
+    "GitHub Container Registry"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "CI and release workflow",
+     "data": "push on the master branch",
+     "kind": "attiva",
+     "cite": ".github/workflows/build.yml:65",
+     "has": "startsWith(github.ref, 'refs/heads/master')"
+    },
+    {
+     "from": "CI and release workflow",
+     "to": "Docker Hub",
+     "data": "multi-platform image gotify/server:master",
+     "kind": "scrive",
+     "cite": "Makefile:116",
+     "has": "-t gotify/server:master"
+    },
+    {
+     "from": "CI and release workflow",
+     "to": "GitHub Container Registry",
+     "data": "multi-platform image ghcr.io/gotify/server:master",
+     "kind": "scrive",
+     "cite": "Makefile:117",
+     "has": "-t ghcr.io/gotify/server:master"
+    }
+   ],
+   "entries": [
+    {
+     "node": "CI and release workflow",
+     "kind": "evento del repository",
+     "what": "push on master"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Docker Hub",
+     "kind": "state change",
+     "what": "master image replaced"
+    },
+    {
+     "node": "GitHub Container Registry",
+     "kind": "state change",
+     "what": "master image replaced"
+    }
+   ]
+  },
+  {
+   "name": "Dependency update proposal",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Dependency update config",
+    "Renovate",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Dependency update config",
+     "to": "Renovate",
+     "data": "enabled managers, groups and minimum release age",
+     "kind": "legge",
+     "cite": "renovate.json:14",
+     "has": "\"enabledManagers\""
+    },
+    {
+     "from": "Renovate",
+     "to": "GitHub",
+     "data": "pull requests with the dependencies label, grouped by ecosystem",
+     "kind": "scrive",
+     "cite": "renovate.json:50",
+     "has": "\"groupName\": \"Bump Go dependencies\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "Renovate",
+     "kind": "orario",
+     "what": "run of the hosted bot, whose schedule is not in the repository"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "state change",
+     "what": "dependency pull requests opened"
+    }
+   ]
+  },
+  {
+   "name": "Manual OIDC test against a local provider",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Developer",
+    "Local OIDC test stacks",
+    "Dex",
+    "Authelia",
+    "Server core and CLI"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Local OIDC test stacks",
+     "data": "docker-compose up -d in the folder of a provider",
+     "kind": "attiva",
+     "cite": "test/oidc/README.md:5",
+     "has": "docker-compose up -d"
+    },
+    {
+     "from": "Local OIDC test stacks",
+     "to": "Dex",
+     "data": "Dex container with the sample configuration",
+     "kind": "attiva",
+     "cite": "test/oidc/dex/docker-compose.yml:3",
+     "has": "ghcr.io/dexidp/dex:latest"
+    },
+    {
+     "from": "Local OIDC test stacks",
+     "to": "Authelia",
+     "data": "Authelia container with the sample configuration and a self-signed certificate",
+     "kind": "attiva",
+     "cite": "test/oidc/authelia/docker-compose.yml:4",
+     "has": "docker.io/authelia/authelia:latest"
+    },
+    {
+     "from": "Developer",
+     "to": "Server core and CLI",
+     "data": "gotify started with the OIDC settings of the provider",
+     "kind": "attiva",
+     "cite": "test/oidc/README.md:10",
+     "has": "GOTIFY_OIDC_ISSUER"
+    },
+    {
+     "from": "Server core and CLI",
+     "to": "Dex",
+     "data": "discovery document when the issuer is the Dex stack",
+     "kind": "chiama",
+     "cite": "api/oidc.go:63",
+     "has": "rp.NewRelyingPartyOIDC("
+    },
+    {
+     "from": "Server core and CLI",
+     "to": "Authelia",
+     "data": "discovery document when the issuer is the Authelia stack",
+     "kind": "chiama",
+     "cite": "api/oidc.go:63",
+     "has": "rp.NewRelyingPartyOIDC("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Local OIDC test stacks",
+     "kind": "comando",
+     "what": "docker-compose up -d"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Dex",
+     "kind": "state change",
+     "what": "provider listening for local sign-ins"
+    },
+    {
+     "node": "Authelia",
+     "kind": "state change",
+     "what": "provider listening for local sign-ins"
     }
    ]
   }

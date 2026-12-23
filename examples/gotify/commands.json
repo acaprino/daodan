@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "gotify",
   "commit": "03dfc3d7cbb4c1f5a99f28ad560bf05a42445f3d",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -192,6 +192,12 @@
             "name": "docker",
             "at": "ui/src/tests/dex.ts:74"
           }
+        ],
+        "services": [
+          {
+            "name": "Dex container ghcr.io/dexidp/dex, started by the OIDC tests themselves",
+            "at": "ui/src/tests/dex.ts:14"
+          }
         ]
       },
       "what": "Runs the Go race and coverage tests, then the Vitest and Puppeteer end-to-end tests of the Web UI against a freshly built gotify binary.",
@@ -217,12 +223,28 @@
       "has": "make build",
       "before": [
         {
+          "root": "ui",
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/build.yml:20"
+        },
+        {
           "root": ".",
           "argv": [
-            "export",
-            "LD_FLAGS=\"-w -s -X main.Version=$VERSION -X main.BuildDate=$(date \"+%F-%T\") -X main.Commit=$(git rev-parse --verify HEAD) -X main.Mode=prod\""
+            "make",
+            "build-js"
           ],
-          "declared_in": ".github/workflows/build.yml:38"
+          "declared_in": ".github/workflows/build.yml:21"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "mod",
+            "download"
+          ],
+          "declared_in": ".github/workflows/build.yml:27"
         }
       ],
       "needs": {
@@ -240,11 +262,33 @@
           {
             "name": "docker",
             "at": "Makefile:8"
+          },
+          {
+            "name": "go",
+            "at": "Makefile:8"
+          }
+        ],
+        "commands": [
+          {
+            "name": "make build-js",
+            "at": "ui/serve.go:15"
+          },
+          {
+            "name": "go mod download",
+            "at": "Makefile:8"
           }
         ]
       },
       "what": "On a v* tag, cross-compiles release binaries for five Linux and two Windows targets inside gotify/build images.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "gotify",
+        "step": 13,
+        "conditional": true
+      },
+      "note": "The same step exports LD_FLAGS with version, build date, commit and prod mode (.github/workflows/build.yml:38) and then gives the root-owned build folder back to the runner user with chown (:42)."
     },
     {
       "kind": "tests",
@@ -266,6 +310,26 @@
           {
             "name": "make build-js",
             "at": "ui/serve.go:15"
+          },
+          {
+            "name": "yarn",
+            "at": ".github/workflows/build.yml:20"
+          }
+        ],
+        "services": [
+          {
+            "name": "Dex container ghcr.io/dexidp/dex, started by the OIDC tests themselves",
+            "at": "ui/src/tests/dex.ts:14"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": "GO_VERSION:1"
+          },
+          {
+            "name": "docker",
+            "at": "ui/src/tests/dex.ts:74"
           }
         ]
       },
@@ -311,7 +375,7 @@
         ]
       },
       "what": "Runs every Go test with the race detector and writes coverage.txt.",
-      "note": "plugin tests (plugin/manager_test.go:54, plugin/compat/wrap_test.go:31) build example plugins with go build -buildmode=plugin, Linux and macOS only.",
+      "note": "The plugin tests build the example plugin plugin/example/echo with go build -buildmode=plugin (plugin/manager_test.go:58, plugin/compat/wrap_test.go:35), Linux and macOS only.",
       "in_daodan": "not measured"
     },
     {
@@ -335,7 +399,29 @@
       "in_daodan": "not measured",
       "targets": [
         "gotify-ui"
-      ]
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "yarn",
+            "at": ".github/workflows/build.yml:20"
+          },
+          {
+            "name": "make build-js",
+            "at": "ui/serve.go:15"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": "Makefile:27"
+          },
+          {
+            "name": "docker",
+            "at": "ui/src/tests/dex.ts:74"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -359,6 +445,12 @@
           {
             "name": "make build-js",
             "at": "ui/serve.go:15"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": "GO_VERSION:1"
           }
         ]
       },
@@ -422,6 +514,18 @@
             "name": "go",
             "at": "ui/src/tests/setup.ts:134"
           }
+        ],
+        "commands": [
+          {
+            "name": "yarn",
+            "at": ".github/workflows/build.yml:20"
+          }
+        ],
+        "services": [
+          {
+            "name": "Dex container ghcr.io/dexidp/dex, started by the OIDC tests themselves",
+            "at": "ui/src/tests/dex.ts:14"
+          }
         ]
       },
       "what": "Runs the Vitest suite headless: Puppeteer drives the Web UI of a gotify server started on a free port with an in-memory SQLite database.",
@@ -463,10 +567,26 @@
             "name": "docker",
             "at": "ui/src/tests/dex.ts:74"
           }
+        ],
+        "services": [
+          {
+            "name": "Dex container ghcr.io/dexidp/dex, started by the OIDC tests themselves",
+            "at": "ui/src/tests/dex.ts:14"
+          }
+        ],
+        "env": [
+          {
+            "name": "GOTIFY_EXE",
+            "at": "ui/src/tests/setup.ts:139"
+          },
+          {
+            "name": "CI",
+            "at": "ui/src/tests/setup.ts:73"
+          }
         ]
       },
       "what": "The test script: without GOTIFY_EXE the setup builds app.go itself, then Puppeteer drives a visible browser unless CI=true.",
-      "note": "ui/src/message/extras.test.ts is a plain unit test in the same run.",
+      "note": "The setup runs go build itself (ui/src/tests/setup.ts:134 for the plugins, :150 for app.go), starts gotify serve (:163) and Dex with docker run (ui/src/tests/dex.ts:74). ui/src/message/extras.test.ts is a plain unit test in the same run.",
       "in_daodan": "not measured"
     },
     {
@@ -505,8 +625,17 @@
         ]
       },
       "what": "Starts the Vite dev server of the Web UI, proxying API, image, auth and WebSocket paths to a running gotify server.",
-      "note": "Vite reads ../gotify-server.env when present (ui/vite.config.ts:6); its own port is Vite's default, which no file names.",
-      "in_daodan": "not measured"
+      "note": "Vite reads ../gotify-server.env when present (ui/vite.config.ts:6). For work on both parts start the server first (go run . in the repository root, after make build-js); its port is Vite's default, which no file sets.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "ui",
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/build.yml:20"
+        }
+      ]
     },
     {
       "kind": "builds",
@@ -520,7 +649,15 @@
       "declared_in": "ui/package.json:41",
       "has": "\"prebuild\": \"tsc\"",
       "what": "Type-checks the Web UI; Yarn runs it automatically before the build script.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "yarn",
+            "at": ".github/workflows/build.yml:20"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -562,7 +699,15 @@
       "declared_in": "Makefile:130",
       "has": "build-js:",
       "what": "Root Makefile wrapper that builds the Web UI.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "yarn",
+            "at": ".github/workflows/build.yml:20"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -579,7 +724,15 @@
       "has": "(cd ui && yarn build)",
       "inside": "Makefile:130",
       "what": "Runs the Web UI build script (tsc, then vite build).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "yarn",
+            "at": ".github/workflows/build.yml:20"
+          }
+        ]
+      }
     },
     {
       "kind": "prepares",
@@ -647,9 +800,45 @@
             "name": "LD_FLAGS",
             "at": "Makefile:9"
           }
+        ],
+        "commands": [
+          {
+            "name": "make build-js",
+            "at": "ui/serve.go:15"
+          }
         ]
       },
       "what": "Builds the gotify binary with go build -mod=readonly -a -installsuffix cgo -ldflags \"$LD_FLAGS\" (Makefile:9); OUTPUT defaults to gotify-app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/gotify/server/v3",
+      "root": ".",
+      "argv": [
+        "make",
+        "package-zip"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:60",
+      "has": "package-zip: extract-licenses",
+      "needs": {
+        "commands": [
+          {
+            "name": "make build",
+            "at": "Makefile:154"
+          }
+        ],
+        "tools": [
+          {
+            "name": "zip",
+            "at": "Makefile:62"
+          }
+        ]
+      },
+      "note": "It first runs extract-licenses, which copies the licences found under vendor/ (Makefile:55); vendor/ is ignored by Git and no file runs go mod vendor, so in CI the archives hold only the project's own LICENSE.",
+      "what": "Packs each file of build/ with the LICENSE file and the extracted dependency licences into a zip archive.",
       "in_daodan": "not measured"
     },
     {
@@ -668,6 +857,26 @@
         "tools": [
           {
             "name": "docker",
+            "at": "Makefile:8"
+          },
+          {
+            "name": "go",
+            "at": "Makefile:8"
+          }
+        ],
+        "commands": [
+          {
+            "name": "make build-js",
+            "at": "ui/serve.go:15"
+          },
+          {
+            "name": "go mod download",
+            "at": "Makefile:8"
+          }
+        ],
+        "env": [
+          {
+            "name": "LD_FLAGS",
             "at": "Makefile:8"
           }
         ]
@@ -697,11 +906,25 @@
           {
             "name": "docker",
             "at": "Makefile:8"
+          },
+          {
+            "name": "go",
+            "at": "Makefile:8"
           }
         ],
         "env": [
           {
             "name": "LD_FLAGS",
+            "at": "Makefile:8"
+          }
+        ],
+        "commands": [
+          {
+            "name": "make build-js",
+            "at": "ui/serve.go:15"
+          },
+          {
+            "name": "go mod download",
             "at": "Makefile:8"
           }
         ]
@@ -731,6 +954,26 @@
           {
             "name": "docker",
             "at": "Makefile:8"
+          },
+          {
+            "name": "go",
+            "at": "Makefile:8"
+          }
+        ],
+        "commands": [
+          {
+            "name": "make build-js",
+            "at": "ui/serve.go:15"
+          },
+          {
+            "name": "go mod download",
+            "at": "Makefile:8"
+          }
+        ],
+        "env": [
+          {
+            "name": "LD_FLAGS",
+            "at": "Makefile:8"
           }
         ]
       },
@@ -758,6 +1001,26 @@
         "tools": [
           {
             "name": "docker",
+            "at": "Makefile:8"
+          },
+          {
+            "name": "go",
+            "at": "Makefile:8"
+          }
+        ],
+        "commands": [
+          {
+            "name": "make build-js",
+            "at": "ui/serve.go:15"
+          },
+          {
+            "name": "go mod download",
+            "at": "Makefile:8"
+          }
+        ],
+        "env": [
+          {
+            "name": "LD_FLAGS",
             "at": "Makefile:8"
           }
         ]
@@ -787,6 +1050,26 @@
           {
             "name": "docker",
             "at": "Makefile:8"
+          },
+          {
+            "name": "go",
+            "at": "Makefile:8"
+          }
+        ],
+        "commands": [
+          {
+            "name": "make build-js",
+            "at": "ui/serve.go:15"
+          },
+          {
+            "name": "go mod download",
+            "at": "Makefile:8"
+          }
+        ],
+        "env": [
+          {
+            "name": "LD_FLAGS",
+            "at": "Makefile:8"
           }
         ]
       },
@@ -814,6 +1097,26 @@
         "tools": [
           {
             "name": "docker",
+            "at": "Makefile:8"
+          },
+          {
+            "name": "go",
+            "at": "Makefile:8"
+          }
+        ],
+        "commands": [
+          {
+            "name": "make build-js",
+            "at": "ui/serve.go:15"
+          },
+          {
+            "name": "go mod download",
+            "at": "Makefile:8"
+          }
+        ],
+        "env": [
+          {
+            "name": "LD_FLAGS",
             "at": "Makefile:8"
           }
         ]
@@ -843,6 +1146,26 @@
           {
             "name": "docker",
             "at": "Makefile:8"
+          },
+          {
+            "name": "go",
+            "at": "Makefile:8"
+          }
+        ],
+        "commands": [
+          {
+            "name": "make build-js",
+            "at": "ui/serve.go:15"
+          },
+          {
+            "name": "go mod download",
+            "at": "Makefile:8"
+          }
+        ],
+        "env": [
+          {
+            "name": "LD_FLAGS",
+            "at": "Makefile:8"
           }
         ]
       },
@@ -871,10 +1194,79 @@
           {
             "name": "docker",
             "at": "Makefile:8"
+          },
+          {
+            "name": "go",
+            "at": "Makefile:8"
+          }
+        ],
+        "commands": [
+          {
+            "name": "make build-js",
+            "at": "ui/serve.go:15"
+          },
+          {
+            "name": "go mod download",
+            "at": "Makefile:8"
+          }
+        ],
+        "env": [
+          {
+            "name": "LD_FLAGS",
+            "at": "Makefile:8"
           }
         ]
       },
       "what": "Builds build/gotify-windows-386.exe inside the gotify/build image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/gotify/server/v3",
+      "root": ".",
+      "argv": [
+        "make",
+        "build-docker-multiarch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:66",
+      "has": "build-docker-multiarch: require-version",
+      "configured_in": "docker/Dockerfile:55",
+      "needs": {
+        "env": [
+          {
+            "name": "VERSION",
+            "at": "Makefile:18"
+          },
+          {
+            "name": "DOCKER_TEST_LEVEL",
+            "at": "Makefile:104"
+          },
+          {
+            "name": "LD_FLAGS",
+            "at": "Makefile:106"
+          },
+          {
+            "name": "DOCKER_BUILD_PUSH",
+            "at": "Makefile:68"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker buildx",
+            "at": "Makefile:67"
+          }
+        ],
+        "commands": [
+          {
+            "name": "make build-js",
+            "at": "ui/serve.go:15"
+          }
+        ]
+      },
+      "note": "The target require-version stops the build when VERSION is empty or starts with v (Makefile:16-18).",
+      "what": "Builds the gotify/server images for five Linux platforms from docker/Dockerfile with docker buildx, with SBOM and provenance (pushes only with DOCKER_BUILD_PUSH).",
       "in_daodan": "not measured"
     },
     {
@@ -909,9 +1301,15 @@
             "name": "docker buildx",
             "at": "Makefile:67"
           }
+        ],
+        "commands": [
+          {
+            "name": "make build-js",
+            "at": "ui/serve.go:15"
+          }
         ]
       },
-      "what": "Builds the multi-platform gotify/server container images from docker/Dockerfile with docker buildx (pushes only with DOCKER_BUILD_PUSH).",
+      "what": "Alias of build-docker-multiarch: builds the multi-platform gotify/server container images (pushes only with DOCKER_BUILD_PUSH).",
       "in_daodan": "not measured"
     },
     {
@@ -932,9 +1330,21 @@
             "name": "docker buildx",
             "at": "Makefile:111"
           }
+        ],
+        "commands": [
+          {
+            "name": "make build-js",
+            "at": "ui/serve.go:15"
+          }
+        ],
+        "env": [
+          {
+            "name": "DOCKER_TEST_LEVEL",
+            "at": "Makefile:10"
+          }
         ]
       },
-      "what": "Builds the multi-platform images tagged master with version master-<short commit>.",
+      "what": "Builds the multi-platform images tagged master with version master-<short commit> (pushes only with DOCKER_BUILD_PUSH).",
       "in_daodan": "not measured"
     },
     {
@@ -1001,7 +1411,7 @@
           }
         ]
       },
-      "what": "Builds the Web UI in the js-builder stage when BUILD_JS=1; otherwise an empty ui/build is created.",
+      "what": "Builds the Web UI in the js-builder stage when BUILD_JS=1; otherwise the stage leaves an empty folder and the image takes ui/build from the build context.",
       "in_daodan": "not measured"
     },
     {
@@ -1055,15 +1465,28 @@
             "name": "LD_FLAGS",
             "at": "docker/Dockerfile:35"
           }
+        ],
+        "commands": [
+          {
+            "name": "make build-js",
+            "at": "ui/serve.go:15"
+          }
+        ],
+        "tools": [
+          {
+            "name": "gotify/build image",
+            "at": "docker/Dockerfile:29"
+          }
         ]
       },
       "what": "Builds the gotify-app binary in the Go builder stage of the image.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "Without BUILD_JS=1 ui/build must already be in the build context, since ui/serve.go:15 embeds it."
     },
     {
       "kind": "starts",
       "unit": "github.com/gotify/server/v3",
-      "root": "docker",
+      "root": ".",
       "argv": [
         "./gotify-app",
         "serve"
@@ -1088,81 +1511,12 @@
         ]
       },
       "what": "Starts the gotify server in the container image: REST API, WebSocket stream and the embedded Web UI on port 80.",
-      "note": "The data/ folder (SQLite database, images, plugins) is relative to /app; a HEALTHCHECK curls /health (docker/Dockerfile:72).",
+      "note": "Runs in /app of the image; the build context is the repository root (Makefile:108). The data/ folder (SQLite database, images, plugins) is relative to /app; a HEALTHCHECK curls /health (docker/Dockerfile:72).",
       "in_daodan": "not measured"
     },
     {
       "kind": "starts",
       "unit": null,
-      "whole_system": true,
-      "root": "ui",
-      "argv": [
-        "yarn",
-        "start"
-      ],
-      "interface": "Web UI",
-      "surface": "web",
-      "port": null,
-      "source": "proposal",
-      "grade": "proposto",
-      "before": [
-        {
-          "root": "ui",
-          "argv": [
-            "yarn"
-          ],
-          "declared_in": ".github/workflows/build.yml:20"
-        },
-        {
-          "root": ".",
-          "argv": [
-            "make",
-            "build-js"
-          ],
-          "declared_in": "Makefile:130"
-        },
-        {
-          "root": ".",
-          "argv": [
-            "go",
-            "run",
-            ".",
-            "serve"
-          ],
-          "declared_in": null,
-          "rests_on": [
-            "app.go:35",
-            "app.go:53"
-          ]
-        }
-      ],
-      "needs": {
-        "services": [
-          {
-            "name": "gotify server started from source (go run . serve) on GOTIFY_SERVER_PORT",
-            "at": "ui/vite.config.ts:11"
-          }
-        ],
-        "env": [
-          {
-            "name": "GOTIFY_SERVER_PORT",
-            "at": "ui/vite.config.ts:11"
-          }
-        ]
-      },
-      "rests_on": [
-        "ui/package.json:40",
-        "ui/vite.config.ts:11",
-        "ui/vite.config.ts:46",
-        "app.go:53"
-      ],
-      "why": "No file starts the parts together; the Vite dev server proxies the API to a gotify server on GOTIFY_SERVER_PORT, so the server starts first.",
-      "what": "Development setup: the gotify server, then the Vite dev server of the Web UI with hot reload.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "prepares",
-      "unit": "github.com/gotify/server/v3",
       "root": "test/oidc/dex",
       "argv": [
         "docker-compose",
@@ -1177,12 +1531,61 @@
       "has": "docker-compose up -d",
       "from_docs": true,
       "configured_in": "test/oidc/dex/docker-compose.yml:4",
-      "what": "Starts a local Dex OpenID Connect provider for manual OIDC testing (docker-compose up -d, test/oidc/README.md:5).",
-      "in_daodan": "not measured"
+      "what": "Starts only a local Dex OpenID Connect provider, with one test user, for manual tests of the OIDC sign-in; it does not start gotify, which reads the GOTIFY_OIDC_* values of test/oidc/README.md:9-13.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "interface": "Dex",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker-compose",
+            "at": "test/oidc/README.md:5"
+          }
+        ]
+      }
     },
     {
       "kind": "prepares",
-      "unit": "github.com/gotify/server/v3",
+      "unit": null,
+      "root": "test/oidc",
+      "argv": [
+        "openssl",
+        "req",
+        "-x509",
+        "-newkey",
+        "rsa:4096",
+        "-nodes",
+        "-keyout",
+        "./authelia/config/key",
+        "-out",
+        "./authelia/config/cert",
+        "-days",
+        "365",
+        "-subj",
+        "/CN=127.0.0.1",
+        "-addext",
+        "subjectAltName=IP:127.0.0.1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "test/oidc/README.md:25",
+      "has": "openssl req -x509 -newkey rsa:4096 -nodes",
+      "whole_system": true,
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "openssl",
+            "at": "test/oidc/README.md:25"
+          }
+        ]
+      },
+      "what": "Creates the self-signed certificate and key that the local Authelia provider needs to serve HTTPS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
       "root": "test/oidc/authelia",
       "argv": [
         "docker-compose",
@@ -1202,11 +1605,47 @@
           {
             "name": "test/oidc/authelia/config/cert",
             "at": "test/oidc/README.md:25"
+          },
+          {
+            "name": "test/oidc/authelia/config/key",
+            "at": "test/oidc/README.md:25"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker-compose",
+            "at": "test/oidc/README.md:28"
           }
         ]
       },
-      "what": "Starts a local Authelia OpenID Connect provider for manual OIDC testing; it needs a self-signed certificate first.",
-      "in_daodan": "not measured"
+      "what": "Starts only a local Authelia OpenID Connect provider, with one test user, for manual tests of the OIDC sign-in; it does not start gotify, which reads the GOTIFY_OIDC_* values of test/oidc/README.md:32-37.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "interface": "Authelia",
+      "before": [
+        {
+          "root": "test/oidc",
+          "argv": [
+            "openssl",
+            "req",
+            "-x509",
+            "-newkey",
+            "rsa:4096",
+            "-nodes",
+            "-keyout",
+            "./authelia/config/key",
+            "-out",
+            "./authelia/config/cert",
+            "-days",
+            "365",
+            "-subj",
+            "/CN=127.0.0.1",
+            "-addext",
+            "subjectAltName=IP:127.0.0.1"
+          ],
+          "declared_in": "test/oidc/README.md:25"
+        }
+      ]
     },
     {
       "kind": "debug",
@@ -1247,8 +1686,45 @@
         "app.go:53",
         "ui/serve.go:15"
       ],
-      "why": "No debug configuration exists; Delve is the debugger convention for Go and debugs the same main package the proposed start runs.",
+      "why": "No debug configuration exists (no .vscode, .idea or .run file is tracked and no script or page names a debugger); Delve is the debugger convention for Go and debugs the same main package that go run . starts.",
       "what": "Starts the gotify server under the Delve debugger.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/gotify/server/v3",
+      "root": ".",
+      "argv": [
+        "gotify",
+        "serve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app.go:130",
+      "has": "serve                       Start the Gotify server.",
+      "interface": "Web UI",
+      "surface": "web",
+      "port": 80,
+      "port_in": "config/config.go:104",
+      "note": "gotify stands for the binary: the release archives name it after its platform, such as gotify-linux-amd64 (Makefile:134). The end-to-end tests start it this way (ui/src/tests/setup.ts:163).",
+      "what": "Starts the server from a built or released binary; serve is also the default when no command is given (app.go:53).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/gotify/server/v3",
+      "root": ".",
+      "argv": [
+        "gotify",
+        "migrate-config",
+        "<file.yml>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app.go:131",
+      "has": "migrate-config <file.yml>",
+      "configured_in": "config/migrate/migrate.go:74",
+      "what": "Converts an old YAML configuration file to the environment format and prints it, to be saved as gotify-server.env.",
       "in_daodan": "not measured"
     },
     {
@@ -1290,21 +1766,278 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "builds",
+      "unit": "github.com/gotify/server/v3",
+      "root": ".",
+      "argv": [
+        "make",
+        "package-zip"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:43",
+      "has": "make package-zip",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "gotify",
+        "step": 13,
+        "conditional": true
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "build"
+          ],
+          "declared_in": ".github/workflows/build.yml:41"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "zip",
+            "at": "Makefile:62"
+          }
+        ]
+      },
+      "note": "It first runs extract-licenses, which copies the licences found under vendor/ (Makefile:55); vendor/ is ignored by Git and no file runs go mod vendor, so in CI the archives hold only the project's own LICENSE.",
+      "what": "On a v* tag, packs each release binary of build/ with the LICENSE file into a zip archive.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "github.com/gotify/server/v3",
+      "root": ".",
+      "argv": [
+        "make",
+        "DOCKER_BUILD_PUSH=true",
+        "build-docker"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:64",
+      "has": "make DOCKER_BUILD_PUSH=true build-docker",
+      "targets": [
+        "gotify-ui"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "gotify",
+        "step": 18,
+        "conditional": true
+      },
+      "configured_in": "Makefile:67",
+      "before": [
+        {
+          "root": "ui",
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/build.yml:20"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "build-js"
+          ],
+          "declared_in": ".github/workflows/build.yml:21"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "VERSION",
+            "at": ".github/workflows/build.yml:35"
+          },
+          {
+            "name": "LD_FLAGS",
+            "at": ".github/workflows/build.yml:39"
+          },
+          {
+            "name": "DOCKER_BUILD_PUSH",
+            "at": ".github/workflows/build.yml:64"
+          },
+          {
+            "name": "DOCKER_USER",
+            "at": ".github/workflows/build.yml:54"
+          },
+          {
+            "name": "DOCKER_PASS",
+            "at": ".github/workflows/build.yml:55"
+          },
+          {
+            "name": "DOCKER_GHCR_USER",
+            "at": ".github/workflows/build.yml:60"
+          },
+          {
+            "name": "DOCKER_GHCR_PASS",
+            "at": ".github/workflows/build.yml:61"
+          }
+        ],
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:67"
+          },
+          {
+            "name": "docker buildx",
+            "at": ".github/workflows/build.yml:47"
+          },
+          {
+            "name": "QEMU",
+            "at": ".github/workflows/build.yml:50"
+          }
+        ],
+        "files": [
+          {
+            "name": "docker/Dockerfile",
+            "at": "Makefile:108"
+          }
+        ]
+      },
+      "note": "The image embeds the ui/build made earlier in the job (BUILD_JS stays 0). The version tag also carries an SBOM and provenance.",
+      "what": "On a v* tag, builds the images for linux/amd64, arm64, 386, arm/v7 and riscv64 and pushes gotify/server and its -arm64, -arm7 and -riscv64 names to Docker Hub and ghcr.io, tagged latest, the version, major.minor and major.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/gotify/server/v3",
+      "root": ".",
+      "argv": [
+        "make",
+        "DOCKER_BUILD_PUSH=true",
+        "build-docker-multiarch-master"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:67",
+      "has": "make DOCKER_BUILD_PUSH=true build-docker-multiarch-master",
+      "targets": [
+        "gotify-ui"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "gotify",
+        "step": 19,
+        "conditional": true
+      },
+      "configured_in": "Makefile:111",
+      "before": [
+        {
+          "root": "ui",
+          "argv": [
+            "yarn"
+          ],
+          "declared_in": ".github/workflows/build.yml:20"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "build-js"
+          ],
+          "declared_in": ".github/workflows/build.yml:21"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKER_BUILD_PUSH",
+            "at": ".github/workflows/build.yml:67"
+          },
+          {
+            "name": "DOCKER_USER",
+            "at": ".github/workflows/build.yml:54"
+          },
+          {
+            "name": "DOCKER_PASS",
+            "at": ".github/workflows/build.yml:55"
+          },
+          {
+            "name": "DOCKER_GHCR_USER",
+            "at": ".github/workflows/build.yml:60"
+          },
+          {
+            "name": "DOCKER_GHCR_PASS",
+            "at": ".github/workflows/build.yml:61"
+          }
+        ],
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:67"
+          },
+          {
+            "name": "docker buildx",
+            "at": ".github/workflows/build.yml:47"
+          },
+          {
+            "name": "QEMU",
+            "at": ".github/workflows/build.yml:50"
+          }
+        ],
+        "files": [
+          {
+            "name": "docker/Dockerfile",
+            "at": "Makefile:122"
+          }
+        ]
+      },
+      "what": "On a push to a branch whose name starts with master, builds the images for the same five platforms and pushes them to Docker Hub and ghcr.io as gotify/server:master.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/gotify/server/v3",
       "root": ".",
       "argv": [],
       "launcher": {
         "tool": "github-actions",
-        "type": "svenstaro/upload-release-action@v2"
+        "type": "svenstaro/upload-release-action@v2",
+        "job": "gotify",
+        "step": 20,
+        "conditional": true
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build.yml:69",
       "has": "svenstaro/upload-release-action@v2",
-      "what": "Publish the release assets on GitHub.",
-      "in_daodan": "not measured"
+      "what": "On a v* tag, uploads the zip archives of build/, one per platform, to the GitHub release of the tag, replacing assets of the same name.",
+      "in_daodan": "not measured",
+      "targets": [
+        "gotify-ui"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "build"
+          ],
+          "declared_in": ".github/workflows/build.yml:41"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "package-zip"
+          ],
+          "declared_in": ".github/workflows/build.yml:43"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/build.yml:71"
+          }
+        ]
+      }
     }
   ],
   "environment": [
@@ -1315,16 +2048,17 @@
         "github.com/gotify/server/v3"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "config/file.go:15",
       "required": false,
       "default_in": null,
       "set_in": [
         {
-          "where": "docs",
-          "at": "gotify-server.env.example:4",
-          "how": "empty"
+          "where": "script",
+          "at": "config/config_test.go:113",
+          "how": "reference"
         }
       ],
       "what": "Path of the one env file to load; otherwise gotify-server.env, $XDG_CONFIG_HOME/gotify/gotify-server.env and /etc/gotify/server.env are tried."
@@ -1343,6 +2077,21 @@
       "default_in": "config/file.go:57",
       "set_in": [],
       "what": "Base folder of the per-user config file; falls back to $HOME/.config."
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "units": [
+        "github.com/gotify/server/v3"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/file.go:56",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Home folder, read through os.UserHomeDir when XDG_CONFIG_HOME is unset to find .config/gotify/gotify-server.env (on Windows Go reads USERPROFILE)."
     },
     {
       "name": "GOTIFY_LOGLEVEL",
@@ -1662,7 +2411,8 @@
         "github.com/gotify/server/v3"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "config/config.go:166",
       "required": false,
@@ -1672,9 +2422,37 @@
           "where": "template",
           "at": "gotify-server.env.example:115",
           "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "config/config_test.go:16",
+          "how": "literal"
         }
       ],
       "what": "Host names Let's Encrypt issues certificates for."
+    },
+    {
+      "name": "GOTIFY_SERVER_SSL_LETSENCRYPT_HOSTS_FILE",
+      "secret": false,
+      "units": [
+        "github.com/gotify/server/v3"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/parse.go:16",
+      "required": false,
+      "feature": "settings read from a file",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "config/config_test.go:100",
+          "how": "reference"
+        }
+      ],
+      "what": "Path of a file with the Let's Encrypt host names, read when GOTIFY_SERVER_SSL_LETSENCRYPT_HOSTS is unset."
     },
     {
       "name": "GOTIFY_SERVER_RESPONSEHEADERS",
@@ -1683,7 +2461,8 @@
         "github.com/gotify/server/v3"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "config/config.go:168",
       "required": false,
@@ -1693,6 +2472,11 @@
           "where": "template",
           "at": "gotify-server.env.example:120",
           "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "config/config_test.go:18",
+          "how": "literal"
         }
       ],
       "what": "JSON map of extra headers added to every API response."
@@ -1725,7 +2509,8 @@
         "github.com/gotify/server/v3"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "config/config.go:171",
       "required": false,
@@ -1735,6 +2520,11 @@
           "where": "template",
           "at": "gotify-server.env.example:170",
           "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "config/config_test.go:24",
+          "how": "literal"
         }
       ],
       "what": "Regex origins allowed for cross-origin WebSocket upgrades."
@@ -1746,7 +2536,8 @@
         "github.com/gotify/server/v3"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "config/config.go:173",
       "required": false,
@@ -1756,6 +2547,11 @@
           "where": "template",
           "at": "gotify-server.env.example:147",
           "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "config/config_test.go:21",
+          "how": "literal"
         }
       ],
       "what": "Regex origins allowed for CORS requests; any CORS_* value enables CORS handling."
@@ -1767,7 +2563,8 @@
         "github.com/gotify/server/v3"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "config/config.go:174",
       "required": false,
@@ -1777,6 +2574,11 @@
           "where": "template",
           "at": "gotify-server.env.example:152",
           "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "config/config_test.go:22",
+          "how": "literal"
         }
       ],
       "what": "HTTP methods allowed in CORS requests."
@@ -1788,7 +2590,8 @@
         "github.com/gotify/server/v3"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "config/config.go:175",
       "required": false,
@@ -1798,6 +2601,11 @@
           "where": "template",
           "at": "gotify-server.env.example:157",
           "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "config/config_test.go:23",
+          "how": "literal"
         }
       ],
       "what": "Request headers allowed in CORS requests."
@@ -1931,6 +2739,11 @@
           "where": "template",
           "at": "gotify-server.env.example:303",
           "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "config/config_test.go:15",
+          "how": "literal"
         }
       ],
       "what": "Name of the admin account created when the database has no user."
@@ -1956,6 +2769,34 @@
         }
       ],
       "what": "Password of the initial admin account; the code writes a default."
+    },
+    {
+      "name": "GOTIFY_DEFAULTUSER_PASS_FILE",
+      "secret": false,
+      "units": [
+        "github.com/gotify/server/v3"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/parse.go:16",
+      "required": false,
+      "feature": "settings read from a file",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "gotify-server.env.example:29",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "config/config_test.go:99",
+          "how": "reference"
+        }
+      ],
+      "what": "Path of a file with the password of the initial admin account, read when GOTIFY_DEFAULTUSER_PASS is unset (for Docker or Kubernetes secrets)."
     },
     {
       "name": "GOTIFY_PASSSTRENGTH",
@@ -1985,7 +2826,8 @@
         "github.com/gotify/server/v3"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "config/config.go:188",
       "required": false,
@@ -1994,6 +2836,11 @@
         {
           "where": "template",
           "at": "gotify-server.env.example:321",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "config/config_test.go:121",
           "how": "literal"
         }
       ],
@@ -2116,6 +2963,16 @@
           "where": "script",
           "at": "ui/src/tests/setup.ts:54",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "test/oidc/README.md:9",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "test/oidc/README.md:32",
+          "how": "literal"
         }
       ],
       "what": "Enables OpenID Connect single sign-on."
@@ -2144,6 +3001,16 @@
           "where": "script",
           "at": "ui/src/tests/setup.ts:55",
           "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "test/oidc/README.md:10",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "test/oidc/README.md:33",
+          "how": "literal"
         }
       ],
       "what": "Issuer URL of the identity provider, used for discovery."
@@ -2171,6 +3038,16 @@
         {
           "where": "script",
           "at": "ui/src/tests/setup.ts:56",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "test/oidc/README.md:11",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "test/oidc/README.md:34",
           "how": "literal"
         }
       ],
@@ -2204,6 +3081,11 @@
         {
           "where": "docs",
           "at": "test/oidc/README.md:12",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "test/oidc/README.md:35",
           "how": "literal"
         }
       ],
@@ -2318,6 +3200,16 @@
           "where": "script",
           "at": "ui/src/tests/setup.ts:58",
           "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "test/oidc/README.md:13",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "test/oidc/README.md:36",
+          "how": "literal"
         }
       ],
       "what": "Callback URL ending in /auth/oidc/callback registered at the provider."
@@ -2393,6 +3285,11 @@
           "where": "template",
           "at": "gotify-server.env.example:259",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "test/oidc/README.md:37",
+          "how": "literal"
         }
       ],
       "what": "Scopes requested from the provider (default openid, profile, email)."
@@ -2404,7 +3301,8 @@
         "github.com/gotify/server/v3"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "config/config.go:206",
       "required": false,
@@ -2413,6 +3311,11 @@
         {
           "where": "template",
           "at": "gotify-server.env.example:281",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "config/config_test.go:25",
           "how": "literal"
         }
       ],
@@ -2446,7 +3349,8 @@
         "github.com/gotify/server/v3"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "config/config.go:208",
       "required": false,
@@ -2456,6 +3360,11 @@
           "where": "template",
           "at": "gotify-server.env.example:276",
           "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "config/config_test.go:26",
+          "how": "empty"
         }
       ],
       "what": "Value of the prompt parameter sent to the provider (default login)."
@@ -2570,7 +3479,9 @@
         "release"
       ],
       "read_in": [
+        "Makefile:8",
         "Makefile:9",
+        "Makefile:106",
         "docker/Dockerfile:53"
       ],
       "required": false,
@@ -2585,6 +3496,16 @@
           "where": "script",
           "at": "Makefile:120",
           "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:39",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "Makefile:106",
+          "how": "reference"
         }
       ],
       "what": "Go linker flags stamping version, build date, commit and prod mode into the binary."
@@ -2596,10 +3517,13 @@
         "github.com/gotify/server/v3"
       ],
       "used_for": [
+        "builds",
         "release"
       ],
       "read_in": [
+        "Makefile:17",
         "Makefile:18",
+        "Makefile:70",
         "Makefile:73"
       ],
       "required": true,
@@ -2611,7 +3535,7 @@
           "how": "reference"
         }
       ],
-      "what": "Release version without a leading v, required by the image build targets."
+      "what": "Release version without a leading v, required by the image build target build-docker-multiarch and stamped into the release binaries."
     },
     {
       "name": "DOCKER_BUILD_PUSH",
@@ -2620,15 +3544,24 @@
         "github.com/gotify/server/v3"
       ],
       "used_for": [
+        "builds",
         "release"
       ],
-      "read_in": "Makefile:68",
+      "read_in": [
+        "Makefile:68",
+        "Makefile:112"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
         {
           "where": "ci",
           "at": ".github/workflows/build.yml:64",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:67",
           "how": "literal"
         }
       ],
@@ -2643,7 +3576,10 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "Makefile:104",
+      "read_in": [
+        "Makefile:104",
+        "Makefile:118"
+      ],
       "required": false,
       "default_in": "Makefile:10",
       "set_in": [],
@@ -2665,6 +3601,11 @@
         {
           "where": "script",
           "at": "Makefile:104",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "Makefile:118",
           "how": "reference"
         }
       ],
@@ -2713,6 +3654,101 @@
       "what": "Go version selecting the gotify/build image tag, read from the GO_VERSION file by the Makefile."
     },
     {
+      "name": "OUTPUT",
+      "secret": false,
+      "units": [
+        "github.com/gotify/server/v3"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "Makefile:128",
+      "required": false,
+      "default_in": "Makefile:126",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Makefile:134",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "Makefile:137",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "Makefile:140",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "Makefile:143",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "Makefile:146",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "Makefile:149",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "Makefile:152",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "docker/Dockerfile:53",
+          "how": "literal"
+        }
+      ],
+      "what": "Make variable with the path of the binary that _build_within_docker writes; each cross-compilation target and the image build pass their own."
+    },
+    {
+      "name": "BUILDPLATFORM",
+      "secret": false,
+      "units": [
+        "github.com/gotify/server/v3"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        "docker/Dockerfile:13",
+        "docker/Dockerfile:29",
+        "docker/Dockerfile:50"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Platform of the machine that builds, which BuildKit gives: both build stages run on it."
+    },
+    {
+      "name": "TARGETPLATFORM",
+      "secret": false,
+      "units": [
+        "github.com/gotify/server/v3"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        "docker/Dockerfile:8",
+        "docker/Dockerfile:50"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Platform of the image, which BuildKit gives: it selects the gotify/build image that cross-compiles the binary, and the Go tests run only when it is the build platform."
+    },
+    {
       "name": "GOTIFY_SERVER_EXPOSE",
       "secret": false,
       "units": [
@@ -2744,6 +3780,94 @@
       "default_in": "docker/Dockerfile:4",
       "set_in": [],
       "what": "Docker build argument choosing the Debian base image tag (default sid-slim)."
+    },
+    {
+      "name": "BUILDKIT_SBOM_SCAN_CONTEXT",
+      "secret": false,
+      "units": [
+        "github.com/gotify/server/v3"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "docker/Dockerfile:1",
+      "required": false,
+      "default_in": "docker/Dockerfile:1",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "docker/Dockerfile:1",
+          "how": "literal"
+        }
+      ],
+      "what": "Docker build argument read by BuildKit: includes the build context in the SBOM of the image."
+    },
+    {
+      "name": "DEBIAN_FRONTEND",
+      "secret": false,
+      "units": [
+        "github.com/gotify/server/v3"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "docker/Dockerfile:38",
+        "docker/Dockerfile:66"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "docker/Dockerfile:36",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "docker/Dockerfile:66",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes the apt-get calls of the image build non-interactive."
+    },
+    {
+      "name": "PUID",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "test/oidc/authelia/docker-compose.yml:7",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "test/oidc/authelia/docker-compose.yml:7",
+          "how": "literal"
+        }
+      ],
+      "what": "User id the entry point of the Authelia image runs as, in the local OIDC test stack."
+    },
+    {
+      "name": "PGID",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "test/oidc/authelia/docker-compose.yml:8",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "test/oidc/authelia/docker-compose.yml:8",
+          "how": "literal"
+        }
+      ],
+      "what": "Group id the entry point of the Authelia image runs as, in the local OIDC test stack."
     },
     {
       "name": "CODECOV_TOKEN",
@@ -2858,6 +3982,39 @@
         }
       ],
       "what": "Token for uploading the release archives."
+    },
+    {
+      "name": "GITHUB_REF",
+      "secret": false,
+      "units": [
+        "github.com/gotify/server/v3"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/build.yml:35",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Git reference that GitHub Actions gives the job; the release version is the tag name without refs/tags/v."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [
+        "github.com/gotify/server/v3"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/build.yml:35",
+        ".github/workflows/build.yml:39"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "File that GitHub Actions gives each step; VERSION and LD_FLAGS are appended to it for the later steps."
     }
   ],
   "logins": [
@@ -2880,12 +4037,20 @@
       },
       "needed_for": [
         "Local sign-in",
-        "Message browsing, sending, and deletion",
-        "Application lifecycle and icon uploads",
+        "Session sign-out",
+        "Message browsing",
+        "Message push from the Web UI",
+        "Single message deletion with undo",
+        "Bulk message deletion",
+        "Application creation, editing and ordering",
+        "Application token regeneration",
+        "Application deletion with its messages",
+        "Application icon upload and removal",
         "Client token lifecycle",
-        "Plugin configuration and webhook dispatch",
-        "Admin user administration",
+        "Plugin configuration",
         "Password change",
+        "Admin user administration",
+        "User account deletion with its data",
         "tests of gotify-ui"
       ],
       "what": "Username and password form; the UI sends them as HTTP basic auth to POST /auth/local/login, which creates a client and sets the session cookie. When the database has no user the server creates an admin from GOTIFY_DEFAULTUSER_NAME and GOTIFY_DEFAULTUSER_PASS; the end-to-end tests sign in as this admin through the login helper (ui/src/tests/authentication.ts:8)."
@@ -2900,7 +4065,7 @@
       "account": {
         "from": "fixture",
         "env": [],
-        "at": "ui/src/tests/user.test.ts:40",
+        "at": "ui/src/tests/user.test.ts:53",
         "user": "nicories"
       },
       "needed_for": [
@@ -2914,7 +4079,7 @@
       "method": "form",
       "at": "ui/src/CurrentUser.ts:27",
       "has": ".post(config.get('url') + 'user', {name, pass})",
-      "checked_at": "config/config.go:190",
+      "checked_at": "api/user.go:209",
       "account": {
         "from": "registration",
         "env": [
@@ -2934,7 +4099,7 @@
       "external": "OpenID Connect provider",
       "at": "ui/src/user/Login.tsx:32",
       "has": "'auth/oidc/login?name=' +",
-      "checked_at": "router/router.go:134",
+      "checked_at": "api/oidc.go:496",
       "account": {
         "from": "external",
         "env": [
@@ -2943,13 +4108,38 @@
           "GOTIFY_OIDC_CLIENTID",
           "GOTIFY_OIDC_CLIENTSECRET"
         ],
-        "at": "ui/src/tests/dex.ts:62"
+        "at": "config/config.go:195"
       },
       "needed_for": [
         "OIDC browser sign-in",
-        "Session elevation"
+        "OIDC session elevation"
       ],
-      "what": "OpenID Connect sign-in when GOTIFY_OIDC_ENABLED is true; the end-to-end tests use Dex test users, and test/oidc holds Dex and Authelia stacks for manual tests."
+      "what": "OpenID Connect sign-in in the browser when GOTIFY_OIDC_ENABLED is true. The callback finds the local user by issuer and subject, or by name with GOTIFY_OIDC_LINK_BY_USERNAME, or creates it with GOTIFY_OIDC_AUTOREGISTER (the default)."
+    },
+    {
+      "interface": "Login",
+      "unit": "github.com/gotify/server/v3",
+      "method": "external provider",
+      "external": "OpenID Connect provider",
+      "at": "ui/src/user/Login.tsx:32",
+      "has": "'auth/oidc/login?name=' +",
+      "checked_at": "api/oidc.go:496",
+      "account": {
+        "from": "fixture",
+        "env": [
+          "GOTIFY_OIDC_ENABLED",
+          "GOTIFY_OIDC_ISSUER",
+          "GOTIFY_OIDC_CLIENTID",
+          "GOTIFY_OIDC_CLIENTSECRET"
+        ],
+        "at": "test/oidc/dex/config/dex.conf:24",
+        "user": "user@gotify.net"
+      },
+      "needed_for": [
+        "Manual OIDC test against a local provider",
+        "tests of gotify-ui"
+      ],
+      "what": "Test users of the local identity providers: the manual stacks define one user each, for Dex in test/oidc/dex/config/dex.conf:24 and for Authelia in test/oidc/authelia/config/users_database.yml:2 (user, in the group authelia-group); the end-to-end tests write their own Dex users (ui/src/tests/oidc.test.ts:10-12)."
     },
     {
       "interface": null,
@@ -2958,15 +4148,16 @@
       "external": "OpenID Connect provider",
       "at": "router/router.go:136",
       "has": "oidcGroup.POST(\"/external/authorize\", oidcHandler.ExternalAuthorizeHandler)",
-      "checked_at": "api/oidc.go:386",
+      "checked_at": "api/oidc.go:455",
       "account": {
         "from": "external",
         "env": [
           "GOTIFY_OIDC_ENABLED",
           "GOTIFY_OIDC_ISSUER",
-          "GOTIFY_OIDC_CLIENTID"
+          "GOTIFY_OIDC_CLIENTID",
+          "GOTIFY_OIDC_CLIENTSECRET"
         ],
-        "at": "api/oidc.go:386"
+        "at": "config/config.go:195"
       },
       "needed_for": [
         "OIDC native client sign-in"
@@ -2979,7 +4170,7 @@
       "method": "basic",
       "at": "auth/authentication.go:189",
       "has": "ctx.Request.BasicAuth()",
-      "checked_at": "auth/authentication.go:187",
+      "checked_at": "auth/authentication.go:195",
       "account": {
         "from": "seed",
         "env": [
@@ -2991,17 +4182,18 @@
       },
       "needed_for": [
         "Admin user administration",
-        "Client token lifecycle"
+        "Client token lifecycle",
+        "Session elevation"
       ],
-      "what": "Every client-authenticated API route also accepts HTTP basic auth with a user's name and password."
+      "what": "Every client-authenticated API route also accepts HTTP basic auth with a user's name and password, unless GOTIFY_LOCALAUTH_ENABLED is false; the Web UI uses it to elevate the session again with the password (ui/src/ElevateStore.ts:40)."
     },
     {
       "interface": null,
       "unit": "github.com/gotify/server/v3",
       "method": "token",
-      "at": "auth/authentication.go:26",
-      "has": "headerName = \"X-Gotify-Key\"",
-      "checked_at": "auth/authentication.go:82",
+      "at": "auth/authentication.go:295",
+      "has": "a.tokenFromXGotifyHeader(ctx)",
+      "checked_at": "auth/authentication.go:270",
       "account": {
         "from": "none",
         "env": [],
@@ -3011,25 +4203,44 @@
         "Notification push and real-time delivery",
         "MCP tool notification push"
       ],
-      "what": "Applications push messages (POST /message) and call /mcp with an application token in the X-Gotify-Key header, an Authorization Bearer header or the token query parameter; a signed-in user creates the application and its token."
+      "what": "Applications push messages (POST /message) and call /mcp with an application token in the X-Gotify-Key header, an Authorization Bearer header or the token query parameter; a signed-in user creates the application and its token. The token can also be sent as a public form signed with a timestamp, valid for 15 minutes (auth/token.go:17)."
     },
     {
       "interface": null,
       "unit": "github.com/gotify/server/v3",
       "method": "token",
-      "at": "auth/authentication.go:321",
-      "has": "func (a *Auth) tokenFromAuthorizationHeader(ctx *gin.Context) string {",
-      "checked_at": "auth/authentication.go:72",
+      "at": "auth/authentication.go:297",
+      "has": "a.tokenFromAuthorizationHeader(ctx)",
+      "checked_at": "auth/authentication.go:254",
       "account": {
         "from": "none",
         "env": [],
         "at": "api/client.go:151"
       },
       "needed_for": [
+        "Web UI loading and session restore",
         "Notification push and real-time delivery",
+        "Message stream keep-alive and reconnection",
         "Client token lifecycle"
       ],
-      "what": "Clients (the Web UI, native apps) read messages and the WebSocket stream with a client token in a header, the session cookie or the token query parameter; it is issued at login or created on the Clients page."
+      "what": "Clients (the Web UI, native apps) read messages and the WebSocket stream with a client token in a header, the session cookie or the token query parameter; it is issued at login or created on the Clients page. The token can also be sent as a public form signed with a timestamp, valid for 15 minutes (auth/token.go:17)."
+    },
+    {
+      "interface": null,
+      "unit": "github.com/gotify/server/v3",
+      "method": "token",
+      "at": "plugin/manager.go:356",
+      "has": "m.mux.Group(pluginConf.Token+\"/\"",
+      "checked_at": "plugin/pluginenabled.go:9",
+      "account": {
+        "from": "none",
+        "env": [],
+        "at": "plugin/manager.go:412"
+      },
+      "needed_for": [
+        "Plugin webhook call and plugin message delivery"
+      ],
+      "what": "A plugin webhook has no login: the random token of the user's plugin instance is part of its address (/plugin/:id/custom/<token>/), and the server only checks that the plugin is enabled."
     }
   ],
   "gaps": [
@@ -3044,86 +4255,49 @@
       "class": "port_not_declared",
       "unit": "gotify-ui",
       "what": "the Vite dev server port is not declared",
-      "why": "ui/vite.config.ts:44 sets host 0.0.0.0 and the proxy but no port, so Vite's default applies; ui/package.json:6 names only the old proxy target http://localhost:80."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "gotify-ui",
-      "at": "ui/src/tests/user.test.ts:53",
-      "what": "the user tests create users with literal passwords (lines 53 to 55)",
-      "why": "test-only accounts; values not copied here."
+      "why": "ui/vite.config.ts:44 sets host 0.0.0.0 and the proxy but no port, so Vite's default applies; the callback addresses of the local providers assume 5173 (test/oidc/dex/config/dex.conf:14); ui/package.json:6 names only the old proxy target http://localhost:80."
     },
     {
       "class": "no_debug",
       "unit": "gotify-ui",
       "what": "no debug command for the Web UI",
-      "why": "no debug configuration exists, and the Vite dev server (ui/package.json:40) has no attach convention of its own; the page is debugged with the browser's tools."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "github.com/gotify/server/v3",
-      "at": "config/config.go:123",
-      "what": "the default admin password is a literal in the code",
-      "why": "used when GOTIFY_DEFAULTUSER_PASS is unset; the value is not copied here."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "github.com/gotify/server/v3",
-      "at": "gotify-server.env.example:310",
-      "what": "the env template shows the default admin password as a commented literal",
-      "why": "documentation of the default; the value is not copied here."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "gotify-ui",
-      "at": "ui/src/tests/setup.ts:57",
-      "what": "the end-to-end setup passes a literal OIDC client secret for the Dex test provider",
-      "why": "test-only value shared with the Dex configuration; not copied here."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "gotify-ui",
-      "at": "ui/src/tests/dex.ts:11",
-      "what": "Dex test users' password and bcrypt hash are literals in the test helper (lines 11, 12, 37)",
-      "why": "test-only accounts; values not copied here."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "gotify-ui",
-      "at": "ui/src/tests/authentication.ts:8",
-      "what": "the login helper has the default admin password as a default argument",
-      "why": "test-only; value not copied here."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "github.com/gotify/server/v3",
-      "at": "test/oidc/README.md:12",
-      "what": "the manual OIDC test instructions show a literal client secret (lines 12 and 35)",
-      "why": "test-only value for the Dex and Authelia stacks; not copied here."
-    },
-    {
-      "class": "not_established",
-      "unit": "github.com/gotify/server/v3",
-      "what": "the provider configurations of the manual OIDC stacks were not read",
-      "why": "test/oidc/dex/config/dex.conf and test/oidc/authelia/config/*.yml hold secret lines; their users and clients are not listed."
+      "why": "no .vscode, .idea or .run file is tracked and no script passes an inspector flag; the Vite dev server (ui/package.json:40) has no attach convention of its own, and the page is debugged with the browser's tools."
     },
     {
       "class": "external_account_required",
       "unit": null,
-      "what": "releasing needs Docker Hub, GitHub Container Registry and Codecov accounts",
+      "what": "publishing the images needs Docker Hub and GitHub Container Registry accounts, and the coverage upload a Codecov account",
       "why": "CI reads DOCKER_USER, DOCKER_PASS, DOCKER_GHCR_USER, DOCKER_GHCR_PASS and CODECOV_TOKEN from repository secrets (.github/workflows/build.yml:33-61)."
     },
     {
       "class": "other_kind",
       "unit": "github.com/gotify/server/v3",
-      "what": "format, lint and packaging targets are not listed as commands",
-      "why": "Makefile format (goimports, :24), check-go (golangci-lint, :32), check-swagger (:45), check-js (:35-36), extract-licenses (:53), package-zip (:60) and CI make check-ci (.github/workflows/build.yml:30) and make package-zip (:43) are checks and packaging, not the five kinds."
+      "what": "format, lint and check targets, the licence extraction and the version command are not listed as commands",
+      "why": "Makefile format (goimports, :24), check (:13), check-ci (:14), check-go (golangci-lint, :32), check-js (:35-36), check-swagger (:45, a git comparison after update-swagger), require-version (:16) and extract-licenses (:53, a step of package-zip), the golangci-lint, make check-ci and Codecov upload steps of CI (.github/workflows/build.yml:22, :30, :31), and gotify version (app.go:133) have none of the kinds."
     },
     {
       "class": "other_kind",
       "unit": "gotify-ui",
       "what": "lint and format scripts are not listed as commands",
       "why": "ui/package.json:44-46 lint (eslint), format and testformat (prettier) are checks."
+    },
+    {
+      "class": "environment_file",
+      "unit": "github.com/gotify/server/v3",
+      "what": "the _FILE form of the other 48 server settings is not listed one by one",
+      "why": "config/parse.go:16 reads NAME_FILE for each of the 50 names of config/keys.go:4-53 when NAME is unset; only the two forms a file of the repository writes, for the admin password and the Let's Encrypt hosts, have an entry."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "github.com/gotify/server/v3",
+      "what": "the instructions to install, configure and develop gotify, with any docker run or compose command for the published image",
+      "why": "README.md:51-54 links to pages of gotify.net, kept in gotify/website (CONTRIBUTING.md:26); no compose file or docker run line for the server is in this repository."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "github.com/gotify/server/v3",
+      "what": "what the gotify/build images hold, such as the C cross compilers and the Go toolchain",
+      "why": "the Makefile (:6) and docker/Dockerfile (:29) take them from Docker Hub by the Go version of GO_VERSION; their Dockerfiles are in another repository, which renovate.json:70 names."
     }
   ]
 }
