@@ -2085,6 +2085,396 @@
     {
       "name": "Semaphore sample pipeline",
       "at": ".semaphore/semaphore.yml:1"
+    },
+    {
+      "key": "K9S_SKIN",
+      "kind": "environment variable",
+      "declared_in": [
+        "README.md:1307"
+      ],
+      "reads": [
+        "internal/ui/config.go:254"
+      ]
+    },
+    {
+      "key": "KUBECACHEDIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/client/client.go:503"
+      ],
+      "reads": [
+        "internal/client/client.go:503"
+      ]
+    },
+    {
+      "key": "KUBECONFIG",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/view/helpers.go:98"
+      ],
+      "reads": [
+        "internal/view/helpers.go:98",
+        "README.md:209"
+      ]
+    },
+    {
+      "key": "CGO_ENABLED",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yml:28",
+        ".goreleaser.yml:14"
+      ],
+      "reads": [
+        "Makefile:36"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yml:33",
+        ".github/workflows/lint.yml:23",
+        ".github/workflows/stales-issues.yml:21",
+        ".github/workflows/stales-prs.yml:21"
+      ],
+      "reads": [
+        ".github/workflows/lint.yml:23",
+        ".github/workflows/stales-issues.yml:21",
+        ".github/workflows/stales-prs.yml:21",
+        ".github/workflows/test.yml:33"
+      ]
+    },
+    {
+      "key": "K9S_EDITOR",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/view/exec.go:214"
+      ],
+      "reads": [
+        "internal/view/exec.go:214"
+      ]
+    },
+    {
+      "key": "EDITOR",
+      "kind": "environment variable",
+      "declared_in": [
+        "plugins/ai-incident-investigation.yaml:48"
+      ],
+      "reads": [
+        "plugins/ai-incident-investigation.yaml:48"
+      ]
+    },
+    {
+      "key": "HELM_DRIVER",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/dao/helm_chart.go:162"
+      ],
+      "reads": [
+        "internal/dao/helm_chart.go:162"
+      ]
+    },
+    {
+      "key": "XDG_DATA_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "plugins/kubectl-plugins/kubectl-kcp/kcp/k9s-kcp:19"
+      ],
+      "reads": [
+        "plugins/kubectl-plugins/kubectl-kcp/kcp/k9s-kcp:19"
+      ]
+    },
+    {
+      "key": "XDG_RUNTIME_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "plugins/kubectl-plugins/kubectl-kcp/kcp/k9s-kcp:4"
+      ],
+      "reads": [
+        "plugins/kubectl-plugins/kubectl-kcp/kcp/k9s-kcp:4"
+      ]
+    },
+    {
+      "key": "HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "plugins/kubectl-plugins/kubectl-kcp/kcp/k9s-kcp:19"
+      ],
+      "reads": [
+        "plugins/kubectl-plugins/kubectl-kcp/kcp/k9s-kcp:19"
+      ]
+    },
+    {
+      "key": "USER",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/config/helpers.go:56"
+      ],
+      "reads": [
+        "internal/config/helpers.go:56"
+      ]
+    },
+    {
+      "key": "LOGNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/config/helpers.go:60"
+      ],
+      "reads": [
+        "internal/config/helpers.go:60"
+      ]
+    },
+    {
+      "key": "K9S_KCP_RESTART_FILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "plugins/kubectl-plugins/kubectl-kcp/kcp/k9s-kcp:6"
+      ],
+      "reads": [
+        "plugins/kubectl-plugins/kubectl-kcp/kcp/kcp-ws:40",
+        "plugins/kubectl-plugins/kubectl-kcp/kcp/kcp-ws:45"
+      ]
+    },
+    {
+      "key": "K9S_KCP_PID",
+      "kind": "environment variable",
+      "declared_in": [
+        "plugins/kubectl-plugins/kubectl-kcp/kcp/k9s-kcp:9"
+      ],
+      "reads": [
+        "plugins/kubectl-plugins/kubectl-kcp/kcp/kcp-ws:40"
+      ]
+    },
+    {
+      "key": "TILLER_NS",
+      "kind": "environment variable",
+      "declared_in": [
+        "plugins/kubectl/kubectl-purge:18"
+      ],
+      "reads": [
+        "plugins/kubectl/kubectl-purge:18",
+        "plugins/kubectl/kubectl-purge:29"
+      ]
+    },
+    {
+      "key": "VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "README.md:259",
+        ".github/workflows/retag.yml:30"
+      ],
+      "reads": [
+        "Makefile:37",
+        "Makefile:11",
+        ".github/workflows/retag.yml:59"
+      ]
+    },
+    {
+      "key": "IMG_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "README.md:259"
+      ],
+      "reads": [
+        "Makefile:11",
+        "Makefile:12"
+      ]
+    },
+    {
+      "key": "BUILD_PLATFORMS",
+      "kind": "environment variable",
+      "declared_in": [
+        "README.md:259"
+      ],
+      "reads": [
+        "Makefile:44",
+        "Makefile:47"
+      ]
+    },
+    {
+      "key": "OUTPUT_BIN",
+      "kind": "environment variable",
+      "declared_in": [
+        "Makefile:38"
+      ],
+      "reads": [
+        "Makefile:38"
+      ]
+    },
+    {
+      "key": "GO_FLAGS",
+      "kind": "environment variable",
+      "declared_in": [
+        "Makefile:36"
+      ],
+      "reads": [
+        "Makefile:36"
+      ]
+    },
+    {
+      "key": "GO_TAGS",
+      "kind": "environment variable",
+      "declared_in": [
+        "Makefile:38"
+      ],
+      "reads": [
+        "Makefile:38"
+      ]
+    },
+    {
+      "key": "GIT_REV",
+      "kind": "environment variable",
+      "declared_in": [
+        "Makefile:37"
+      ],
+      "reads": [
+        "Makefile:37"
+      ]
+    },
+    {
+      "key": "DATE",
+      "kind": "environment variable",
+      "declared_in": [
+        "Makefile:37"
+      ],
+      "reads": [
+        "Makefile:37"
+      ]
+    },
+    {
+      "key": "SOURCE_DATE_EPOCH",
+      "kind": "environment variable",
+      "declared_in": [
+        "Makefile:19"
+      ],
+      "reads": [
+        "Makefile:19",
+        "Makefile:17"
+      ]
+    },
+    {
+      "key": "KUBECTL_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:25",
+        "README.md:230"
+      ],
+      "reads": [
+        "Dockerfile:31"
+      ]
+    },
+    {
+      "key": "TARGETOS",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:7"
+      ],
+      "reads": [
+        "Dockerfile:7"
+      ]
+    },
+    {
+      "key": "TARGETARCH",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:8"
+      ],
+      "reads": [
+        "Dockerfile:8",
+        "Dockerfile:31"
+      ]
+    },
+    {
+      "key": "BUILDPLATFORM",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:3"
+      ],
+      "reads": [
+        "Dockerfile:3"
+      ]
+    },
+    {
+      "key": "IMG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/retag.yml:28"
+      ],
+      "reads": [
+        ".github/workflows/retag.yml:59",
+        ".github/workflows/retag.yml:42"
+      ]
+    },
+    {
+      "key": "SOURCE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/retag.yml:29"
+      ],
+      "reads": [
+        ".github/workflows/retag.yml:59",
+        ".github/workflows/retag.yml:42"
+      ]
+    },
+    {
+      "key": "DOCKER_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/retag.yml:55"
+      ],
+      "reads": [
+        ".github/workflows/retag.yml:55"
+      ]
+    },
+    {
+      "key": "DOCKER_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/retag.yml:56"
+      ],
+      "reads": [
+        ".github/workflows/retag.yml:56"
+      ]
+    },
+    {
+      "key": "SNAPCRAFT_PROJECT_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "snap/snapcraft.yaml:26"
+      ],
+      "reads": [
+        "snap/snapcraft.yaml:26"
+      ]
+    },
+    {
+      "key": "SNAPCRAFT_PART_BUILD",
+      "kind": "environment variable",
+      "declared_in": [
+        "snap/snapcraft.yaml:30"
+      ],
+      "reads": [
+        "snap/snapcraft.yaml:30"
+      ]
+    },
+    {
+      "key": "SNAPCRAFT_PART_INSTALL",
+      "kind": "environment variable",
+      "declared_in": [
+        "snap/snapcraft.yaml:30"
+      ],
+      "reads": [
+        "snap/snapcraft.yaml:30"
+      ]
+    },
+    {
+      "key": "APP_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".semaphore/semaphore.yml:12"
+      ],
+      "reads": [
+        ".semaphore/semaphore.yml:19"
+      ]
     }
   ],
   "gaps": [
