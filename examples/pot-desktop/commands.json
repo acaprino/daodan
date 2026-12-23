@@ -3063,6 +3063,32 @@
       ],
       "what": "Hosts that skip the proxy for the HTTP clients of the native process. The app itself writes it at its start (src-tauri/src/main.rs:105) from the settings no_proxy, when proxy_enable is on, and replaces a value inherited from the system. A change in the settings page acts at the next start, because nothing calls unset_proxy or set_proxy later.",
       "set_in": []
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/workflows/package.yml:25",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/package.yml:407",
+        ".github/workflows/package.yml:443",
+        ".github/workflows/package.yml:476"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [

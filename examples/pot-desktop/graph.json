@@ -1906,6 +1906,277 @@
     {
       "name": "Tray icon of the Linux packages",
       "at": "src-tauri/tauri.linux.conf.json:4"
+    },
+    {
+      "key": "TAURI_PRIVATE_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/package.yml:120",
+        ".github/workflows/package.yml:212",
+        ".github/workflows/package.yml:280",
+        ".github/workflows/package.yml:334"
+      ],
+      "reads": [
+        ".github/workflows/package.yml:120",
+        ".github/workflows/package.yml:212",
+        ".github/workflows/package.yml:280",
+        ".github/workflows/package.yml:334"
+      ]
+    },
+    {
+      "key": "TAURI_KEY_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/package.yml:121",
+        ".github/workflows/package.yml:213",
+        ".github/workflows/package.yml:281",
+        ".github/workflows/package.yml:335"
+      ],
+      "reads": [
+        ".github/workflows/package.yml:121",
+        ".github/workflows/package.yml:213",
+        ".github/workflows/package.yml:281",
+        ".github/workflows/package.yml:335"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/package.yml:78",
+        ".github/workflows/package.yml:85",
+        ".github/workflows/package.yml:160",
+        ".github/workflows/package.yml:167",
+        ".github/workflows/package.yml:226",
+        ".github/workflows/package.yml:297",
+        ".github/workflows/package.yml:363",
+        ".github/workflows/package.yml:370",
+        ".github/workflows/package.yml:377",
+        ".github/workflows/package.yml:420",
+        ".github/workflows/package.yml:426"
+      ],
+      "reads": [
+        "updater/updater.mjs:5",
+        "updater/updater-for-fix-runtime.mjs:5",
+        ".github/workflows/package.yml:78",
+        ".github/workflows/package.yml:85",
+        ".github/workflows/package.yml:160",
+        ".github/workflows/package.yml:167",
+        ".github/workflows/package.yml:226",
+        ".github/workflows/package.yml:297",
+        ".github/workflows/package.yml:363",
+        ".github/workflows/package.yml:370",
+        ".github/workflows/package.yml:377",
+        ".github/workflows/package.yml:426"
+      ]
+    },
+    {
+      "key": "TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/package.yml:389",
+        ".github/workflows/package.yml:454",
+        ".github/workflows/package.yml:485"
+      ],
+      "reads": [
+        ".github/workflows/package.yml:389",
+        ".github/workflows/package.yml:454",
+        ".github/workflows/package.yml:485"
+      ]
+    },
+    {
+      "key": "APPLE_SIGNING_IDENTITY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/package.yml:122"
+      ],
+      "reads": [
+        ".github/workflows/package.yml:122"
+      ]
+    },
+    {
+      "key": "APPLE_CERTIFICATE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/package.yml:123"
+      ],
+      "reads": [
+        ".github/workflows/package.yml:123"
+      ]
+    },
+    {
+      "key": "APPLE_CERTIFICATE_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/package.yml:124"
+      ],
+      "reads": [
+        ".github/workflows/package.yml:124"
+      ]
+    },
+    {
+      "key": "APPLE_TEAM_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/package.yml:125"
+      ],
+      "reads": [
+        ".github/workflows/package.yml:125"
+      ]
+    },
+    {
+      "key": "APPLE_API_ISSUER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/package.yml:126"
+      ],
+      "reads": [
+        ".github/workflows/package.yml:126"
+      ]
+    },
+    {
+      "key": "APPLE_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/package.yml:127"
+      ],
+      "reads": [
+        ".github/workflows/package.yml:127"
+      ]
+    },
+    {
+      "key": "APPLE_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/package.yml:128"
+      ],
+      "reads": [
+        ".github/workflows/package.yml:128"
+      ]
+    },
+    {
+      "key": "APPLE_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/package.yml:129"
+      ],
+      "reads": [
+        ".github/workflows/package.yml:129"
+      ]
+    },
+    {
+      "key": "VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/package.yml:407",
+        ".github/workflows/package.yml:443",
+        ".github/workflows/package.yml:476"
+      ],
+      "reads": [
+        ".github/workflows/package.yml:424",
+        ".github/workflows/package.yml:458",
+        ".github/workflows/package.yml:483"
+      ]
+    },
+    {
+      "key": "INPUT_TARGET",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/build-for-linux/entrypoint.sh:8"
+      ],
+      "reads": [
+        ".github/actions/build-for-linux/entrypoint.sh:8",
+        ".github/actions/build-for-linux/entrypoint.sh:11",
+        ".github/actions/build.sh:4",
+        ".github/actions/build.sh:5",
+        ".github/actions/build.sh:7"
+      ]
+    },
+    {
+      "key": "INPUT_TOOLCHAIN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/build-for-linux/entrypoint.sh:9"
+      ],
+      "reads": [
+        ".github/actions/build-for-linux/entrypoint.sh:9"
+      ]
+    },
+    {
+      "key": "PKG_CONFIG_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/build-for-linux/entrypoint.sh:18",
+        ".github/actions/build-for-linux/entrypoint.sh:28",
+        ".github/actions/build-for-linux/entrypoint.sh:38"
+      ],
+      "reads": [
+        ".github/actions/build-for-linux/entrypoint.sh:18"
+      ]
+    },
+    {
+      "key": "TAURI_PLATFORM",
+      "kind": "environment variable",
+      "declared_in": [
+        "vite.config.js:28"
+      ],
+      "reads": [
+        "vite.config.js:28"
+      ]
+    },
+    {
+      "key": "TAURI_DEBUG",
+      "kind": "environment variable",
+      "declared_in": [
+        "vite.config.js:30"
+      ],
+      "reads": [
+        "vite.config.js:30",
+        "vite.config.js:32"
+      ]
+    },
+    {
+      "key": "POPCLIP_TEXT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".scripts/popclip/Pot.sh:1"
+      ],
+      "reads": [
+        ".scripts/popclip/Pot.sh:1",
+        ".scripts/popclip/Pot.sh:8"
+      ]
+    },
+    {
+      "key": "WEBKIT_DISABLE_DMABUF_RENDERER",
+      "kind": "environment variable",
+      "declared_in": [
+        "README_EN.md:257"
+      ],
+      "reads": [
+        "README_EN.md:257"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/package.yml:25"
+      ],
+      "reads": [
+        ".github/workflows/package.yml:25"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/package.yml:407"
+      ],
+      "reads": [
+        ".github/workflows/package.yml:407",
+        ".github/workflows/package.yml:443",
+        ".github/workflows/package.yml:476"
+      ]
     }
   ],
   "gaps": [
