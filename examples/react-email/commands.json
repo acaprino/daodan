@@ -3654,6 +3654,86 @@
       "grade": "dichiarato",
       "in_daodan": "not measured",
       "note": "The example is outside the pnpm workspace and has no lockfile: its dependencies are installed on their own."
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "canary:enter"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:7",
+      "has": "\"canary:enter\":",
+      "what": "Enter Changesets prerelease mode for the canary channel.",
+      "in_daodan": "not measured",
+      "whole_system": true
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "canary:exit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:8",
+      "has": "\"canary:exit\":",
+      "what": "Leave Changesets prerelease mode.",
+      "in_daodan": "not measured",
+      "whole_system": true
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "version"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:18",
+      "has": "\"version\":",
+      "what": "Apply Changesets version changes, install without a frozen lockfile and apply lint fixes.",
+      "in_daodan": "not measured",
+      "whole_system": true
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "version"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/bump.yml:42",
+      "has": "version: pnpm run version",
+      "what": "Prepare version and changelog changes for the Changesets pull request, including the dependency install and lint fixes.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ],
+          "declared_in": ".github/workflows/bump.yml:34"
+        }
+      ],
+      "whole_system": true
     }
   ],
   "environment": [
@@ -4879,6 +4959,28 @@
         "starts"
       ],
       "what": "Credential of the provider of examples/zeptomail, with which the example sends its email."
+    },
+    {
+      "name": "GITHUB_WORKSPACE",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/bump.yml:30",
+        ".github/workflows/e2e.yml:26",
+        ".github/workflows/preview-release.yml:23",
+        ".github/workflows/release.yml:26",
+        ".github/workflows/release.yml:95",
+        ".github/workflows/tests.yml:26"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "prepares",
+        "release",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the checkout workspace path to the cited steps."
     }
   ],
   "logins": [
@@ -4926,11 +5028,6 @@
       "class": "other_kind",
       "what": "lint and lint:fix (package.json:9-10; lint.yml:30), typecheck (package.json:17; typecheck.yml:30; web, editor and react-email), clean (ui, render, editor, react-email and 15 examples), the check of pinned versions (pin-dependencies-check.yml:30), the check of the pull request title (pull-request-title-check.yml:19), git config steps of the workflows.",
       "why": "Lint, format, type check, cleanup and checks of the repository are outside the command kinds."
-    },
-    {
-      "class": "other_kind",
-      "what": "version (package.json:18), run by changesets/action in bump.yml:40-42 on every push to canary, and canary:enter and canary:exit (package.json:7-8).",
-      "why": "They write versions and changelogs or open the version pull request. The action has no publish input, so nothing is published there: release.yml publishes."
     },
     {
       "class": "other_kind",

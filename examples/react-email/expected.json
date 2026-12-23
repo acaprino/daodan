@@ -42,7 +42,9 @@
       "root": ".",
       "manifest": "package.json",
       "source_roots": [],
-      "depends_on": [],
+      "depends_on": [
+        "tsconfig"
+      ],
       "config": {}
     },
     {
