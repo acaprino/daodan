@@ -157,7 +157,8 @@
       ],
       "used_by": [
         "MonitorControl/Support/AppDelegate.swift:69",
-        "MonitorControl/UI/Base.lproj/Main.storyboard:2057"
+        "MonitorControl/UI/Base.lproj/Main.storyboard:2057",
+        "MonitorControl/Support/MenuHandler.swift"
       ]
     },
     {
@@ -172,7 +173,9 @@
       ],
       "used_by": [
         "MonitorControl/UI/Base.lproj/Main.storyboard:2031",
-        "MonitorControl.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+        "MonitorControl.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+        "MonitorControl/InternetAccessPolicy.plist",
+        "MonitorControl.xcodeproj/project.pbxproj"
       ]
     },
     {
@@ -1209,6 +1212,39 @@
         "MonitorControl/InternetAccessPolicy.plist:45"
       ],
       "reads": []
+    },
+    {
+      "key": "PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "MonitorControl.xcodeproj/project.pbxproj:543",
+        "MonitorControl.xcodeproj/project.pbxproj:615"
+      ],
+      "reads": [
+        "MonitorControl.xcodeproj/project.pbxproj:543",
+        "MonitorControl.xcodeproj/project.pbxproj:615"
+      ]
+    },
+    {
+      "key": "PROJECT_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "MonitorControl.xcodeproj/project.pbxproj:562"
+      ],
+      "reads": [
+        "MonitorControl.xcodeproj/project.pbxproj:562"
+      ]
+    },
+    {
+      "key": "INFOPLIST_FILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "MonitorControl.xcodeproj/project.pbxproj:562"
+      ],
+      "reads": [
+        "MonitorControl.xcodeproj/project.pbxproj:562",
+        "MonitorControl.xcodeproj/project.pbxproj:581"
+      ]
     }
   ],
   "gaps": [
