@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 173 di 238** · in corso 65 · da iniziare 0 · terzo passaggio fatto su 30 · aggiornato il 23/12/2026 alle 11:48, ora italiana
+**Chiusi 173 di 238** · in corso 65 · da iniziare 0 · terzo passaggio fatto su 31 · aggiornato il 23/12/2026 alle 11:49, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 53716 voci aggiunte, 14957 corrette e 3970 rimosse. Una voce sostituita con una più precisa conta
+In tutto 53803 voci aggiunte, 15002 corrette e 3970 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [clash-verge-rev](../../examples/clash-verge-rev/) | 577 | 124 | 16 | 8 → 49 | 37 → 63 | 7 → 14 | 13 → 20 | 23/12 11:49 |
 | [transmission](../../examples/transmission/) | 422 | 124 | 37 | 25 → 55 | 44 → 155 | 1 → 1 | 30 → 38 | 23/12 11:48 |
 | [tqdm](../../examples/tqdm/) | 336 | 32 | 11 | 5 → 37 | 20 → 75 | 7 → 14 | 4 → 22 | 23/12 11:48 |
 | [robot-shop](../../examples/robot-shop/) | 125 | 81 | 29 | 27 → 43 | 54 → 72 | 10 → 16 | 67 → 68 | 23/12 11:48 |
@@ -162,7 +163,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [pocket-id](../../examples/pocket-id/) | 433 | 105 | 30 | 32 → 60 | 51 → 73 | 6 → 9 | 27 → 30 | 23/12 09:06 |
 | [opengym](../../examples/opengym/) | 666 | 205 | 50 | 34 → 100 | 85 → 143 | 4 → 14 | 46 → 52 | 23/12 09:05 |
 | [glances](../../examples/glances/) | 444 | 101 | 22 | 22 → 49 | 58 → 104 | 3 → 4 | 11 → 12 | 23/12 09:05 |
-| [clash-verge-rev](../../examples/clash-verge-rev/) | 490 | 79 | 16 | 8 → 48 | 37 → 63 | 7 → 14 | 13 → 20 | 23/12 09:00 |
 | [symfony-demo](../../examples/symfony-demo/) | 54 | 58 | 14 | 30 → 32 | 20 → 20 | 0 → 0 | 57 → 49 | 23/12 08:59 |
 | [streamlit-uber-pickups](../../examples/streamlit-uber-pickups/) | 8 | 13 | 6 | 3 → 4 | 6 → 4 | 0 → 0 | 16 → 17 | 23/12 08:59 |
 | [solid-hackernews](../../examples/solid-hackernews/) | 22 | 21 | 11 | 8 → 8 | 6 → 7 | 0 → 1 | 23 → 24 | 23/12 08:59 |

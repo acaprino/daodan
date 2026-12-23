@@ -642,7 +642,10 @@
    "name": "Disney+",
    "type": "servizio o API",
    "declared_in": [
-    "crates/clash-verge-media-unlock/src/disney_plus.rs:157"
+    "crates/clash-verge-media-unlock/src/disney_plus.rs:157",
+    "crates/clash-verge-media-unlock/src/disney_plus.rs:13",
+    "crates/clash-verge-media-unlock/src/disney_plus.rs:14",
+    "crates/clash-verge-media-unlock/src/disney_plus.rs:15"
    ],
    "used_by": [
     "crates/clash-verge-media-unlock/src/disney_plus.rs:157",
@@ -664,7 +667,8 @@
    "name": "Netflix",
    "type": "servizio o API",
    "declared_in": [
-    "crates/clash-verge-media-unlock/src/netflix.rs:74"
+    "crates/clash-verge-media-unlock/src/netflix.rs:74",
+    "crates/clash-verge-media-unlock/src/netflix.rs:65"
    ],
    "used_by": [
     "crates/clash-verge-media-unlock/src/netflix.rs:74"
@@ -1356,7 +1360,7 @@
     "what": "Checks the native code for other targets."
    },
    {
-    "module": "clash-verge@.",
+    "module": ".@cargo",
     "at": ".github/workflows/cargo-audit.yml:3",
     "triggers": "manual start",
     "what": "Looks for known vulnerabilities in the Rust dependencies."
@@ -2599,7 +2603,8 @@
     "src-tauri/src/core/backup.rs:298"
    ],
    "writes": [
-    "src-tauri/src/config/clash.rs:153"
+    "src-tauri/src/config/clash.rs:153",
+    "src-tauri/src/utils/init.rs:454"
    ]
   },
   "profiles": {
@@ -2683,10 +2688,12 @@
    "kind": "directory",
    "declared_in": "src-tauri/src/utils/dirs.rs:55",
    "reads": [
-    "src-tauri/src/feat/icon.rs:78"
+    "src-tauri/src/feat/icon.rs:78",
+    "src-tauri/src/utils/dirs.rs:60"
    ],
    "writes": [
-    "src-tauri/src/feat/icon.rs:108"
+    "src-tauri/src/feat/icon.rs:108",
+    "src-tauri/src/feat/icon.rs:162"
    ]
   },
   "singleton-instance.json": {
@@ -2727,14 +2734,16 @@
     "src/services/webdav-status.ts:31",
     "src/hooks/use-update.ts:9",
     "src/pages/proxies.tsx:39",
-    "src/services/cmds.ts:360"
+    "src/services/cmds.ts:360",
+    "src/hooks/use-local-storage.ts:15"
    ],
    "writes": [
     "src/pages/unlock.tsx:103",
     "src/services/webdav-status.ts:58",
     "src/hooks/use-update.ts:17",
     "src/pages/proxies.tsx:74",
-    "src/services/cmds.ts:363"
+    "src/services/cmds.ts:363",
+    "src/hooks/use-local-storage.ts:133"
    ]
   },
   ".original_dns": {
@@ -2747,6 +2756,68 @@
    "writes": [
     "scripts/set_dns.sh:88",
     "scripts/unset_dns.sh:87"
+   ]
+  },
+  "localStorage/proxy-chain-exit-node": {
+   "node_type": "entità",
+   "kind": "Browser localStorage entry accessed under a literal key.",
+   "declared_in": [
+    "src/components/proxy/proxy-chain.tsx:467"
+   ],
+   "writes": [
+    "src/components/proxy/proxy-chain.tsx:467",
+    "src/components/proxy/proxy-chain.tsx:533",
+    "src/components/proxy/proxy-chain.tsx:591",
+    "src/components/proxy/proxy-groups-chain.tsx:429"
+   ],
+   "reads": [
+    "src/components/proxy/proxy-chain.tsx:357",
+    "src/pages/proxies.tsx:108"
+   ]
+  },
+  "localStorage/proxy-chain-group": {
+   "node_type": "entità",
+   "kind": "Browser localStorage entry accessed under a literal key.",
+   "declared_in": [
+    "src/components/proxy/proxy-chain.tsx:466"
+   ],
+   "writes": [
+    "src/components/proxy/proxy-chain.tsx:466",
+    "src/components/proxy/proxy-chain.tsx:532",
+    "src/components/proxy/proxy-chain.tsx:590",
+    "src/components/proxy/proxy-groups-chain.tsx:428"
+   ],
+   "reads": [
+    "src/components/proxy/proxy-chain.tsx:438"
+   ]
+  },
+  "localStorage/proxy-chain-items": {
+   "node_type": "entità",
+   "kind": "Browser localStorage entry accessed under a literal key.",
+   "declared_in": [
+    "src/components/proxy/proxy-chain.tsx:592"
+   ],
+   "writes": [
+    "src/components/proxy/proxy-chain.tsx:592",
+    "src/components/proxy/proxy-groups-chain.tsx:384",
+    "src/components/proxy/proxy-groups-chain.tsx:386",
+    "src/components/proxy/proxy-groups-chain.tsx:430"
+   ],
+   "reads": [
+    "src/components/proxy/proxy-groups-chain.tsx:331"
+   ]
+  },
+  "localStorage/proxy-chain-mode-enabled": {
+   "node_type": "entità",
+   "kind": "Browser localStorage entry accessed under a literal key.",
+   "declared_in": [
+    "src/pages/proxies.tsx:74"
+   ],
+   "writes": [
+    "src/pages/proxies.tsx:74"
+   ],
+   "reads": [
+    "src/pages/proxies.tsx:39"
    ]
   }
  },
@@ -2838,6 +2909,1294 @@
   {
    "at": "pnpm-workspace.yaml:1",
    "what": "pnpm does not run pre and post scripts, and only the listed packages can run their build scripts."
+  },
+  {
+   "key": "GITHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/autobuild.yml:200",
+    ".github/workflows/autobuild.yml:421",
+    ".github/workflows/check-commit-needs-build.yml:63",
+    ".github/workflows/clean-old-assets.yml:105",
+    ".github/workflows/dev.yml:133",
+    ".github/workflows/release.yml:246",
+    ".github/workflows/release.yml:483",
+    ".github/workflows/release.yml:581",
+    ".github/workflows/release.yml:609",
+    ".github/workflows/updater.yml:31",
+    ".github/workflows/updater.yml:55",
+    ".github/workflows/autobuild.yml:118",
+    ".github/workflows/autobuild.yml:349",
+    ".github/workflows/autobuild.yml:454"
+   ],
+   "reads": [
+    "scripts/updater.mjs:13",
+    "scripts/updater-fixed-webview2.mjs:10",
+    ".github/workflows/release.yml:246",
+    ".github/workflows/autobuild.yml:200",
+    ".github/workflows/clean-old-assets.yml:105",
+    ".github/workflows/check-commit-needs-build.yml:63"
+   ]
+  },
+  {
+   "key": "TAURI_PRIVATE_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/autobuild.yml:201",
+    ".github/workflows/autobuild.yml:333",
+    ".github/workflows/autobuild.yml:422",
+    ".github/workflows/dev.yml:134",
+    ".github/workflows/release.yml:247",
+    ".github/workflows/release.yml:398",
+    ".github/workflows/release.yml:484"
+   ],
+   "reads": [
+    ".github/workflows/autobuild.yml:201",
+    ".github/workflows/autobuild.yml:333",
+    ".github/workflows/autobuild.yml:422",
+    ".github/workflows/dev.yml:134",
+    ".github/workflows/release.yml:247",
+    ".github/workflows/release.yml:398",
+    ".github/workflows/release.yml:484"
+   ]
+  },
+  {
+   "key": "TAURI_KEY_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/autobuild.yml:202",
+    ".github/workflows/autobuild.yml:334",
+    ".github/workflows/autobuild.yml:423",
+    ".github/workflows/dev.yml:135",
+    ".github/workflows/release.yml:248",
+    ".github/workflows/release.yml:399",
+    ".github/workflows/release.yml:485"
+   ],
+   "reads": [
+    ".github/workflows/autobuild.yml:202",
+    ".github/workflows/autobuild.yml:334",
+    ".github/workflows/autobuild.yml:423",
+    ".github/workflows/dev.yml:135",
+    ".github/workflows/release.yml:248",
+    ".github/workflows/release.yml:399",
+    ".github/workflows/release.yml:485"
+   ]
+  },
+  {
+   "key": "APPLE_CERTIFICATE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/autobuild.yml:203",
+    ".github/workflows/dev.yml:136",
+    ".github/workflows/release.yml:249"
+   ],
+   "reads": [
+    ".github/workflows/autobuild.yml:203",
+    ".github/workflows/dev.yml:136",
+    ".github/workflows/release.yml:249"
+   ]
+  },
+  {
+   "key": "APPLE_CERTIFICATE_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/autobuild.yml:204",
+    ".github/workflows/dev.yml:137",
+    ".github/workflows/release.yml:250"
+   ],
+   "reads": [
+    ".github/workflows/autobuild.yml:204",
+    ".github/workflows/dev.yml:137",
+    ".github/workflows/release.yml:250"
+   ]
+  },
+  {
+   "key": "APPLE_SIGNING_IDENTITY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/autobuild.yml:205",
+    ".github/workflows/dev.yml:138",
+    ".github/workflows/release.yml:251"
+   ],
+   "reads": [
+    ".github/workflows/autobuild.yml:205",
+    ".github/workflows/dev.yml:138",
+    ".github/workflows/release.yml:251"
+   ]
+  },
+  {
+   "key": "APPLE_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/autobuild.yml:206",
+    ".github/workflows/dev.yml:139",
+    ".github/workflows/release.yml:252"
+   ],
+   "reads": [
+    ".github/workflows/autobuild.yml:206",
+    ".github/workflows/dev.yml:139",
+    ".github/workflows/release.yml:252"
+   ]
+  },
+  {
+   "key": "APPLE_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/autobuild.yml:207",
+    ".github/workflows/dev.yml:140",
+    ".github/workflows/release.yml:253"
+   ],
+   "reads": [
+    ".github/workflows/autobuild.yml:207",
+    ".github/workflows/dev.yml:140",
+    ".github/workflows/release.yml:253"
+   ]
+  },
+  {
+   "key": "APPLE_TEAM_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/autobuild.yml:208",
+    ".github/workflows/dev.yml:141",
+    ".github/workflows/release.yml:254"
+   ],
+   "reads": [
+    ".github/workflows/autobuild.yml:208",
+    ".github/workflows/dev.yml:141",
+    ".github/workflows/release.yml:254"
+   ]
+  },
+  {
+   "key": "RUST_LOG",
+   "kind": "environment variable",
+   "declared_in": [
+    "crates/clash-verge-logging/src/lib.rs:181"
+   ],
+   "reads": [
+    "crates/clash-verge-logging/src/lib.rs:181"
+   ]
+  },
+  {
+   "key": "CLASH_VERGE_REV_IP",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/src/feat/proxy.rs:100"
+   ],
+   "reads": [
+    "src-tauri/src/feat/proxy.rs:100"
+   ]
+  },
+  {
+   "key": "WEBKIT_DISABLE_DMABUF_RENDERER",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/src/utils/linux/workarounds.rs:16",
+    "src-tauri/src/utils/linux/workarounds.rs:44"
+   ],
+   "reads": [
+    "src-tauri/src/utils/linux/workarounds.rs:10"
+   ]
+  },
+  {
+   "key": "XDG_SESSION_TYPE",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/src/utils/linux/workarounds.rs:28"
+   ],
+   "reads": [
+    "src-tauri/src/utils/linux/workarounds.rs:28"
+   ]
+  },
+  {
+   "key": "XDG_CONFIG_HOME",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/src/utils/linux/mime.rs:101"
+   ],
+   "reads": [
+    "src-tauri/src/utils/linux/mime.rs:101"
+   ]
+  },
+  {
+   "key": "XDG_DATA_HOME",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/src/utils/linux/mime.rs:118"
+   ],
+   "reads": [
+    "src-tauri/src/utils/linux/mime.rs:118"
+   ]
+  },
+  {
+   "key": "HOME",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/src/utils/linux/mime.rs:104"
+   ],
+   "reads": [
+    "src-tauri/src/utils/linux/mime.rs:104",
+    "src-tauri/src/utils/linux/mime.rs:121"
+   ]
+  },
+  {
+   "key": "APPDATA",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/src/utils/schtasks.rs:57"
+   ],
+   "reads": [
+    "src-tauri/src/utils/schtasks.rs:57",
+    "scripts/prebuild.mjs:475"
+   ]
+  },
+  {
+   "key": "DPKG_MAINTSCRIPT_PACKAGE",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/packages/linux/post-install.sh:9"
+   ],
+   "reads": [
+    "src-tauri/packages/linux/post-install.sh:9"
+   ]
+  },
+  {
+   "key": "VITE_ENABLE_DEBUG_LOGS",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/utils/debug.ts:36"
+   ],
+   "reads": [
+    "src/utils/debug.ts:36"
+   ]
+  },
+  {
+   "key": "PERF_DISPLAY_MODE",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/perf/app.rs:19"
+   ],
+   "reads": [
+    "scripts/perf/app.rs:19"
+   ]
+  },
+  {
+   "key": "PERF_DISPLAY_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/perf/app.rs:22"
+   ],
+   "reads": [
+    "scripts/perf/app.rs:22"
+   ]
+  },
+  {
+   "key": "PERF_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/perf/app.rs:197"
+   ],
+   "reads": [
+    "scripts/perf/app.rs:197"
+   ]
+  },
+  {
+   "key": "PERF_SCENARIO",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/perf/app.rs:221"
+   ],
+   "reads": [
+    "scripts/perf/app.rs:221"
+   ]
+  },
+  {
+   "key": "PERF_LAYER",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/perf/app.rs:222"
+   ],
+   "reads": [
+    "scripts/perf/app.rs:222"
+   ]
+  },
+  {
+   "key": "PERF_REPLAY_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/perf/app.rs:233"
+   ],
+   "reads": [
+    "scripts/perf/app.rs:233"
+   ]
+  },
+  {
+   "key": "DEV",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/utils/debug.ts:35"
+   ],
+   "reads": [
+    "src/utils/debug.ts:35"
+   ]
+  },
+  {
+   "key": "MODE",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/hooks/use-traffic-monitor.ts:66"
+   ],
+   "reads": [
+    "src/hooks/use-traffic-monitor.ts:66",
+    "src/components/home/enhanced-canvas-traffic-graph.tsx:883"
+   ]
+  },
+  {
+   "key": "CARGO_CFG_TARGET_OS",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/build.rs:2"
+   ],
+   "reads": [
+    "src-tauri/build.rs:2"
+   ]
+  },
+  {
+   "key": "CARGO_CFG_TARGET_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/build.rs:3"
+   ],
+   "reads": [
+    "src-tauri/build.rs:3"
+   ]
+  },
+  {
+   "key": "OUT_DIR",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/build.rs:7"
+   ],
+   "reads": [
+    "src-tauri/build.rs:7"
+   ]
+  },
+  {
+   "key": "CARGO_FEATURE_CLIPPY",
+   "kind": "environment variable",
+   "declared_in": [
+    "src-tauri/build.rs:28"
+   ],
+   "reads": [
+    "src-tauri/build.rs:28"
+   ]
+  },
+  {
+   "key": "CI",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/prebuild.mjs:53"
+   ],
+   "reads": [
+    "scripts/prebuild.mjs:53"
+   ]
+  },
+  {
+   "key": "HTTP_PROXY",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/prebuild.mjs:211"
+   ],
+   "reads": [
+    "scripts/prebuild.mjs:211",
+    "scripts/prebuild.mjs:245",
+    "scripts/prebuild.mjs:303"
+   ]
+  },
+  {
+   "key": "HTTPS_PROXY",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/prebuild.mjs:213"
+   ],
+   "reads": [
+    "scripts/prebuild.mjs:213",
+    "scripts/prebuild.mjs:247",
+    "scripts/prebuild.mjs:305"
+   ]
+  },
+  {
+   "key": "PKG_CONFIG_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:389",
+    ".github/workflows/release.yml:392",
+    ".github/workflows/autobuild.yml:324",
+    ".github/workflows/autobuild.yml:327"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:389",
+    ".github/workflows/release.yml:392",
+    ".github/workflows/autobuild.yml:324",
+    ".github/workflows/autobuild.yml:327"
+   ]
+  },
+  {
+   "key": "GITHUB_REPOSITORY",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts-workflow/release.mjs:5"
+   ],
+   "reads": [
+    "scripts-workflow/release.mjs:5"
+   ]
+  },
+  {
+   "key": "GITHUB_EVENT_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts-workflow/release.mjs:164"
+   ],
+   "reads": [
+    "scripts-workflow/release.mjs:164",
+    "scripts-workflow/release.mjs:695"
+   ]
+  },
+  {
+   "key": "GITHUB_EVENT_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts-workflow/release.mjs:165"
+   ],
+   "reads": [
+    "scripts-workflow/release.mjs:165",
+    "scripts-workflow/release.mjs:478",
+    "scripts-workflow/release.mjs:556",
+    "scripts-workflow/release.mjs:696",
+    ".github/workflows/pr-ai-slop-review.lock.yml:870",
+    ".github/workflows/pr-ai-slop-review.lock.yml:872",
+    ".github/workflows/pr-verify-fix.lock.yml:873",
+    ".github/workflows/pr-verify-fix.lock.yml:875",
+    ".github/workflows/renovate-minor-review.lock.yml:856",
+    ".github/workflows/renovate-minor-review.lock.yml:858"
+   ]
+  },
+  {
+   "key": "GITHUB_STEP_SUMMARY",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts-workflow/release.mjs:38"
+   ],
+   "reads": [
+    "scripts-workflow/release.mjs:38",
+    "scripts/sync-mihomo-version.mjs:73",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1492",
+    ".github/workflows/pr-verify-fix.lock.yml:1494",
+    ".github/workflows/renovate-minor-review.lock.yml:1488"
+   ]
+  },
+  {
+   "key": "GITHUB_OUTPUT",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts-workflow/release.mjs:65"
+   ],
+   "reads": [
+    "scripts-workflow/release.mjs:65",
+    "scripts/sync-mihomo-version.mjs:46",
+    ".github/workflows/autobuild-check-test.yml:23",
+    ".github/workflows/autobuild-check-test.yml:32",
+    ".github/workflows/autobuild-check-test.yml:41",
+    ".github/workflows/autobuild-check-test.yml:77",
+    ".github/workflows/autobuild-check-test.yml:83",
+    ".github/workflows/autobuild-check-test.yml:100",
+    ".github/workflows/autobuild-check-test.yml:103",
+    ".github/workflows/autobuild-check-test.yml:107",
+    ".github/workflows/autobuild-check-test.yml:111",
+    ".github/workflows/check-commit-needs-build.yml:67",
+    ".github/workflows/check-commit-needs-build.yml:82",
+    ".github/workflows/check-commit-needs-build.yml:108",
+    ".github/workflows/check-commit-needs-build.yml:109",
+    ".github/workflows/check-commit-needs-build.yml:116",
+    ".github/workflows/check-commit-needs-build.yml:122",
+    ".github/workflows/check-commit-needs-build.yml:138",
+    ".github/workflows/check-commit-needs-build.yml:141",
+    ".github/workflows/check-commit-needs-build.yml:145",
+    ".github/workflows/clean-old-assets.yml:91",
+    ".github/workflows/clean-old-assets.yml:92",
+    ".github/workflows/clean-old-assets.yml:93",
+    ".github/workflows/pr-ai-slop-review.lock.yml:586",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1468",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1854",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1896",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1899",
+    ".github/workflows/pr-ai-slop-review.lock.yml:2222",
+    ".github/workflows/pr-verify-fix.lock.yml:624",
+    ".github/workflows/pr-verify-fix.lock.yml:1470",
+    ".github/workflows/pr-verify-fix.lock.yml:1856",
+    ".github/workflows/pr-verify-fix.lock.yml:1898",
+    ".github/workflows/pr-verify-fix.lock.yml:1901",
+    ".github/workflows/pr-verify-fix.lock.yml:2280",
+    ".github/workflows/renovate-minor-review.lock.yml:590",
+    ".github/workflows/renovate-minor-review.lock.yml:1464",
+    ".github/workflows/renovate-minor-review.lock.yml:1850",
+    ".github/workflows/renovate-minor-review.lock.yml:1892",
+    ".github/workflows/renovate-minor-review.lock.yml:1895",
+    ".github/workflows/renovate-minor-review.lock.yml:2218"
+   ]
+  },
+  {
+   "key": "GITHUB_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/extract_update_logs.sh:41"
+   ],
+   "reads": [
+    "scripts/extract_update_logs.sh:41",
+    ".github/workflows/autobuild.yml:64",
+    ".github/workflows/autobuild.yml:66",
+    ".github/workflows/autobuild.yml:67",
+    ".github/workflows/autobuild.yml:340",
+    ".github/workflows/autobuild.yml:341",
+    ".github/workflows/autobuild.yml:499",
+    ".github/workflows/autobuild.yml:500",
+    ".github/workflows/autobuild.yml:501",
+    ".github/workflows/pr-ai-slop-review.lock.yml:580",
+    ".github/workflows/pr-ai-slop-review.lock.yml:2232",
+    ".github/workflows/pr-verify-fix.lock.yml:618",
+    ".github/workflows/pr-verify-fix.lock.yml:2290",
+    ".github/workflows/release.yml:94",
+    ".github/workflows/release.yml:96",
+    ".github/workflows/release.yml:98",
+    ".github/workflows/release.yml:99",
+    ".github/workflows/release.yml:626",
+    ".github/workflows/release.yml:678",
+    ".github/workflows/release.yml:679",
+    ".github/workflows/release.yml:680",
+    ".github/workflows/renovate-minor-review.lock.yml:584",
+    ".github/workflows/renovate-minor-review.lock.yml:2228",
+    ".github/workflows/telegram-notify.yml:54",
+    ".github/workflows/telegram-notify.yml:55",
+    ".github/workflows/telegram-notify.yml:56"
+   ]
+  },
+  {
+   "key": "GITHUB_REF_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts-workflow/release.mjs:635"
+   ],
+   "reads": [
+    "scripts-workflow/release.mjs:635"
+   ]
+  },
+  {
+   "key": "GITHUB_SHA",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts-workflow/release.mjs:638"
+   ],
+   "reads": [
+    "scripts-workflow/release.mjs:638"
+   ]
+  },
+  {
+   "key": "GITHUB_RUN_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts-workflow/release.mjs:263"
+   ],
+   "reads": [
+    "scripts-workflow/release.mjs:263",
+    "scripts-workflow/release.mjs:580",
+    "scripts-workflow/release.mjs:786",
+    ".github/workflows/pr-ai-slop-review.lock.yml:595",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1082",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1878",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1972",
+    ".github/workflows/pr-verify-fix.lock.yml:633",
+    ".github/workflows/pr-verify-fix.lock.yml:1084",
+    ".github/workflows/pr-verify-fix.lock.yml:1880",
+    ".github/workflows/pr-verify-fix.lock.yml:1974",
+    ".github/workflows/renovate-minor-review.lock.yml:599",
+    ".github/workflows/renovate-minor-review.lock.yml:1072",
+    ".github/workflows/renovate-minor-review.lock.yml:1874",
+    ".github/workflows/renovate-minor-review.lock.yml:1968"
+   ]
+  },
+  {
+   "key": "GITHUB_RUN_ATTEMPT",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts-workflow/release.mjs:263"
+   ],
+   "reads": [
+    "scripts-workflow/release.mjs:263",
+    "scripts-workflow/release.mjs:591",
+    "scripts-workflow/release.mjs:786",
+    ".github/workflows/pr-ai-slop-review.lock.yml:595",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1082",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1878",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1972",
+    ".github/workflows/pr-verify-fix.lock.yml:633",
+    ".github/workflows/pr-verify-fix.lock.yml:1084",
+    ".github/workflows/pr-verify-fix.lock.yml:1880",
+    ".github/workflows/pr-verify-fix.lock.yml:1974",
+    ".github/workflows/renovate-minor-review.lock.yml:599",
+    ".github/workflows/renovate-minor-review.lock.yml:1072",
+    ".github/workflows/renovate-minor-review.lock.yml:1874",
+    ".github/workflows/renovate-minor-review.lock.yml:1968"
+   ]
+  },
+  {
+   "key": "GITHUB_SERVER_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts-workflow/release.mjs:280"
+   ],
+   "reads": [
+    "scripts-workflow/release.mjs:280",
+    "scripts-workflow/release.mjs:770",
+    ".github/workflows/pr-ai-slop-review.lock.yml:2230",
+    ".github/workflows/pr-verify-fix.lock.yml:2288",
+    ".github/workflows/renovate-minor-review.lock.yml:2226"
+   ]
+  },
+  {
+   "key": "RELEASE_COMMAND",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/prepare-release.yml:78",
+    ".github/workflows/release.yml:53"
+   ],
+   "reads": [
+    ".github/workflows/prepare-release.yml:79",
+    ".github/workflows/release.yml:54"
+   ]
+  },
+  {
+   "key": "RELEASE_CHANNEL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/prepare-release.yml:77"
+   ],
+   "reads": [
+    "scripts-workflow/release.mjs:180"
+   ]
+  },
+  {
+   "key": "RELEASE_TAG",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/prepare-release.yml:76",
+    ".github/workflows/release.yml:59",
+    ".github/workflows/release.yml:66",
+    ".github/workflows/release.yml:180",
+    ".github/workflows/release.yml:290",
+    ".github/workflows/release.yml:421",
+    ".github/workflows/release.yml:536"
+   ],
+   "reads": [
+    "scripts-workflow/release.mjs:185",
+    "scripts-workflow/release.mjs:655",
+    "scripts-workflow/release.mjs:680",
+    "scripts-workflow/release.mjs:692",
+    ".github/workflows/release.yml:412"
+   ]
+  },
+  {
+   "key": "SOURCE_SHA",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:60",
+    ".github/workflows/release.yml:144",
+    ".github/workflows/release.yml:537"
+   ],
+   "reads": [
+    "scripts-workflow/release.mjs:671",
+    "scripts-workflow/release.mjs:680",
+    "scripts-workflow/release.mjs:693"
+   ]
+  },
+  {
+   "key": "SOURCE_REF",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/prepare-release.yml:50"
+   ],
+   "reads": [
+    ".github/workflows/prepare-release.yml:52"
+   ]
+  },
+  {
+   "key": "PRERELEASE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:150"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:173"
+   ]
+  },
+  {
+   "key": "TAG_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/autobuild.yml:10",
+    ".github/workflows/check-commit-needs-build.yml:44",
+    ".github/workflows/clean-old-assets.yml:32",
+    ".github/workflows/clean-old-assets.yml:106",
+    ".github/workflows/dev.yml:29",
+    ".github/workflows/release.yml:96"
+   ],
+   "reads": [
+    ".github/workflows/autobuild.yml:113",
+    ".github/workflows/autobuild.yml:211",
+    ".github/workflows/clean-old-assets.yml:119",
+    ".github/workflows/check-commit-needs-build.yml:112",
+    ".github/workflows/dev.yml:118",
+    ".github/workflows/release.yml:162"
+   ]
+  },
+  {
+   "key": "TAG_CHANNEL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/autobuild.yml:11",
+    ".github/workflows/clean-old-assets.yml:33",
+    ".github/workflows/dev.yml:30"
+   ],
+   "reads": [
+    ".github/workflows/autobuild.yml:115",
+    ".github/workflows/autobuild.yml:212"
+   ]
+  },
+  {
+   "key": "VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/autobuild.yml:548",
+    ".github/workflows/release.yml:727",
+    ".github/workflows/telegram-notify.yml:103",
+    ".github/workflows/autobuild.yml:66",
+    ".github/workflows/autobuild.yml:340",
+    ".github/workflows/autobuild.yml:499",
+    ".github/workflows/release.yml:98",
+    ".github/workflows/release.yml:626",
+    ".github/workflows/release.yml:678",
+    ".github/workflows/telegram-notify.yml:54"
+   ],
+   "reads": [
+    "scripts/telegram.mjs:16",
+    ".github/workflows/release.yml:631"
+   ]
+  },
+  {
+   "key": "DOWNLOAD_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/autobuild.yml:549",
+    ".github/workflows/release.yml:728",
+    ".github/workflows/telegram-notify.yml:104",
+    ".github/workflows/autobuild.yml:67",
+    ".github/workflows/autobuild.yml:500",
+    ".github/workflows/release.yml:99",
+    ".github/workflows/release.yml:679",
+    ".github/workflows/telegram-notify.yml:55"
+   ],
+   "reads": [
+    "scripts/telegram.mjs:23",
+    ".github/workflows/release.yml:120",
+    ".github/workflows/autobuild.yml:88"
+   ]
+  },
+  {
+   "key": "BUILDTIME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/autobuild.yml:64",
+    ".github/workflows/autobuild.yml:341",
+    ".github/workflows/autobuild.yml:501",
+    ".github/workflows/release.yml:94",
+    ".github/workflows/release.yml:680",
+    ".github/workflows/telegram-notify.yml:56"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:138",
+    ".github/workflows/release.yml:719",
+    ".github/workflows/autobuild.yml:106",
+    ".github/workflows/autobuild.yml:540",
+    ".github/workflows/telegram-notify.yml:95"
+   ]
+  },
+  {
+   "key": "UPDATE_LOGS",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/extract_update_logs.sh:43"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:103",
+    ".github/workflows/release.yml:684",
+    ".github/workflows/autobuild.yml:71",
+    ".github/workflows/autobuild.yml:505",
+    ".github/workflows/telegram-notify.yml:60"
+   ]
+  },
+  {
+   "key": "BUILD_TYPE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/autobuild.yml:547",
+    ".github/workflows/release.yml:726",
+    ".github/workflows/telegram-notify.yml:102"
+   ],
+   "reads": [
+    "scripts/telegram.mjs:27"
+   ]
+  },
+  {
+   "key": "TELEGRAM_BOT_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/autobuild.yml:546",
+    ".github/workflows/release.yml:725",
+    ".github/workflows/telegram-notify.yml:101"
+   ],
+   "reads": [
+    "scripts/telegram.mjs:11",
+    "scripts/telegram.mjs:114"
+   ]
+  },
+  {
+   "key": "DRY_RUN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/clean-old-assets.yml:107",
+    ".github/workflows/sync-mihomo-changelog.yml:39"
+   ],
+   "reads": [
+    ".github/workflows/clean-old-assets.yml:168",
+    ".github/workflows/sync-mihomo-changelog.yml:42"
+   ]
+  },
+  {
+   "key": "MIHOMO_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/sync-mihomo-changelog.yml:49"
+   ],
+   "reads": [
+    ".github/workflows/sync-mihomo-changelog.yml:56"
+   ]
+  },
+  {
+   "key": "WINGET_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release.yml:634"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:634"
+   ]
+  },
+  {
+   "key": "SIGNPATH_API_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/signpath-test.yml:65"
+   ],
+   "reads": [
+    ".github/workflows/signpath-test.yml:65"
+   ]
+  },
+  {
+   "key": "WORKFLOW_AUDIT_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/cargo-audit.yml:38"
+   ],
+   "reads": [
+    ".github/workflows/cargo-audit.yml:38"
+   ]
+  },
+  {
+   "key": "GH_AW_AGENT_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/renovate-assist.yml:45"
+   ],
+   "reads": [
+    "scripts-workflow/renovate-assist.mjs:142"
+   ]
+  },
+  {
+   "key": "PR_NUMBER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/renovate-assist.yml:46"
+   ],
+   "reads": [
+    "scripts-workflow/renovate-assist.mjs:144"
+   ]
+  },
+  {
+   "key": "HEAD_SHA",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/renovate-assist.yml:47"
+   ],
+   "reads": [
+    "scripts-workflow/renovate-assist.mjs:155"
+   ]
+  },
+  {
+   "key": "RUN_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/renovate-assist.yml:48"
+   ],
+   "reads": [
+    "scripts-workflow/renovate-assist.mjs:193"
+   ]
+  },
+  {
+   "key": "FAILED_CHECKS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/renovate-assist.yml:49"
+   ],
+   "reads": [
+    "scripts-workflow/renovate-assist.mjs:193"
+   ]
+  },
+  {
+   "key": "GITHUB_WORKSPACE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/renovate-assist.yml:39"
+   ],
+   "reads": [
+    ".github/workflows/renovate-assist.yml:39",
+    ".github/workflows/renovate-assist.yml:53",
+    ".github/workflows/pr-ai-slop-review.lock.yml:886",
+    ".github/workflows/pr-ai-slop-review.lock.yml:898",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1091",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1907",
+    ".github/workflows/pr-ai-slop-review.lock.yml:2027",
+    ".github/workflows/pr-verify-fix.lock.yml:889",
+    ".github/workflows/pr-verify-fix.lock.yml:901",
+    ".github/workflows/pr-verify-fix.lock.yml:1093",
+    ".github/workflows/pr-verify-fix.lock.yml:1909",
+    ".github/workflows/pr-verify-fix.lock.yml:2029",
+    ".github/workflows/renovate-minor-review.lock.yml:872",
+    ".github/workflows/renovate-minor-review.lock.yml:884",
+    ".github/workflows/renovate-minor-review.lock.yml:1081",
+    ".github/workflows/renovate-minor-review.lock.yml:1903",
+    ".github/workflows/renovate-minor-review.lock.yml:2023"
+   ]
+  },
+  {
+   "key": "COPILOT_GITHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pr-ai-slop-review.lock.yml:234",
+    ".github/workflows/pr-verify-fix.lock.yml:247",
+    ".github/workflows/renovate-minor-review.lock.yml:237"
+   ],
+   "reads": [
+    ".github/workflows/pr-ai-slop-review.lock.yml:234",
+    ".github/workflows/pr-verify-fix.lock.yml:247",
+    ".github/workflows/renovate-minor-review.lock.yml:237"
+   ]
+  },
+  {
+   "key": "GH_AW_GITHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pr-ai-slop-review.lock.yml:240",
+    ".github/workflows/pr-verify-fix.lock.yml:253",
+    ".github/workflows/renovate-minor-review.lock.yml:243"
+   ],
+   "reads": [
+    ".github/workflows/pr-ai-slop-review.lock.yml:240",
+    ".github/workflows/pr-verify-fix.lock.yml:253",
+    ".github/workflows/renovate-minor-review.lock.yml:243"
+   ]
+  },
+  {
+   "key": "GH_AW_GITHUB_MCP_SERVER_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pr-ai-slop-review.lock.yml:241",
+    ".github/workflows/pr-verify-fix.lock.yml:254",
+    ".github/workflows/renovate-minor-review.lock.yml:244"
+   ],
+   "reads": [
+    ".github/workflows/pr-ai-slop-review.lock.yml:241",
+    ".github/workflows/pr-verify-fix.lock.yml:254",
+    ".github/workflows/renovate-minor-review.lock.yml:244"
+   ]
+  },
+  {
+   "key": "GH_AW_DEFAULT_OTLP_ENDPOINT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pr-ai-slop-review.lock.yml:88",
+    ".github/workflows/pr-verify-fix.lock.yml:93",
+    ".github/workflows/renovate-minor-review.lock.yml:91"
+   ],
+   "reads": [
+    ".github/workflows/pr-ai-slop-review.lock.yml:88",
+    ".github/workflows/pr-verify-fix.lock.yml:93",
+    ".github/workflows/renovate-minor-review.lock.yml:91"
+   ]
+  },
+  {
+   "key": "GH_AW_DEFAULT_OTLP_HEADERS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pr-ai-slop-review.lock.yml:93",
+    ".github/workflows/pr-verify-fix.lock.yml:98",
+    ".github/workflows/renovate-minor-review.lock.yml:96"
+   ],
+   "reads": [
+    ".github/workflows/pr-ai-slop-review.lock.yml:93",
+    ".github/workflows/pr-verify-fix.lock.yml:98",
+    ".github/workflows/renovate-minor-review.lock.yml:96"
+   ]
+  },
+  {
+   "key": "RUNNER_TEMP",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pr-ai-slop-review.lock.yml:146"
+   ],
+   "reads": [
+    ".github/workflows/pr-ai-slop-review.lock.yml:146",
+    ".github/workflows/pr-ai-slop-review.lock.yml:232",
+    ".github/workflows/pr-ai-slop-review.lock.yml:237",
+    ".github/workflows/pr-ai-slop-review.lock.yml:288",
+    ".github/workflows/pr-ai-slop-review.lock.yml:425",
+    ".github/workflows/pr-ai-slop-review.lock.yml:440",
+    ".github/workflows/pr-ai-slop-review.lock.yml:477",
+    ".github/workflows/pr-ai-slop-review.lock.yml:583",
+    ".github/workflows/pr-ai-slop-review.lock.yml:584",
+    ".github/workflows/pr-ai-slop-review.lock.yml:585",
+    ".github/workflows/pr-ai-slop-review.lock.yml:588",
+    ".github/workflows/pr-ai-slop-review.lock.yml:590",
+    ".github/workflows/pr-ai-slop-review.lock.yml:598",
+    ".github/workflows/pr-ai-slop-review.lock.yml:600",
+    ".github/workflows/pr-ai-slop-review.lock.yml:617",
+    ".github/workflows/pr-ai-slop-review.lock.yml:623",
+    ".github/workflows/pr-ai-slop-review.lock.yml:643",
+    ".github/workflows/pr-ai-slop-review.lock.yml:648",
+    ".github/workflows/pr-ai-slop-review.lock.yml:652",
+    ".github/workflows/pr-ai-slop-review.lock.yml:657",
+    ".github/workflows/pr-ai-slop-review.lock.yml:660",
+    ".github/workflows/pr-ai-slop-review.lock.yml:869",
+    ".github/workflows/pr-ai-slop-review.lock.yml:871",
+    ".github/workflows/pr-ai-slop-review.lock.yml:886",
+    ".github/workflows/pr-ai-slop-review.lock.yml:897",
+    ".github/workflows/pr-ai-slop-review.lock.yml:898",
+    ".github/workflows/pr-ai-slop-review.lock.yml:902",
+    ".github/workflows/pr-ai-slop-review.lock.yml:908",
+    ".github/workflows/pr-ai-slop-review.lock.yml:911",
+    ".github/workflows/pr-ai-slop-review.lock.yml:985",
+    ".github/workflows/pr-ai-slop-review.lock.yml:986",
+    ".github/workflows/pr-ai-slop-review.lock.yml:990",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1011",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1030",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1031",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1062",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1063",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1070",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1090",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1091",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1128",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1148",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1157",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1194",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1251",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1294",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1304",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1697",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1862",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1887",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1905",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1914",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1917",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1924",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1983",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1984",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1990",
+    ".github/workflows/pr-ai-slop-review.lock.yml:2008",
+    ".github/workflows/pr-ai-slop-review.lock.yml:2009",
+    ".github/workflows/pr-ai-slop-review.lock.yml:2016",
+    ".github/workflows/pr-ai-slop-review.lock.yml:2017",
+    ".github/workflows/pr-ai-slop-review.lock.yml:2027",
+    ".github/workflows/pr-ai-slop-review.lock.yml:2128",
+    ".github/workflows/pr-ai-slop-review.lock.yml:2206",
+    ".github/workflows/pr-verify-fix.lock.yml:159",
+    ".github/workflows/pr-verify-fix.lock.yml:245",
+    ".github/workflows/pr-verify-fix.lock.yml:250",
+    ".github/workflows/pr-verify-fix.lock.yml:315",
+    ".github/workflows/pr-verify-fix.lock.yml:462",
+    ".github/workflows/pr-verify-fix.lock.yml:477",
+    ".github/workflows/pr-verify-fix.lock.yml:514",
+    ".github/workflows/pr-verify-fix.lock.yml:621",
+    ".github/workflows/pr-verify-fix.lock.yml:622",
+    ".github/workflows/pr-verify-fix.lock.yml:623",
+    ".github/workflows/pr-verify-fix.lock.yml:626",
+    ".github/workflows/pr-verify-fix.lock.yml:628",
+    ".github/workflows/pr-verify-fix.lock.yml:636",
+    ".github/workflows/pr-verify-fix.lock.yml:638",
+    ".github/workflows/pr-verify-fix.lock.yml:659",
+    ".github/workflows/pr-verify-fix.lock.yml:665",
+    ".github/workflows/pr-verify-fix.lock.yml:685",
+    ".github/workflows/pr-verify-fix.lock.yml:690",
+    ".github/workflows/pr-verify-fix.lock.yml:694",
+    ".github/workflows/pr-verify-fix.lock.yml:696",
+    ".github/workflows/pr-verify-fix.lock.yml:699",
+    ".github/workflows/pr-verify-fix.lock.yml:872",
+    ".github/workflows/pr-verify-fix.lock.yml:874",
+    ".github/workflows/pr-verify-fix.lock.yml:889",
+    ".github/workflows/pr-verify-fix.lock.yml:900",
+    ".github/workflows/pr-verify-fix.lock.yml:901",
+    ".github/workflows/pr-verify-fix.lock.yml:905",
+    ".github/workflows/pr-verify-fix.lock.yml:911",
+    ".github/workflows/pr-verify-fix.lock.yml:914",
+    ".github/workflows/pr-verify-fix.lock.yml:987",
+    ".github/workflows/pr-verify-fix.lock.yml:988",
+    ".github/workflows/pr-verify-fix.lock.yml:992",
+    ".github/workflows/pr-verify-fix.lock.yml:1013",
+    ".github/workflows/pr-verify-fix.lock.yml:1032",
+    ".github/workflows/pr-verify-fix.lock.yml:1033",
+    ".github/workflows/pr-verify-fix.lock.yml:1064",
+    ".github/workflows/pr-verify-fix.lock.yml:1065",
+    ".github/workflows/pr-verify-fix.lock.yml:1072",
+    ".github/workflows/pr-verify-fix.lock.yml:1092",
+    ".github/workflows/pr-verify-fix.lock.yml:1093",
+    ".github/workflows/pr-verify-fix.lock.yml:1129",
+    ".github/workflows/pr-verify-fix.lock.yml:1149",
+    ".github/workflows/pr-verify-fix.lock.yml:1158",
+    ".github/workflows/pr-verify-fix.lock.yml:1195",
+    ".github/workflows/pr-verify-fix.lock.yml:1253",
+    ".github/workflows/pr-verify-fix.lock.yml:1296",
+    ".github/workflows/pr-verify-fix.lock.yml:1306",
+    ".github/workflows/pr-verify-fix.lock.yml:1699",
+    ".github/workflows/pr-verify-fix.lock.yml:1864",
+    ".github/workflows/pr-verify-fix.lock.yml:1889",
+    ".github/workflows/pr-verify-fix.lock.yml:1907",
+    ".github/workflows/pr-verify-fix.lock.yml:1916",
+    ".github/workflows/pr-verify-fix.lock.yml:1919",
+    ".github/workflows/pr-verify-fix.lock.yml:1926",
+    ".github/workflows/pr-verify-fix.lock.yml:1985",
+    ".github/workflows/pr-verify-fix.lock.yml:1986",
+    ".github/workflows/pr-verify-fix.lock.yml:1992",
+    ".github/workflows/pr-verify-fix.lock.yml:2010",
+    ".github/workflows/pr-verify-fix.lock.yml:2011",
+    ".github/workflows/pr-verify-fix.lock.yml:2018",
+    ".github/workflows/pr-verify-fix.lock.yml:2019",
+    ".github/workflows/pr-verify-fix.lock.yml:2029",
+    ".github/workflows/pr-verify-fix.lock.yml:2130",
+    ".github/workflows/pr-verify-fix.lock.yml:2264",
+    ".github/workflows/renovate-minor-review.lock.yml:149",
+    ".github/workflows/renovate-minor-review.lock.yml:235",
+    ".github/workflows/renovate-minor-review.lock.yml:240",
+    ".github/workflows/renovate-minor-review.lock.yml:291",
+    ".github/workflows/renovate-minor-review.lock.yml:428",
+    ".github/workflows/renovate-minor-review.lock.yml:443",
+    ".github/workflows/renovate-minor-review.lock.yml:480",
+    ".github/workflows/renovate-minor-review.lock.yml:587",
+    ".github/workflows/renovate-minor-review.lock.yml:588",
+    ".github/workflows/renovate-minor-review.lock.yml:589",
+    ".github/workflows/renovate-minor-review.lock.yml:592",
+    ".github/workflows/renovate-minor-review.lock.yml:594",
+    ".github/workflows/renovate-minor-review.lock.yml:602",
+    ".github/workflows/renovate-minor-review.lock.yml:604",
+    ".github/workflows/renovate-minor-review.lock.yml:638",
+    ".github/workflows/renovate-minor-review.lock.yml:640",
+    ".github/workflows/renovate-minor-review.lock.yml:646",
+    ".github/workflows/renovate-minor-review.lock.yml:666",
+    ".github/workflows/renovate-minor-review.lock.yml:671",
+    ".github/workflows/renovate-minor-review.lock.yml:675",
+    ".github/workflows/renovate-minor-review.lock.yml:677",
+    ".github/workflows/renovate-minor-review.lock.yml:680",
+    ".github/workflows/renovate-minor-review.lock.yml:855",
+    ".github/workflows/renovate-minor-review.lock.yml:857",
+    ".github/workflows/renovate-minor-review.lock.yml:872",
+    ".github/workflows/renovate-minor-review.lock.yml:883",
+    ".github/workflows/renovate-minor-review.lock.yml:884",
+    ".github/workflows/renovate-minor-review.lock.yml:888",
+    ".github/workflows/renovate-minor-review.lock.yml:894",
+    ".github/workflows/renovate-minor-review.lock.yml:897",
+    ".github/workflows/renovate-minor-review.lock.yml:971",
+    ".github/workflows/renovate-minor-review.lock.yml:972",
+    ".github/workflows/renovate-minor-review.lock.yml:976",
+    ".github/workflows/renovate-minor-review.lock.yml:997",
+    ".github/workflows/renovate-minor-review.lock.yml:1020",
+    ".github/workflows/renovate-minor-review.lock.yml:1021",
+    ".github/workflows/renovate-minor-review.lock.yml:1052",
+    ".github/workflows/renovate-minor-review.lock.yml:1053",
+    ".github/workflows/renovate-minor-review.lock.yml:1060",
+    ".github/workflows/renovate-minor-review.lock.yml:1080",
+    ".github/workflows/renovate-minor-review.lock.yml:1081",
+    ".github/workflows/renovate-minor-review.lock.yml:1118",
+    ".github/workflows/renovate-minor-review.lock.yml:1140",
+    ".github/workflows/renovate-minor-review.lock.yml:1144",
+    ".github/workflows/renovate-minor-review.lock.yml:1153",
+    ".github/workflows/renovate-minor-review.lock.yml:1190",
+    ".github/workflows/renovate-minor-review.lock.yml:1247",
+    ".github/workflows/renovate-minor-review.lock.yml:1290",
+    ".github/workflows/renovate-minor-review.lock.yml:1300",
+    ".github/workflows/renovate-minor-review.lock.yml:1693",
+    ".github/workflows/renovate-minor-review.lock.yml:1858",
+    ".github/workflows/renovate-minor-review.lock.yml:1883",
+    ".github/workflows/renovate-minor-review.lock.yml:1901",
+    ".github/workflows/renovate-minor-review.lock.yml:1910",
+    ".github/workflows/renovate-minor-review.lock.yml:1913",
+    ".github/workflows/renovate-minor-review.lock.yml:1920",
+    ".github/workflows/renovate-minor-review.lock.yml:1979",
+    ".github/workflows/renovate-minor-review.lock.yml:1980",
+    ".github/workflows/renovate-minor-review.lock.yml:1986",
+    ".github/workflows/renovate-minor-review.lock.yml:2004",
+    ".github/workflows/renovate-minor-review.lock.yml:2005",
+    ".github/workflows/renovate-minor-review.lock.yml:2012",
+    ".github/workflows/renovate-minor-review.lock.yml:2013",
+    ".github/workflows/renovate-minor-review.lock.yml:2023",
+    ".github/workflows/renovate-minor-review.lock.yml:2124",
+    ".github/workflows/renovate-minor-review.lock.yml:2202"
+   ]
+  },
+  {
+   "key": "RUNNER_TOOL_CACHE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pr-ai-slop-review.lock.yml:579"
+   ],
+   "reads": [
+    ".github/workflows/pr-ai-slop-review.lock.yml:579",
+    ".github/workflows/pr-ai-slop-review.lock.yml:1073",
+    ".github/workflows/pr-ai-slop-review.lock.yml:2020",
+    ".github/workflows/pr-verify-fix.lock.yml:617",
+    ".github/workflows/pr-verify-fix.lock.yml:1075",
+    ".github/workflows/pr-verify-fix.lock.yml:2022",
+    ".github/workflows/renovate-minor-review.lock.yml:583",
+    ".github/workflows/renovate-minor-review.lock.yml:1063",
+    ".github/workflows/renovate-minor-review.lock.yml:2016"
+   ]
+  },
+  {
+   "key": "RUNNER_ENVIRONMENT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pr-ai-slop-review.lock.yml:1294"
+   ],
+   "reads": [
+    ".github/workflows/pr-ai-slop-review.lock.yml:1294",
+    ".github/workflows/pr-verify-fix.lock.yml:1296",
+    ".github/workflows/renovate-minor-review.lock.yml:1290"
+   ]
   }
  ],
  "gaps": [

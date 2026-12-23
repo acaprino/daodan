@@ -4926,6 +4926,56 @@
           "has": "github.rest.pulls.create"
         }
       ]
+    },
+    {
+      "name": "Run a configured startup script",
+      "area": "funzioni principali",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Tauri desktop application",
+        "Settings and profiles"
+      ],
+      "entries": [
+        {
+          "node": "Tauri desktop application",
+          "kind": "avvio di un processo",
+          "what": "Initialize the optional startup script after application startup."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Tauri desktop application",
+          "to": "Tauri desktop application",
+          "kind": "trasforma",
+          "data": "Invoke startup script initialization.",
+          "cite": "src-tauri/src/utils/resolve/mod.rs:136",
+          "has": "init::startup_script().await"
+        },
+        {
+          "from": "Settings and profiles",
+          "to": "Tauri desktop application",
+          "kind": "legge",
+          "data": "Read the configured script path, returning early if it is empty.",
+          "cite": "src-tauri/src/utils/init.rs:601",
+          "has": "verge.startup_script.clone()"
+        },
+        {
+          "from": "Tauri desktop application",
+          "to": "Tauri desktop application",
+          "kind": "trasforma",
+          "data": "After validating the extension and existence, wait for the command output in the script directory.",
+          "cite": "src-tauri/src/utils/init.rs:629",
+          "has": ".output()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Tauri desktop application",
+          "what": "The configured command finishes or the initialization helper logs the failure. Unsupported and missing scripts are rejected before execution."
+        }
+      ]
     }
   ],
   "areas": [
