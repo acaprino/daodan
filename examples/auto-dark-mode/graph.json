@@ -37,8 +37,7 @@
     "named-pipes",
     "msix-tooling",
     "system-text-json",
-    "system-drawing",
-    "xaml-behaviors"
+    "system-drawing"
    ],
    "start": {
     "command": "dotnet run",
@@ -199,10 +198,8 @@
     "toast-notifications",
     "named-pipes",
     "com-interop",
-    "yamldotnet",
     "system-drawing",
     "system-management",
-    "vsix-color-compiler",
     "system-text-encoding-codepages"
    ],
    "start": {
@@ -400,38 +397,38 @@
   {
    "from": "AutoDarkModeApp",
    "to": "AutoDarkModeSvc",
-   "kind": "dependency",
-   "at": "AutoDarkModeComms/PipeClient.cs:30",
+   "kind": "ipc",
+   "at": "AutoDarkModeApp/Services/ThemeSwitchService.cs:9",
    "note": "Through AutoDarkModeComms.PipeClient.",
    "via": "named_pipe"
   },
   {
    "from": "AutoDarkModeShell",
    "to": "AutoDarkModeSvc",
-   "kind": "dependency",
+   "kind": "ipc",
    "at": "AutoDarkModeShell/Program.cs:112",
    "via": "named_pipe"
   },
   {
    "from": "AutoDarkModeUpdater",
    "to": "AutoDarkModeSvc",
-   "kind": "dependency",
+   "kind": "ipc",
    "at": "AutoDarkModeUpdater/Program.cs:92",
    "via": "named_pipe"
   },
   {
    "from": "adm-updater-rs",
    "to": "AutoDarkModeSvc",
-   "kind": "dependency",
+   "kind": "ipc",
    "at": "adm-updater-rs/src/comms.rs:56",
    "via": "named_pipe"
   },
   {
    "from": "AutoDarkModeApp",
    "to": "AutoDarkModeSvc",
-   "kind": "dependency",
+   "kind": "shared-storage",
    "at": "AutoDarkModeApp/ViewModels/SystemAreasViewModel.cs:153",
-   "note": "The app saves config.yaml; the service watches it (AdmConfigMonitor.cs:79).",
+   "note": "The app saves config.yaml and scripts.yaml; the service watches both (AdmConfigMonitor.cs:77, 79). The app also reads location_data.yaml and update.yaml, which the service writes (LocationHandler.cs:78, UpdateHandler.cs:82).",
    "via": "shared_file"
   },
   {
@@ -445,7 +442,7 @@
   {
    "from": "AutoDarkModeSvc",
    "to": "adm-updater-rs",
-   "kind": "dependency",
+   "kind": "shared-storage",
    "at": "AutoDarkModeSvc/Handlers/UpdateHandler.cs:505",
    "note": "Unpacked update in adm-update-data, read by io_v3::patch.",
    "via": "shared_file"
@@ -454,21 +451,21 @@
    "from": "AutoDarkModeSvc",
    "to": "AutoDarkModeApp",
    "kind": "launches",
-   "at": "AutoDarkModeSvc/Service.cs:466",
+   "at": "AutoDarkModeSvc/Service.cs:467",
    "via": "process_spawn"
   },
   {
    "from": "AutoDarkModeApp",
    "to": "AutoDarkModeSvc",
    "kind": "launches",
-   "at": "AutoDarkModeApp/Services/ActivationService.cs:164",
+   "at": "AutoDarkModeApp/Services/ActivationService.cs:166",
    "via": "process_spawn"
   },
   {
    "from": "AutoDarkModeShell",
    "to": "AutoDarkModeSvc",
    "kind": "launches",
-   "at": "AutoDarkModeShell/Program.cs:52",
+   "at": "AutoDarkModeShell/Program.cs:53",
    "via": "process_spawn"
   },
   {
@@ -484,6 +481,35 @@
    "kind": "launches",
    "at": "adm-updater-rs/src/main.rs:298",
    "via": "process_spawn"
+  },
+  {
+   "from": "adm-updater-rs",
+   "to": "AutoDarkModeShell",
+   "kind": "launches",
+   "at": "adm-updater-rs/src/main.rs:316",
+   "note": "ShellExecuteW, only when the shell was running before the update.",
+   "via": "process_spawn"
+  },
+  {
+   "from": "AutoDarkModeUpdater",
+   "to": "AutoDarkModeSvc",
+   "kind": "launches",
+   "at": "AutoDarkModeUpdater/Program.cs:298",
+   "via": "process_spawn"
+  },
+  {
+   "from": "AutoDarkModeUpdater",
+   "to": "AutoDarkModeApp",
+   "kind": "launches",
+   "at": "AutoDarkModeUpdater/Program.cs:304",
+   "via": "process_spawn"
+  },
+  {
+   "from": "AutoDarkModeUpdater",
+   "to": "AutoDarkModeShell",
+   "kind": "launches",
+   "at": "AutoDarkModeUpdater/Program.cs:311",
+   "via": "process_spawn"
   }
  ],
  "externals": [
@@ -495,13 +521,19 @@
     "AutoDarkModeSvc/Handlers/UpdateHandler.cs:41",
     "AutoDarkModeSvc/Handlers/UpdateHandler.cs:42",
     "adm-downloader-rs/src/main.rs:76",
-    "AutoDarkModeApp/ViewModels/SettingsViewModel.cs:231"
+    "AutoDarkModeApp/ViewModels/SettingsViewModel.cs:231",
+    "AutoDarkModeApp/Services/ErrorService.cs:94"
    ],
    "used_by": [
     "AutoDarkModeSvc/Handlers/UpdateHandler.cs::FetchVersionYaml",
     "AutoDarkModeSvc/Handlers/UpdateHandler.cs::GetPatchData",
     "adm-downloader-rs/src/main.rs::download_file",
-    "adm-downloader-rs/src/main.rs::fetch_expected_sha256"
+    "adm-downloader-rs/src/main.rs::fetch_expected_sha256",
+    "AutoDarkModeApp/Services/ErrorService.cs:95",
+    ".github/workflows/stale.yml:21",
+    "AutoDarkModeApp/Views/DonationPage.xaml.cs:126",
+    "AutoDarkModeApp/Views/SystemAreasPage.xaml.cs:17",
+    "AutoDarkModeApp/Views/AboutPage.xaml.cs:134"
    ]
   },
   {
@@ -523,12 +555,15 @@
    ],
    "used_by": [
     "AutoDarkModeSvc/Handlers/LocationHandler.cs:109",
-    "AutoDarkModeSvc/Governors/AmbientLightGovernor.cs:292",
+    "AutoDarkModeSvc/Governors/AmbientLightGovernor.cs:306",
     "AutoDarkModeSvc/Handlers/TaskSchdHandler.cs:55",
+    "AutoDarkModeSvc/Handlers/IThemeManager2/Tm2Handler.cs:93",
     "AutoDarkModeSvc/Handlers/ThemeHandler.cs:230",
     "AutoDarkModeSvc/Handlers/ToastHandler.cs:90",
     "AutoDarkModeSvc/Handlers/WMIHandler.cs:33",
-    "AutoDarkModeSvc/Handlers/RegistryHandler.cs:189"
+    "AutoDarkModeSvc/Handlers/RegistryHandler.cs:189",
+    "AutoDarkModeSvc/Handlers/WallpaperHandler.cs:129",
+    "AutoDarkModeSvc/Modules/GPUMonitorModule.cs:130"
    ]
   },
   {
@@ -537,7 +572,9 @@
    "declared_in": [
     ".github/workflows/stale.yml:15"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/stale.yml:21"
+   ]
   }
  ],
  "entry_points": {
@@ -773,6 +810,11 @@
     "declared_in": "AutoDarkModeSvc/Timers/TimerFrequency.cs:29"
    },
    {
+    "module": "AutoDarkModeApp",
+    "what": "Postpone status refresh of the Auto Switch page, 2 s",
+    "at": "AutoDarkModeApp/Utils/Handlers/StateUpdateHandler.cs:35"
+   },
+   {
     "module": null,
     "what": "Stale issue workflow, cron 42 16 * * *",
     "at": ".github/workflows/stale.yml:10"
@@ -781,9 +823,21 @@
   "event": [
    {
     "module": "AutoDarkModeSvc",
-    "what": "config.yaml, scripts.yaml and location_data.yaml file watchers",
+    "what": "config.yaml file watcher",
     "handler": "AutoDarkModeSvc/Monitors/AdmConfigMonitor.cs::OnChangedConfigCached",
     "at": "AutoDarkModeSvc/Monitors/AdmConfigMonitor.cs:79"
+   },
+   {
+    "module": "AutoDarkModeSvc",
+    "what": "scripts.yaml file watcher",
+    "handler": "AutoDarkModeSvc/Monitors/AdmConfigMonitor.cs::OnChangedScriptConfig",
+    "at": "AutoDarkModeSvc/Monitors/AdmConfigMonitor.cs:77"
+   },
+   {
+    "module": "AutoDarkModeSvc",
+    "what": "location_data.yaml file watcher",
+    "handler": "AutoDarkModeSvc/Monitors/AdmConfigMonitor.cs::OnChangedLocationData",
+    "at": "AutoDarkModeSvc/Monitors/AdmConfigMonitor.cs:80"
    },
    {
     "module": "AutoDarkModeSvc",
@@ -793,21 +847,33 @@
    },
    {
     "module": "AutoDarkModeSvc",
+    "what": "energy saver change read from the registry",
+    "handler": "AutoDarkModeSvc/Handlers/SystemEventHandler.cs::EnergySaverRegistryChanged",
+    "at": "AutoDarkModeSvc/Handlers/SystemEventHandler.cs:142"
+   },
+   {
+    "module": "AutoDarkModeSvc",
     "what": "energy saver change",
     "handler": "AutoDarkModeSvc/Handlers/SystemEventHandler.cs::EnergySaverRegistryChanged",
     "at": "AutoDarkModeSvc/Handlers/SystemEventHandler.cs:146"
    },
    {
     "module": "AutoDarkModeSvc",
-    "what": "session unlock and resume",
+    "what": "session lock and unlock",
     "handler": "AutoDarkModeSvc/Handlers/SystemEventHandler.cs::SystemEvents_Windows11_SessionSwitch",
     "at": "AutoDarkModeSvc/Handlers/SystemEventHandler.cs:226"
    },
    {
     "module": "AutoDarkModeSvc",
+    "what": "resume from sleep (Windows 10 with the lock screen option)",
+    "handler": "AutoDarkModeSvc/Handlers/SystemEventHandler.cs::SystemEvents_PowerModeChanged",
+    "at": "AutoDarkModeSvc/Handlers/SystemEventHandler.cs:231"
+   },
+   {
+    "module": "AutoDarkModeSvc",
     "what": "system time change",
-    "handler": "AutoDarkModeSvc/Handlers/SystemEventHandler.cs::RegisterTimeChangedEvent",
-    "at": "AutoDarkModeSvc/Handlers/SystemEventHandler.cs:387"
+    "handler": "AutoDarkModeSvc/Handlers/SystemEventHandler.cs::TimeChangedEvent",
+    "at": "AutoDarkModeSvc/Handlers/SystemEventHandler.cs:389"
    },
    {
     "module": "AutoDarkModeSvc",
@@ -819,7 +885,13 @@
     "module": "AutoDarkModeSvc",
     "what": "ambient light sensor reading",
     "handler": "AutoDarkModeSvc/Governors/AmbientLightGovernor.cs::OnReadingChanged",
-    "at": "AutoDarkModeSvc/Governors/AmbientLightGovernor.cs:292"
+    "at": "AutoDarkModeSvc/Governors/AmbientLightGovernor.cs:309"
+   },
+   {
+    "module": "AutoDarkModeSvc",
+    "what": "Windows theme changed by another program, registry value change via WMI",
+    "handler": "AutoDarkModeSvc/Monitors/WindowsThemeMonitor.cs::HandleThemeMonitorEvent",
+    "at": "AutoDarkModeSvc/Monitors/WindowsThemeMonitor.cs:77"
    },
    {
     "module": "AutoDarkModeSvc",
@@ -838,6 +910,30 @@
     "what": "config, script and location file watchers that refresh the pages",
     "handler": "AutoDarkModeApp/Utils/Handlers/StateUpdateHandler.cs",
     "at": "AutoDarkModeApp/Utils/Handlers/StateUpdateHandler.cs:215"
+   },
+   {
+    "module": "AutoDarkModeSvc",
+    "what": "resume from sleep, postpone expiry times synchronised with the clock",
+    "handler": "AutoDarkModeSvc/Handlers/SystemEventHandler.cs::SystemEvents_RefreshPostponeTimers",
+    "at": "AutoDarkModeSvc/Handlers/SystemEventHandler.cs:239"
+   },
+   {
+    "module": "AutoDarkModeSvc",
+    "what": "end of the Windows session, service exit",
+    "handler": "AutoDarkModeSvc/Service.cs::Exit",
+    "at": "AutoDarkModeSvc/Service.cs:128"
+   },
+   {
+    "module": "AutoDarkModeApp",
+    "what": "ambient light sensor reading shown on the Auto Switch page",
+    "handler": "AutoDarkModeApp/ViewModels/AutoSwitchViewModel.AmbientLight.cs::OnLightSensorReadingChanged",
+    "at": "AutoDarkModeApp/ViewModels/AutoSwitchViewModel.Core.cs:152"
+   },
+   {
+    "module": "AutoDarkModeApp",
+    "what": "status change of the Windows location service",
+    "handler": "AutoDarkModeApp/Services/GeolocatorService.cs::Geolocator_StatusChanged",
+    "at": "AutoDarkModeApp/Services/GeolocatorService.cs:20"
    }
   ],
   "cli": [
@@ -870,6 +966,12 @@
     "command": "AutoDarkModeApp <command>",
     "role": "jump list argument forwarded to the service",
     "at": "AutoDarkModeApp/App.xaml.cs:169"
+   },
+   {
+    "module": "AutoDarkModeApp",
+    "command": "AutoDarkModeApp --restarted",
+    "role": "new instance after a restart from the settings, which waits for the old one to exit",
+    "at": "AutoDarkModeApp/App.xaml.cs:121"
    },
    {
     "module": "adm-updater-rs",
@@ -1124,7 +1226,8 @@
    "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
    "at": "AutoDarkModeSvc/Communication/MessageParser.cs:178",
    "caller": "AutoDarkModeApp/Utils/Handlers/Updater.cs:36",
-   "from": "AutoDarkModeApp"
+   "from": "AutoDarkModeApp",
+   "note": "The caller is Updater.Update(), which only commented-out code calls (Updater.cs:66): in practice the command is reachable from AutoDarkModeShell's list or custom input."
   },
   {
    "kind": "named_pipe",
@@ -1503,14 +1606,34 @@
    "url": "https://www.paypal.com/donate/?hosted_button_id=H65KZYMHKCB6E",
    "caller": "AutoDarkModeApp/Views/DonationPage.xaml.cs",
    "at": "AutoDarkModeApp/Views/DonationPage.xaml.cs:131",
-   "note": "Also opens https://github.com/sponsors/AutoDarkMode (line 126).",
    "to": "Paypal"
   },
   {
    "kind": "browser_open",
-   "url": "https://github.com/AutoDarkMode/Windows-Auto-Night-Mode/issues",
-   "caller": "AutoDarkModeApp/Utils/Handlers/Updater.cs",
-   "at": "AutoDarkModeApp/Utils/Handlers/Updater.cs:83",
+   "url": "https://github.com/sponsors/AutoDarkMode",
+   "caller": "AutoDarkModeApp/Views/DonationPage.xaml.cs",
+   "at": "AutoDarkModeApp/Views/DonationPage.xaml.cs:126",
+   "to": "GitHub"
+  },
+  {
+   "kind": "browser_open",
+   "url": "https://github.com/Armin2208/Windows-Auto-Night-Mode/issues",
+   "caller": "AutoDarkModeApp/Services/ErrorService.cs::ProcessDialogQueue",
+   "at": "AutoDarkModeApp/Services/ErrorService.cs:95",
+   "to": "GitHub"
+  },
+  {
+   "kind": "browser_open",
+   "url": "https://github.com/AutoDarkMode/Windows-Auto-Night-Mode/wiki/Dark-Mode-for-Webbrowser",
+   "caller": "AutoDarkModeApp/Views/SystemAreasPage.xaml.cs",
+   "at": "AutoDarkModeApp/Views/SystemAreasPage.xaml.cs:17",
+   "to": "GitHub"
+  },
+  {
+   "kind": "browser_open",
+   "url": "https://github.com/AutoDarkMode/Windows-Auto-Night-Mode/wiki/Troubleshooting",
+   "caller": "AutoDarkModeApp/Views/AboutPage.xaml.cs",
+   "at": "AutoDarkModeApp/Views/AboutPage.xaml.cs:134",
    "to": "GitHub"
   },
   {
@@ -1523,8 +1646,8 @@
   {
    "kind": "os_api",
    "url": "Windows.Devices.Sensors.LightSensor",
-   "caller": "AutoDarkModeSvc/Governors/AmbientLightGovernor.cs::OnReadingChanged",
-   "at": "AutoDarkModeSvc/Governors/AmbientLightGovernor.cs:292",
+   "caller": "AutoDarkModeSvc/Governors/AmbientLightGovernor.cs",
+   "at": "AutoDarkModeSvc/Governors/AmbientLightGovernor.cs:306",
    "to": "Windows PC"
   },
   {
@@ -1536,10 +1659,18 @@
   },
   {
    "kind": "os_api",
+   "url": "IThemeManager2.SetCurrentTheme (COM)",
+   "caller": "AutoDarkModeSvc/Handlers/IThemeManager2/Tm2Handler.cs::SetThemeViaIdx",
+   "at": "AutoDarkModeSvc/Handlers/IThemeManager2/Tm2Handler.cs:93",
+   "to": "Windows PC"
+  },
+  {
+   "kind": "os_api",
    "url": "ThemeManagerClass.ApplyTheme (COM)",
    "caller": "AutoDarkModeSvc/Handlers/ThemeHandler.cs",
    "at": "AutoDarkModeSvc/Handlers/ThemeHandler.cs:230",
-   "to": "Windows PC"
+   "to": "Windows PC",
+   "note": "Fallback, only when IThemeManager2 does not know the theme name (ThemeHandler.cs:293)."
   },
   {
    "kind": "os_api",
@@ -1561,18 +1692,66 @@
    "caller": "AutoDarkModeSvc/Handlers/RegistryHandler.cs::SetAppsTheme",
    "at": "AutoDarkModeSvc/Handlers/RegistryHandler.cs:189",
    "to": "Windows PC"
+  },
+  {
+   "kind": "os_api",
+   "url": "HKCU Run key",
+   "caller": "AutoDarkModeSvc/Handlers/RegistryHandler.cs::AddAutoStart",
+   "at": "AutoDarkModeSvc/Handlers/RegistryHandler.cs:447",
+   "to": "Windows PC"
+  },
+  {
+   "kind": "os_api",
+   "url": "RegisterHotKey (user32)",
+   "caller": "AutoDarkModeSvc/Handlers/HotkeyHandler.cs::Register",
+   "at": "AutoDarkModeSvc/Handlers/HotkeyHandler.cs:144",
+   "to": "Windows PC"
+  },
+  {
+   "kind": "os_api",
+   "url": "clipboard",
+   "caller": "AutoDarkModeApp/Views/AboutPage.xaml.cs",
+   "at": "AutoDarkModeApp/Views/AboutPage.xaml.cs:40",
+   "to": "Windows PC"
+  },
+  {
+   "kind": "os_api",
+   "url": "IDesktopWallpaper.SetWallpaper (COM)",
+   "caller": "AutoDarkModeSvc/Handlers/WallpaperHandler.cs",
+   "at": "AutoDarkModeSvc/Handlers/WallpaperHandler.cs:129",
+   "to": "Windows PC"
+  },
+  {
+   "kind": "os_api",
+   "url": "performance counters of the GPU Engine category",
+   "caller": "AutoDarkModeSvc/Modules/GPUMonitorModule.cs::GetGPUUsage",
+   "at": "AutoDarkModeSvc/Modules/GPUMonitorModule.cs:130",
+   "to": "Windows PC"
+  },
+  {
+   "kind": "os_api",
+   "url": "ms-settings:startupapps",
+   "caller": "AutoDarkModeApp/ViewModels/SettingsViewModel.cs",
+   "at": "AutoDarkModeApp/ViewModels/SettingsViewModel.cs:318",
+   "to": "Windows PC",
+   "note": "Four other pages of Windows Settings are opened the same way: privacy-location and nightlight (AutoSwitchPage.xaml.cs:79, 118), colors (SystemAreasPage.xaml.cs:22) and personalization-background (WallpaperPickerPage.xaml.cs:161)."
   }
  ],
  "stores": {
   "config.yaml": {
    "kind": "filesystem",
-   "path_note": "%APPDATA%/AutoDarkMode/config.yaml (YAML via YamlDotNet)",
+   "path_note": "%APPDATA%/AutoDarkMode/config.yaml (YAML via YamlDotNet); the other pages of the app save it the same way",
    "declared_in": "AutoDarkModeLib/AdmConfigBuilder.cs:42",
    "writes": [
     "AutoDarkModeLib/AdmConfigBuilder.cs:152",
     "AutoDarkModeApp/ViewModels/SystemAreasViewModel.cs:153",
     "AutoDarkModeSvc/Service.cs:396",
-    "AutoDarkModeSvc/Program.cs:119"
+    "AutoDarkModeSvc/Program.cs:119",
+    "AutoDarkModeApp/App.xaml.cs:179",
+    "AutoDarkModeSvc/Handlers/HotkeyHandler.cs:73",
+    "AutoDarkModeSvc/Handlers/DisplayHandler.cs:77",
+    "AutoDarkModeSvc/Handlers/DisplayHandler.cs:101",
+    "AutoDarkModeSvc/Handlers/ToastHandler.cs:424"
    ],
    "reads": [
     "AutoDarkModeLib/AdmConfigBuilder.cs:169",
@@ -1581,14 +1760,27 @@
     "AutoDarkModeApp/Utils/Handlers/StateUpdateHandler.cs:87"
    ]
   },
+  "config_backup.yaml": {
+   "kind": "filesystem",
+   "path_note": "%APPDATA%/AutoDarkMode/config_backup.yaml, copy of a config.yaml that cannot be read; no code reads it back",
+   "declared_in": "AutoDarkModeLib/AdmConfigBuilder.cs:123",
+   "writes": [
+    "AutoDarkModeLib/AdmConfigBuilder.cs:124"
+   ],
+   "reads": []
+  },
   "scripts.yaml": {
    "kind": "filesystem",
-   "path_note": "%APPDATA%/AutoDarkMode/scripts.yaml, edited by hand; AdmConfigBuilder.SaveScripts has no caller",
+   "path_note": "%APPDATA%/AutoDarkMode/scripts.yaml: the scripts are edited by hand, the app saves the on/off switch",
    "declared_in": "AutoDarkModeLib/AdmConfigBuilder.cs:45",
-   "writes": [],
+   "writes": [
+    "AutoDarkModeApp/ViewModels/ScriptsViewModel.cs:61"
+   ],
    "reads": [
     "AutoDarkModeSvc/Program.cs:131",
-    "AutoDarkModeSvc/Monitors/AdmConfigMonitor.cs:158"
+    "AutoDarkModeSvc/Monitors/AdmConfigMonitor.cs:158",
+    "AutoDarkModeApp/ViewModels/ScriptsViewModel.cs:20",
+    "AutoDarkModeApp/ViewModels/ScriptsViewModel.cs:47"
    ]
   },
   "location_data.yaml": {
@@ -1601,15 +1793,19 @@
    "reads": [
     "AutoDarkModeSvc/Program.cs:140",
     "AutoDarkModeSvc/Monitors/AdmConfigMonitor.cs:145",
-    "AutoDarkModeApp/ViewModels/AutoSwitchViewModel.Core.cs:29"
+    "AutoDarkModeApp/ViewModels/AutoSwitchViewModel.Core.cs:29",
+    "AutoDarkModeApp/ViewModels/AutoSwitchViewModel.TimeLocation.cs:126",
+    "AutoDarkModeApp/ViewModels/AutoSwitchViewModel.TimeLocation.cs:170"
    ]
   },
   "postpone_data.yaml": {
    "kind": "filesystem",
-   "path_note": "%APPDATA%/AutoDarkMode/postpone_data.yaml",
+   "path_note": "%APPDATA%/AutoDarkMode/postpone_data.yaml: written when the service exits, emptied after it is read at the next start",
    "declared_in": "AutoDarkModeLib/AdmConfigBuilder.cs:46",
    "writes": [
-    "AutoDarkModeSvc/Core/PostponeManager.cs:447"
+    "AutoDarkModeSvc/Core/PostponeManager.cs:447",
+    "AutoDarkModeSvc/Core/PostponeManager.cs:467",
+    "AutoDarkModeSvc/Core/PostponeManager.cs:472"
    ],
    "reads": [
     "AutoDarkModeSvc/Core/PostponeManager.cs:396"
@@ -1634,24 +1830,30 @@
    "writes": [
     "AutoDarkModeSvc/Core/LoggerSetup.cs:33"
    ],
-   "reads": []
+   "reads": [
+    "AutoDarkModeApp/Views/AboutPage.xaml.cs:74"
+   ]
   },
   "updater.log": {
    "kind": "filesystem",
    "path_note": "<config dir>/AutoDarkMode/updater.log (fern)",
    "declared_in": "adm-updater-rs/src/main.rs:350",
    "writes": [
-    "adm-updater-rs/src/main.rs:350"
+    "adm-updater-rs/src/main.rs:350",
+    "AutoDarkModeUpdater/Program.cs:405"
    ],
-   "reads": []
+   "reads": [
+    "AutoDarkModeApp/Views/AboutPage.xaml.cs:93"
+   ]
   },
   "ADMTheme.theme": {
    "kind": "filesystem",
-   "path_note": "%LOCALAPPDATA%/Microsoft/Windows/Themes/ADMTheme.theme and the ADMUnmanaged copies",
+   "path_note": "%LOCALAPPDATA%/Microsoft/Windows/Themes/ADMTheme.theme and the ADMUnmanaged copies, plus DwmRefreshTheme.theme for a full refresh of the window colours",
    "declared_in": "AutoDarkModeLib/Helper.cs:50",
    "writes": [
     "AutoDarkModeSvc/Handlers/ThemeFiles/ThemeFile.cs:238",
-    "AutoDarkModeSvc/Core/ThemeManager.cs:377"
+    "AutoDarkModeSvc/Core/ThemeManager.cs:377",
+    "AutoDarkModeSvc/Handlers/DwmRefreshHandler.cs:189"
    ],
    "reads": [
     "AutoDarkModeSvc/Handlers/ThemeFiles/ThemeFile.cs:149",
@@ -1676,7 +1878,8 @@
    "writes": [
     "AutoDarkModeSvc/Handlers/RegistryHandler.cs:189",
     "AutoDarkModeSvc/Handlers/RegistryHandler.cs:199",
-    "AutoDarkModeSvc/Handlers/RegistryHandler.cs:209"
+    "AutoDarkModeSvc/Handlers/RegistryHandler.cs:209",
+    "AutoDarkModeSvc/Handlers/RegistryHandler.cs:226"
    ],
    "reads": [
     "AutoDarkModeSvc/Handlers/RegistryHandler.cs:243"
@@ -1687,10 +1890,23 @@
    "path_note": "Windows Task Scheduler logon task that starts the service",
    "declared_in": "AutoDarkModeSvc/Handlers/TaskSchdHandler.cs:33",
    "writes": [
-    "AutoDarkModeSvc/Handlers/TaskSchdHandler.cs:55"
+    "AutoDarkModeSvc/Handlers/TaskSchdHandler.cs:55",
+    "AutoDarkModeSvc/Handlers/TaskSchdHandler.cs:77"
    ],
    "reads": [
     "AutoDarkModeSvc/Handlers/AutostartHandler.cs:116"
+   ]
+  },
+  "Autostart registry entry": {
+   "kind": "os_config",
+   "path_note": "HKCU Software/Microsoft/Windows/CurrentVersion/Run, value AutoDarkMode: the default autostart, used unless Tunable.UseLogonTask is on",
+   "declared_in": "AutoDarkModeSvc/Handlers/RegistryHandler.cs:441",
+   "writes": [
+    "AutoDarkModeSvc/Handlers/RegistryHandler.cs:447",
+    "AutoDarkModeSvc/Handlers/RegistryHandler.cs:505"
+   ],
+   "reads": [
+    "AutoDarkModeSvc/Handlers/RegistryHandler.cs:464"
    ]
   },
   "App local settings": {
@@ -1698,9 +1914,75 @@
    "path_note": "ApplicationData.GetForUnpackaged(\"AutoDarkMode\", \"Windows-Auto-Night-Mode\")",
    "declared_in": "AutoDarkModeApp/Services/LocalSettingsService.cs:15",
    "writes": [
-    "AutoDarkModeApp/Services/ActivationService.cs:202"
+    "AutoDarkModeApp/Services/ActivationService.cs:202",
+    "AutoDarkModeApp/Services/ActivationService.cs:86",
+    "AutoDarkModeApp/Services/CloseService.cs:14",
+    "AutoDarkModeApp/Services/CloseService.cs:24",
+    "AutoDarkModeApp/ViewModels/SettingsViewModel.cs:413",
+    "AutoDarkModeApp/ViewModels/SettingsViewModel.cs:414",
+    "AutoDarkModeApp/Services/ActivationService.cs:97",
+    "AutoDarkModeApp/Helpers/LanguageHelper.cs:45",
+    "AutoDarkModeApp/Helpers/AdaptingToLegacyConfigHelper.cs:62"
+   ],
+   "reads": [
+    "AutoDarkModeApp/Services/ActivationService.cs:81",
+    "AutoDarkModeApp/Services/ActivationService.cs:103",
+    "AutoDarkModeApp/Helpers/LanguageHelper.cs:26"
+   ]
+  },
+  "Colour filter registry": {
+   "kind": "os_config",
+   "path_note": "HKCU Software/Microsoft/ColorFiltering: the service turns the Windows colour filter on and off",
+   "declared_in": "AutoDarkModeSvc/Handlers/RegistryHandler.cs:546",
+   "writes": [
+    "AutoDarkModeSvc/Handlers/RegistryHandler.cs:559",
+    "AutoDarkModeSvc/Handlers/RegistryHandler.cs:562",
+    "AutoDarkModeSvc/Handlers/RegistryHandler.cs:564",
+    "AutoDarkModeSvc/Handlers/RegistryHandler.cs:578"
+   ],
+   "reads": [
+    "AutoDarkModeSvc/Handlers/RegistryHandler.cs:531"
+   ]
+  },
+  "Touch keyboard registry": {
+   "kind": "os_config",
+   "path_note": "HKCU personalization of the touch keyboard: the service deletes the chosen keyboard theme so that the keyboard follows Windows",
+   "declared_in": "AutoDarkModeSvc/SwitchComponents/Base/TouchKeyboardSwitch.cs:42",
+   "writes": [
+    "AutoDarkModeSvc/SwitchComponents/Base/TouchKeyboardSwitch.cs:43"
    ],
    "reads": []
+  },
+  "Installer uninstall entry": {
+   "kind": "os_config",
+   "path_note": "HKEY_USERS/<sid>/SOFTWARE/Microsoft/Windows/CurrentVersion/Uninstall entry of the Inno Setup installer; an update writes its DisplayVersion",
+   "declared_in": "adm-updater-rs/src/regedit.rs:22",
+   "writes": [
+    "adm-updater-rs/src/regedit.rs:32",
+    "AutoDarkModeUpdater/Program.cs:260"
+   ],
+   "reads": []
+  },
+  "Legacy app settings": {
+   "kind": "filesystem",
+   "path_note": "%LOCALAPPDATA%/AutoDarkMode/ApplicationData/LocalSettings.json of an older version: read once, copied into the app local settings, then its folder is deleted",
+   "declared_in": "AutoDarkModeApp/Helpers/AdaptingToLegacyConfigHelper.cs:12",
+   "writes": [
+    "AutoDarkModeApp/Helpers/AdaptingToLegacyConfigHelper.cs:39"
+   ],
+   "reads": [
+    "AutoDarkModeApp/Helpers/AdaptingToLegacyConfigHelper.cs:22"
+   ]
+  },
+  "Natural Earth map data": {
+   "kind": "filesystem",
+   "path_note": "two GeoJSON files shipped with the app under Assets/Geo, read only, used to name the region of the coordinates",
+   "declared_in": "AutoDarkModeApp/Services/GeolocatorService.cs:23",
+   "writes": [],
+   "reads": [
+    "AutoDarkModeApp/Services/GeolocatorService.cs:23",
+    "AutoDarkModeApp/Services/GeolocatorService.cs:27"
+   ]
   }
  },
  "config": [
@@ -1754,6 +2036,10 @@
   {
    "class": "not_enumerated",
    "what": "Hyperlinks written in XAML (About page credits, Telegram, wiki and discussion links on Scripts and Auto Switch pages) are not listed as external calls; only links opened from code are."
+  },
+  {
+   "class": "isolated_module",
+   "what": "adm-downloader-rs has no edge to another module: it is a standalone bootstrapper with no internal dependency that runs the Inno Setup installer from GitHub Releases; the script of that installer is not in the repository, and publish.bat:15 builds the crate without copying it to bin/Publish."
   }
  ]
 }

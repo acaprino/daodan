@@ -940,6 +940,51 @@
   },
   {
    "kind": "file",
+   "key": "%APPDATA%/AutoDarkMode/scripts.yaml",
+   "provided_by": [
+    "AutoDarkModeApp"
+   ],
+   "used_by": [
+    "AutoDarkModeSvc",
+    "AutoDarkModeApp"
+   ],
+   "evidence": [
+    "AutoDarkModeApp/ViewModels/ScriptsViewModel.cs",
+    "AutoDarkModeSvc/Monitors/AdmConfigMonitor.cs"
+   ]
+  },
+  {
+   "kind": "file",
+   "key": "%APPDATA%/AutoDarkMode/location_data.yaml",
+   "provided_by": [
+    "AutoDarkModeSvc"
+   ],
+   "used_by": [
+    "AutoDarkModeApp",
+    "AutoDarkModeSvc"
+   ],
+   "evidence": [
+    "AutoDarkModeSvc/Handlers/LocationHandler.cs",
+    "AutoDarkModeApp/ViewModels/AutoSwitchViewModel.TimeLocation.cs"
+   ]
+  },
+  {
+   "kind": "file",
+   "key": "%APPDATA%/AutoDarkMode/update.yaml",
+   "provided_by": [
+    "AutoDarkModeSvc"
+   ],
+   "used_by": [
+    "AutoDarkModeApp",
+    "AutoDarkModeSvc"
+   ],
+   "evidence": [
+    "AutoDarkModeSvc/Handlers/UpdateHandler.cs",
+    "AutoDarkModeApp/ViewModels/SettingsViewModel.cs"
+   ]
+  },
+  {
+   "kind": "file",
    "key": "adm-update-data",
    "provided_by": [
     "AutoDarkModeSvc"
@@ -976,12 +1021,14 @@
    "used_by": [
     "AutoDarkModeApp",
     "AutoDarkModeShell",
-    "adm-updater-rs"
+    "adm-updater-rs",
+    "AutoDarkModeUpdater"
    ],
    "evidence": [
     "AutoDarkModeApp/Services/ActivationService.cs",
     "AutoDarkModeShell/Program.cs",
-    "adm-updater-rs/src/main.rs"
+    "adm-updater-rs/src/main.rs",
+    "AutoDarkModeUpdater/Program.cs"
    ]
   },
   {
@@ -992,11 +1039,28 @@
    ],
    "used_by": [
     "AutoDarkModeSvc",
-    "adm-updater-rs"
+    "adm-updater-rs",
+    "AutoDarkModeUpdater"
    ],
    "evidence": [
     "AutoDarkModeSvc/Service.cs",
-    "adm-updater-rs/src/main.rs"
+    "adm-updater-rs/src/main.rs",
+    "AutoDarkModeUpdater/Program.cs"
+   ]
+  },
+  {
+   "kind": "process",
+   "key": "core/AutoDarkModeShell.exe",
+   "provided_by": [
+    "AutoDarkModeShell"
+   ],
+   "used_by": [
+    "adm-updater-rs",
+    "AutoDarkModeUpdater"
+   ],
+   "evidence": [
+    "adm-updater-rs/src/main.rs",
+    "AutoDarkModeUpdater/Program.cs"
    ]
   }
  ],

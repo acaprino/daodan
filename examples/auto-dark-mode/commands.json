@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "auto-dark-mode",
   "commit": "a199a26bdb9c4a2ad0c957248ccd3761909cf5e9",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "builds",
@@ -19,8 +19,16 @@
       "needs": {
         "tools": [
           {
-            "name": ".NET 9 SDK with the Windows App SDK and Windows 10 SDK 19041 workloads",
-            "at": ".vsconfig:4"
+            "name": ".NET 9 SDK",
+            "at": ".vsconfig:5"
+          },
+          {
+            "name": "Windows 10 SDK 19041",
+            "at": ".vsconfig:10"
+          },
+          {
+            "name": "Windows App SDK C# component of Visual Studio",
+            "at": ".vsconfig:11"
           },
           {
             "name": "cargo",
@@ -32,8 +40,8 @@
           }
         ]
       },
-      "what": "Publishes the app, service and shell for x64 and ARM64, builds the Rust updater and downloader and copies the updater into the publish tree.",
-      "note": "A Windows batch file; it calls dotnet publish with $(SolutionDir) in the profile path and copies the updater as AutoDarkModeUpdater.exe.",
+      "what": "Publishes the app, service and shell for x64 and ARM64 under bin/Publish/x86 and bin/Publish/ARM64, builds the Rust updater and downloader and copies the updater with its licence page into the publish tree. It uploads nothing.",
+      "note": "A Windows batch file that runs from the repository root. It passes $(SolutionDir) in the profile path of every dotnet publish, copies the updater as AutoDarkModeUpdater.exe (lines 20, 23) and leaves the downloader in adm-downloader-rs/target/release. The publish line of the legacy AutoDarkModeUpdater is commented out (line 5).",
       "grade": "dichiarato",
       "in_daodan": "not measured"
     },
@@ -51,20 +59,29 @@
       "shell": true,
       "source": "project",
       "declared_in": "publish.bat:2",
-      "has": "dotnet publish AutoDarkModeApp",
+      "has": "AppPublish.pubxml",
       "inside": "publish.bat",
       "needs": {
         "tools": [
           {
-            "name": ".NET 9 SDK with the Windows App SDK and Windows 10 SDK 19041 workloads",
-            "at": ".vsconfig:4"
+            "name": ".NET 9 SDK",
+            "at": "AutoDarkModeApp/AutoDarkModeApp.csproj:4"
+          },
+          {
+            "name": "Windows App SDK C# component of Visual Studio",
+            "at": ".vsconfig:11"
+          },
+          {
+            "name": "git (optional: a failure does not stop the build)",
+            "at": "AutoDarkModeLib/AutoDarkModeLib.csproj:17"
           }
         ]
       },
-      "what": "Publishes AutoDarkModeApp self-contained for x64 into bin/Publish.",
-      "note": "$(SolutionDir) is not a cmd variable: MSBuild evaluates it, and it is empty when a single project is published outside Visual Studio; whether the profile path then resolves was not established.",
+      "what": "Publishes AutoDarkModeApp self-contained for x64 into bin/Publish/x86/adm-app/ui.",
+      "note": "cmd does not expand $(SolutionDir), so dotnet publish receives the text as it is written; see the gap on the profile paths of publish.bat.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "configured_in": "AutoDarkModeApp/Properties/PublishProfiles/AppPublish.pubxml:11"
     },
     {
       "kind": "builds",
@@ -80,20 +97,25 @@
       "shell": true,
       "source": "project",
       "declared_in": "publish.bat:3",
-      "has": "dotnet publish AutoDarkModeSvc",
+      "has": "ServicePublish.pubxml",
       "inside": "publish.bat",
       "needs": {
         "tools": [
           {
-            "name": ".NET 9 SDK with the Windows App SDK and Windows 10 SDK 19041 workloads",
-            "at": ".vsconfig:4"
+            "name": ".NET 9 SDK",
+            "at": "AutoDarkModeSvc/AutoDarkModeSvc.csproj:5"
+          },
+          {
+            "name": "git (optional: a failure does not stop the build)",
+            "at": "AutoDarkModeLib/AutoDarkModeLib.csproj:17"
           }
         ]
       },
-      "what": "Publishes AutoDarkModeSvc self-contained for x64 into bin/Publish.",
-      "note": "$(SolutionDir) is not a cmd variable: MSBuild evaluates it, and it is empty when a single project is published outside Visual Studio; whether the profile path then resolves was not established.",
+      "what": "Publishes AutoDarkModeSvc self-contained for x64 into bin/Publish/x86/adm-app/core.",
+      "note": "cmd does not expand $(SolutionDir), so dotnet publish receives the text as it is written; see the gap on the profile paths of publish.bat.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "configured_in": "AutoDarkModeSvc/Properties/PublishProfiles/ServicePublish.pubxml:11"
     },
     {
       "kind": "builds",
@@ -109,20 +131,21 @@
       "shell": true,
       "source": "project",
       "declared_in": "publish.bat:4",
-      "has": "dotnet publish AutoDarkModeShell",
+      "has": "ShellPublish.pubxml",
       "inside": "publish.bat",
       "needs": {
         "tools": [
           {
-            "name": ".NET 9 SDK with the Windows App SDK and Windows 10 SDK 19041 workloads",
-            "at": ".vsconfig:4"
+            "name": ".NET 9 SDK",
+            "at": "AutoDarkModeShell/AutoDarkModeShell.csproj:5"
           }
         ]
       },
-      "what": "Publishes AutoDarkModeShell self-contained for x64 into bin/Publish.",
-      "note": "$(SolutionDir) is not a cmd variable: MSBuild evaluates it, and it is empty when a single project is published outside Visual Studio; whether the profile path then resolves was not established.",
+      "what": "Publishes AutoDarkModeShell self-contained for x64 into bin/Publish/x86/adm-app/core.",
+      "note": "cmd does not expand $(SolutionDir), so dotnet publish receives the text as it is written; see the gap on the profile paths of publish.bat.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "configured_in": "AutoDarkModeShell/Properties/PublishProfiles/ShellPublish.pubxml:9"
     },
     {
       "kind": "builds",
@@ -138,20 +161,29 @@
       "shell": true,
       "source": "project",
       "declared_in": "publish.bat:8",
-      "has": "dotnet publish AutoDarkModeApp",
+      "has": "AppPublishARM64.pubxml",
       "inside": "publish.bat",
       "needs": {
         "tools": [
           {
-            "name": ".NET 9 SDK with the Windows App SDK and Windows 10 SDK 19041 workloads",
-            "at": ".vsconfig:4"
+            "name": ".NET 9 SDK",
+            "at": "AutoDarkModeApp/AutoDarkModeApp.csproj:4"
+          },
+          {
+            "name": "Windows App SDK C# component of Visual Studio",
+            "at": ".vsconfig:11"
+          },
+          {
+            "name": "git (optional: a failure does not stop the build)",
+            "at": "AutoDarkModeLib/AutoDarkModeLib.csproj:17"
           }
         ]
       },
-      "what": "Publishes AutoDarkModeApp self-contained for ARM64 into bin/Publish.",
-      "note": "$(SolutionDir) is not a cmd variable: MSBuild evaluates it, and it is empty when a single project is published outside Visual Studio; whether the profile path then resolves was not established.",
+      "what": "Publishes AutoDarkModeApp self-contained for ARM64 into bin/Publish/ARM64/adm-app/ui.",
+      "note": "cmd does not expand $(SolutionDir), so dotnet publish receives the text as it is written; see the gap on the profile paths of publish.bat.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "configured_in": "AutoDarkModeApp/Properties/PublishProfiles/AppPublishARM64.pubxml:11"
     },
     {
       "kind": "builds",
@@ -167,20 +199,25 @@
       "shell": true,
       "source": "project",
       "declared_in": "publish.bat:9",
-      "has": "dotnet publish AutoDarkModeSvc",
+      "has": "ServicePublishARM64.pubxml",
       "inside": "publish.bat",
       "needs": {
         "tools": [
           {
-            "name": ".NET 9 SDK with the Windows App SDK and Windows 10 SDK 19041 workloads",
-            "at": ".vsconfig:4"
+            "name": ".NET 9 SDK",
+            "at": "AutoDarkModeSvc/AutoDarkModeSvc.csproj:5"
+          },
+          {
+            "name": "git (optional: a failure does not stop the build)",
+            "at": "AutoDarkModeLib/AutoDarkModeLib.csproj:17"
           }
         ]
       },
-      "what": "Publishes AutoDarkModeSvc self-contained for ARM64 into bin/Publish.",
-      "note": "$(SolutionDir) is not a cmd variable: MSBuild evaluates it, and it is empty when a single project is published outside Visual Studio; whether the profile path then resolves was not established.",
+      "what": "Publishes AutoDarkModeSvc self-contained for ARM64 into bin/Publish/ARM64/adm-app/core.",
+      "note": "cmd does not expand $(SolutionDir), so dotnet publish receives the text as it is written; see the gap on the profile paths of publish.bat.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "configured_in": "AutoDarkModeSvc/Properties/PublishProfiles/ServicePublishARM64.pubxml:11"
     },
     {
       "kind": "builds",
@@ -196,20 +233,21 @@
       "shell": true,
       "source": "project",
       "declared_in": "publish.bat:10",
-      "has": "dotnet publish AutoDarkModeShell",
+      "has": "ShellPublishARM64.pubxml",
       "inside": "publish.bat",
       "needs": {
         "tools": [
           {
-            "name": ".NET 9 SDK with the Windows App SDK and Windows 10 SDK 19041 workloads",
-            "at": ".vsconfig:4"
+            "name": ".NET 9 SDK",
+            "at": "AutoDarkModeShell/AutoDarkModeShell.csproj:5"
           }
         ]
       },
-      "what": "Publishes AutoDarkModeShell self-contained for ARM64 into bin/Publish.",
-      "note": "$(SolutionDir) is not a cmd variable: MSBuild evaluates it, and it is empty when a single project is published outside Visual Studio; whether the profile path then resolves was not established.",
+      "what": "Publishes AutoDarkModeShell self-contained for ARM64 into bin/Publish/ARM64/adm-app/core.",
+      "note": "cmd does not expand $(SolutionDir), so dotnet publish receives the text as it is written; see the gap on the profile paths of publish.bat.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "configured_in": "AutoDarkModeShell/Properties/PublishProfiles/ShellPublishARM64.pubxml:9"
     },
     {
       "kind": "builds",
@@ -229,7 +267,15 @@
       "what": "Builds the updater for the default Cargo target in release mode.",
       "note": "build.rs embeds the icon and manifest with winres and links the static VC runtime on Windows.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "adm-updater-rs/Cargo.toml:5"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -246,12 +292,16 @@
       ],
       "source": "project",
       "declared_in": "publish.bat:14",
-      "has": "cargo build --release --manifest-path adm-updater-rs\\Cargo.toml",
+      "has": "--target aarch64-pc-windows-msvc",
       "inside": "publish.bat",
       "what": "Builds the updater for ARM64 in release mode.",
       "note": "build.rs embeds the icon and manifest with winres and links the static VC runtime on Windows.",
       "needs": {
         "tools": [
+          {
+            "name": "cargo",
+            "at": "adm-updater-rs/Cargo.toml:5"
+          },
           {
             "name": "Rust target aarch64-pc-windows-msvc",
             "at": "publish.bat:14"
@@ -279,7 +329,15 @@
       "what": "Builds the installer downloader in release mode.",
       "note": "build.rs embeds the icon and manifest with winres and links the static VC runtime on Windows.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo with the 2024 edition",
+            "at": "adm-downloader-rs/Cargo.toml:5"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -294,7 +352,15 @@
       "has": "\"command\": \"build\"",
       "what": "Default VS Code build task of the updater (debug build).",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "adm-updater-rs/Cargo.toml:5"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -310,14 +376,39 @@
       "declared_in": "adm-updater-rs/Cargo.toml:2",
       "has": "name = \"adm-updater-rs\"",
       "evidence": [
-        "adm-updater-rs/src/io_v2.rs:345",
         "adm-updater-rs/src/comms.rs:130",
-        "adm-updater-rs/src/main.rs:408"
+        "adm-updater-rs/src/extensions.rs:103",
+        "adm-updater-rs/src/io_v2.rs:337",
+        "adm-updater-rs/src/io_v2.rs:345",
+        "adm-updater-rs/src/io_v2.rs:353",
+        "adm-updater-rs/src/main.rs:408",
+        "adm-updater-rs/src/main.rs:419",
+        "adm-updater-rs/src/regedit.rs:45"
       ],
-      "what": "Runs the #[test] functions of the updater.",
-      "note": "Not hermetic: comms::test_message_capabilities sends --alive to a running service, main.rs tests shut down and relaunch an installed Auto Dark Mode, and regedit::change_version_test writes HKEY_USERS; they only make sense on Windows with Auto Dark Mode installed.",
+      "what": "Runs the 8 #[test] functions of the updater, written in five of its source files.",
+      "note": "Not hermetic, and written for the author's Windows machine. A debug build does not look at its own folder: get_assembly_dir returns the fixed path F:\\Programs\\ADM-Test-Environment\\adm-updater (extensions.rs:16): get_service_version reads the service executable there, clean_adm_test deletes files there and try_relaunch_adm starts the programs there. test_adm_shutdown kills the running service, app and shell of the current user, test_message_capabilities needs a service whose pipe carries the fixed user name in comms.rs:132, and change_version_test writes HKEY_USERS (regedit.rs:47).",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "adm-updater-rs/Cargo.toml:5"
+          }
+        ],
+        "services": [
+          {
+            "name": "Auto Dark Mode service, reached on its named pipe",
+            "at": "adm-updater-rs/src/comms.rs:132"
+          }
+        ],
+        "files": [
+          {
+            "name": "F:\\Programs\\ADM-Test-Environment with an unpacked Auto Dark Mode",
+            "at": "adm-updater-rs/src/extensions.rs:16"
+          }
+        ]
+      }
     },
     {
       "kind": "debug",
@@ -338,9 +429,17 @@
         ]
       },
       "what": "Builds and debugs the updater binary with CodeLLDB.",
-      "note": "Runs the full update flow with no arguments: it tries to stop and patch an installed Auto Dark Mode.",
+      "note": "Runs the full update flow with no arguments: it kills the running service, app and shell of the current user, then patches the test installation. A debug build does not look at its own folder: get_assembly_dir returns the fixed path F:\\Programs\\ADM-Test-Environment\\adm-updater (extensions.rs:16).",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "files": [
+          {
+            "name": "F:\\Programs\\ADM-Test-Environment with adm-app and adm-update-data",
+            "at": "adm-updater-rs/src/extensions.rs:16"
+          }
+        ]
+      }
     },
     {
       "kind": "debug",
@@ -363,7 +462,8 @@
       },
       "what": "Builds the updater tests and debugs them with CodeLLDB.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "The tests have side effects; see the cargo test entry of this unit."
     },
     {
       "kind": "debug",
@@ -385,6 +485,12 @@
           {
             "name": "builds of adm-updater-rs (cargo build task)",
             "at": "adm-updater-rs/.vscode/tasks.json:6"
+          }
+        ],
+        "files": [
+          {
+            "name": "F:\\Programs\\ADM-Test-Environment with adm-app and adm-update-data",
+            "at": "adm-updater-rs/src/extensions.rs:16"
           }
         ]
       },
@@ -408,8 +514,16 @@
       "needs": {
         "tools": [
           {
-            "name": ".NET 9 SDK with the Windows App SDK and Windows 10 SDK 19041 workloads",
-            "at": ".vsconfig:4"
+            "name": ".NET 9 SDK",
+            "at": "AutoDarkModeApp/AutoDarkModeApp.csproj:4"
+          },
+          {
+            "name": "Windows App SDK C# component of Visual Studio",
+            "at": ".vsconfig:11"
+          },
+          {
+            "name": "git (optional: a failure does not stop the build)",
+            "at": "AutoDarkModeLib/AutoDarkModeLib.csproj:17"
           }
         ],
         "files": [
@@ -440,13 +554,17 @@
       "needs": {
         "tools": [
           {
-            "name": ".NET 9 SDK with the Windows App SDK and Windows 10 SDK 19041 workloads",
-            "at": ".vsconfig:4"
+            "name": ".NET 9 SDK",
+            "at": "AutoDarkModeSvc/AutoDarkModeSvc.csproj:5"
+          },
+          {
+            "name": "git (optional: a failure does not stop the build)",
+            "at": "AutoDarkModeLib/AutoDarkModeLib.csproj:17"
           }
         ]
       },
       "what": "Builds and starts the tray service, which creates %APPDATA%/AutoDarkMode, loads config.yaml and opens the named-pipe API.",
-      "note": "Helper.GetValidatedBasePath (AutoDarkModeLib/Helper.cs:145) throws unless the executable sits in an adm-app/ui or adm-app/core folder; the Debug OutputPath of the project puts it there. The Debug output is bin/Debug/adm-app/core (csproj line 40). An optional first argument overrides the main timer in milliseconds (Program.cs:193). No port: the API is the named pipe admpipe_request_<user>.",
+      "note": "Helper.GetValidatedBasePath (AutoDarkModeLib/Helper.cs:145) throws unless the executable sits in an adm-app/ui or adm-app/core folder; the Debug OutputPath of the project puts it there. The Debug output is bin/Debug/adm-app/core (csproj line 40). An optional first argument overrides the main timer in milliseconds (Program.cs:193). /debug and /trace raise the level of service.log (LoggerSetup.cs:58, 62), and a second instance exits at once (Program.cs:66). No port: the API is the named pipe admpipe_request_<user>.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
     },
@@ -466,8 +584,8 @@
       "needs": {
         "tools": [
           {
-            "name": ".NET 9 SDK with the Windows App SDK and Windows 10 SDK 19041 workloads",
-            "at": ".vsconfig:4"
+            "name": ".NET 9 SDK",
+            "at": "AutoDarkModeShell/AutoDarkModeShell.csproj:5"
           }
         ],
         "services": [
@@ -478,7 +596,7 @@
         ]
       },
       "what": "Opens the interactive command picker that sends commands to the running service.",
-      "note": "With a command as first argument it sends that one command and exits (Program.cs:66); --and-launch-service starts the service first.",
+      "note": "With a command as first argument it sends that one command and exits; a second argument is the timeout in seconds (Program.cs:60, 66). --and-launch-service starts AutoDarkModeSvc.exe of the same folder first (Program.cs:43).",
       "grade": "dichiarato",
       "in_daodan": "not measured"
     },
@@ -525,7 +643,16 @@
       "surface": "windows",
       "what": "Visual Studio launch profile that builds and debugs AutoDarkModeApp.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "With a debugger attached the app does not start the service (ActivationService.cs:157): start AutoDarkModeSvc before it.",
+      "needs": {
+        "services": [
+          {
+            "name": "Auto Dark Mode service (starts of AutoDarkModeSvc)",
+            "at": "AutoDarkModeApp/Services/ActivationService.cs:157"
+          }
+        ]
+      }
     },
     {
       "kind": "debug",
@@ -597,8 +724,16 @@
       "needs": {
         "tools": [
           {
-            "name": ".NET 9 SDK with the Windows App SDK and Windows 10 SDK 19041 workloads",
-            "at": ".vsconfig:4"
+            "name": ".NET 9 SDK",
+            "at": ".vsconfig:5"
+          },
+          {
+            "name": "Windows 10 SDK 19041",
+            "at": ".vsconfig:10"
+          },
+          {
+            "name": "Windows App SDK C# component of Visual Studio",
+            "at": ".vsconfig:11"
           }
         ]
       },
@@ -618,7 +753,15 @@
       "has": "<OutputType>Library</OutputType>",
       "what": "Compiles the pipe client library; it has no tests of its own.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK",
+            "at": "AutoDarkModeComms/AutoDarkModeComms.csproj:5"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -633,7 +776,19 @@
       "has": "<Project Sdk=\"Microsoft.NET.Sdk\">",
       "what": "Compiles the shared library; it has no tests of its own.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK",
+            "at": "AutoDarkModeLib/AutoDarkModeLib.csproj:4"
+          },
+          {
+            "name": "git (optional: a failure does not stop the build)",
+            "at": "AutoDarkModeLib/AutoDarkModeLib.csproj:17"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -663,9 +818,23 @@
       "declared_in": "adm-updater-rs/Cargo.toml:2",
       "has": "name = \"adm-updater-rs\"",
       "what": "Runs the updater from source; it stops the running Auto Dark Mode, swaps adm-app with adm-update-data/unpacked and relaunches it.",
-      "note": "Destructive outside an installed Auto Dark Mode: it expects adm-app and adm-update-data next to its working directory (extensions.rs:87, 93).",
+      "note": "It kills the running service, app and shell of the current user. A debug build does not look at its own folder: get_assembly_dir returns the fixed path F:\\Programs\\ADM-Test-Environment\\adm-updater (extensions.rs:16), so it works on adm-app and adm-update-data there; only a release build uses the parent of its own folder (extensions.rs:28). The service starts the shipped updater with --notify <shell> <app> when it has to reopen them; --info only prints the licences (main.rs:86, 98).",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "adm-updater-rs/Cargo.toml:5"
+          }
+        ],
+        "files": [
+          {
+            "name": "F:\\Programs\\ADM-Test-Environment with adm-app and adm-update-data",
+            "at": "adm-updater-rs/src/extensions.rs:16"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
@@ -678,9 +847,19 @@
       "source": "convention",
       "declared_in": "adm-downloader-rs/Cargo.toml:2",
       "has": "name = \"adm-downloader-rs\"",
-      "what": "Runs the installer downloader from source (src/main.rs).",
+      "what": "Builds and runs the installer downloader from source: it downloads, verifies and runs the Auto Dark Mode 11.1.1.1 installer.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "interface": "Installer downloader",
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo with the 2024 edition",
+            "at": "adm-downloader-rs/Cargo.toml:5"
+          }
+        ]
+      },
+      "note": "It installs Auto Dark Mode on the machine. Arguments after -- are forwarded to the installer; --updater-licenses only writes and opens the licence page (src/main.rs:68)."
     },
     {
       "kind": "prepares",
@@ -701,6 +880,247 @@
       "what": "Reads the Git revision in two MSBuild targets. Both continue on error.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "WindowsAutoDarkMode.slnx"
+      ],
+      "source": "convention",
+      "declared_in": "WindowsAutoDarkMode.slnx:1",
+      "has": "<Solution>",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK",
+            "at": ".vsconfig:5"
+          },
+          {
+            "name": "Windows 10 SDK 19041",
+            "at": ".vsconfig:10"
+          },
+          {
+            "name": "Windows App SDK C# component of Visual Studio",
+            "at": ".vsconfig:11"
+          }
+        ]
+      },
+      "what": "Builds the five projects of the solution: app, service, shell, configuration library and pipe client.",
+      "note": "Any CPU maps to the x64 platform of every project (WindowsAutoDarkMode.slnx:9). A Debug build fills bin/Debug/adm-app/ui and bin/Debug/adm-app/core. The legacy AutoDarkModeUpdater and the two Rust programs are not in the solution.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "AutoDarkModeLib",
+      "root": "AutoDarkModeLib",
+      "argv": [
+        "dotnet",
+        "publish",
+        "/p:PublishProfile=LibPublish"
+      ],
+      "source": "convention",
+      "declared_in": "AutoDarkModeLib/Properties/PublishProfiles/LibPublish.pubxml:9",
+      "has": "<PublishDir>..\\bin\\Publish\\x86\\adm-app</PublishDir>",
+      "what": "Publishes AutoDarkModeLib self-contained for x64 into bin/Publish/x86/adm-app with its Visual Studio publish profile.",
+      "note": "publish.bat does not use this profile.",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK",
+            "at": "AutoDarkModeLib/AutoDarkModeLib.csproj:4"
+          },
+          {
+            "name": "git (optional: a failure does not stop the build)",
+            "at": "AutoDarkModeLib/AutoDarkModeLib.csproj:17"
+          }
+        ]
+      },
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "AutoDarkModeLib",
+      "root": "AutoDarkModeLib",
+      "argv": [
+        "dotnet",
+        "publish",
+        "/p:PublishProfile=LibPublishARM64"
+      ],
+      "source": "convention",
+      "declared_in": "AutoDarkModeLib/Properties/PublishProfiles/LibPublishARM64.pubxml:9",
+      "has": "<PublishDir>..\\bin\\Publish\\ARM64\\adm-app</PublishDir>",
+      "what": "Publishes AutoDarkModeLib self-contained for ARM64 into bin/Publish/ARM64/adm-app with its Visual Studio publish profile.",
+      "note": "publish.bat does not use this profile. It still names net8.0-windows10.0.19041.0 (line 11), while the project targets only net9.0-windows10.0.22621.0 (AutoDarkModeLib.csproj:4).",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK",
+            "at": "AutoDarkModeLib/AutoDarkModeLib.csproj:4"
+          },
+          {
+            "name": "git (optional: a failure does not stop the build)",
+            "at": "AutoDarkModeLib/AutoDarkModeLib.csproj:17"
+          }
+        ]
+      },
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "AutoDarkModeUpdater",
+      "root": "AutoDarkModeUpdater",
+      "argv": [
+        "dotnet",
+        "publish",
+        "/p:PublishProfile=FolderProfile"
+      ],
+      "source": "convention",
+      "declared_in": "AutoDarkModeUpdater/Properties/PublishProfiles/FolderProfile.pubxml:9",
+      "has": "<PublishDir>..\\bin\\Publish\\Updater</PublishDir>",
+      "what": "Publishes AutoDarkModeUpdater self-contained for x64 into bin/Publish/Updater with its Visual Studio publish profile.",
+      "note": "The commented line publish.bat:5 names LibPublish.pubxml, which this project does not have. The project cannot restore against the net9.0 AutoDarkModeComms; see its not_started gap.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "AutoDarkModeApp",
+      "root": ".",
+      "argv": [
+        "winget",
+        "install",
+        "autodarkmode"
+      ],
+      "source": "project",
+      "from_docs": true,
+      "declared_in": ".github/README.md:60",
+      "has": "winget install autodarkmode",
+      "platform": "windows",
+      "needs": {
+        "tools": [
+          {
+            "name": "winget",
+            "at": ".github/README.md:60"
+          }
+        ]
+      },
+      "what": "Installs the published Auto Dark Mode from WinGet.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "AutoDarkModeApp",
+      "root": ".",
+      "argv": [
+        "choco",
+        "install",
+        "auto-dark-mode"
+      ],
+      "source": "project",
+      "from_docs": true,
+      "declared_in": ".github/README.md:73",
+      "has": "choco install auto-dark-mode",
+      "platform": "windows",
+      "needs": {
+        "tools": [
+          {
+            "name": "choco",
+            "at": ".github/README.md:73"
+          }
+        ]
+      },
+      "what": "Installs the published Auto Dark Mode from Chocolatey.",
+      "note": "The README calls this package an unofficial entry.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "AutoDarkModeApp",
+      "root": ".",
+      "argv": [
+        "scoop",
+        "install",
+        "autodarkmode"
+      ],
+      "source": "project",
+      "from_docs": true,
+      "declared_in": ".github/README.md:84",
+      "has": "scoop install autodarkmode",
+      "platform": "windows",
+      "needs": {
+        "tools": [
+          {
+            "name": "scoop",
+            "at": ".github/README.md:84"
+          }
+        ]
+      },
+      "what": "Installs the published Auto Dark Mode from Scoop as a portable program.",
+      "note": "The README calls the Scoop packages unofficial entries.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "scoop",
+            "bucket",
+            "add",
+            "dorado",
+            "https://github.com/chawyehsu/dorado"
+          ],
+          "declared_in": ".github/README.md:83"
+        }
+      ],
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "AutoDarkModeApp",
+      "root": ".",
+      "argv": [
+        "scoop",
+        "install",
+        "auto-dark-mode-np"
+      ],
+      "source": "project",
+      "from_docs": true,
+      "declared_in": ".github/README.md:91",
+      "has": "scoop install auto-dark-mode-np",
+      "platform": "windows",
+      "needs": {
+        "tools": [
+          {
+            "name": "scoop",
+            "at": ".github/README.md:91"
+          }
+        ]
+      },
+      "what": "Installs the published Auto Dark Mode from Scoop as an installed program.",
+      "note": "The README calls the Scoop packages unofficial entries.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "scoop",
+            "bucket",
+            "add",
+            "nonportable"
+          ],
+          "declared_in": ".github/README.md:90"
+        }
+      ],
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -715,7 +1135,7 @@
       ],
       "read_in": "AutoDarkModeLib/Helper.cs:221",
       "required": false,
-      "feature": "in-app updates are refused for an installation under Program Files",
+      "feature": "in-app updates, which the service refuses for an installation under Program Files (UpdateHandler.cs:226)",
       "default_in": null,
       "set_in": [],
       "what": "Windows Program Files folder, compared with the installation folder to tell a per-user from an all-users install."
@@ -731,7 +1151,7 @@
       ],
       "read_in": "AutoDarkModeLib/Helper.cs:222",
       "required": false,
-      "feature": "in-app updates are refused for an installation under Program Files",
+      "feature": "in-app updates, which the service refuses for an installation under Program Files (UpdateHandler.cs:226)",
       "default_in": null,
       "set_in": [],
       "what": "Windows Program Files folder, compared with the installation folder to tell a per-user from an all-users install."
@@ -753,6 +1173,23 @@
       "default_in": null,
       "set_in": [],
       "what": "Cargo provides the package version to the compile-time macro. The updater uses it at adm-updater-rs/src/main.rs:103."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/workflows/stale.yml:23",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/stale.yml:23",
+          "how": "secret"
+        }
+      ],
+      "what": "The token of the workflow run, with which actions/stale labels and closes inactive issues."
     }
   ],
   "logins": [],
@@ -761,7 +1198,7 @@
       "class": "no_login",
       "unit": null,
       "what": "Auto Dark Mode has no login",
-      "why": "All parts run locally for the signed-in Windows user; the pipe name carries the user name and nothing asks for credentials."
+      "why": "All parts run locally for the signed-in Windows user. The pipe name carries the user name (Command.cs:26) and the pipe server checks no credential of its clients (AsyncPipeServer.cs:152). No sign-in form, account or token is read in the C# and Rust sources."
     },
     {
       "class": "no_tests",
@@ -845,19 +1282,25 @@
       "class": "other_kind",
       "unit": null,
       "what": ".github/workflows/stale.yml and crowdin.yml",
-      "why": "Repository maintenance (stale issue labelling with GITHUB_TOKEN) and translation upload configuration; no CI workflow builds or tests the code."
+      "why": "Repository maintenance: a daily job labels and closes stale issues with GITHUB_TOKEN, and crowdin.yml maps translation files whose source /AutoDarkModeLib/Properties/Resources.resx is not tracked. stale.yml is the only CI workflow, so none builds, tests or publishes the code."
     },
     {
       "class": "outside_repository",
       "unit": null,
-      "what": "installer and store packaging",
-      "why": "The Inno Setup installer AutoDarkMode_Setup_*.exe that adm-downloader-rs fetches and the Microsoft Store package are built outside this repository; no setup script or packaging project is tracked."
+      "what": "installer, store packaging and publication of a release",
+      "why": "publish.bat stops at bin/Publish and no workflow publishes. The Inno Setup installer that adm-downloader-rs fetches (its /allusers /verysilent use is in .github/README.md:98), the GitHub release, the update manifest version.yaml and the Microsoft Store, WinGet, Chocolatey and Scoop packages are made outside this repository: no .iss, .wixproj, .wapproj, Package.appxmanifest, package manifest or upload command is tracked."
     },
     {
       "class": "outside_repository",
       "unit": "AutoDarkModeSvc",
       "what": "IThemeManager2Bridge",
-      "why": "ThemeDllHandler.cs:37 launches core/IThemeManager2Bridge, which is not built here."
+      "why": "ThemeDllHandler.cs:37 names core/IThemeManager2Bridge, which is not built here; no code calls the method that starts it."
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "the profile paths of publish.bat",
+      "why": "The six dotnet publish lines pass $(SolutionDir) from a batch file, which cmd leaves as it is. The tracked profiles are found only if the SDK takes the file name alone from that text; no file of the repository says so, and it takes a run to see whether bin/Publish or the default publish folder is filled."
     },
     {
       "class": "not_established",
