@@ -376,30 +376,28 @@
       "unit": "harlequin",
       "name": "duckdb",
       "declared": ">=1.1.1",
+      "resolved": "1.5.6",
+      "scope": "runtime",
+      "declared_in": "pyproject.toml#project.dependencies",
+      "marker": "python_version < '3.11'"
+    },
+    {
+      "unit": "harlequin",
+      "name": "duckdb",
+      "declared": ">=1.1.1",
       "resolved": "2.0.0",
       "scope": "runtime",
       "declared_in": "pyproject.toml#project.dependencies",
-      "marker": "python_version >= '3.11' and python_version < '3.14'",
-      "variants": [
-        {
-          "marker": "python_version < '3.11'",
-          "declared": ">=1.1.1",
-          "resolved": "1.5.6",
-          "at": [
-            "pyproject.toml:42",
-            "uv.lock:1880"
-          ]
-        },
-        {
-          "marker": "python_version >= '3.14'",
-          "declared": ">=1.4.2",
-          "resolved": "2.0.0",
-          "at": [
-            "pyproject.toml:43",
-            "uv.lock:1881"
-          ]
-        }
-      ]
+      "marker": "python_version >= '3.11' and python_version < '3.14'"
+    },
+    {
+      "unit": "harlequin",
+      "name": "duckdb",
+      "declared": ">=1.4.2",
+      "resolved": "2.0.0",
+      "scope": "runtime",
+      "declared_in": "pyproject.toml#project.dependencies",
+      "marker": "python_version >= '3.14'"
     },
     {
       "unit": "harlequin",

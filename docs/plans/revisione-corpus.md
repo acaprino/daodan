@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e la scansione delle credenziali censite non segnala valori esposti. La verifica è statica e
 le lacune documentano i punti che restano aperti.
 
-**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 238 · aggiornato il 23/12/2026 alle 12:33, ora italiana
+**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 238 · aggiornato il 23/12/2026 alle 12:34, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63471 voci aggiunte, 16952 corrette e 4240 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63473 voci aggiunte, 16952 corrette e 4240 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [harlequin](../../examples/harlequin/) | 298 | 56 | 18 | 20 → 50 | 30 → 66 | 3 → 3 | 20 → 21 | 23/12 12:34 |
 | [workbench-gtk](../../examples/workbench-gtk/) | 197 | 79 | 9 | 23 → 45 | 34 → 61 | 1 → 2 | 26 → 32 | 23/12 12:33 |
 | [whisper-webui](../../examples/whisper-webui/) | 126 | 47 | 13 | 20 → 25 | 28 → 41 | 2 → 4 | 28 → 34 | 23/12 12:33 |
 | [radicale](../../examples/radicale/) | 51 | 20 | 0 | 23 → 24 | 38 → 38 | 2 → 2 | 11 → 12 | 23/12 12:33 |
@@ -27,7 +28,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [lazydocker](../../examples/lazydocker/) | 369 | 46 | 8 | 5 → 56 | 10 → 48 | 1 → 2 | 5 → 19 | 23/12 12:33 |
 | [lapce](../../examples/lapce/) | 192 | 88 | 12 | 22 → 32 | 52 → 89 | 1 → 2 | 18 → 18 | 23/12 12:33 |
 | [huginn](../../examples/huginn/) | 487 | 29 | 1 | 21 → 22 | 72 → 74 | 4 → 5 | 23 → 23 | 23/12 12:33 |
-| [harlequin](../../examples/harlequin/) | 296 | 56 | 18 | 20 → 50 | 30 → 66 | 3 → 3 | 20 → 21 | 23/12 12:33 |
 | [flutter-wonderous](../../examples/flutter-wonderous/) | 113 | 40 | 23 | 16 → 29 | 16 → 26 | 2 → 2 | 31 → 41 | 23/12 12:33 |
 | [wallabag](../../examples/wallabag/) | 287 | 98 | 22 | 106 → 138 | 67 → 99 | 2 → 4 | 47 → 40 | 23/12 12:32 |
 | [umami](../../examples/umami/) | 361 | 105 | 19 | 104 → 145 | 77 → 85 | 3 → 3 | 46 → 44 | 23/12 12:32 |
