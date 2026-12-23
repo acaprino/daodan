@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e la scansione delle credenziali censite non segnala valori esposti. La verifica è statica e
 le lacune documentano i punti che restano aperti.
 
-**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 222 · aggiornato il 23/12/2026 alle 12:11, ora italiana
+**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 223 · aggiornato il 23/12/2026 alle 12:11, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,7 +15,7 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63371 voci aggiunte, 16521 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63372 voci aggiunte, 16521 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
@@ -25,6 +25,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [screentogif](../../examples/screentogif/) | 54 | 28 | 10 | 21 → 24 | 13 → 23 | 0 → 0 | 27 → 29 | 23/12 12:11 |
 | [openfga](../../examples/openfga/) | 234 | 8 | 1 | 26 → 27 | 38 → 38 | 4 → 4 | 22 → 22 | 23/12 12:11 |
 | [got](../../examples/got/) | 285 | 4 | 3 | 19 → 21 | 8 → 9 | 1 → 1 | 17 → 15 | 23/12 12:11 |
+| [ecopaste](../../examples/ecopaste/) | 127 | 2 | 4 | 8 → 8 | 22 → 24 | 8 → 5 | 8 → 8 | 23/12 12:11 |
 | [clap](../../examples/clap/) | 80 | 7 | 2 | 16 → 16 | 42 → 43 | 1 → 2 | 27 → 27 | 23/12 12:11 |
 | [chakra-ui](../../examples/chakra-ui/) | 74 | 42 | 19 | 28 → 28 | 95 → 121 | 3 → 4 | 52 → 61 | 23/12 12:11 |
 | [sveltekit-realworld](../../examples/sveltekit-realworld/) | 3 | 8 | 0 | 22 → 22 | 5 → 5 | 0 → 0 | 26 → 28 | 23/12 12:10 |
@@ -78,7 +79,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [mremoteng](../../examples/mremoteng/) | 329 | 54 | 19 | 13 → 41 | 27 → 53 | 1 → 6 | 21 → 32 | 23/12 12:06 |
 | [lazygit](../../examples/lazygit/) | 604 | 42 | 8 | 3 → 106 | 27 → 87 | 1 → 4 | 4 → 19 | 23/12 12:06 |
 | [hoppscotch](../../examples/hoppscotch/) | 862 | 271 | 72 | 52 → 72 | 177 → 227 | 4 → 12 | 87 → 94 | 23/12 12:06 |
-| [ecopaste](../../examples/ecopaste/) | 126 | 2 | 4 | 8 → 8 | 22 → 24 | 8 → 5 | 8 → 8 | 23/12 12:06 |
 | [clsx](../../examples/clsx/) | 3 | 6 | 1 | 6 → 6 | 6 → 6 | 0 → 0 | 6 → 7 | 23/12 12:06 |
 | [caprine](../../examples/caprine/) | 6 | 4 | 1 | 23 → 23 | 21 → 24 | 1 → 1 | 27 → 28 | 23/12 12:06 |
 | [biff](../../examples/biff/) | 3 | 3 | 0 | 21 → 21 | 39 → 39 | 3 → 3 | 28 → 28 | 23/12 12:06 |

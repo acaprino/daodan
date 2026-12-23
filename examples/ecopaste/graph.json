@@ -1066,6 +1066,16 @@
       "reads": [
         ".trellis/scripts/common/cli_adapter.py:719"
       ]
+    },
+    {
+      "key": "NIGHTLY_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/nightly.yml:202"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:209"
+      ]
     }
   ],
   "gaps": [
