@@ -2,7 +2,7 @@
 
 [Decisione](../adr/2026-12-23-build-a-start-recipe-before-every-start-and-record-its-prediction.md) · [Come funziona il modulo](../specs/module-preparation-and-start.md#the-start-recipe) · [Roadmap](../roadmap.md)
 
-**Stato al 23 dicembre 2026 · Approvato dal proprietario. La PR 1A e la prima misura sono fatte. Il passo dopo è da scegliere.**
+**Stato al 23 dicembre 2026 · Approvato dal proprietario. PR 1A, prima misura e PR 1B sono fatte. Il passo dopo è la fase 2, scelta dal proprietario.**
 
 Prima di ogni avvio Daodan costruisce una ricetta: che cosa parte, che cosa serve, da dove viene ogni informazione e
 che cosa manca. Dice se l'avvio è pronto, da verificare o incompleto, e poi confronta la previsione con l'esito.
@@ -11,8 +11,8 @@ che cosa manca. Dice se l'avvio è pronto, da verificare o incompleto, e poi con
 |---|---|---|---|
 | PR 1A · Osservazione | Nulla. Daodan registra previsione ed esito | Approvazione di questo piano | Fatta |
 | Prima misura | Si sa quali avvii falliscono per una causa già nota | PR 1A e una corsa richiesta dal proprietario | Fatta |
-| PR 1B · Integrazione | Nulla. L'esecutore usa la ricetta | Prima misura | Da confermare |
-| Fase 2 · App | Vede e fornisce ciò che manca, prima di partire | PR 1B | Da confermare |
+| PR 1B · Integrazione | Nulla. L'esecutore usa la ricetta | Prima misura | Fatta |
+| Fase 2 · App | Vede e fornisce ciò che manca, prima di partire | PR 1B | Prossimo passo |
 | Fase 3 · Dockerfile e Compose | Più variabili trovate da sole | Fase 2 | Da confermare |
 | Fase 4 · Kubernetes | Avvii dai manifesti, dove il legame è dimostrato | Fase 2 | Da confermare |
 
@@ -32,7 +32,7 @@ che cosa manca. Dice se l'avvio è pronto, da verificare o incompleto, e poi con
 Due punti del codice attuale da rispettare:
 
 - Un valore scelto e non fornito si scopre dopo la costruzione delle immagini (`runner.run_processes`) e ferma solo il
-  suo avvio: con una scelta privata ogni avvio ha una corsa propria (`runner._beside`). Si ferma tutta la corsa solo per
+  suo avvio: con una scelta privata ogni avvio ha una corsa propria (`recipe.Needs.together`). Si ferma tutta la corsa solo per
   un guasto comune, come il motore dei container assente. Quegli avvii vanno registrati «senza esito conclusivo», non
   «falliti».
 - `image_build_failed` nomina il Dockerfile e non la dichiarazione dell'avvio (`runner._build_images`). L'esito va
@@ -68,7 +68,8 @@ Se nessun caso indica altro, si procede con la PR 1B. Le cause esterne, come un 
 
 **Esito del 23 dicembre 2026.** Su 19 avvii in sei progetti, 4 sono partiti e 15 no. I 2 «pronti» sono partiti. Vale il
 caso 3: la porta dell'immagine ferma 5 avvii, tutti di Bank of Anthos, e indica Kubernetes come fonte. Le letture una per
-una e i limiti sono nel [risultato](../../benchmarks/start-recipe/README.md#result).
+una e i limiti sono nel [risultato](../../benchmarks/start-recipe/README.md#result). Il proprietario ha scelto di tenere
+l'ordine del piano: prima la PR 1B e l'App, poi le fonti nuove.
 
 ## PR 1B · Integrazione
 
@@ -81,6 +82,11 @@ una e i limiti sono nel [risultato](../../benchmarks/start-recipe/README.md#resu
 
 **Accettazione.** Sugli stessi input coincidono comando o immagine, profilo, porta, fonti delle variabili, file e
 servizi. Gli avvii riusciti prima riescono ancora.
+
+**Verifica del 23 dicembre 2026.** Il codice di prima e quello nuovo hanno risposto agli stessi input in due modi: a ogni
+chiamata fatta dai test degli avvii e su decine di migliaia di dati casuali. Le risposte coincidono, con due differenze
+volute. Di due avvii nella stessa cartella ne parte sempre uno, quello che l'App mostra già scelto. Un benchmark che
+osserva un avvio deve dare il progetto al piano, come fa il prodotto. Nessun avvio è stato rieseguito in un container.
 
 ## Dopo
 

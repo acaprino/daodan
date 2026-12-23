@@ -66,7 +66,7 @@ The departures of the `commands` task itself are in
 | `dynamic/python.py`, `javascript.py`, `jvm.py`, `go.py`, `dotnet.py`, `rust.py`, `clang.py` | One observer per technology, with its recorder beside it (`python_record.py`, `javascript_record.js`, `jvm_record/`, `go_record.go`, `dotnet_record/`, `callgrind.py`) |
 | `dynamic/runner.py`, `module_runtime.py`, `app.cjs` | The container run of a build, test or start: runner families, preparation scripts, readiness, memory accounting |
 | `dynamic/app.py`, `explore.cjs`, `webkit.cjs`, `login_wall.cjs`, `window_probe.py`, `window_reader.py`, `window_tk.py` | Surface planning and the exploration of a started app |
-| `dynamic/recipe.py` | What each selected start needs, said before it runs, and the record of prediction and outcome |
+| `dynamic/recipe.py` | What each selected start gets beside its command (`Needs`, for the plan and the run), said before it runs, and the record of prediction and outcome |
 | `dynamic/execution_cache.py` | Reuse and retry of a run |
 | `commands.py`, `script_discovery/`, `delegated_tasks/commands.py` | Stated commands and their authors, proposals from `ui.json` and from the `commands` task |
 | `test_runners.py` | The runner names the pre-map and the observers share |
@@ -173,7 +173,7 @@ can affect timed assertions. Daodan keeps the recorded calls and does not repeat
 
    Before anything is built, the [start recipe](../../specs/module-preparation-and-start.md#the-start-recipe) says
    whether each selected start is `ready`, `to_verify` or `incomplete`, and why. The outcome is recorded beside it.
-   The recipe changes no plan, no command and no outcome.
+   The prediction changes no plan, no command and no outcome.
 
    Services without a UI appear in the plan and start without a browser. For
    web content `explore.cjs` reads the controls from the accessibility tree and presses each once, within `LIMITS`

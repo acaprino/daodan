@@ -1,10 +1,11 @@
 """The start recipe: what each selected start needs, said before anything is built or run, and the record that keeps
 the prediction beside the outcome (docs/specs/module-preparation-and-start.md, «The start recipe»).
 
-It only describes. `recipes` reads the plan (`app.plan`) and resolves what runs beside each start with the functions the
-run itself uses (`runner._beside`, `dynamic.variables_of`). `app.explore` writes the prediction (`predict`) before it
-looks for a kept result and the outcome (`ended`) when the run returns. Nothing here enters `planned`, the key of the
-kept result or a command, and a failure to describe or to write is logged and changes no run.
+`Needs` gathers what each start gets beside its command, once: `app.plan` gives it to the run and `recipes` describes
+it.
+`app.explore` writes the prediction (`predict`) before it looks for a kept result and the outcome (`ended`) when the run
+returns. The prediction decides nothing: neither it nor its reasons enter `planned`, the key of the kept result or a
+command, and a failure to describe or to write is logged and changes no run.
 
 The record holds names, sources and gap kinds: never a value, an argument, a gap's text or the project's output.
 
@@ -19,6 +20,7 @@ import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from functools import cached_property
 from pathlib import Path
 
 from daodan.core.paths import inside
@@ -65,20 +67,128 @@ class Attempt:
     halts: dict[str, tuple[str, str]] = field(default_factory=dict)
 
 
+class Needs:
+    """What the starts of one analysis get beside their commands: services, variables, files and CI steps, each source
+    read once. `app.plan` gives it to the run (`together`) and `recipes` describes it (`of`), so the prediction says
+    what the run gets. The runner gathers nothing: it adds what only the work shows, as the port of a built image."""
+
+    def __init__(self, record: dict, project: Path | str | None = None, choices: list[dict] | None = None):
+        self.record, self.project, self.choices = record, project, choices
+        self._bundles: dict[str, dict] = {}
+
+    @cached_property
+    def tracked(self) -> dict:
+        from daodan.core import container
+        try:
+            return container.tracked(Path(self.project)) if self.project is not None else {}
+        except (container.Gap, OSError):
+            return {}
+
+    @cached_property
+    def _values(self) -> dict:
+        from daodan.core import commands
+        return commands.env_values(str(Path(self.project).resolve())) if self.project is not None else {}
+
+    def values(self, folder: str) -> dict[str, str]:
+        """What the person wrote for the start of `folder`, by name. The plan and the record take only the names."""
+        from daodan.core import commands
+        return self._values.get(commands.env_slot_key("starts", folder)) or {}
+
+    def choice(self, folder: str) -> dict | None:
+        from daodan.core import dynamic
+        return dynamic._slot_choice(self.choices, "starts", folder)
+
+    def services(self, folder: str) -> dict:
+        from daodan.core import dynamic
+        return dynamic.service_plans(self.record, [folder])[folder]
+
+    def variables(self, folder: str) -> dict:
+        """The names found for the start of `folder`, with every source of each (`dynamic.variables_of`)."""
+        from daodan.core import dynamic
+        if folder not in self._bundles:
+            self._bundles[folder] = dynamic.variables_of(
+                self.record, self.project, "starts", folder, choice=self.choice(folder),
+                user_values=self.values(folder), tracked=self.tracked)
+        return self._bundles[folder]
+
+    def of(self, one: dict) -> dict:
+        """What one start gets: `{services, env, steps, paths, gaps, dotenv_env, file_env, user_vars}`, or
+        `unavailable` with the reason it cannot get its private settings."""
+        from daodan.core import dynamic
+        record, folder = self.record, dynamic.slot(one)[0]
+        restricted = [c for c in self.choices or () if dynamic.slot(c)[0] == folder and dynamic.private_choice(c)]
+        checks = {(dynamic.slot(suite), suite["path"]) for suite in one.get("verify") or ()}
+        blocked = next((c for c in restricted if c.get("kind") == "tests" and c.get("source")
+                        and (dynamic.slot(c), c.get("declared_in") or folder) in checks), None)
+        if blocked:
+            return {"gaps": [], "unavailable": f"{blocked['root']}: pre-start verification cannot isolate private "
+                    f"settings for {blocked.get('declared_in') or blocked['runner']}",
+                    "remedy": "run the selected suite separately and start without shared verification"}
+        ran = {item.get("tests") for item in record.get("ci_steps") or ()}
+        declared, stepped = self.services(folder), dynamic.ci_steps(
+            record, [test for test in record.get("tests") or () if test.get("declared_in") in ran
+                     and posixpath.normpath(test.get("root") or ".") == folder])
+        found = {"services": declared["services"], "env": declared["env"], "steps": stepped["steps"],
+                 "paths": declared["paths"], "gaps": [*declared["gaps"], *stepped["gaps"]]}
+        if self.project is None and self.choices is None:
+            return found
+        choice, private = self.choice(folder), [c for c in restricted if c.get("kind") == "starts"]
+        if private and (len(private) != 1 or choice != private[0] or not dynamic._same(
+                choice, {**one, "root": folder, "kind": "starts", "source": dynamic.source(one)})):
+            return {"gaps": [],
+                    "unavailable": f"{folder}: the start no longer matches the private environment selection"}
+        bundle = self.variables(folder)
+        resolved = dynamic.resolve_env(bundle, record, self.values(folder))
+        steps, explicit = list(resolved["steps"]), bool(choice) and "ci_steps" in choice
+        if not explicit and one.get("verify") and self.choices:
+            # A selected suite may require an extra installation before verification in the same container.
+            paths = {suite["path"] for suite in one["verify"]}
+            selected = {path for c in self.choices if c.get("kind") == "tests" and c.get("source")
+                        and c.get("root") == folder and c.get("declared_in") in paths
+                        for path in c.get("ci_steps") or ()}
+            roots = dynamic._test_roots(record)
+            steps += [dynamic._runnable_step(step) for step in record.get("ci_steps") or ()
+                      if step.get("optional") and dynamic.offers_step(step, folder, roots)
+                      and step["declared_in"] in selected]
+        steps = [step for number, step in enumerate(steps) if step not in steps[:number]]
+        written = [(folder, name) for name in sorted(resolved["secret_env"])]
+        return {
+            **found, "env": resolved["env"], "steps": steps if explicit else steps or stepped["steps"],
+            "gaps": [*found["gaps"], *(gap for gap in bundle.get("gaps", ()) if gap not in stepped["gaps"])],
+            "dotenv_env": resolved["dotenv_env"],
+            **({"file_env": resolved["file_env"]} if resolved.get("file_env") else {}),
+            **({"user_vars": written} if written else {}),
+        }
+
+    def together(self, apps: list[dict]) -> dict:
+        """What the run of `apps` gets: one setting where all have the same, else one each (`per_app`)."""
+        from daodan.core import dynamic
+        if not apps:
+            return {"services": [], "env": {}, "steps": [], "paths": {}, "gaps": []}
+        each = [self.of(one) for one in apps]
+        if len(each) == 1:
+            return each[0]
+        gaps = [gap for config in each for gap in config.pop("gaps")]
+        # A shell subscope cannot isolate a file or revoke access from a background process.
+        folders = {dynamic.slot(one)[0] for one in apps}
+        private = any("unavailable" in config for config in each) or any(
+            c.get("kind") == "starts" and dynamic.slot(c)[0] in folders and dynamic.private_choice(c)
+            for c in self.choices or ())
+        if private or any(config != each[0] for config in each):
+            return {"per_app": each, "gaps": gaps}
+        return {**each[0], "gaps": gaps}
+
+
 def recipes(record: dict, planned: dict, project: Path | str | None = None, picked: list[dict] | None = None,
-            choices: list[dict] | None = None) -> list[Attempt]:
-    """A recipe per selected start, those the plan refused included, with its state and every reason for it."""
-    from daodan.core import commands, container, dynamic
+            choices: list[dict] | None = None, needs: Needs | None = None) -> list[Attempt]:
+    """A recipe per selected start, those the plan refused included, with its state and every reason for it. `needs` is
+    what the plan gathered."""
+    from daodan.core import container, dynamic
     from daodan.core.dynamic import app, runner
 
     starts = app.chosen(record) if picked is None else app._picked(record, picked)
     going = {one["root"]: one for one in planned["apps"]}
-    try:
-        tracked = container.tracked(Path(project)) if project is not None else {}
-    except (container.Gap, OSError):
-        tracked = {}
-    kept = commands.env_values(str(Path(project).resolve())) if project is not None else {}
-    plans = dynamic.service_plans(record, {dynamic.slot(entry)[0] for entry in starts.values()})
+    needs = needs or Needs(record, project, choices)
     of_tests = {f"ci:{step['declared_in']}" for step in record.get("ci_steps") or () if step.get("test")}
     found = []
     for root, entry in sorted(starts.items()):
@@ -87,14 +197,13 @@ def recipes(record: dict, planned: dict, project: Path | str | None = None, pick
             continue  # an exploration alone asks only for the starts with an interface
         reasons = [] if one else [{"kind": _refusal(entry, planned, record), "state": INCOMPLETE}]
         start = one or entry
-        values = kept.get(commands.env_slot_key("starts", folder)) or {}
-        beside = runner._beside(record, [start], project, choices, plans, tracked, kept)
+        beside, facts = needs.of(start), needs.services(folder)["facts"]
         halts = {}
         if beside.get("unavailable"):
             reasons.append({"kind": "private_settings_unavailable", "state": INCOMPLETE})
             halts[beside["unavailable"]] = ("private_settings_unavailable", "plan")
         for _, name in beside.get("user_vars") or ():
-            if name not in values:
+            if name not in needs.values(folder):
                 reasons.append({"kind": "value_missing", "state": INCOMPLETE, "about": name})
                 halts[runner.missing_value(folder, name)] = ("value_missing", "preparation")
         for text, about in _undeliverable(start, beside, project) if one else ():
@@ -107,14 +216,12 @@ def recipes(record: dict, planned: dict, project: Path | str | None = None, pick
         if one and not one.get("port") and not window:
             reasons.append(_doubt("image_port" if one.get("image") else "process_port" if _served(one)
                                   else "served_address", "port"))
-        choice = dynamic._slot_choice(choices, "starts", folder) or {}
-        variables, doubts = _variables(start, dynamic.variables_of(
-            record, project, "starts", folder, choice=choice or None, user_values=values, tracked=tracked), choice,
-            of_tests, plans[folder]["facts"], beside)
+        choice = needs.choice(folder) or {}
+        variables, doubts = _variables(start, needs.variables(folder), choice, of_tests, facts, beside)
         reasons += doubts
         reasons += [_doubt("companion_unresolved", "ci_steps" if gap["kind"] == "chosen_step_gone"  # its path is the saved text
                            else gap.get("path") or gap.get("name"), gap=gap["kind"])
-                    for gap in (*_service_gaps(start, plans[folder]["facts"]),
+                    for gap in (*_service_gaps(start, facts),
                                 *(gap for gap in beside["gaps"] if gap["kind"] in COMPANIONS))]
         states = {reason["state"] for reason in reasons}
         found.append(Attempt({
@@ -313,10 +420,10 @@ def read(folder: Path | str) -> list[dict]:
 
 def predict(folder: Path | str, record: dict, planned: dict, project: Path | str | None = None,
             picked: list[dict] | None = None, choices: list[dict] | None = None,
-            snapshot: str | None = None) -> list[Attempt]:
+            snapshot: str | None = None, needs: Needs | None = None) -> list[Attempt]:
     """Write a `predicted` row per selected start. The attempts are `ended`'s, none where they could not be written."""
     try:
-        run, found = uuid.uuid4().hex, recipes(record, planned, project, picked, choices)
+        run, found = uuid.uuid4().hex, recipes(record, planned, project, picked, choices, needs)
         for attempt in found:
             attempt.row = {"event": "predicted", "attempt": uuid.uuid4().hex, "run": run, "snapshot": snapshot,
                            **attempt.row}

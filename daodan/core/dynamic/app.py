@@ -59,7 +59,6 @@ family = runner.family
 _unprepared = runner.unprepared
 _jvm = runner.jvm_build
 _stated = runner.stated_toolchains
-_beside = runner.beside
 _command = runner.command_text
 _crates = runner.crates_root
 _chains = runner.chains
@@ -73,7 +72,6 @@ _jvm_started = runner.jvm_started
 _text = runner.read_text
 _marks = runner.marks
 _tail = runner.tail
-_examples = runner.examples
 _image_service = runner.image_service
 _merge_services = runner.merge_services
 
@@ -161,17 +159,10 @@ def ui_roots(ui_record: dict | None) -> set[str] | None:
 
 
 def chosen(record: dict) -> dict[str, dict]:
-    """The start the exploration runs in each folder of `record['starts']`: user then project, `start` before `dev`/`run`
-    before `image`, never `proposto`."""
-    from daodan.core.commands import GRADES
-    from daodan.core.dynamic import _start_priority, rank
-    found: dict[str, dict] = {}
-    for entry in sorted(
-        (entry for entry in record.get("starts", []) if entry.get("grade") != GRADES["assistant"]),
-        key=lambda entry: (rank(entry), _start_priority(entry)),
-    ):
-        found.setdefault(entry["root"], entry)
-    return found
+    """The start that runs in each folder of `record['starts']` where the person chose none, by the rule of the App's
+    preselection (`dynamic._defaults`)."""
+    from daodan.core.dynamic import _defaults, slot
+    return {one["root"]: one for one in _defaults((slot(one)[0], one) for one in record.get("starts") or ()).values()}
 
 
 def builds_of(record: dict) -> dict[str, dict]:
@@ -402,6 +393,7 @@ def plan(
     ui_record: dict | None = None,
     verify: bool = False,
     checks: list[dict] | None = None,
+    needs: recipe.Needs | None = None,
 ) -> dict:
     """Plan container process starts and optional browser exploration from `record`, `units`, and optional `ui_record`.
 
@@ -537,7 +529,7 @@ def plan(
     } | left_out
     gaps += _deferred(units, quiet) + _declared_deferred(record, units, left_out)
     gaps += _ui_deferred(ui_by_root, quiet, gaps)
-    beside = _beside(record, apps, project=project, choices=choices)
+    beside = (needs or recipe.Needs(record, project, choices)).together(apps)
     node = any(one["family"] == "node" for one in apps)
     return {
         "apps": apps,
@@ -1219,6 +1211,7 @@ def explore(
     from daodan.core import commands, edge_store, observed_entries, technologies, ui_context
     from daodan.core.dynamic import execution_cache
 
+    needs = recipe.Needs(record_, project, choices)
     planned = plan(
         record_,
         explore=True,
@@ -1230,8 +1223,9 @@ def explore(
         ui_record=ui_context.recorded(manifest),
         verify=picked is not None or choices is not None,
         checks=checks,
+        needs=needs,
     )
-    attempts = recipe.predict(folder, record_, planned, project, picked, choices, digest)
+    attempts = recipe.predict(folder, record_, planned, project, picked, choices, digest, needs)
     cache = Path(folder) / "explore.json"
     drivers = hashlib.sha256()
     prep_files = sorted(Path(runner.preparation.__file__).resolve().parent.glob("*.py"))

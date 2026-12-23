@@ -220,8 +220,8 @@ instead, the report shows where it stopped and no evidence of tests running.
 
 Before anything is built or run, `daodan/core/dynamic/recipe.py` describes each selected start and says whether it is
 ready. The outcome is then written beside that prediction
-([ADR](../adr/2026-12-23-build-a-start-recipe-before-every-start-and-record-its-prediction.md)). The recipe describes. It
-decides nothing: the executor does not read it.
+([ADR](../adr/2026-12-23-build-a-start-recipe-before-every-start-and-record-its-prediction.md)). The
+prediction describes. It decides nothing: no reason or state changes a run.
 
 **Example.** The [shop](../overview/what-is-daodan.md)'s web app has a Dockerfile with no `EXPOSE`, built on a base
 image. Before building, Daodan records «to verify: the port; the built image will tell». If the image exposes 8080, the
@@ -229,8 +229,21 @@ app starts and the record keeps the prediction with the success. If it exposes n
 prediction with the cause `image_port_missing`, and says that no process was launched.
 
 `app.explore` writes the prediction right after the plan, before it looks for a kept result, and the outcome when the run
-returns. The recipe is resolved with the functions the run itself uses (`runner._beside`, `dynamic.variables_of`), one
-start at a time. It runs nothing, and reads only what the plan already reads.
+returns.
+
+**One gathering.** `recipe.Needs` finds the variables, files, services and CI steps of each start, once per analysis.
+`app.plan` hands them to the executor (`planned["beside"]`) and the recipe describes the same ones, so the two cannot
+disagree. `runner.py` looks for none of them. It adds only what the work itself shows, such as the port of a built
+image, and reads a value the person wrote when it delivers it.
+
+**Sources of variables.** `dynamic.VARIABLE_SOURCES` lists them: the CI's jobs that declare services, the CI's test steps,
+the example files of the folder, the environment files Compose and the Dockerfiles name, and the person. Each source is a function that takes
+the command and gives names, each with where it comes from. A new source is one more function in that list.
+
+**Example.** The shop's CI job declares a PostgreSQL service and sets `LOG_LEVEL=debug`. The shop's `.env.example` says
+`LOG_LEVEL=info`. Two sources give the same name, so the App shows both, with `debug` preselected. The start receives
+`debug`, and the recipe names the CI's job. Had the job declared no service, the start would receive `info`: a variable
+that a CI job sets only for its tests is offered to a start and never preselected.
 
 | Part of the recipe | Holds | Comes from |
 | --- | --- | --- |

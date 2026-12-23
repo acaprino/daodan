@@ -3,7 +3,7 @@ from pathlib import Path
 
 from daodan.core import dynamic, premap, snapshot
 from daodan.core.delegated_tasks import commands
-from daodan.core.dynamic import runner
+from daodan.core.dynamic import recipe
 
 
 def read(folder: Path, script="python -m example.download\n"):
@@ -58,10 +58,10 @@ def test_changing_the_script_invalidates_its_selection(tmp_path):
     [site] = [s["declared_in"] for s in first.get("ci_steps", []) if s["cwd"] == "."]
     app = {"root": "."}
     selected = [{"kind": "starts", "root": ".", "ci_steps": [site]}]
-    assert not runner.beside(first, [app])["steps"]
-    assert [step["run"] for step in runner.beside(first, [app], choices=selected)["steps"]] == ["sh scripts/fetch.sh"]
-    assert not runner.beside(changed, [app], choices=selected)["steps"]
-    assert not runner.beside(first, [{"root": "client"}], choices=selected)["steps"]
+    assert not recipe.Needs(first).together([app])["steps"]
+    assert [step["run"] for step in recipe.Needs(first, choices=selected).together([app])["steps"]] == ["sh scripts/fetch.sh"]
+    assert not recipe.Needs(changed, choices=selected).together([app])["steps"]
+    assert not recipe.Needs(first, choices=selected).together([{"root": "client"}])["steps"]
 
 
 def test_a_recommendation_only_marks_the_cited_offer_in_the_same_snapshot(tmp_path):
@@ -79,7 +79,7 @@ def test_a_recommendation_only_marks_the_cited_offer_in_the_same_snapshot(tmp_pa
     [step] = [s for s in merged["ci_steps"] if s.get("proposed_by") == commands.PROPOSED_BY]
     assert step["cwd"] == "." and step["optional"] and step["site"] == "README.md:3"
     assert not any("proposed_by" in s for s in record["ci_steps"])
-    assert not runner.beside(merged, [{"root": "."}])["steps"]
+    assert not recipe.Needs(merged).together([{"root": "."}])["steps"]
     changed = read(tmp_path / "two", "echo other\n")
     assert commands.merged(changed, result) == changed
     for override in ({"root": "client"}, {"declared_in": "README.md:2"}, {"has": "sh"}, {"why": ""},

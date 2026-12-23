@@ -291,7 +291,7 @@ def _run_fixture_with_engine(project: Path, asks: dict, started: float, ROUNDS: 
         else:
             starts = []
         record = {**record, "starts": starts}
-    planned = app.plan(record, explore=True)
+    planned = app.plan(record, explore=True, project=project)
     runs = out / container.RECORD_NAME
 
     def observed() -> tuple[dict, list[dict]]:

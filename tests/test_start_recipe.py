@@ -75,6 +75,59 @@ def done(exit_code: int = 0, **record) -> Played:
     return Played({"app-0.json": driver(**record)}, {"execute.log": f"DAODAN-APP 0 exit {exit_code} 3\n"})
 
 
+# --- one gathering, for the run and for the recipe ------------------------------------------------------------------
+
+def test_the_run_and_the_recipe_share_one_reading_of_the_sources(tmp_path):
+    project = tracked_project(tmp_path, {"package.json": "{}", ".env.example": "LABEL=x\n"})
+    app.plan({"starts": [WEB]}, project=project)  # the check of the example loads its scanner here, not under the doubles
+    with mock.patch.object(dynamic, "variables_of", wraps=dynamic.variables_of) as read:
+        explored(tmp_path, {"starts": [WEB]}, done(), project=project)
+    assert read.call_count == 1
+    predicted, _ = pair(tmp_path)
+    assert [one["name"] for one in predicted["recipe"]["variables"]] == ["LABEL"]
+
+
+def test_a_new_source_of_variables_is_one_more_function(tmp_path, monkeypatch):
+    def manifest(at):
+        yield "PORT", {"id": f"manifest:{at.root}", "kind": "manifest", "source": "app.yaml", "value": "8080",
+                       "hidden": False, "other_folder": False}
+    monkeypatch.setattr(dynamic, "VARIABLE_SOURCES", (*dynamic.VARIABLE_SOURCES, manifest))
+    [item] = dynamic.variables_of({}, tmp_path, "starts", "web")["items"]
+    assert (item["name"], [one["id"] for one in item["options"]]) == ("PORT", ["manifest:web"])
+
+
+def test_the_sources_of_one_name_keep_their_order_and_the_ci_with_a_service_wins(tmp_path):
+    project = tracked_project(tmp_path, {".env.example": "LOG_LEVEL=info\n"})
+    record = {
+        "tests": [{"root": ".", "runner": "pytest", "declared_in": "ci.yml#t"}],
+        "ci_steps": [{"declared_in": "ci.yml#jobs.t.steps.1", "tests": "ci.yml#t", "test": True, "env": {"LOG_LEVEL": "warn"}}],
+        "services": [{"name": "db", "image": "postgres:17", "ports": [], "declared_in": "ci.yml#jobs.t.services.db",
+                      "job_env": {"LOG_LEVEL": "debug"}}]}
+    order = ["ci:ci.yml#jobs.t", "ci:ci.yml#jobs.t.steps.1", "example:.env.example", "user"]
+    [item] = dynamic.variables_of(record, project, "starts", ".", user_values={"LOG_LEVEL": "x"})["items"]
+    assert ([one["id"] for one in item["options"]], item["preselected"]) == (order, order[0])
+    del record["services"]
+    [item] = dynamic.variables_of(record, project, "starts", ".")["items"]
+    assert ([one["id"] for one in item["options"]], item["preselected"]) == (order[1:3], order[2])
+
+
+@pytest.mark.parametrize("starts, expected", [
+    ([start(".", "dev"), start(".", "start")], "package.json#scripts.start"),
+    ([{**start(".", "start"), "grade": commands.GRADES["assistant"]}], None),
+])
+def test_the_run_and_the_app_preselect_the_same_start(starts, expected):
+    record = {"starts": starts}
+    shown = [one["declared_in"] for one in dynamic.preselected(dynamic.offered(None, record))]
+    assert [one["declared_in"] for one in app.chosen(record).values()] == shown == ([expected] if expected else [])
+
+
+def test_of_two_images_one_step_builds_the_one_with_a_port_starts():
+    worker, web = ({**image_start(port=port, dockerfile=name), "declared_in": "ci.yml#jobs.b.steps.0"}
+                   for name, port in (("worker.Dockerfile", None), ("web.Dockerfile", 8080)))
+    [only] = app.chosen({"starts": [worker, web]}).values()
+    assert only is web
+
+
 # --- the three states ---------------------------------------------------------------------------------------------
 
 def test_a_start_with_every_known_input_is_ready():
