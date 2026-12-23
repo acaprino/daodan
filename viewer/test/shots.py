@@ -12,9 +12,9 @@ t = t.replace(b, """    await page.route('**/api/app/foresee', route => route.fu
     await startPort.fill('5000');
     await webCard.getByText('Incompleto', { exact: true }).waitFor();
     await found.screenshot({ path: 'shots/incomplete.png' });
-    const before = page.viewportSize();
+    const wide = page.viewportSize();
     await page.setViewportSize({ width: 390, height: 844 });
     await webCard.screenshot({ path: 'shots/phone.png' });
-    await page.setViewportSize(before);
+    await page.setViewportSize(wide);
 """ + b)
 p.write_text(t)
