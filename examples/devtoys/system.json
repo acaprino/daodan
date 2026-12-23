@@ -2276,8 +2276,8 @@
           "to": "User settings store",
           "data": "updated settings.ini entries",
           "kind": "scrive",
-          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/Core/SettingsStorage.cs:84",
-          "has": "OpenWriteFile(SettingsFileName"
+          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/Core/SettingsStorage.cs:89",
+          "has": "textWriter.WriteLine"
         },
         {
           "from": "GUI tool registry and search",
@@ -2635,8 +2635,8 @@
           "to": "User settings store",
           "data": "persisted onboarding flags and last-run version",
           "kind": "scrive",
-          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/Core/SettingsStorage.cs:84",
-          "has": "OpenWriteFile(SettingsFileName"
+          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/Core/SettingsStorage.cs:89",
+          "has": "textWriter.WriteLine"
         }
       ],
       "entries": [
@@ -2701,8 +2701,8 @@
           "to": "User settings store",
           "data": "settings.ini write on Windows",
           "kind": "scrive",
-          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/Core/SettingsStorage.cs:84",
-          "has": "OpenWriteFile(SettingsFileName"
+          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/Core/SettingsStorage.cs:89",
+          "has": "textWriter.WriteLine"
         },
         {
           "from": "Settings provider",
@@ -2733,8 +2733,8 @@
           "to": "User settings store",
           "data": "settings.ini write on Linux",
           "kind": "scrive",
-          "cite": "src/app/dev/platforms/desktop/DevToys.Linux/Core/SettingsStorage.cs:83",
-          "has": "OpenWriteFile(SettingsFileName"
+          "cite": "src/app/dev/platforms/desktop/DevToys.Linux/Core/SettingsStorage.cs:88",
+          "has": "textWriter.WriteLine"
         },
         {
           "from": "Settings screen",
@@ -2786,8 +2786,8 @@
           "to": "Windows platform services",
           "data": "saved MainWindowBounds and MainWindowMaximized entries",
           "kind": "legge",
-          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/Core/SettingsStorage.cs:55",
-          "has": "OpenReadFile(SettingsFileName)"
+          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/Core/SettingsStorage.cs:61",
+          "has": "textReader.ReadLine()"
         },
         {
           "from": "Windows platform services",
@@ -2826,8 +2826,8 @@
           "to": "User settings store",
           "data": "updated window geometry in settings.ini",
           "kind": "scrive",
-          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/Core/SettingsStorage.cs:84",
-          "has": "OpenWriteFile(SettingsFileName"
+          "cite": "src/app/dev/platforms/desktop/DevToys.Windows/Core/SettingsStorage.cs:89",
+          "has": "textWriter.WriteLine"
         },
         {
           "from": "User settings store",
@@ -4118,8 +4118,8 @@
           "to": "Active tool host page",
           "data": "content of a file dropped on the text input",
           "kind": "legge",
-          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UITextInputWrapper.razor.cs:160",
-          "has": "args.File.OpenReadStream("
+          "cite": "src/app/dev/DevToys.Blazor/Components/UIElements/UITextInputWrapper.razor.cs:161",
+          "has": "await fileStream.CopyToAsync(stream)"
         }
       ],
       "entries": [
