@@ -2016,6 +2016,111 @@
       "reads": [
         "agent/health/health.go:59"
       ]
+    },
+    "localStorage/provider": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "internal/site/src/components/login/auth-form.tsx:185"
+      ],
+      "writes": [
+        "internal/site/src/components/login/auth-form.tsx:185",
+        "internal/site/src/components/login/auth-form.tsx:196"
+      ],
+      "reads": [
+        "internal/site/src/components/login/auth-form.tsx:195"
+      ]
+    },
+    "localStorage/besz-monitor-cols": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "internal/site/src/components/network-monitors-table/network-monitors-table.tsx:136"
+      ],
+      "writes": [
+        "internal/site/src/components/network-monitors-table/network-monitors-table.tsx:136"
+      ],
+      "reads": [
+        "internal/site/src/components/network-monitors-table/network-monitors-table.tsx:105"
+      ]
+    },
+    "localStorage/besz-grid": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "internal/site/src/components/routes/system/use-system-data.ts:76"
+      ],
+      "writes": [
+        "internal/site/src/components/routes/system/use-system-data.ts:76"
+      ],
+      "reads": [
+        "internal/site/src/components/routes/system/use-system-data.ts:51"
+      ]
+    },
+    "localStorage/besz-displayMode": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "internal/site/src/components/routes/system/use-system-data.ts:82"
+      ],
+      "writes": [
+        "internal/site/src/components/routes/system/use-system-data.ts:82"
+      ],
+      "reads": [
+        "internal/site/src/components/routes/system/use-system-data.ts:56"
+      ]
+    },
+    "localStorage/besz-statusFilter": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "internal/site/src/components/systems-table/systems-table.tsx:130"
+      ],
+      "writes": [
+        "internal/site/src/components/systems-table/systems-table.tsx:130"
+      ],
+      "reads": [
+        "internal/site/src/components/systems-table/systems-table.tsx:75"
+      ]
+    },
+    "sessionStorage/besz-sortMode": {
+      "node_type": "entità",
+      "kind": "Browser sessionStorage entry accessed under a literal key.",
+      "declared_in": [
+        "internal/site/src/components/systems-table/systems-table.tsx:149"
+      ],
+      "writes": [
+        "internal/site/src/components/systems-table/systems-table.tsx:149"
+      ],
+      "reads": [
+        "internal/site/src/components/systems-table/systems-table.tsx:81"
+      ]
+    },
+    "localStorage/besz-cols": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "internal/site/src/components/systems-table/systems-table.tsx:116"
+      ],
+      "writes": [
+        "internal/site/src/components/systems-table/systems-table.tsx:116"
+      ],
+      "reads": [
+        "internal/site/src/components/systems-table/systems-table.tsx:86"
+      ]
+    },
+    "localStorage/besz-viewMode": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "internal/site/src/components/systems-table/systems-table.tsx:140"
+      ],
+      "writes": [
+        "internal/site/src/components/systems-table/systems-table.tsx:140"
+      ],
+      "reads": [
+        "internal/site/src/components/systems-table/systems-table.tsx:178"
+      ]
     }
   },
   "config": [

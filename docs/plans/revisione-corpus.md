@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 226 di 238** · in corso 12 · da iniziare 0 · terzo passaggio fatto su 166 · aggiornato il 23/12/2026 alle 12:04, ora italiana
+**Chiusi 226 di 238** · in corso 12 · da iniziare 0 · terzo passaggio fatto su 167 · aggiornato il 23/12/2026 alle 12:05, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 61263 voci aggiunte, 16245 corrette e 4139 rimosse. Una voce sostituita con una più precisa conta
+In tutto 61271 voci aggiunte, 16245 corrette e 4139 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [beszel](../../examples/beszel/) | 264 | 73 | 25 | 32 → 50 | 63 → 97 | 3 → 16 | 24 → 27 | 23/12 12:05 |
 | [react-email](../../examples/react-email/) | 578 | 83 | 24 | 7 → 33 | 52 → 130 | 3 → 5 | 3 → 21 | 23/12 12:04 |
 | [primer-react](../../examples/primer-react/) | 429 | 82 | 17 | 6 → 37 | 68 → 100 | 8 → 8 | 5 → 31 | 23/12 12:04 |
 | [listmonk](../../examples/listmonk/) | 66 | 8 | 1 | 28 → 28 | 44 → 51 | 12 → 12 | 30 → 30 | 23/12 12:04 |
@@ -245,7 +246,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [ardalis-cleanarchitecture](../../examples/ardalis-cleanarchitecture/) | 136 | 155 | 20 | 52 → 56 | 61 → 96 | 3 → 4 | 52 → 59 | 23/12 11:46 |
 | [mremoteng](../../examples/mremoteng/) | 329 | 54 | 19 | 13 → 41 | 27 → 53 | 1 → 6 | 21 → 32 | 23/12 11:45 |
 | [chalk](../../examples/chalk/) | 27 | 28 | 6 | 7 → 10 | 3 → 7 | 0 → 0 | 14 → 16 | 23/12 11:45 |
-| [beszel](../../examples/beszel/) | 256 | 73 | 25 | 32 → 50 | 63 → 97 | 3 → 16 | 24 → 27 | 23/12 11:45 |
 
 ## In corso
 
