@@ -41,7 +41,7 @@
         {
           "tool": "dotnet",
           "version": "10.0.100, rollForward latestMajor",
-          "declared_in": "global.json"
+          "declared_in": "global.json:3"
         },
         {
           "tool": "dotnet",
@@ -323,14 +323,14 @@
         "pico-css",
         "scss",
         "typescript",
-        "lucideicons"
+        "lucideicons",
+        "jsdom"
       ],
       "libraries": [
         "nswag",
         "rxjs",
         "zone.js",
-        "run-script-os",
-        "jsdom"
+        "run-script-os"
       ],
       "when": "UseAngular",
       "workspace_project": "CleanArchitecture.Web in src/Web/ClientApp/angular.json",
@@ -376,11 +376,11 @@
         "scss",
         "eslint",
         "typescript",
-        "lucideicons"
+        "lucideicons",
+        "sass"
       ],
       "libraries": [
-        "nswag",
-        "sass"
+        "nswag"
       ],
       "when": "UseReact; the folder is renamed src/Web/ClientApp in the generated solution",
       "runnable": true,
@@ -421,8 +421,7 @@
         "Microsoft.AspNetCore.Mvc.Testing",
         "Moq",
         "Respawn",
-        "Shouldly",
-        "System.IdentityModel.Tokens.Jwt"
+        "Shouldly"
       ],
       "assembly": "CleanArchitecture.Application.FunctionalTests",
       "runnable": false,
@@ -486,13 +485,11 @@
       ],
       "technologies": [
         "nunit",
-        "azure",
         "dotnet"
       ],
       "libraries": [
         "Moq",
-        "Shouldly",
-        "Azure.Identity"
+        "Shouldly"
       ],
       "assembly": "CleanArchitecture.Application.UnitTests",
       "runnable": false,
@@ -797,9 +794,163 @@
     {
       "from": "Clean.Architecture.Solution.Template",
       "to": "CleanArchitecture",
-      "kind": "dependency",
+      "kind": "embeds",
       "at": "CleanArchitecture.nuspec:33",
       "via": "every file of the repository but the excluded ones"
+    },
+    {
+      "from": "CleanArchitecture",
+      "to": "AppHost",
+      "kind": "workspace-member",
+      "at": "CleanArchitecture.slnx:11"
+    },
+    {
+      "from": "CleanArchitecture",
+      "to": "ServiceDefaults",
+      "kind": "workspace-member",
+      "at": "CleanArchitecture.slnx:12"
+    },
+    {
+      "from": "CleanArchitecture",
+      "to": "Application",
+      "kind": "workspace-member",
+      "at": "CleanArchitecture.slnx:13"
+    },
+    {
+      "from": "CleanArchitecture",
+      "to": "Domain",
+      "kind": "workspace-member",
+      "at": "CleanArchitecture.slnx:14"
+    },
+    {
+      "from": "CleanArchitecture",
+      "to": "Infrastructure",
+      "kind": "workspace-member",
+      "at": "CleanArchitecture.slnx:15"
+    },
+    {
+      "from": "CleanArchitecture",
+      "to": "Shared",
+      "kind": "workspace-member",
+      "at": "CleanArchitecture.slnx:16"
+    },
+    {
+      "from": "CleanArchitecture",
+      "to": "Web",
+      "kind": "workspace-member",
+      "at": "CleanArchitecture.slnx:17"
+    },
+    {
+      "from": "CleanArchitecture",
+      "to": "Application.FunctionalTests",
+      "kind": "workspace-member",
+      "at": "CleanArchitecture.slnx:20"
+    },
+    {
+      "from": "CleanArchitecture",
+      "to": "TestAppHost",
+      "kind": "workspace-member",
+      "at": "CleanArchitecture.slnx:21"
+    },
+    {
+      "from": "CleanArchitecture",
+      "to": "Application.UnitTests",
+      "kind": "workspace-member",
+      "at": "CleanArchitecture.slnx:22"
+    },
+    {
+      "from": "CleanArchitecture",
+      "to": "Domain.UnitTests",
+      "kind": "workspace-member",
+      "at": "CleanArchitecture.slnx:23"
+    },
+    {
+      "from": "CleanArchitecture",
+      "to": "Infrastructure.IntegrationTests",
+      "kind": "workspace-member",
+      "at": "CleanArchitecture.slnx:24"
+    },
+    {
+      "from": "CleanArchitecture",
+      "to": "Web.AcceptanceTests",
+      "kind": "workspace-member",
+      "at": "CleanArchitecture.slnx:26",
+      "when": "!UseApiOnly"
+    },
+    {
+      "from": "Web",
+      "to": "src/Web/ClientApp",
+      "kind": "embeds",
+      "at": "src/Web/Web.csproj:51",
+      "via": "dist/browser copied to wwwroot when Web is published",
+      "when": "UseAngular"
+    },
+    {
+      "from": "Web",
+      "to": "src/Web/ClientApp-React",
+      "kind": "embeds",
+      "at": "src/Web/Web.csproj:53",
+      "via": "build copied to wwwroot when Web is published",
+      "when": "UseReact, where the React folder is renamed ClientApp"
+    },
+    {
+      "from": "Application.FunctionalTests",
+      "to": "TestAppHost",
+      "kind": "launches",
+      "at": "tests/Application.FunctionalTests/FunctionalTestSetup.cs:21",
+      "via": "DistributedApplicationTestingBuilder, in the test process"
+    },
+    {
+      "from": "Web.AcceptanceTests",
+      "to": "AppHost",
+      "kind": "launches",
+      "at": "tests/Web.AcceptanceTests/AspireSetup.cs:20",
+      "via": "DistributedApplicationTestingBuilder, in the test process",
+      "when": "!UseApiOnly"
+    },
+    {
+      "from": "Application.FunctionalTests",
+      "to": "Web",
+      "kind": "tests",
+      "at": "tests/Application.FunctionalTests/Infrastructure/WebApiFactory.cs:10",
+      "via": "the Web API hosted in memory by WebApplicationFactory<Program>"
+    },
+    {
+      "from": "Application.FunctionalTests",
+      "to": "Application",
+      "kind": "tests",
+      "at": "tests/Application.FunctionalTests/Infrastructure/TestApp.cs:22",
+      "via": "commands and queries sent through MediatR"
+    },
+    {
+      "from": "Application.UnitTests",
+      "to": "Application",
+      "kind": "tests",
+      "at": "tests/Application.UnitTests/Common/Behaviours/RequestLoggerTests.cs:31",
+      "via": "behaviour, exception and mappings called in the test process"
+    },
+    {
+      "from": "Domain.UnitTests",
+      "to": "Domain",
+      "kind": "tests",
+      "at": "tests/Domain.UnitTests/ValueObjects/ColourTests.cs:15",
+      "via": "the Colour value object called in the test process"
+    },
+    {
+      "from": "Web.AcceptanceTests",
+      "to": "src/Web/ClientApp",
+      "kind": "tests",
+      "at": "tests/Web.AcceptanceTests/Pages/BasePage.cs:5",
+      "via": "Chromium opens the pages of the Aspire resource webfrontend",
+      "when": "UseAngular"
+    },
+    {
+      "from": "Web.AcceptanceTests",
+      "to": "src/Web/ClientApp-React",
+      "kind": "tests",
+      "at": "tests/Web.AcceptanceTests/Pages/BasePage.cs:5",
+      "via": "Chromium opens the pages of the Aspire resource webfrontend",
+      "when": "UseReact, where the React folder is renamed ClientApp"
     }
   ],
   "externals": [
@@ -882,7 +1033,7 @@
     },
     {
       "registry": null,
-      "name": ".NET Aspire OTLP Dashboard",
+      "name": ".NET Aspire dashboard",
       "type": "servizio o API",
       "declared_in": [
         "src/AppHost/Properties/launchSettings.json:12"
@@ -893,7 +1044,7 @@
       ]
     },
     {
-      "name": "Google Fonts",
+      "registry": "googlefonts",
       "type": "servizio o API",
       "url": "https://fonts.googleapis.com",
       "declared_in": [
@@ -909,12 +1060,17 @@
       "registry": "github.actions",
       "type": "servizio o API",
       "declared_in": [
-        ".github/workflows/build.yml",
-        ".github/workflows/codeql.yml",
-        ".github/workflows/release.yml",
-        ".github/workflows/test-templates.yml"
+        ".github/workflows/build.yml:3",
+        ".github/workflows/codeql.yml:3",
+        ".github/workflows/release.yml:3",
+        ".github/workflows/test-templates.yml:3"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/build.yml:26",
+        ".github/workflows/codeql.yml:21",
+        ".github/workflows/release.yml:14",
+        ".github/workflows/test-templates.yml:14"
+      ]
     },
     {
       "registry": "github.codeql",
@@ -922,7 +1078,11 @@
       "declared_in": [
         ".github/workflows/codeql.yml:35"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/codeql.yml:35",
+        ".github/workflows/codeql.yml:38",
+        ".github/workflows/codeql.yml:44"
+      ]
     },
     {
       "registry": "nuget",
@@ -930,15 +1090,20 @@
       "declared_in": [
         ".github/workflows/release.yml:76"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/release.yml:71",
+        ".github/workflows/release.yml:76"
+      ]
     },
     {
       "registry": "renovate",
       "type": "servizio o API",
       "declared_in": [
-        "renovate.json"
+        "renovate.json:2"
       ],
-      "used_by": []
+      "used_by": [
+        "renovate.json:12"
+      ]
     }
   ],
   "entry_points": {
@@ -2892,7 +3057,7 @@
     },
     {
       "caller": "src/ServiceDefaults/Extensions.cs:79",
-      "to": ".NET Aspire OTLP Dashboard",
+      "to": ".NET Aspire dashboard",
       "what": "logs, metrics and traces over OTLP, when OTEL_EXPORTER_OTLP_ENDPOINT is set; the endpoint is the dashboard's when the app host starts the Web API"
     },
     {
@@ -2974,15 +3139,20 @@
     },
     {
       "caller": "src/Web/ClientApp/src/index.html:11",
-      "to": "Google Fonts",
+      "to": "googlefonts",
       "what": "stylesheet of the fonts, loaded by the browser",
       "when": "UseAngular"
     },
     {
       "caller": "src/Web/ClientApp-React/index.html:12",
-      "to": "Google Fonts",
+      "to": "googlefonts",
       "what": "stylesheet of the fonts, loaded by the browser",
       "when": "UseReact"
+    },
+    {
+      "caller": ".github/workflows/release.yml:71",
+      "to": "nuget",
+      "what": "OIDC login of the workflow, which gives the key of the push"
     },
     {
       "caller": ".github/workflows/release.yml:76",
@@ -3021,7 +3191,8 @@
       ],
       "tests": {
         "writes": [
-          "tests/Application.FunctionalTests/Infrastructure/TestApp.cs::TestApp.AddAsync"
+          "tests/Application.FunctionalTests/Infrastructure/TestApp.cs::TestApp.AddAsync",
+          "tests/Application.FunctionalTests/Infrastructure/DatabaseResetter.cs::DatabaseResetter.ResetAsync"
         ],
         "reads": [
           "tests/Application.FunctionalTests/Infrastructure/TestApp.cs::TestApp.FindAsync"
@@ -3052,7 +3223,8 @@
       ],
       "tests": {
         "writes": [
-          "tests/Application.FunctionalTests/Infrastructure/TestApp.cs::TestApp.AddAsync"
+          "tests/Application.FunctionalTests/Infrastructure/TestApp.cs::TestApp.AddAsync",
+          "tests/Application.FunctionalTests/Infrastructure/DatabaseResetter.cs::DatabaseResetter.ResetAsync"
         ],
         "reads": [
           "tests/Application.FunctionalTests/Infrastructure/TestApp.cs::TestApp.FindAsync"
@@ -3082,7 +3254,8 @@
       ],
       "tests": {
         "writes": [
-          "tests/Application.FunctionalTests/Infrastructure/TestApp.cs::TestApp.RunAsUserAsync"
+          "tests/Application.FunctionalTests/Infrastructure/TestApp.cs::TestApp.RunAsUserAsync",
+          "tests/Application.FunctionalTests/Infrastructure/DatabaseResetter.cs::DatabaseResetter.ResetAsync"
         ]
       }
     },
@@ -3103,7 +3276,8 @@
       ],
       "tests": {
         "writes": [
-          "tests/Application.FunctionalTests/Infrastructure/TestApp.cs::TestApp.RunAsUserAsync"
+          "tests/Application.FunctionalTests/Infrastructure/TestApp.cs::TestApp.RunAsUserAsync",
+          "tests/Application.FunctionalTests/Infrastructure/DatabaseResetter.cs::DatabaseResetter.ResetAsync"
         ]
       }
     },
@@ -3263,6 +3437,90 @@
       ]
     },
     {
+      "key": "APPDATA",
+      "declared_in": [],
+      "reads": [
+        "src/Web/ClientApp-React/aspnetcore-https.cjs:7",
+        "src/Web/ClientApp-React/aspnetcore-https.cjs:8"
+      ],
+      "when": "aspnetcore-https.cjs, which no script calls"
+    },
+    {
+      "key": "HOME",
+      "declared_in": [],
+      "reads": [
+        "src/Web/ClientApp-React/aspnetcore-https.cjs:9"
+      ],
+      "when": "aspnetcore-https.cjs, which no script calls"
+    },
+    {
+      "key": "npm_package_name",
+      "declared_in": [],
+      "reads": [
+        "src/Web/ClientApp-React/aspnetcore-https.cjs:14"
+      ],
+      "when": "aspnetcore-https.cjs, which no script calls"
+    },
+    {
+      "key": "RELEASE_NOTES",
+      "declared_in": [
+        ".github/workflows/release.yml:43"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:51"
+      ]
+    },
+    {
+      "key": "GITHUB_REF_NAME",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/release.yml:33"
+      ]
+    },
+    {
+      "key": "NUGET_API_KEY",
+      "kind": "output of the OIDC login step, not a repository secret",
+      "declared_in": [
+        ".github/workflows/release.yml:71"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:76"
+      ]
+    },
+    {
+      "key": "npm_config_legacy_peer_deps",
+      "declared_in": [
+        ".github/workflows/codeql.yml:41"
+      ],
+      "reads": []
+    },
+    {
+      "key": "SkipNSwag",
+      "declared_in": [
+        ".github/workflows/codeql.yml:40"
+      ],
+      "reads": []
+    },
+    {
+      "key": "AllowedHosts",
+      "declared_in": [
+        "src/Web/appsettings.json:12"
+      ],
+      "reads": []
+    },
+    {
+      "key": "Logging:LogLevel",
+      "declared_in": [
+        "src/Web/appsettings.json:6",
+        "src/Web/appsettings.SQLite.json:6",
+        "src/Web/appsettings.PostgreSQL.json:6",
+        "src/Web/appsettings.SQLServer.json:6",
+        "src/AppHost/appsettings.json:3",
+        "src/AppHost/appsettings.Development.json:3"
+      ],
+      "reads": []
+    },
+    {
       "key": "ClientFramework",
       "kind": "option of the template (Angular, React, None)",
       "declared_in": [
@@ -3411,7 +3669,7 @@
       "class": "unused_code"
     },
     {
-      "what": "unused parts: src/Web/ClientApp/src/app/fetch-data, app.server.module.ts and polyfills.ts of the Angular client, aspnetcore-https.cjs of the React client",
+      "what": "unused parts: src/Web/ClientApp/src/app/fetch-data, app.server.module.ts and polyfills.ts of the Angular client, aspnetcore-https.cjs of the React client; the package references Azure.Identity of Application.UnitTests and System.IdentityModel.Tokens.Jwt of Application.FunctionalTests (line 9 of each project file) are used by no source of those projects and are not in `libraries`",
       "class": "unused_code"
     },
     {
@@ -3427,15 +3685,11 @@
       "class": "registry_entry_missing"
     },
     {
-      "what": "the configuration files src/Web/ClientApp-React/.env and .env.development were not opened, and the listing of their names printed none; no code of the client reads a variable of theirs (no import.meta.env, only process.env.PORT and services__webapi__* in vite.config.ts)",
-      "class": "file_of_values"
-    },
-    {
-      "what": "the variables DOTNET_ENVIRONMENT, DOTNET_DASHBOARD_OTLP_ENDPOINT_URL, DOTNET_RESOURCE_SERVICE_ENDPOINT_URL and ASPIRE_ALLOW_UNSECURED_TRANSPORT are read by .NET and Aspire, not by a line of the project",
+      "what": "the variables DOTNET_ENVIRONMENT, DOTNET_DASHBOARD_OTLP_ENDPOINT_URL, DOTNET_RESOURCE_SERVICE_ENDPOINT_URL and ASPIRE_ALLOW_UNSECURED_TRANSPORT are read by .NET and Aspire, AllowedHosts and Logging:LogLevel by ASP.NET Core and npm_config_legacy_peer_deps by npm, not by a line of the project; GITHUB_REF_NAME comes from GitHub Actions; SkipNSwag, set for the CodeQL autobuild, is read by nothing in the repository",
       "class": "framework_configuration"
     },
     {
-      "what": "Google Fonts and the Scalar reference have no entry in the service registry: Google Fonts is named by its own name",
+      "what": "the Scalar reference has no entry in the service registry: it is in `libraries`; the .NET Aspire dashboard has none of its own and is named by its own name",
       "class": "registry_entry_missing"
     }
   ]
