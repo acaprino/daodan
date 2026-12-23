@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63285 voci aggiunte, 16418 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63285 voci aggiunte, 16420 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [ctfd](../../examples/ctfd/) | 685 | 182 | 30 | 56 → 74 | 44 → 61 | 1 → 2 | 49 → 40 | 23/12 12:09 |
 | [bookstack](../../examples/bookstack/) | 421 | 145 | 52 | 86 → 115 | 57 → 82 | 0 → 0 | 49 → 52 | 23/12 12:09 |
 | [betterdiscord-installer](../../examples/betterdiscord-installer/) | 59 | 51 | 17 | 13 → 18 | 33 → 40 | 1 → 1 | 20 → 16 | 23/12 12:09 |
 | [beekeeper-studio](../../examples/beekeeper-studio/) | 571 | 148 | 39 | 13 → 47 | 88 → 128 | 12 → 17 | 17 → 26 | 23/12 12:09 |
@@ -203,7 +204,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [klaxon](../../examples/klaxon/) | 6 | 4 | 1 | 12 → 12 | 17 → 19 | 2 → 2 | 25 → 26 | 23/12 11:51 |
 | [jjui](../../examples/jjui/) | 21 | 1 | 0 | 19 → 19 | 27 → 31 | 1 → 1 | 19 → 20 | 23/12 11:51 |
 | [git-tui](../../examples/git-tui/) | 1 | 5 | 0 | 6 → 6 | 12 → 12 | 2 → 2 | 8 → 8 | 23/12 11:51 |
-| [ctfd](../../examples/ctfd/) | 685 | 180 | 30 | 56 → 74 | 44 → 61 | 1 → 2 | 49 → 40 | 23/12 11:51 |
 | [teslamate](../../examples/teslamate/) | 316 | 112 | 20 | 18 → 34 | 60 → 69 | 3 → 4 | 30 → 34 | 23/12 11:50 |
 | [responsively-app](../../examples/responsively-app/) | 435 | 50 | 15 | 3 → 75 | 30 → 51 | 2 → 4 | 5 → 14 | 23/12 11:50 |
 | [qwik-city-movies](../../examples/qwik-city-movies/) | 18 | 27 | 9 | 12 → 16 | 12 → 13 | 1 → 2 | 29 → 30 | 23/12 11:50 |

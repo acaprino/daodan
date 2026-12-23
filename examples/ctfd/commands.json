@@ -4108,9 +4108,10 @@
         "user": "user"
       },
       "needed_for": [
-        "tests of ctfd"
+        "Sign-in with name and password"
       ],
-      "what": "The player the tests register through the form."
+      "what": "The player the tests register through the form.",
+      "note": "Command context · tests of ctfd."
     },
     {
       "interface": "Login",
@@ -4125,9 +4126,10 @@
         "user": "admin"
       },
       "needed_for": [
-        "tests of ctfd"
+        "Sign-in with name and password"
       ],
-      "what": "The administrator the tests create through the setup form."
+      "what": "The administrator the tests create through the setup form.",
+      "note": "Command context · tests of ctfd."
     },
     {
       "interface": "Login",
@@ -4180,9 +4182,10 @@
       },
       "external": "MajorLeagueCyber",
       "needed_for": [
-        "tests of ctfd"
+        "Sign-in with MajorLeagueCyber"
       ],
-      "what": "The player of the tests of the OAuth sign-in, with the answers of MajorLeagueCyber simulated."
+      "what": "The player of the tests of the OAuth sign-in, with the answers of MajorLeagueCyber simulated.",
+      "note": "Command context · tests of ctfd."
     },
     {
       "interface": null,

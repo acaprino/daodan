@@ -9971,7 +9971,7 @@
  ],
  "gaps": [
   {
-   "what": "34 requests among 36 calls of the core theme through CTFd.pages.* name a function of the npm package @ctfdio/ctfd-js: the method and the path are not in the theme's source, only in the committed minified bundle CTFd/themes/core/static/assets/index.0eace8c9.js (line 3), which url_at cites Calls to displayUnlock and displaySubmission are local UI operations.",
+   "what": "34 requests among 36 calls of the core theme through CTFd.pages.* name a function of the npm package @ctfdio/ctfd-js: the method and the path are not in the theme's source, only in the committed minified bundle CTFd/themes/core/static/assets/index.0eace8c9.js (line 3), which url_at cites Calls to displayUnlock and checkSolution are local UI operations.",
    "class": "client_in_dependency"
   },
   {
