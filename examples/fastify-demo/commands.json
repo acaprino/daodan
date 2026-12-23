@@ -1625,6 +1625,17 @@
         }
       ],
       "what": "Set to production in .env.example. No file of the project reads it (src/server.ts:11 advises against it); the template is given as its place because only the installed packages could read it."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/workflows/ci.yml:73",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [
@@ -1782,6 +1793,12 @@
       "unit": "fastify-demo",
       "what": "How and where the application is deployed.",
       "why": "No deployment or publication is declared: the two workflows only test and lock threads, docker-compose.yml holds only MySQL, there is no Dockerfile, hosting configuration or publish script, and package.json is at version 0.0.0."
+    },
+    {
+      "unit": "fastify-demo",
+      "class": "no_debug",
+      "what": "An explicit debugger launch or attach command.",
+      "why": "The review included package.json, the tracked IDE configurations, scripts and workflow steps. No debugger profile or invocation was confirmed. The suggested command remains a proposal."
     }
   ]
 }

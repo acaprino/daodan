@@ -1534,7 +1534,8 @@
         "scripts/create-database.ts:26",
         "scripts/drop-database.ts:26",
         "scripts/migrate.ts:16",
-        "scripts/seed-database.ts:13"
+        "scripts/seed-database.ts:13",
+        "docker-compose.yml:6"
       ]
     },
     {
@@ -1549,7 +1550,10 @@
         "scripts/create-database.ts:11",
         "scripts/drop-database.ts:11",
         "scripts/migrate.ts:17",
-        "scripts/seed-database.ts:14"
+        "scripts/seed-database.ts:14",
+        "docker-compose.yml:7",
+        "docker-compose.yml:12",
+        ".github/workflows/ci.yml:46"
       ]
     },
     {
@@ -1564,7 +1568,10 @@
         "scripts/create-database.ts:12",
         "scripts/drop-database.ts:12",
         "scripts/migrate.ts:18",
-        "scripts/seed-database.ts:15"
+        "scripts/seed-database.ts:15",
+        "docker-compose.yml:8",
+        "docker-compose.yml:12",
+        ".github/workflows/ci.yml:46"
       ]
     },
     {
@@ -1712,6 +1719,16 @@
       "reads": [],
       "value": "production",
       "note": "set in .env.example; src/server.ts:11 explicitly comments against branching on NODE_ENV"
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:73"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:73"
+      ]
     }
   ],
   "gaps": [
