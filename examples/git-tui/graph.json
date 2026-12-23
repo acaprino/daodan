@@ -45,6 +45,11 @@
       "declared_in": [
         "src/git.cpp:13",
         "src/log.cpp:35"
+      ],
+      "used_by": [
+        "src/diff.cpp:266",
+        "src/log.cpp:35",
+        "src/git.cpp:19"
       ]
     },
     {
@@ -54,7 +59,10 @@
         "CMakeLists.txt:11",
         "CMakeLists.txt:16"
       ],
-      "registry": "github"
+      "registry": "github",
+      "used_by": [
+        "cmake/find_or_fetch_package.cmake:28"
+      ]
     },
     {
       "name": "Github Actions",
@@ -218,6 +226,15 @@
     {
       "at": "snap/snapcraft.yaml:2",
       "what": "Separate Snap package version and packaging configuration"
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "declared_in": [
+        ".github/workflows/build.yaml:75"
+      ],
+      "reads": [
+        ".github/workflows/build.yaml:75"
+      ]
     }
   ],
   "gaps": [

@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 180 di 238** · in corso 58 · da iniziare 0 · terzo passaggio fatto su 52 · aggiornato il 23/12/2026 alle 11:51, ora italiana
+**Chiusi 181 di 238** · in corso 57 · da iniziare 0 · terzo passaggio fatto su 52 · aggiornato il 23/12/2026 alle 11:51, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,7 +15,7 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 54320 voci aggiunte, 15140 corrette e 3986 rimosse. Una voce sostituita con una più precisa conta
+In tutto 54321 voci aggiunte, 15145 corrette e 3986 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
@@ -26,6 +26,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [next-subscriptions](../../examples/next-subscriptions/) | 11 | 4 | 1 | 41 → 41 | 19 → 21 | 1 → 1 | 46 → 47 | 23/12 11:51 |
 | [klaxon](../../examples/klaxon/) | 6 | 4 | 1 | 12 → 12 | 17 → 19 | 2 → 2 | 25 → 26 | 23/12 11:51 |
 | [jjui](../../examples/jjui/) | 21 | 1 | 0 | 19 → 19 | 27 → 31 | 1 → 1 | 19 → 20 | 23/12 11:51 |
+| [git-tui](../../examples/git-tui/) | 1 | 5 | 0 | 6 → 6 | 12 → 12 | 2 → 2 | 8 → 8 | 23/12 11:51 |
 | [teslamate](../../examples/teslamate/) | 316 | 112 | 20 | 18 → 34 | 60 → 69 | 3 → 4 | 30 → 34 | 23/12 11:50 |
 | [responsively-app](../../examples/responsively-app/) | 435 | 50 | 15 | 3 → 75 | 30 → 51 | 2 → 4 | 5 → 14 | 23/12 11:50 |
 | [qwik-city-movies](../../examples/qwik-city-movies/) | 18 | 27 | 9 | 12 → 16 | 12 → 13 | 1 → 2 | 29 → 30 | 23/12 11:50 |
@@ -203,7 +204,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 
 ## In corso
 
-[alacritty](../../examples/alacritty/), [android-architecture](../../examples/android-architecture/), [asynqmon](../../examples/asynqmon/), [auth0-go](../../examples/auth0-go/), [axum](../../examples/axum/), [bakerydemo](../../examples/bakerydemo/), [biff](../../examples/biff/), [bootzooka](../../examples/bootzooka/), [bottom](../../examples/bottom/), [caprine](../../examples/caprine/), [chakra-ui](../../examples/chakra-ui/), [chi](../../examples/chi/), [clap](../../examples/clap/), [clsx](../../examples/clsx/), [convertx](../../examples/convertx/), [documenso](../../examples/documenso/), [ecopaste](../../examples/ecopaste/), [electron-fiddle](../../examples/electron-fiddle/), [epic-stack](../../examples/epic-stack/), [eshop](../../examples/eshop/), [flower](../../examples/flower/), [full-stack-fastapi](../../examples/full-stack-fastapi/), [gin](../../examples/gin/), [gin-vue-admin](../../examples/gin-vue-admin/), [git-tui](../../examples/git-tui/), [gitui](../../examples/gitui/), [got](../../examples/got/), [halloy](../../examples/halloy/), [heroui](../../examples/heroui/), [hexapod-simulator](../../examples/hexapod-simulator/), [huginn](../../examples/huginn/), [ionic-react-conference](../../examples/ionic-react-conference/), [koel](../../examples/koel/), [kotlinconf](../../examples/kotlinconf/), [kuvasz](../../examples/kuvasz/), [linkding](../../examples/linkding/), [listmonk](../../examples/listmonk/), [lldap](../../examples/lldap/), [mediamtx](../../examples/mediamtx/), [neovide](../../examples/neovide/), [nowinandroid](../../examples/nowinandroid/), [openfga](../../examples/openfga/), [pdfsam](../../examples/pdfsam/), [python-semver](../../examples/python-semver/), [pywebview-lib](../../examples/pywebview-lib/), [radicale](../../examples/radicale/), [radix-themes](../../examples/radix-themes/), [reflex-chat](../../examples/reflex-chat/), [requests](../../examples/requests/), [ripgrep](../../examples/ripgrep/), [saaskit-deno](../../examples/saaskit-deno/), [simplenote-electron](../../examples/simplenote-electron/), [spring-boot-admin](../../examples/spring-boot-admin/), [spring-petclinic](../../examples/spring-petclinic/), [sqlmodel](../../examples/sqlmodel/), [supersonic](../../examples/supersonic/), [sveltekit-realworld](../../examples/sveltekit-realworld/), [wger](../../examples/wger/)
+[alacritty](../../examples/alacritty/), [android-architecture](../../examples/android-architecture/), [asynqmon](../../examples/asynqmon/), [auth0-go](../../examples/auth0-go/), [axum](../../examples/axum/), [bakerydemo](../../examples/bakerydemo/), [biff](../../examples/biff/), [bootzooka](../../examples/bootzooka/), [bottom](../../examples/bottom/), [caprine](../../examples/caprine/), [chakra-ui](../../examples/chakra-ui/), [chi](../../examples/chi/), [clap](../../examples/clap/), [clsx](../../examples/clsx/), [convertx](../../examples/convertx/), [documenso](../../examples/documenso/), [ecopaste](../../examples/ecopaste/), [electron-fiddle](../../examples/electron-fiddle/), [epic-stack](../../examples/epic-stack/), [eshop](../../examples/eshop/), [flower](../../examples/flower/), [full-stack-fastapi](../../examples/full-stack-fastapi/), [gin](../../examples/gin/), [gin-vue-admin](../../examples/gin-vue-admin/), [gitui](../../examples/gitui/), [got](../../examples/got/), [halloy](../../examples/halloy/), [heroui](../../examples/heroui/), [hexapod-simulator](../../examples/hexapod-simulator/), [huginn](../../examples/huginn/), [ionic-react-conference](../../examples/ionic-react-conference/), [koel](../../examples/koel/), [kotlinconf](../../examples/kotlinconf/), [kuvasz](../../examples/kuvasz/), [linkding](../../examples/linkding/), [listmonk](../../examples/listmonk/), [lldap](../../examples/lldap/), [mediamtx](../../examples/mediamtx/), [neovide](../../examples/neovide/), [nowinandroid](../../examples/nowinandroid/), [openfga](../../examples/openfga/), [pdfsam](../../examples/pdfsam/), [python-semver](../../examples/python-semver/), [pywebview-lib](../../examples/pywebview-lib/), [radicale](../../examples/radicale/), [radix-themes](../../examples/radix-themes/), [reflex-chat](../../examples/reflex-chat/), [requests](../../examples/requests/), [ripgrep](../../examples/ripgrep/), [saaskit-deno](../../examples/saaskit-deno/), [simplenote-electron](../../examples/simplenote-electron/), [spring-boot-admin](../../examples/spring-boot-admin/), [spring-petclinic](../../examples/spring-petclinic/), [sqlmodel](../../examples/sqlmodel/), [supersonic](../../examples/supersonic/), [sveltekit-realworld](../../examples/sveltekit-realworld/), [wger](../../examples/wger/)
 
 ## Da iniziare
 

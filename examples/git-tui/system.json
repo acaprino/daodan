@@ -3,7 +3,7 @@
   "root": "git-tui",
   "scope": "sistema",
   "commit": "43e954de171444168ab1b896200491506487ff4f",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "git-tui application",
@@ -576,9 +576,9 @@
           "from": "Terminal user",
           "to": "Command dispatcher",
           "kind": "attiva",
-          "data": "unhandled command arguments",
-          "cite": "src/main.cpp:42",
-          "has": "fallback to git"
+          "data": "Restore the unrecognized command argument before forwarding it",
+          "cite": "src/main.cpp:43",
+          "has": "argc++"
         },
         {
           "from": "Command dispatcher",
@@ -636,9 +636,17 @@
           "from": "Terminal user",
           "to": "Command dispatcher",
           "kind": "attiva",
-          "data": "help/version option",
+          "data": "version option",
           "cite": "src/main.cpp:32",
           "has": "command == \"version\""
+        },
+        {
+          "from": "Terminal user",
+          "to": "Command dispatcher",
+          "kind": "attiva",
+          "data": "help option",
+          "cite": "src/main.cpp:35",
+          "has": "command == \"help\""
         },
         {
           "from": "Command dispatcher",
@@ -663,6 +671,14 @@
           "data": "project version string",
           "cite": "src/version.cpp:12",
           "has": "std::cout << project_version"
+        },
+        {
+          "from": "Help and version",
+          "to": "Terminal",
+          "kind": "trasferisce",
+          "data": "help text for the command line",
+          "cite": "src/help.cpp:10",
+          "has": "std::cout <<"
         }
       ]
     },
@@ -723,6 +739,14 @@
           "data": "package outputs matched by workflow artifact paths",
           "cite": ".github/workflows/build.yaml:109",
           "has": "asset_path:"
+        },
+        {
+          "from": "Github Actions",
+          "to": "CMake and release packaging",
+          "kind": "attiva",
+          "data": "Prepare a draft release in the release job before the package upload jobs.",
+          "cite": ".github/workflows/build.yaml:70",
+          "has": "softprops/action-gh-release@v1"
         }
       ]
     }
