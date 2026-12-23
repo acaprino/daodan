@@ -1121,7 +1121,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:4",
           "how": "literal"
         },
         {
