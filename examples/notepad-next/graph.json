@@ -842,6 +842,84 @@
       "name": "Pull request labels",
       "at": ".github/labeler.yml:1",
       "note": "label translation for i18n/** and installer for installer/**, read by the Labeler workflow"
+    },
+    {
+      "key": "DISTRIBUTION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:146",
+        ".github/workflows/build.yml:157",
+        "doc/Building.md:43"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:162",
+        "doc/Building.md:75"
+      ]
+    },
+    {
+      "key": "QT_RELEASE_VER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:13"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:237"
+      ]
+    },
+    {
+      "key": "QT_ARM64_RELEASE_VER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:222"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:248"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:221",
+        ".github/workflows/post_release.yml:21",
+        ".github/workflows/label.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/label.yml:22"
+      ]
+    },
+    {
+      "key": "RELEASE_TAG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/post_release.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/post_release.yml:16"
+      ]
+    },
+    {
+      "key": "WINGET_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/post_release.yml:31"
+      ],
+      "reads": [
+        ".github/workflows/post_release.yml:31"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:146"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:146",
+        ".github/workflows/build.yml:148",
+        ".github/workflows/build.yml:150",
+        ".github/workflows/build.yml:157"
+      ]
     }
   ],
   "gaps": [
