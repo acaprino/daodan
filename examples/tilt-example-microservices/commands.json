@@ -1174,6 +1174,24 @@
       "unit": null,
       "what": "versions of tilt, ctlptl, kind and kubectl that the containers bring",
       "why": "compose-dev.yaml:3, compose-dev.yaml:40 and .circleci/config.yml:5 use images with no tag or with latest, and their Dockerfiles are not in this repository; the only declared bound is Tilt >=0.22.2 (Tiltfile:4)"
+    },
+    {
+      "unit": null,
+      "class": "no_debug",
+      "what": "An explicit debugger launch or attach command.",
+      "why": "The review included api/requirements.txt, the tracked IDE configurations, scripts and workflow steps. No debugger profile or invocation was confirmed. The suggested command remains a proposal."
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "A release to an external environment.",
+      "why": "The deployment review included api/requirements.txt, CI jobs and local orchestration. No separate production release command was confirmed."
+    },
+    {
+      "unit": null,
+      "class": "not_established",
+      "what": "A separate deployment to a shared or production environment.",
+      "why": "Tiltfile:11,28,46,65 builds two images and applies the API and web manifests for tilt up and tilt ci. compose-dev.yaml describes the local stack. No separate promotion or publication step is established by these files or the CI scripts."
     }
   ]
 }
