@@ -707,6 +707,12 @@
       "unit": "elia_chat",
       "what": "how elia-chat is published on PyPI",
       "why": "README.md:22 installs it from there, but the checkout has no workflow, script or document that publishes it: the tracked files were listed and none declares a release"
+    },
+    {
+      "unit": "elia_chat",
+      "class": "no_debug",
+      "what": "An explicit debugger launch or attach command.",
+      "why": "The review included pyproject.toml, the tracked IDE configurations, scripts and workflow steps. No debugger profile or invocation was confirmed. The suggested command remains a proposal."
     }
   ]
 }
