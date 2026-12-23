@@ -3,7 +3,7 @@
   "root": "lapce",
   "scope": "sistema",
   "commit": "fbd06b35ba353d19e09a211509d902a2eb3ca294",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "Lapce",
@@ -28,7 +28,7 @@
       "inside": "Lapce",
       "on": ["Desktop computer", "SSH remote host", "WSL distribution"],
       "members": ["lapce-proxy"],
-      "what": "Workspace back end: serves the editor's requests and notifications on files, buffers, git, search, terminals, LSP, DAP and WASI plugins. For a local workspace it runs as a thread of the editor process; for SSH and WSL it is the lapce binary started with --proxy on the remote side, speaking JSON-RPC on stdio.",
+      "what": "Workspace back end: serves the editor's requests and notifications on files, buffers, git, search, terminals, LSP, DAP and WASI plugins. For a local workspace it runs as a thread of the editor process; for SSH and WSL it is the lapce-proxy release binary, saved as lapce, started with --proxy on the remote side, speaking JSON-RPC on stdio.",
       "proof": [{"at": "lapce-proxy/src/lib.rs:46", "has": "pub fn mainloop()"}, {"at": "lapce-app/src/proxy.rs:80", "has": "Dispatcher::new(core_rpc, proxy_rpc)"}]
     },
     {
@@ -144,7 +144,7 @@
       "type": "funzionalità",
       "inside": "Desktop editor",
       "members": ["lapce-app/src/update.rs"],
-      "what": "Checks the latest stable or nightly GitHub release every hour, and on request downloads the platform asset, replaces the running binary and restarts the editor.",
+      "what": "Checks the latest stable or nightly GitHub release every hour, and on request downloads the platform asset, replaces the running binary and restarts the editor. Compiled only with the updater feature, which the .deb packages and the generic Linux binaries are built without (extra/linux/docker/ubuntu/Dockerfile:129).",
       "proof": [{"at": "lapce-app/src/update.rs:22", "has": "pub fn get_latest_release()"}, {"at": "lapce-app/src/update.rs:28", "has": "api.github.com/repos/lapce/lapce/releases/tags/nightly"}]
     },
     {
@@ -328,8 +328,8 @@
       "name": "Git service",
       "type": "funzionalità",
       "inside": "Proxy",
-      "members": ["lapce-proxy/src/dispatch.rs::git_init", "lapce-proxy/src/dispatch.rs::git_commit", "lapce-proxy/src/dispatch.rs::git_checkout", "lapce-proxy/src/dispatch.rs::git_discard_workspace_changes", "lapce-proxy/src/dispatch.rs::git_diff_new", "lapce-proxy/src/dispatch.rs::file_get_head"],
-      "what": "git2 operations on the workspace repository: init, commit, checkout, discard, head content of a file and the diff of branches and changed files.",
+      "members": ["lapce-proxy/src/dispatch.rs::git_init", "lapce-proxy/src/dispatch.rs::git_commit", "lapce-proxy/src/dispatch.rs::git_checkout", "lapce-proxy/src/dispatch.rs::git_discard_files_changes", "lapce-proxy/src/dispatch.rs::git_discard_workspace_changes", "lapce-proxy/src/dispatch.rs::git_get_remote_file_url", "lapce-proxy/src/dispatch.rs::git_diff_new", "lapce-proxy/src/dispatch.rs::file_get_head"],
+      "what": "git2 operations on the workspace repository: init, commit, checkout, discard, head content of a file, the web address of a file on the upstream remote and the diff of branches and changed files.",
       "proof": [{"at": "lapce-proxy/src/dispatch.rs:1423", "has": "fn git_commit("}, {"at": "lapce-proxy/src/dispatch.rs:1395", "has": "git_diff_new(&workspace)"}]
     },
     {
@@ -478,8 +478,8 @@
       "position": "external",
       "registry": "github",
       "family": "provider",
-      "role": "release metadata and assets for the updater, the grammar download and the remote proxy, and target of published releases",
-      "mode": "HTTPS GET to the GitHub releases API and release download URLs; gh release create in the release workflow",
+      "role": "release metadata and assets for the updater, the grammar download and the remote proxy, target of published releases and host of the git dependencies of Cargo",
+      "mode": "HTTPS GET to the GitHub releases API and release download URLs; gh release create in the release workflow; cargo fetch of the git dependencies",
       "evidence": ["lapce-app/src/update.rs:28", "lapce-app/src/app/grammars.rs:24", "lapce-app/src/proxy/remote.rs:350", ".github/workflows/release.yml:373"],
       "what": "Hosts lapce/lapce releases (editor installers and proxy binaries) and lapce/tree-sitter-grammars releases.",
       "proof": [{"at": "lapce-app/src/proxy/remote.rs:350", "has": "github.com/lapce/lapce/releases/download"}]
@@ -552,6 +552,52 @@
       "evidence": [".github/workflows/release.yml:294", ".github/workflows/release.yml:304"],
       "what": "Apple's notary service that checks the signed Lapce.app before distribution.",
       "proof": [{"at": ".github/workflows/release.yml:294", "has": "lando/notarize-action"}]
+    },
+    {
+      "name": "Docker Hub",
+      "type": "altro",
+      "position": "external",
+      "registry": "docker-hub",
+      "family": "provider",
+      "role": "registry of the base images of the Linux builds",
+      "mode": "image pulls of docker buildx bake --pull from the FROM lines of the distribution Dockerfiles",
+      "evidence": ["extra/linux/docker/alpine/Dockerfile:8", "extra/linux/docker/debian/Dockerfile:8", "extra/linux/docker/ubuntu/Dockerfile:8", "extra/linux/docker/fedora/Dockerfile:8"],
+      "what": "Default registry of the unqualified rust, ubuntu, fedora and tonistiigi/xx images.",
+      "proof": [{"at": "extra/linux/docker/debian/Dockerfile:8", "has": "rust:${RUST_VERSION}-${DISTRIBUTION_VERSION}"}]
+    },
+    {
+      "name": "crates.io",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "crates-io",
+      "family": "provider",
+      "role": "registry the locked crates are downloaded from",
+      "mode": "cargo fetch --locked in the CI and release workflows and in the Linux builder images",
+      "evidence": [".github/workflows/ci.yml:53", ".github/workflows/release.yml:70", "Cargo.lock:8"],
+      "what": "The Rust package registry.",
+      "proof": [{"at": ".github/workflows/ci.yml:53", "has": "cargo fetch --locked"}, {"at": "Cargo.lock:8", "has": "rust-lang/crates.io-index"}]
+    },
+    {
+      "name": "GitHub Container Registry",
+      "type": "altro",
+      "position": "external",
+      "family": "provider",
+      "role": "registry of the cross-compilation helpers of the Fedora image",
+      "mode": "image pull of docker buildx bake --pull from ghcr.io",
+      "evidence": ["extra/linux/docker/fedora/Dockerfile:7"],
+      "what": "Hosts the ghcr.io/panekj/xx image that the Fedora build copies its xx commands from.",
+      "proof": [{"at": "extra/linux/docker/fedora/Dockerfile:7", "has": "ghcr.io/panekj/xx:${XX_VERSION}"}]
+    },
+    {
+      "name": "rustup",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "distribution of the Rust toolchain for the builds",
+      "mode": "sh.rustup.rs script fetched with curl in the Fedora and Ubuntu images; rustup update on the CI and release runners",
+      "evidence": ["extra/linux/docker/fedora/Dockerfile:35", "extra/linux/docker/ubuntu/Dockerfile:48", ".github/workflows/ci.yml:47", ".github/workflows/release.yml:270"],
+      "what": "Installer and update service of the Rust toolchain.",
+      "proof": [{"at": "extra/linux/docker/ubuntu/Dockerfile:48", "has": "https://sh.rustup.rs"}, {"at": ".github/workflows/ci.yml:47", "has": "rustup update --no-self-update"}]
     }
   ],
   "flows": [
@@ -565,8 +611,8 @@
         {"from": "Application launcher", "to": "Log files", "data": "daily rotating log records", "kind": "scrive", "cite": "lapce-app/src/app/logging.rs:16", "has": "Rotation::DAILY"},
         {"from": "Application launcher", "to": "Single-instance handoff", "data": "paths to hand to an editor already running", "kind": "chiama", "cite": "lapce-app/src/app.rs:3880", "has": "try_open_in_existing_process(socket, &cli.paths)"},
         {"from": "Workspace state files", "to": "Application launcher", "data": "saved app, window and workspace state", "kind": "legge", "cite": "lapce-app/src/app.rs:3897", "has": "LapceDb::new()"},
-        {"from": "Configuration files", "to": "Settings and keymaps loader", "data": "settings.toml, keymaps.toml and themes", "kind": "legge", "cite": "lapce-app/src/config.rs:566", "has": "join(\"settings.toml\")"},
         {"from": "Application launcher", "to": "Settings and keymaps loader", "data": "load request with the plugin paths", "kind": "chiama", "cite": "lapce-app/src/app.rs:3942", "has": "LapceConfig::load("},
+        {"from": "Configuration files", "to": "Settings and keymaps loader", "data": "settings.toml, keymaps.toml and themes", "kind": "legge", "cite": "lapce-app/src/config.rs:209", "has": "config::File::from(path.as_path())"},
         {"from": "Application launcher", "to": "Main window", "data": "restored windows and workspace tabs", "kind": "chiama", "cite": "lapce-app/src/app.rs:3961", "has": "create_windows(db.clone(), cli.paths)"},
         {"from": "Main window", "to": "Proxy connection", "data": "workspace of each tab", "kind": "chiama", "cite": "lapce-app/src/window_tab.rs:339", "has": "new_proxy("}
       ],
@@ -586,7 +632,8 @@
       "arrows": [
         {"from": "Developer", "to": "Single-instance handoff", "data": "file and folder paths of a second lapce launch", "kind": "attiva", "cite": "lapce-app/src/app.rs:3880", "has": "try_open_in_existing_process"},
         {"from": "Single-instance handoff", "to": "Single-instance socket", "data": "OpenPaths message", "kind": "scrive", "cite": "lapce-app/src/app.rs:4185", "has": "write_msg(&mut socket, msg)"},
-        {"from": "Single-instance socket", "to": "Single-instance handoff", "data": "OpenPaths message of the new launch", "kind": "legge", "cite": "lapce-app/src/app.rs:4206", "has": "fn listen_local_socket"},
+        {"from": "Single-instance socket", "to": "Single-instance handoff", "data": "OpenPaths message of the new launch", "kind": "legge", "cite": "lapce-app/src/app.rs:4223", "has": "lapce_rpc::stdio::read_msg(&mut reader)"},
+        {"from": "Single-instance handoff", "to": "Single-instance socket", "data": "acknowledgement the new launch waits for at most 500 ms", "kind": "scrive", "cite": "lapce-app/src/app.rs:4232", "has": "write_all(b\"received\")"},
         {"from": "Single-instance handoff", "to": "Main window", "data": "OpenPaths notification forwarded to the active workspace tab", "kind": "chiama", "cite": "lapce-app/src/app.rs:4068", "has": "window_tab.open_paths(&paths)"},
         {"from": "Main window", "to": "Code editor", "data": "paths to open in editor tabs", "kind": "chiama", "cite": "lapce-app/src/window_tab.rs:2881", "has": "InternalCommand::GoToLocation"}
       ],
@@ -597,15 +644,17 @@
       "name": "Workspace connection",
       "area": "funzioni principali",
       "types": ["tecnico", "hardware"],
-      "nodes": ["Main window", "Proxy connection", "RPC dispatcher", "SSH remote host", "WSL distribution", "GitHub", "Proxy command line", "Plugin catalog", "Core notification handler"],
+      "nodes": ["Main window", "Proxy connection", "RPC dispatcher", "SSH remote host", "WSL distribution", "GitHub", "Proxy command line", "Plugin catalog", "Core notification handler", "RPC protocol"],
       "arrows": [
         {"from": "Main window", "to": "Proxy connection", "data": "local folder, SSH host or WSL distribution of the workspace", "kind": "chiama", "cite": "lapce-app/src/window_tab.rs:339", "has": "new_proxy("},
         {"from": "Proxy connection", "to": "RPC dispatcher", "data": "Initialize and the other proxy messages over in-process channels for a local workspace", "kind": "chiama", "cite": "lapce-app/src/proxy.rs:80", "has": "Dispatcher::new(core_rpc, proxy_rpc)"},
-        {"from": "Proxy connection", "to": "SSH remote host", "data": "version check, install script or scp upload, then lapce --proxy over ssh", "kind": "chiama", "cite": "lapce-app/src/proxy/remote.rs:151", "has": ".arg(\"--proxy\")"},
-        {"from": "Proxy connection", "to": "WSL distribution", "data": "lapce --proxy started with the wsl command", "kind": "chiama", "cite": "lapce-app/src/proxy/wsl.rs:29", "has": "new_command(\"wsl\")"},
+        {"from": "Proxy connection", "to": "SSH remote host", "data": "version check, proxy installation when it is missing or old, then the proxy started with --proxy over ssh", "kind": "chiama", "cite": "lapce-app/src/proxy/remote.rs:158", "has": ".arg(\"--proxy\")"},
+        {"from": "Proxy connection", "to": "WSL distribution", "data": "the same steps and the proxy started with --proxy through the wsl command", "kind": "chiama", "cite": "lapce-app/src/proxy/wsl.rs:29", "has": "new_command(\"wsl\")"},
         {"from": "GitHub", "to": "Proxy connection", "data": "gzipped lapce-proxy release asset when the remote cannot fetch it", "kind": "legge", "cite": "lapce-app/src/proxy/remote.rs:353", "has": "lapce_proxy::get_url(url, None)"},
         {"from": "SSH remote host", "to": "Proxy command line", "data": "proxy process speaking JSON-RPC on stdin and stdout", "kind": "attiva", "cite": "lapce-proxy/src/lib.rs:60", "has": "stdio_transport(stdout()"},
-        {"from": "WSL distribution", "to": "Proxy command line", "data": "proxy process speaking JSON-RPC on stdin and stdout", "kind": "attiva", "cite": "lapce-proxy/src/lib.rs:46", "has": "pub fn mainloop()"},
+        {"from": "WSL distribution", "to": "Proxy command line", "data": "proxy process speaking JSON-RPC on stdin and stdout", "kind": "attiva", "cite": "lapce-proxy/src/lib.rs:60", "has": "stdio_transport(stdout()"},
+        {"from": "Proxy connection", "to": "RPC protocol", "data": "JSON lines written to and read from the stdio of the remote proxy", "kind": "usa", "cite": "lapce-app/src/proxy/remote.rs:177", "has": "stdio_transport(stdin, writer_rx, stdout, reader_tx)"},
+        {"from": "Proxy command line", "to": "RPC protocol", "data": "JSON lines on its own stdin and stdout", "kind": "usa", "cite": "lapce-proxy/src/lib.rs:60", "has": "stdio_transport(stdout()"},
         {"from": "Proxy command line", "to": "RPC dispatcher", "data": "decoded proxy requests and notifications", "kind": "chiama", "cite": "lapce-proxy/src/lib.rs:56", "has": "Dispatcher::new(core_rpc.clone(), proxy_rpc.clone())"},
         {"from": "RPC dispatcher", "to": "Plugin catalog", "data": "workspace, disabled plugins, extra plugin paths and plugin settings", "kind": "chiama", "cite": "lapce-proxy/src/dispatch.rs:95", "has": "PluginCatalog::new("},
         {"from": "RPC dispatcher", "to": "Core notification handler", "data": "ProxyStatus connected and the home folder", "kind": "chiama", "cite": "lapce-proxy/src/dispatch.rs:104", "has": "CoreNotification::ProxyStatus"},
@@ -621,14 +670,15 @@
       "name": "File opening",
       "area": "funzioni principali",
       "types": ["funzionale", "dati"],
-      "nodes": ["Code editor", "RPC dispatcher", "Buffer service", "Workspace files", "File watcher", "Plugin catalog"],
+      "nodes": ["Code editor", "RPC dispatcher", "Buffer service", "Workspace files", "File watcher", "Plugin catalog", "Syntax highlighting"],
       "arrows": [
         {"from": "Code editor", "to": "RPC dispatcher", "data": "NewBuffer request with buffer id and path", "kind": "chiama", "cite": "lapce-app/src/main_split.rs:664", "has": ".new_buffer("},
         {"from": "RPC dispatcher", "to": "Buffer service", "data": "path of the file to load", "kind": "chiama", "cite": "lapce-proxy/src/dispatch.rs:408", "has": "Buffer::new(buffer_id, path.clone())"},
-        {"from": "Workspace files", "to": "Buffer service", "data": "file text", "kind": "legge", "cite": "lapce-proxy/src/buffer.rs:195", "has": "pub fn load_file"},
+        {"from": "Workspace files", "to": "Buffer service", "data": "file text", "kind": "legge", "cite": "lapce-proxy/src/buffer.rs:202", "has": "File::open(path)?"},
         {"from": "RPC dispatcher", "to": "Plugin catalog", "data": "didOpen of the document for language servers", "kind": "chiama", "cite": "lapce-proxy/src/dispatch.rs:411", "has": "did_open_document("},
         {"from": "RPC dispatcher", "to": "File watcher", "data": "watch on the opened file", "kind": "chiama", "cite": "lapce-proxy/src/dispatch.rs:417", "has": "self.file_watcher.watch(&path, false, OPEN_FILE_EVENT_TOKEN)"},
-        {"from": "RPC dispatcher", "to": "Code editor", "data": "NewBufferResponse with content and read-only flag", "kind": "trasferisce", "cite": "lapce-app/src/main_split.rs:664", "has": ".new_buffer("}
+        {"from": "RPC dispatcher", "to": "Code editor", "data": "NewBufferResponse with content and read-only flag", "kind": "trasferisce", "cite": "lapce-proxy/src/dispatch.rs:421", "has": "ProxyResponse::NewBufferResponse { content, read_only }"},
+        {"from": "Code editor", "to": "Syntax highlighting", "data": "loaded text to parse on a worker thread, and again after each edit", "kind": "chiama", "cite": "lapce-app/src/doc.rs:856", "has": "syntax.parse(rev, text, edits.as_deref())"}
       ],
       "entries": [{"node": "Code editor", "kind": "controllo dell'interfaccia", "what": "a file opened from the explorer, the palette or a link"}],
       "effects": [
@@ -661,13 +711,13 @@
       "types": ["funzionale"],
       "nodes": ["Developer", "File explorer", "Main window", "RPC dispatcher", "Workspace files"],
       "arrows": [
-        {"from": "Developer", "to": "File explorer", "data": "expand, new file, rename, duplicate or delete command", "kind": "attiva", "cite": "lapce-app/src/file_explorer/view.rs:63", "has": "pub fn file_explorer_panel("},
+        {"from": "Developer", "to": "File explorer", "data": "expand, new file, rename, duplicate or delete command", "kind": "attiva", "cite": "lapce-app/src/file_explorer/view.rs:451", "has": "secondary_click_data.secondary_click(&secondary_click_path)"},
         {"from": "Developer", "to": "Main window", "data": "name typed for a new or renamed entry", "kind": "attiva", "cite": "lapce-app/src/window_tab.rs:1781", "has": ".rename_path("},
         {"from": "File explorer", "to": "RPC dispatcher", "data": "ReadDir and TrashPath requests", "kind": "chiama", "cite": "lapce-app/src/file_explorer/data.rs:170", "has": ".trash_path("},
         {"from": "Main window", "to": "RPC dispatcher", "data": "CreateFile, CreateDirectory, RenamePath and DuplicatePath requests", "kind": "chiama", "cite": "lapce-app/src/window_tab.rs:1819", "has": ".create_file(path, send)"},
-        {"from": "RPC dispatcher", "to": "Workspace files", "data": "created, renamed, duplicated or trashed files and folders", "kind": "scrive", "cite": "lapce-proxy/src/dispatch.rs:917", "has": "std::fs::create_dir_all"},
-        {"from": "Workspace files", "to": "RPC dispatcher", "data": "folder entries", "kind": "legge", "cite": "lapce-proxy/src/dispatch.rs:823", "has": "ReadDir { path }"},
-        {"from": "RPC dispatcher", "to": "File explorer", "data": "ReadDirResponse items", "kind": "trasferisce", "cite": "lapce-app/src/file_explorer/data.rs:286", "has": ".read_dir("}
+        {"from": "RPC dispatcher", "to": "Workspace files", "data": "renamed, created, duplicated or trashed files and folders", "kind": "scrive", "cite": "lapce-proxy/src/dispatch.rs:1007", "has": "fs::rename(&from, &to)"},
+        {"from": "Workspace files", "to": "RPC dispatcher", "data": "folder entries", "kind": "legge", "cite": "lapce-proxy/src/dispatch.rs:832", "has": "fs::read_dir(&path)"},
+        {"from": "RPC dispatcher", "to": "File explorer", "data": "ReadDirResponse items", "kind": "trasferisce", "cite": "lapce-proxy/src/dispatch.rs:872", "has": "proxy_rpc.handle_response(id, result)"}
       ],
       "entries": [{"node": "Developer", "kind": "controllo dell'interfaccia", "what": "explorer tree and its context menu"}],
       "effects": [
@@ -681,11 +731,11 @@
       "types": ["funzionale"],
       "nodes": ["Developer", "Search panel", "RPC dispatcher", "Workspace search", "Workspace files"],
       "arrows": [
-        {"from": "Developer", "to": "Search panel", "data": "pattern and case, whole-word and regex options", "kind": "attiva", "cite": "lapce-app/src/panel/global_search_view.rs:26", "has": "pub fn global_search_panel("},
+        {"from": "Developer", "to": "Search panel", "data": "pattern and case, whole-word and regex options", "kind": "attiva", "cite": "lapce-app/src/panel/global_search_view.rs:47", "has": ".build_editor(editor.clone())"},
         {"from": "Search panel", "to": "RPC dispatcher", "data": "GlobalSearch request", "kind": "chiama", "cite": "lapce-app/src/global_search.rs:142", "has": ".global_search("},
-        {"from": "RPC dispatcher", "to": "Workspace search", "data": "pattern and workspace folder on a worker thread", "kind": "chiama", "cite": "lapce-proxy/src/dispatch.rs:476", "has": "ignore::Walk::new(p)"},
-        {"from": "Workspace files", "to": "Workspace search", "data": "file contents not ignored by .gitignore", "kind": "legge", "cite": "lapce-proxy/src/dispatch.rs:1713", "has": "fn search_in_path("},
-        {"from": "RPC dispatcher", "to": "Search panel", "data": "GlobalSearchResponse matches by file", "kind": "trasferisce", "cite": "lapce-app/src/global_search.rs:148", "has": "send(result)"}
+        {"from": "RPC dispatcher", "to": "Workspace search", "data": "pattern and workspace folder on a worker thread", "kind": "chiama", "cite": "lapce-proxy/src/dispatch.rs:468", "has": "search_in_path("},
+        {"from": "Workspace files", "to": "Workspace search", "data": "file contents not ignored by .gitignore", "kind": "legge", "cite": "lapce-proxy/src/dispatch.rs:1746", "has": "searcher.search_path("},
+        {"from": "RPC dispatcher", "to": "Search panel", "data": "GlobalSearchResponse matches by file", "kind": "trasferisce", "cite": "lapce-proxy/src/dispatch.rs:466", "has": "proxy_rpc.handle_response("}
       ],
       "entries": [{"node": "Developer", "kind": "controllo dell'interfaccia", "what": "search box of the search panel"}],
       "effects": [{"node": "Search panel", "kind": "shown value", "what": "matches grouped by file"}]
@@ -698,12 +748,12 @@
       "arrows": [
         {"from": "Code editor", "to": "RPC dispatcher", "data": "hover, definition, references, code actions, formatting and other LSP requests", "kind": "chiama", "cite": "lapce-app/src/editor.rs:3034", "has": ".get_hover("},
         {"from": "RPC dispatcher", "to": "Plugin catalog", "data": "LSP request for a path and position", "kind": "chiama", "cite": "lapce-proxy/src/dispatch.rs:512", "has": "self.catalog_rpc.hover("},
-        {"from": "Plugin catalog", "to": "Language server client", "data": "request routed to the servers of the document's language", "kind": "chiama", "cite": "lapce-proxy/src/plugin/mod.rs:1115", "has": "pub fn hover("},
-        {"from": "Language server client", "to": "Language servers", "data": "LSP JSON-RPC requests on the server's stdin", "kind": "chiama", "cite": "lapce-proxy/src/plugin/lsp.rs:445", "has": "Command::new(server)"},
-        {"from": "Language servers", "to": "Language server client", "data": "LSP responses on the server's stdout", "kind": "trasferisce", "cite": "lapce-proxy/src/plugin/lsp.rs:458", "has": ".spawn()?"},
+        {"from": "Plugin catalog", "to": "Language server client", "data": "request routed to the servers of the document's language", "kind": "chiama", "cite": "lapce-proxy/src/plugin/catalog.rs:135", "has": "plugin.server_request_async("},
+        {"from": "Language server client", "to": "Language servers", "data": "LSP JSON-RPC requests on the server's stdin", "kind": "chiama", "cite": "lapce-proxy/src/plugin/lsp.rs:230", "has": "writer.write(msg.as_bytes())"},
+        {"from": "Language servers", "to": "Language server client", "data": "LSP responses on the server's stdout", "kind": "trasferisce", "cite": "lapce-proxy/src/plugin/lsp.rs:247", "has": "read_message(&mut reader)"},
         {"from": "Plugin catalog", "to": "Core notification handler", "data": "CompletionResponse with items and plugin id", "kind": "chiama", "cite": "lapce-proxy/src/plugin/mod.rs:1176", "has": ".completion_response(request_id, input, resp, plugin_id)"},
         {"from": "Core notification handler", "to": "Code editor", "data": "completion items for the active editor", "kind": "chiama", "cite": "lapce-app/src/window_tab.rs:2157", "has": "CoreNotification::CompletionResponse"},
-        {"from": "RPC dispatcher", "to": "Code editor", "data": "hover, definition and other responses", "kind": "trasferisce", "cite": "lapce-app/src/editor.rs:3034", "has": ".get_hover("}
+        {"from": "RPC dispatcher", "to": "Code editor", "data": "hover, definition and other responses", "kind": "trasferisce", "cite": "lapce-proxy/src/dispatch.rs:517", "has": "proxy_rpc.handle_response(id, result)"}
       ],
       "entries": [{"node": "Code editor", "kind": "controllo dell'interfaccia", "what": "typing, hovering or a go-to command in an editor"}],
       "effects": [{"node": "Code editor", "kind": "shown value", "what": "completions, hover text, jumps and edits"}]
@@ -714,8 +764,8 @@
       "types": ["funzionale"],
       "nodes": ["Language servers", "Language server client", "Plugin catalog", "Core notification handler", "Problems panel"],
       "arrows": [
-        {"from": "Language servers", "to": "Language server client", "data": "publishDiagnostics notifications", "kind": "trasferisce", "cite": "lapce-proxy/src/plugin/lsp.rs:458", "has": ".spawn()?"},
-        {"from": "Language server client", "to": "Plugin catalog", "data": "server notification for the plugin host", "kind": "chiama", "cite": "lapce-proxy/src/plugin/psp.rs:1140", "has": "publish_diagnostics(diagnostics)"},
+        {"from": "Language servers", "to": "Language server client", "data": "publishDiagnostics notifications", "kind": "trasferisce", "cite": "lapce-proxy/src/plugin/lsp.rs:247", "has": "read_message(&mut reader)"},
+        {"from": "Language server client", "to": "Plugin catalog", "data": "server notification for the plugin host", "kind": "chiama", "cite": "lapce-proxy/src/plugin/lsp.rs:252", "has": "handle_plugin_server_message("},
         {"from": "Plugin catalog", "to": "Core notification handler", "data": "PublishDiagnostics", "kind": "chiama", "cite": "lapce-proxy/src/plugin/psp.rs:1140", "has": "core_rpc.publish_diagnostics"},
         {"from": "Core notification handler", "to": "Problems panel", "data": "diagnostics of a file", "kind": "chiama", "cite": "lapce-app/src/window_tab.rs:2178", "has": "CoreNotification::PublishDiagnostics"}
       ],
@@ -734,6 +784,7 @@
         {"from": "RPC dispatcher", "to": "Plugin catalog", "data": "plugin to install", "kind": "chiama", "cite": "lapce-proxy/src/dispatch.rs:318", "has": "catalog_rpc.install_volt(volt)"},
         {"from": "Lapce plugin registry", "to": "Plugin catalog", "data": "download URL and plugin archive", "kind": "legge", "cite": "lapce-proxy/src/plugin/mod.rs:1585", "has": "crate::get_url(url, None)?"},
         {"from": "Plugin catalog", "to": "Plugins directory", "data": "unpacked plugin files", "kind": "scrive", "cite": "lapce-proxy/src/plugin/mod.rs:1620", "has": "archive.unpack(&plugin_dir)"},
+        {"from": "Plugin panel", "to": "Plugins directory", "data": "theme-only plugin, without wasm, downloaded and unpacked by the editor itself", "kind": "scrive", "cite": "lapce-app/src/plugin.rs:515", "has": "download_volt(&info)"},
         {"from": "Plugin catalog", "to": "WASI plugin runtime", "data": "start of the installed plugin", "kind": "chiama", "cite": "lapce-proxy/src/plugin/mod.rs:1644", "has": "start_volt(workspace, configurations"},
         {"from": "Plugin catalog", "to": "Core notification handler", "data": "VoltInstalled with its icon", "kind": "chiama", "cite": "lapce-proxy/src/plugin/mod.rs:1649", "has": "volt_installed(meta, icon)"},
         {"from": "Core notification handler", "to": "Plugin panel", "data": "installed plugin", "kind": "chiama", "cite": "lapce-app/src/window_tab.rs:2305", "has": "CoreNotification::VoltInstalled"}
@@ -751,12 +802,12 @@
       "types": ["funzionale", "dati"],
       "nodes": ["Developer", "Plugin panel", "Workspace state files", "RPC dispatcher", "Plugin catalog"],
       "arrows": [
-        {"from": "Developer", "to": "Plugin panel", "data": "Enable or Disable click", "kind": "attiva", "cite": "lapce-app/src/plugin.rs:547", "has": "disable_volt(volt)"},
+        {"from": "Developer", "to": "Plugin panel", "data": "Enable or Disable entry of the plugin menu", "kind": "attiva", "cite": "lapce-app/src/plugin.rs:657", "has": "plugin.disable_volt(volt.clone())"},
         {"from": "Plugin panel", "to": "Workspace state files", "data": "list of disabled plugins", "kind": "scrive", "cite": "lapce-app/src/plugin.rs:549", "has": "db.save_disabled_volts("},
         {"from": "Plugin panel", "to": "RPC dispatcher", "data": "EnableVolt or DisableVolt notification", "kind": "chiama", "cite": "lapce-app/src/plugin.rs:536", "has": "enable_volt(volt)"},
-        {"from": "RPC dispatcher", "to": "Plugin catalog", "data": "plugin to stop or start", "kind": "chiama", "cite": "lapce-proxy/src/dispatch.rs:330", "has": "DisableVolt { volt }"}
+        {"from": "RPC dispatcher", "to": "Plugin catalog", "data": "plugin to stop or start", "kind": "chiama", "cite": "lapce-proxy/src/dispatch.rs:331", "has": "self.catalog_rpc.stop_volt(volt)"}
       ],
-      "entries": [{"node": "Developer", "kind": "controllo dell'interfaccia", "what": "Enable and Disable buttons of the plugin panel"}],
+      "entries": [{"node": "Developer", "kind": "controllo dell'interfaccia", "what": "Enable and Disable entries of the plugin menu"}],
       "effects": [
         {"node": "Workspace state files", "kind": "state change", "what": "disabled plugins kept across sessions"},
         {"node": "Plugin catalog", "kind": "state change", "what": "plugin stopped or started"}
@@ -769,9 +820,9 @@
       "nodes": ["RPC dispatcher", "Plugin catalog", "Plugins directory", "WASI plugin runtime", "Language server client", "Language servers"],
       "arrows": [
         {"from": "RPC dispatcher", "to": "Plugin catalog", "data": "Initialize with disabled plugins, extra plugin paths and plugin settings", "kind": "chiama", "cite": "lapce-proxy/src/dispatch.rs:95", "has": "PluginCatalog::new("},
-        {"from": "Plugins directory", "to": "WASI plugin runtime", "data": "volt.toml manifests and wasm modules", "kind": "legge", "cite": "lapce-proxy/src/plugin/wasi.rs:369", "has": "pub fn load_volt(path: &Path)"},
+        {"from": "Plugins directory", "to": "WASI plugin runtime", "data": "volt.toml manifests and wasm modules", "kind": "legge", "cite": "lapce-proxy/src/plugin/wasi.rs:371", "has": "fs::File::open(path.join(\"volt.toml\"))"},
         {"from": "Plugin catalog", "to": "WASI plugin runtime", "data": "start of each enabled plugin", "kind": "chiama", "cite": "lapce-proxy/src/plugin/catalog.rs:214", "has": "start_volt(workspace, configurations, plugin_rpc, meta)"},
-        {"from": "WASI plugin runtime", "to": "Plugin catalog", "data": "StartLspServer request of the plugin with command, arguments and document selector", "kind": "chiama", "cite": "lapce-proxy/src/plugin/psp.rs:1011", "has": "LspClient::start("},
+        {"from": "WASI plugin runtime", "to": "Plugin catalog", "data": "StartLspServer request of the plugin with command, arguments and document selector", "kind": "chiama", "cite": "lapce-proxy/src/plugin/wasi.rs:506", "has": "handle_plugin_server_message(&local_rpc, &msg, &volt_name)"},
         {"from": "Plugin catalog", "to": "Language server client", "data": "server command and initialization options", "kind": "chiama", "cite": "lapce-proxy/src/plugin/psp.rs:1011", "has": "LspClient::start("},
         {"from": "Language server client", "to": "Language servers", "data": "spawned language server process", "kind": "attiva", "cite": "lapce-proxy/src/plugin/lsp.rs:458", "has": ".spawn()?"}
       ],
@@ -787,7 +838,7 @@
       "types": ["funzionale"],
       "nodes": ["Developer", "Terminal panel", "RPC dispatcher", "Terminal host", "Proxy connection"],
       "arrows": [
-        {"from": "Developer", "to": "Terminal panel", "data": "new terminal command and keystrokes", "kind": "attiva", "cite": "lapce-app/src/panel/terminal_view.rs:32", "has": "pub fn terminal_panel("},
+        {"from": "Developer", "to": "Terminal panel", "data": "click on the new terminal button, then keystrokes", "kind": "attiva", "cite": "lapce-app/src/panel/terminal_view.rs:229", "has": "workbench_command.send(LapceWorkbenchCommand::NewTerminalTab)"},
         {"from": "Terminal panel", "to": "RPC dispatcher", "data": "NewTerminal with the shell profile, then TerminalWrite and TerminalResize", "kind": "chiama", "cite": "lapce-app/src/terminal/data.rs:425", "has": ".new_terminal("},
         {"from": "RPC dispatcher", "to": "Terminal host", "data": "terminal id, profile and input bytes", "kind": "chiama", "cite": "lapce-proxy/src/dispatch.rs:186", "has": "Terminal::new(term_id, profile, 50, 10)"},
         {"from": "Terminal host", "to": "Proxy connection", "data": "UpdateTerminal with the pty output bytes", "kind": "trasferisce", "cite": "lapce-proxy/src/terminal.rs:234", "has": "core_rpc.update_terminal("},
@@ -800,15 +851,19 @@
       "name": "Debugging session",
       "area": "funzioni principali",
       "types": ["funzionale", "tecnico"],
-      "nodes": ["Developer", "Code editor", "Terminal panel", "RPC dispatcher", "Plugin catalog", "Debug adapter client", "Debug adapters", "Core notification handler", "Debug panel"],
+      "nodes": ["Developer", "Code editor", "Terminal panel", "RPC dispatcher", "Plugin catalog", "Debug adapter client", "Debug adapters", "Core notification handler", "Debug panel", "Command palette", "Main window"],
       "arrows": [
         {"from": "Developer", "to": "Code editor", "data": "breakpoint toggled in the gutter", "kind": "attiva", "cite": "lapce-app/src/editor/view.rs:1509", "has": ".dap_set_breakpoints("},
         {"from": "Code editor", "to": "RPC dispatcher", "data": "DapSetBreakpoints", "kind": "chiama", "cite": "lapce-app/src/editor/view.rs:1509", "has": ".dap_set_breakpoints("},
-        {"from": "Developer", "to": "Terminal panel", "data": "run and debug configuration", "kind": "attiva", "cite": "lapce-app/src/terminal/panel.rs:414", "has": ".dap_start("},
-        {"from": "Terminal panel", "to": "RPC dispatcher", "data": "DapStart with the configuration and breakpoints, then continue, step and stop", "kind": "chiama", "cite": "lapce-app/src/terminal/panel.rs:414", "has": ".dap_start("},
+        {"from": "Developer", "to": "Command palette", "data": "run and debug configuration", "kind": "attiva", "cite": "lapce-app/src/window_tab.rs:1160", "has": "self.palette.run(PaletteKind::RunAndDebug)"},
+        {"from": "Command palette", "to": "Main window", "data": "chosen configuration in debug mode", "kind": "chiama", "cite": "lapce-app/src/palette.rs:1376", "has": "InternalCommand::RunAndDebug"},
+        {"from": "Main window", "to": "RPC dispatcher", "data": "DapStart with the configuration and breakpoints", "kind": "chiama", "cite": "lapce-app/src/window_tab.rs:2792", "has": "self.common.proxy.dap_start("},
+        {"from": "Main window", "to": "Terminal panel", "data": "terminal for the prelaunch command of the configuration", "kind": "chiama", "cite": "lapce-app/src/window_tab.rs:2826", "has": "self.terminal.new_tab_run_debug("},
+        {"from": "Terminal panel", "to": "RPC dispatcher", "data": "DapStart once the prelaunch command ends with 0, then continue, step, restart and stop", "kind": "chiama", "cite": "lapce-app/src/terminal/panel.rs:414", "has": ".dap_start("},
         {"from": "RPC dispatcher", "to": "Plugin catalog", "data": "debug configuration and breakpoints", "kind": "chiama", "cite": "lapce-proxy/src/dispatch.rs:246", "has": "self.catalog_rpc.dap_start(config, breakpoints)"},
         {"from": "Plugin catalog", "to": "Debug adapter client", "data": "debugger registered by a plugin for the configuration's type", "kind": "chiama", "cite": "lapce-proxy/src/plugin/catalog.rs:603", "has": "DapClient::start("},
-        {"from": "Debug adapter client", "to": "Debug adapters", "data": "Debug Adapter Protocol messages on the adapter's stdio", "kind": "chiama", "cite": "lapce-proxy/src/plugin/dap.rs:165", "has": "Command::new(server)"},
+        {"from": "Debug adapter client", "to": "Debug adapters", "data": "Debug Adapter Protocol messages on the adapter's stdio", "kind": "chiama", "cite": "lapce-proxy/src/plugin/dap.rs:118", "has": "writer.write_all(msg.as_bytes())"},
+        {"from": "Debug adapters", "to": "Debug adapter client", "data": "responses, events and RunInTerminal requests on the adapter's stdout", "kind": "trasferisce", "cite": "lapce-proxy/src/plugin/dap.rs:131", "has": "read_message(&mut reader)"},
         {"from": "Debug adapter client", "to": "Core notification handler", "data": "DapStopped with stack frames", "kind": "chiama", "cite": "lapce-proxy/src/plugin/dap.rs:273", "has": "dap_stopped("},
         {"from": "Core notification handler", "to": "Debug panel", "data": "stopped thread and stack", "kind": "chiama", "cite": "lapce-app/src/window_tab.rs:2248", "has": "CoreNotification::DapStopped"},
         {"from": "Debug panel", "to": "RPC dispatcher", "data": "DapVariable request", "kind": "chiama", "cite": "lapce-app/src/debug.rs:391", "has": ".dap_variable("}
@@ -825,11 +880,12 @@
       "types": ["funzionale", "dati"],
       "nodes": ["Developer", "Source control panel", "RPC dispatcher", "Git service", "Workspace files", "Core notification handler"],
       "arrows": [
-        {"from": "Developer", "to": "Source control panel", "data": "commit message and selected changes", "kind": "attiva", "cite": "lapce-app/src/panel/source_control_view.rs:34", "has": "pub fn source_control_panel("},
+        {"from": "Developer", "to": "Source control panel", "data": "commit message and selected changes", "kind": "attiva", "cite": "lapce-app/src/panel/source_control_view.rs:156", "has": "source_control.commit()"},
         {"from": "Source control panel", "to": "RPC dispatcher", "data": "GitCommit notification", "kind": "chiama", "cite": "lapce-app/src/source_control.rs:102", "has": ".git_commit("},
         {"from": "RPC dispatcher", "to": "Git service", "data": "message and file diffs", "kind": "chiama", "cite": "lapce-proxy/src/dispatch.rs:340", "has": "git_commit(workspace, &message, diffs)"},
-        {"from": "Git service", "to": "Workspace files", "data": "commit in the workspace repository", "kind": "scrive", "cite": "lapce-proxy/src/dispatch.rs:1423", "has": "fn git_commit("},
-        {"from": "Git service", "to": "Core notification handler", "data": "DiffInfo with branches and changed files", "kind": "chiama", "cite": "lapce-proxy/src/dispatch.rs:1395", "has": "git_diff_new(&workspace)"},
+        {"from": "Git service", "to": "Workspace files", "data": "commit in the workspace repository", "kind": "scrive", "cite": "lapce-proxy/src/dispatch.rs:1456", "has": "repo.commit("},
+        {"from": "Git service", "to": "Core notification handler", "data": "DiffInfo with branches and changed files, sent by the watcher after the repository changes", "kind": "chiama", "cite": "lapce-proxy/src/dispatch.rs:1398", "has": "core_rpc.diff_info(diff.clone())"},
+        {"from": "RPC dispatcher", "to": "Core notification handler", "data": "Git Commit failure message, for example without user.name and user.email", "kind": "chiama", "cite": "lapce-proxy/src/dispatch.rs:343", "has": "self.core_rpc.show_message("},
         {"from": "Core notification handler", "to": "Source control panel", "data": "changed files and current branch", "kind": "chiama", "cite": "lapce-app/src/window_tab.rs:2131", "has": "CoreNotification::DiffInfo"}
       ],
       "entries": [{"node": "Developer", "kind": "controllo dell'interfaccia", "what": "Commit button of the source control panel"}],
@@ -864,9 +920,10 @@
       "types": ["funzionale", "dati"],
       "nodes": ["Developer", "Settings editor", "Configuration files", "Settings and keymaps loader", "Main window", "RPC dispatcher", "Plugin catalog"],
       "arrows": [
-        {"from": "Developer", "to": "Settings editor", "data": "changed setting or key binding", "kind": "attiva", "cite": "lapce-app/src/settings.rs:325", "has": "pub fn settings_view("},
-        {"from": "Settings editor", "to": "Configuration files", "data": "updated settings.toml", "kind": "scrive", "cite": "lapce-app/src/settings.rs:641", "has": "LapceConfig::update_file(&kind, &field, value)"},
-        {"from": "Configuration files", "to": "Settings and keymaps loader", "data": "re-read settings, keymaps and themes after a change event", "kind": "legge", "cite": "lapce-app/src/config.rs:566", "has": "join(\"settings.toml\")"},
+        {"from": "Developer", "to": "Settings editor", "data": "changed setting or key binding", "kind": "attiva", "cite": "lapce-app/src/settings.rs:603", "has": "exec_after(Duration::from_millis(500)"},
+        {"from": "Settings editor", "to": "Configuration files", "data": "updated settings.toml, 500 ms after the last keystroke", "kind": "scrive", "cite": "lapce-app/src/settings.rs:641", "has": "LapceConfig::update_file(&kind, &field, value)"},
+        {"from": "Settings editor", "to": "Configuration files", "data": "updated keymaps.toml", "kind": "scrive", "cite": "lapce-app/src/keymap.rs:459", "has": "KeyPressData::update_file("},
+        {"from": "Configuration files", "to": "Settings and keymaps loader", "data": "re-read settings, keymaps and themes after a change event", "kind": "legge", "cite": "lapce-app/src/config.rs:209", "has": "config::File::from(path.as_path())"},
         {"from": "Settings and keymaps loader", "to": "Main window", "data": "reloaded configuration", "kind": "trasferisce", "cite": "lapce-app/src/window_tab.rs:649", "has": "LapceConfig::load("},
         {"from": "Main window", "to": "RPC dispatcher", "data": "UpdatePluginConfigs with the plugin settings", "kind": "chiama", "cite": "lapce-app/src/window_tab.rs:673", "has": ".update_plugin_configs(config.plugins.clone())"},
         {"from": "RPC dispatcher", "to": "Plugin catalog", "data": "new plugin settings", "kind": "chiama", "cite": "lapce-proxy/src/dispatch.rs:180", "has": "UpdatePluginConfigs { configs }"}
@@ -885,10 +942,11 @@
       "nodes": ["Application launcher", "Main window", "Updater", "GitHub", "Update downloads", "Desktop computer"],
       "arrows": [
         {"from": "Application launcher", "to": "Updater", "data": "hourly check of the latest release", "kind": "chiama", "cite": "lapce-app/src/app.rs:4050", "has": "crate::update::get_latest_release()"},
-        {"from": "GitHub", "to": "Updater", "data": "latest or nightly release with its assets", "kind": "legge", "cite": "lapce-app/src/update.rs:28", "has": "api.github.com/repos/lapce/lapce/releases/tags/nightly"},
+        {"from": "GitHub", "to": "Updater", "data": "latest or nightly release with its assets", "kind": "legge", "cite": "lapce-app/src/update.rs:33", "has": "lapce_proxy::get_url(url, Some(\"Lapce\"))"},
         {"from": "Main window", "to": "Updater", "data": "restart-to-update command", "kind": "chiama", "cite": "lapce-app/src/window_tab.rs:1406", "has": "crate::update::download_release(&release)"},
         {"from": "Updater", "to": "Update downloads", "data": "downloaded release asset", "kind": "scrive", "cite": "lapce-app/src/update.rs:79", "has": "std::fs::File::create(&file_path)"},
-        {"from": "Updater", "to": "Desktop computer", "data": "replaced binary started again", "kind": "attiva", "cite": "lapce-app/src/update.rs:157", "has": "Command::new(\"open\")"}
+        {"from": "Update downloads", "to": "Updater", "data": "downloaded archive to unpack over the running binary", "kind": "legge", "cite": "lapce-app/src/update.rs:115", "has": "std::fs::File::open(src)?"},
+        {"from": "Updater", "to": "Desktop computer", "data": "replaced binary started again (open on macOS, taskkill and msiexec or start on Windows)", "kind": "attiva", "cite": "lapce-app/src/update.rs:169", "has": "Command::new(path).arg(\"-n\").exec()"}
       ],
       "entries": [
         {"node": "Application launcher", "kind": "orario", "what": "update check every hour"},
@@ -906,7 +964,7 @@
       "nodes": ["Application launcher", "Grammar downloader", "GitHub", "Grammar and query files", "Syntax highlighting"],
       "arrows": [
         {"from": "Application launcher", "to": "Grammar downloader", "data": "grammar check at start-up", "kind": "chiama", "cite": "lapce-app/src/app.rs:4003", "has": "fetch_grammars(&release)"},
-        {"from": "GitHub", "to": "Grammar downloader", "data": "tree-sitter grammar and query release assets", "kind": "legge", "cite": "lapce-app/src/app/grammars.rs:24", "has": "api.github.com/repos/lapce/tree-sitter-grammars/releases"},
+        {"from": "GitHub", "to": "Grammar downloader", "data": "tree-sitter grammar and query release assets", "kind": "legge", "cite": "lapce-app/src/app/grammars.rs:14", "has": "lapce_proxy::get_url(url, Some(user_agent.as_str()))"},
         {"from": "Grammar downloader", "to": "Grammar and query files", "data": "extracted grammar libraries, queries and version file", "kind": "scrive", "cite": "lapce-app/src/app/grammars.rs:130", "has": "archive.extract(&dir)"},
         {"from": "Grammar and query files", "to": "Syntax highlighting", "data": "grammar shared library and highlight queries", "kind": "legge", "cite": "lapce-core/src/language.rs:1940", "has": "libloading::Library::new(&library_path)"}
       ],
@@ -923,7 +981,8 @@
       "nodes": ["Application launcher", "Main window", "Code editor", "Workspace state files"],
       "arrows": [
         {"from": "Application launcher", "to": "Workspace state files", "data": "windows, tabs and layout when the app terminates", "kind": "scrive", "cite": "lapce-app/src/app.rs:4094", "has": "db.insert_app(app_data.clone())"},
-        {"from": "Main window", "to": "Workspace state files", "data": "workspace info and recent workspaces", "kind": "scrive", "cite": "lapce-app/src/db.rs:257", "has": "folder.join(WORKSPACE_INFO)"},
+        {"from": "Main window", "to": "Workspace state files", "data": "workspace info of a closed tab", "kind": "scrive", "cite": "lapce-app/src/window.rs:286", "has": "db.save_window_tab(old_window_tab)"},
+        {"from": "Main window", "to": "Workspace state files", "data": "recent workspaces when a workspace is opened", "kind": "scrive", "cite": "lapce-app/src/window.rs:206", "has": "db.update_recent_workspace(&workspace)"},
         {"from": "Code editor", "to": "Workspace state files", "data": "cursor position of each document", "kind": "scrive", "cite": "lapce-app/src/editor.rs:2517", "has": "db.save_doc_position("}
       ],
       "entries": [
@@ -937,10 +996,11 @@
       "name": "Continuous integration",
       "area": "esercizio",
       "types": ["devops"],
-      "nodes": ["Maintainer", "Github Actions", "CI workflow", "Desktop editor", "Proxy"],
+      "nodes": ["Maintainer", "Github Actions", "CI workflow", "Desktop editor", "Proxy", "crates.io"],
       "arrows": [
         {"from": "Maintainer", "to": "Github Actions", "data": "push to master or pull request", "kind": "attiva", "cite": ".github/workflows/ci.yml:5", "has": "pull_request:"},
         {"from": "Github Actions", "to": "CI workflow", "data": "jobs on Ubuntu, macOS and Windows runners", "kind": "attiva", "cite": ".github/workflows/ci.yml:34", "has": "os: [ubuntu-latest, macos-latest, windows-latest]"},
+        {"from": "crates.io", "to": "CI workflow", "data": "crates locked in Cargo.lock", "kind": "legge", "cite": ".github/workflows/ci.yml:53", "has": "cargo fetch --locked"},
         {"from": "CI workflow", "to": "Desktop editor", "data": "ci-profile build, fmt and clippy of the workspace", "kind": "usa", "cite": ".github/workflows/ci.yml:56", "has": "cargo build --profile ci --frozen"},
         {"from": "CI workflow", "to": "Proxy", "data": "doc tests of every workspace crate", "kind": "usa", "cite": ".github/workflows/ci.yml:74", "has": "cargo test --profile ci --doc --workspace"},
         {"from": "CI workflow", "to": "Github Actions", "data": "built binaries uploaded as artifacts", "kind": "trasferisce", "cite": ".github/workflows/ci.yml:58", "has": "actions/upload-artifact"}
@@ -956,15 +1016,20 @@
       "name": "Release publication",
       "area": "esercizio",
       "types": ["devops"],
-      "nodes": ["Github Actions", "Release workflow", "Windows installer build", "Linux package builds", "Docker", "Build metadata", "macOS bundle build", "Apple notarization", "GitHub"],
+      "nodes": ["Github Actions", "Release workflow", "Windows installer build", "Linux package builds", "Docker", "Build metadata", "macOS bundle build", "Apple notarization", "GitHub", "Docker Hub", "GitHub Container Registry", "rustup", "crates.io"],
       "arrows": [
         {"from": "Github Actions", "to": "Release workflow", "data": "nightly schedule, tag push or manual dispatch", "kind": "attiva", "cite": ".github/workflows/release.yml:5", "has": "0 0 * * *"},
+        {"from": "crates.io", "to": "Release workflow", "data": "crates locked in Cargo.lock for the Windows, macOS and vendored builds", "kind": "legge", "cite": ".github/workflows/release.yml:70", "has": "cargo fetch --locked"},
         {"from": "Release workflow", "to": "Windows installer build", "data": "release-lto build packed into the WiX msi and the portable zip", "kind": "chiama", "cite": ".github/workflows/release.yml:77", "has": "candle.exe"},
         {"from": "Release workflow", "to": "Linux package builds", "data": "Bake target per distribution and version", "kind": "chiama", "cite": ".github/workflows/release.yml:180", "has": "docker buildx bake --pull"},
         {"from": "Linux package builds", "to": "Docker", "data": "multi-stage Dockerfile builds", "kind": "usa", "cite": "docker-bake.hcl:99", "has": "extra/linux/docker/${os_name}/Dockerfile"},
+        {"from": "Docker Hub", "to": "Docker", "data": "rust, ubuntu, fedora and tonistiigi/xx base images", "kind": "legge", "cite": "extra/linux/docker/debian/Dockerfile:8", "has": "rust:${RUST_VERSION}-${DISTRIBUTION_VERSION}"},
+        {"from": "GitHub Container Registry", "to": "Docker", "data": "panekj/xx cross-compilation helpers of the Fedora image", "kind": "legge", "cite": "extra/linux/docker/fedora/Dockerfile:7", "has": "ghcr.io/panekj/xx:${XX_VERSION}"},
+        {"from": "rustup", "to": "Docker", "data": "Rust toolchain installed in the Ubuntu and Fedora builder images", "kind": "legge", "cite": "extra/linux/docker/ubuntu/Dockerfile:48", "has": "https://sh.rustup.rs"},
         {"from": "Linux package builds", "to": "Build metadata", "data": "RELEASE_TAG_NAME baked into the version", "kind": "usa", "cite": "lapce-core/build.rs:52", "has": "RELEASE_TAG_NAME"},
         {"from": "Release workflow", "to": "macOS bundle build", "data": "universal dmg build and codesigning", "kind": "chiama", "cite": ".github/workflows/release.yml:282", "has": "make dmg-universal"},
         {"from": "Release workflow", "to": "Apple notarization", "data": "Lapce-macos.dmg to notarize and staple", "kind": "trasferisce", "cite": ".github/workflows/release.yml:294", "has": "lando/notarize-action"},
+        {"from": "Release workflow", "to": "GitHub", "data": "removal of the previous nightly release and of its tag", "kind": "chiama", "cite": ".github/workflows/release.yml:358", "has": "gh release delete nightly --yes"},
         {"from": "Release workflow", "to": "GitHub", "data": "release with the msi, zip, dmg, tarballs, deb, rpm and proxy archives", "kind": "trasferisce", "cite": ".github/workflows/release.yml:373", "has": "gh release create $TAG_NAME"}
       ],
       "entries": [{"node": "Github Actions", "kind": "orario", "what": "nightly cron, tag push or manual dispatch"}],
@@ -975,6 +1040,214 @@
         {"node": "Apple notarization", "kind": "state change", "what": "notarized and stapled dmg"},
         {"node": "Docker", "kind": "state change", "what": "Linux packages and proxy binaries"},
         {"node": "Build metadata", "kind": "state change", "what": "version with the release tag"}
+      ]
+    },
+    {
+      "name": "Remote proxy installation",
+      "area": "esercizio",
+      "types": ["tecnico", "operativo"],
+      "nodes": ["Main window", "Proxy connection", "SSH remote host", "WSL distribution", "GitHub", "Desktop computer"],
+      "arrows": [
+        {"from": "Main window", "to": "Proxy connection", "data": "SSH or WSL workspace of the tab", "kind": "chiama", "cite": "lapce-app/src/window_tab.rs:339", "has": "new_proxy("},
+        {"from": "Proxy connection", "to": "SSH remote host", "data": "uname -sm, then --version of an installed proxy", "kind": "chiama", "cite": "lapce-app/src/proxy/remote.rs:122", "has": ".args([&remote_proxy_file, \"--version\"])"},
+        {"from": "Proxy connection", "to": "WSL distribution", "data": "the same commands through wsl", "kind": "chiama", "cite": "lapce-app/src/proxy/wsl.rs:29", "has": "new_command(\"wsl\")"},
+        {"from": "Proxy connection", "to": "SSH remote host", "data": "install script with the wanted version when the installed one is missing or different", "kind": "chiama", "cite": "lapce-app/src/proxy/remote.rs:302", "has": "&proxy_script,"},
+        {"from": "Proxy connection", "to": "SSH remote host", "data": "on a Windows host, the PowerShell install script copied with scp and run", "kind": "trasferisce", "cite": "lapce-app/src/proxy/remote.rs:271", "has": "remote.upload_file(local_proxy_script, remote_proxy_script)?"},
+        {"from": "GitHub", "to": "SSH remote host", "data": "gzipped lapce-proxy for the system and architecture of the host", "kind": "legge", "cite": "extra/proxy.sh:83", "has": "-LfS -O \"${lapce_download_url}\""},
+        {"from": "GitHub", "to": "Proxy connection", "data": "the same asset, when the script failed and the host has no proxy file", "kind": "legge", "cite": "lapce-app/src/proxy/remote.rs:353", "has": "lapce_proxy::get_url(url, None)"},
+        {"from": "Proxy connection", "to": "Desktop computer", "data": "unpacked proxy binary in the proxy folder", "kind": "scrive", "cite": "lapce-app/src/proxy/remote.rs:355", "has": "std::fs::File::create(&local_proxy_file)"},
+        {"from": "Proxy connection", "to": "SSH remote host", "data": "proxy binary copied with scp and made executable", "kind": "trasferisce", "cite": "lapce-app/src/proxy/remote.rs:379", "has": "remote.upload_file(&local_proxy_file, remote_proxy_file)"}
+      ],
+      "entries": [{"node": "Main window", "kind": "controllo dell'interfaccia", "what": "a workspace on an SSH host or a WSL distribution opened"}],
+      "effects": [
+        {"node": "SSH remote host", "kind": "state change", "what": "proxy of the editor's version installed in the user's data folder"},
+        {"node": "WSL distribution", "kind": "state change", "what": "the same proxy installed in the distribution"}
+      ]
+    },
+    {
+      "name": "Remote workspace choice",
+      "area": "funzioni principali",
+      "types": ["funzionale", "ui_ux"],
+      "nodes": ["Developer", "Command palette", "Workspace state files", "WSL distribution", "Main window", "Proxy connection"],
+      "arrows": [
+        {"from": "Developer", "to": "Command palette", "data": "Connect to SSH Host, or to a WSL distribution on Windows", "kind": "attiva", "cite": "lapce-app/src/title.rs:90", "has": "LapceWorkbenchCommand::ConnectSshHost"},
+        {"from": "Workspace state files", "to": "Command palette", "data": "SSH hosts of the recent workspaces", "kind": "legge", "cite": "lapce-app/src/palette.rs:882", "has": "db.recent_workspaces()"},
+        {"from": "WSL distribution", "to": "Command palette", "data": "installed distributions listed by wsl -l -v", "kind": "legge", "cite": "lapce-app/src/palette.rs:905", "has": "process::Command::new(\"wsl\")"},
+        {"from": "Command palette", "to": "Main window", "data": "SetWorkspace with the chosen or typed host", "kind": "chiama", "cite": "lapce-app/src/palette.rs:1447", "has": "WindowCommand::SetWorkspace"},
+        {"from": "Main window", "to": "Proxy connection", "data": "remote workspace of the tab", "kind": "chiama", "cite": "lapce-app/src/window_tab.rs:339", "has": "new_proxy("}
+      ],
+      "entries": [{"node": "Developer", "kind": "controllo dell'interfaccia", "what": "remote button of the title bar and the host palette"}],
+      "effects": [
+        {"node": "Main window", "kind": "shown value", "what": "the tab replaced by the remote workspace"},
+        {"node": "Proxy connection", "kind": "state change", "what": "proxy started on the remote side"}
+      ]
+    },
+    {
+      "name": "File opening from the command palette",
+      "area": "funzioni principali",
+      "types": ["funzionale", "ui_ux"],
+      "nodes": ["Developer", "Command palette", "RPC dispatcher", "Workspace files", "Code editor"],
+      "arrows": [
+        {"from": "Developer", "to": "Command palette", "data": "Palette command and part of a file name", "kind": "attiva", "cite": "lapce-app/src/window_tab.rs:1147", "has": "self.palette.run(PaletteKind::File)"},
+        {"from": "Command palette", "to": "RPC dispatcher", "data": "GetFiles request", "kind": "chiama", "cite": "lapce-app/src/palette.rs:580", "has": "self.common.proxy.get_files("},
+        {"from": "Workspace files", "to": "RPC dispatcher", "data": "paths of the workspace files not ignored by git", "kind": "legge", "cite": "lapce-proxy/src/dispatch.rs:781", "has": "ignore::WalkBuilder::new(&workspace)"},
+        {"from": "RPC dispatcher", "to": "Command palette", "data": "GetFilesResponse with the paths", "kind": "trasferisce", "cite": "lapce-proxy/src/dispatch.rs:806", "has": "proxy_rpc.handle_response(id, result)"},
+        {"from": "Command palette", "to": "Code editor", "data": "OpenFile with the chosen path", "kind": "chiama", "cite": "lapce-app/src/palette.rs:1234", "has": "InternalCommand::OpenFile"}
+      ],
+      "entries": [{"node": "Developer", "kind": "controllo dell'interfaccia", "what": "command palette"}],
+      "effects": [
+        {"node": "Code editor", "kind": "shown value", "what": "chosen file open in an editor tab"}
+      ]
+    },
+    {
+      "name": "Program run from a run configuration",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Developer", "Command palette", "Workspace files", "Main window", "Terminal panel", "RPC dispatcher", "Terminal host", "Core notification handler"],
+      "arrows": [
+        {"from": "Developer", "to": "Command palette", "data": "Run and Debug command and a configuration in run mode", "kind": "attiva", "cite": "lapce-app/src/window_tab.rs:1160", "has": "self.palette.run(PaletteKind::RunAndDebug)"},
+        {"from": "Workspace files", "to": "Command palette", "data": "configurations of .lapce/run.toml, opened as a document", "kind": "legge", "cite": "lapce-app/src/palette.rs:1025", "has": "self.main_split.get_doc(run_toml.clone(), None)"},
+        {"from": "Command palette", "to": "Main window", "data": "chosen configuration", "kind": "chiama", "cite": "lapce-app/src/palette.rs:1376", "has": "InternalCommand::RunAndDebug"},
+        {"from": "Main window", "to": "Terminal panel", "data": "new terminal tab for the run process", "kind": "chiama", "cite": "lapce-app/src/window_tab.rs:2826", "has": "self.terminal.new_tab_run_debug("},
+        {"from": "Terminal panel", "to": "RPC dispatcher", "data": "NewTerminal with the program, arguments, working folder and environment", "kind": "chiama", "cite": "lapce-app/src/terminal/data.rs:425", "has": "common.proxy.new_terminal(term_id, profile)"},
+        {"from": "RPC dispatcher", "to": "Terminal host", "data": "program to start in a pseudo terminal", "kind": "chiama", "cite": "lapce-proxy/src/dispatch.rs:186", "has": "Terminal::new(term_id, profile, 50, 10)"},
+        {"from": "Terminal host", "to": "Core notification handler", "data": "TerminalProcessStopped with the exit code", "kind": "chiama", "cite": "lapce-proxy/src/terminal.rs:203", "has": "core_rpc.terminal_process_stopped(self.term_id, exit_code)"},
+        {"from": "Core notification handler", "to": "Terminal panel", "data": "stopped process and its exit code", "kind": "chiama", "cite": "lapce-app/src/window_tab.rs:2224", "has": "self.terminal.terminal_stopped(term_id, *exit_code)"}
+      ],
+      "entries": [{"node": "Developer", "kind": "controllo dell'interfaccia", "what": "run and debug palette"}],
+      "effects": [
+        {"node": "Terminal panel", "kind": "shown value", "what": "output and end of the program"},
+        {"node": "Terminal host", "kind": "state change", "what": "program started on the machine of the workspace"}
+      ]
+    },
+    {
+      "name": "Symbol rename",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Developer", "Code editor", "RPC dispatcher", "Plugin catalog", "Language server client", "Language servers"],
+      "arrows": [
+        {"from": "Developer", "to": "Code editor", "data": "rename command on a symbol, then the new name", "kind": "attiva", "cite": "lapce-app/src/editor.rs:1079", "has": "self.rename()"},
+        {"from": "Code editor", "to": "RPC dispatcher", "data": "PrepareRename with the position of the symbol", "kind": "chiama", "cite": "lapce-app/src/editor.rs:2601", "has": ".prepare_rename(path, position"},
+        {"from": "Code editor", "to": "RPC dispatcher", "data": "Rename with the new name", "kind": "chiama", "cite": "lapce-app/src/rename.rs:143", "has": "self.common.proxy.rename("},
+        {"from": "RPC dispatcher", "to": "Plugin catalog", "data": "rename request for the path and position", "kind": "chiama", "cite": "lapce-proxy/src/dispatch.rs:758", "has": "self.catalog_rpc.rename("},
+        {"from": "Plugin catalog", "to": "Language server client", "data": "request routed to the servers of the document's language", "kind": "chiama", "cite": "lapce-proxy/src/plugin/catalog.rs:135", "has": "plugin.server_request_async("},
+        {"from": "Language server client", "to": "Language servers", "data": "LSP JSON-RPC request on the server's stdin", "kind": "chiama", "cite": "lapce-proxy/src/plugin/lsp.rs:230", "has": "writer.write(msg.as_bytes())"},
+        {"from": "Language servers", "to": "Language server client", "data": "LSP response on the server's stdout", "kind": "trasferisce", "cite": "lapce-proxy/src/plugin/lsp.rs:247", "has": "read_message(&mut reader)"},
+        {"from": "RPC dispatcher", "to": "Code editor", "data": "workspace edit of the language server", "kind": "trasferisce", "cite": "lapce-proxy/src/dispatch.rs:765", "has": "proxy_rpc.handle_response(id, result)"},
+        {"from": "Code editor", "to": "Code editor", "data": "workspace edit turned into edits of the documents", "kind": "trasforma", "cite": "lapce-app/src/window_tab.rs:1902", "has": "self.main_split.apply_workspace_edit(&edit)"}
+      ],
+      "entries": [{"node": "Developer", "kind": "controllo dell'interfaccia", "what": "rename command in an editor"}],
+      "effects": [
+        {"node": "Code editor", "kind": "shown value", "what": "symbol renamed in every file of the edit, opened in editor tabs and still to save"}
+      ]
+    },
+    {
+      "name": "Code navigation",
+      "area": "funzioni principali",
+      "types": ["funzionale", "ui_ux"],
+      "nodes": ["Developer", "Code editor", "RPC dispatcher", "Plugin catalog", "Language server client", "Language servers", "Buffer service", "Code navigation panels"],
+      "arrows": [
+        {"from": "Developer", "to": "Code editor", "data": "Find References, Go to Implementation or Show Call Hierarchy command", "kind": "attiva", "cite": "lapce-app/src/window_tab.rs:1534", "has": "editor_data.find_reference(self.clone())"},
+        {"from": "Code editor", "to": "RPC dispatcher", "data": "GetReferences, GotoImplementation or ShowCallHierarchy request", "kind": "chiama", "cite": "lapce-app/src/editor.rs:1470", "has": "self.common.proxy.get_references("},
+        {"from": "RPC dispatcher", "to": "Plugin catalog", "data": "request for the path and position", "kind": "chiama", "cite": "lapce-proxy/src/dispatch.rs:523", "has": "self.catalog_rpc.get_references("},
+        {"from": "Plugin catalog", "to": "Language server client", "data": "request routed to the servers of the document's language", "kind": "chiama", "cite": "lapce-proxy/src/plugin/catalog.rs:135", "has": "plugin.server_request_async("},
+        {"from": "Language server client", "to": "Language servers", "data": "LSP JSON-RPC request on the server's stdin", "kind": "chiama", "cite": "lapce-proxy/src/plugin/lsp.rs:230", "has": "writer.write(msg.as_bytes())"},
+        {"from": "Language servers", "to": "Language server client", "data": "LSP response on the server's stdout", "kind": "trasferisce", "cite": "lapce-proxy/src/plugin/lsp.rs:247", "has": "read_message(&mut reader)"},
+        {"from": "RPC dispatcher", "to": "Code editor", "data": "locations found by the language server", "kind": "trasferisce", "cite": "lapce-proxy/src/dispatch.rs:530", "has": "proxy_rpc.handle_response(id, result)"},
+        {"from": "Code editor", "to": "RPC dispatcher", "data": "ReferencesResolve with the locations", "kind": "chiama", "cite": "lapce-app/src/editor.rs:1479", "has": "proxy.references_resolve("},
+        {"from": "RPC dispatcher", "to": "Buffer service", "data": "file of each location, to read the text of its line", "kind": "chiama", "cite": "lapce-proxy/src/dispatch.rs:1214", "has": "self.get_buffer_or_insert(path.clone())"},
+        {"from": "Code editor", "to": "Code navigation panels", "data": "references grouped by file, implementations or the root of the call hierarchy", "kind": "chiama", "cite": "lapce-app/src/editor.rs:1465", "has": "window_tab_data.show_panel(PanelKind::References)"},
+        {"from": "Code navigation panels", "to": "RPC dispatcher", "data": "CallHierarchyIncoming for an expanded item", "kind": "chiama", "cite": "lapce-app/src/window_tab.rs:3020", "has": "self.common.proxy.call_hierarchy_incoming("}
+      ],
+      "entries": [{"node": "Developer", "kind": "controllo dell'interfaccia", "what": "context menu of the editor"}],
+      "effects": [
+        {"node": "Code navigation panels", "kind": "shown value", "what": "references, implementations or callers of a symbol"}
+      ]
+    },
+    {
+      "name": "Format on save and autosave",
+      "area": "funzioni principali",
+      "types": ["funzionale", "dati"],
+      "nodes": ["Code editor", "RPC dispatcher", "Plugin catalog", "Language server client", "Language servers", "Buffer service", "Workspace files"],
+      "arrows": [
+        {"from": "Code editor", "to": "Code editor", "data": "edit that starts the autosave timer when editor.autosave-interval is above 0", "kind": "trasforma", "cite": "lapce-app/src/doc.rs:769", "has": "exec_after("},
+        {"from": "Code editor", "to": "RPC dispatcher", "data": "GetDocumentFormatting before a save, waited for at most one second", "kind": "chiama", "cite": "lapce-app/src/editor.rs:2373", "has": "proxy.get_document_formatting(path"},
+        {"from": "Code editor", "to": "RPC dispatcher", "data": "GetDocumentFormatting before an autosave", "kind": "chiama", "cite": "lapce-app/src/doc.rs:798", "has": "proxy.get_document_formatting(path"},
+        {"from": "RPC dispatcher", "to": "Plugin catalog", "data": "formatting request for the document", "kind": "chiama", "cite": "lapce-proxy/src/dispatch.rs:733", "has": ".get_document_formatting(&path"},
+        {"from": "Plugin catalog", "to": "Language server client", "data": "request routed to the servers of the document's language", "kind": "chiama", "cite": "lapce-proxy/src/plugin/catalog.rs:135", "has": "plugin.server_request_async("},
+        {"from": "Language server client", "to": "Language servers", "data": "LSP JSON-RPC request on the server's stdin", "kind": "chiama", "cite": "lapce-proxy/src/plugin/lsp.rs:230", "has": "writer.write(msg.as_bytes())"},
+        {"from": "Language servers", "to": "Language server client", "data": "LSP response on the server's stdout", "kind": "trasferisce", "cite": "lapce-proxy/src/plugin/lsp.rs:247", "has": "read_message(&mut reader)"},
+        {"from": "RPC dispatcher", "to": "Code editor", "data": "formatting edits, applied only when the revision is still the same", "kind": "trasferisce", "cite": "lapce-proxy/src/dispatch.rs:737", "has": "proxy_rpc.handle_response(id, result)"},
+        {"from": "Code editor", "to": "RPC dispatcher", "data": "Save request with revision and path", "kind": "chiama", "cite": "lapce-app/src/doc.rs:1476", "has": "self.common.proxy.save("},
+        {"from": "RPC dispatcher", "to": "Buffer service", "data": "save at the editor's revision", "kind": "chiama", "cite": "lapce-proxy/src/dispatch.rs:882", "has": ".save(rev, create_parents)"},
+        {"from": "Buffer service", "to": "Workspace files", "data": "formatted text written after a backup copy", "kind": "scrive", "cite": "lapce-proxy/src/buffer.rs:99", "has": "fs::OpenOptions::new()"}
+      ],
+      "entries": [{"node": "Code editor", "kind": "controllo dell'interfaccia", "what": "save command with editor.format-on-save on"}, {"node": "Code editor", "kind": "orario", "what": "autosave interval passed since the last edit"}],
+      "effects": [
+        {"node": "Workspace files", "kind": "state change", "what": "formatted file on disk"},
+        {"node": "Code editor", "kind": "shown value", "what": "document marked as saved"}
+      ]
+    },
+    {
+      "name": "Branch checkout and change discard",
+      "area": "funzioni principali",
+      "types": ["funzionale", "dati"],
+      "nodes": ["Developer", "Command palette", "Main window", "Source control panel", "RPC dispatcher", "Git service", "Workspace files"],
+      "arrows": [
+        {"from": "Developer", "to": "Command palette", "data": "branch name clicked in the status bar, then a branch or tag", "kind": "attiva", "cite": "lapce-app/src/status.rs:163", "has": "LapceWorkbenchCommand::PaletteSCMReferences"},
+        {"from": "Command palette", "to": "Main window", "data": "CheckoutReference with the chosen branch or tag", "kind": "chiama", "cite": "lapce-app/src/palette.rs:1431", "has": "LapceWorkbenchCommand::CheckoutReference"},
+        {"from": "Developer", "to": "Source control panel", "data": "Discard Changes in the menu of a changed file", "kind": "attiva", "cite": "lapce-app/src/panel/source_control_view.rs:328", "has": "MenuItem::new(\"Discard Changes\")"},
+        {"from": "Source control panel", "to": "Main window", "data": "change to discard", "kind": "chiama", "cite": "lapce-app/src/panel/source_control_view.rs:319", "has": "SourceControlDiscardTargetFileChanges"},
+        {"from": "Main window", "to": "RPC dispatcher", "data": "GitCheckout with the reference", "kind": "chiama", "cite": "lapce-app/src/window_tab.rs:1346", "has": "git_checkout(reference.to_string())"},
+        {"from": "Main window", "to": "RPC dispatcher", "data": "GitDiscardFilesChanges, or TrashPath for an added file", "kind": "chiama", "cite": "lapce-app/src/window_tab.rs:1365", "has": "git_discard_files_changes(vec![path])"},
+        {"from": "RPC dispatcher", "to": "Git service", "data": "reference to check out", "kind": "chiama", "cite": "lapce-proxy/src/dispatch.rs:356", "has": "git_checkout(workspace, &reference)"},
+        {"from": "RPC dispatcher", "to": "Git service", "data": "files to restore", "kind": "chiama", "cite": "lapce-proxy/src/dispatch.rs:364", "has": "git_discard_files_changes("},
+        {"from": "Git service", "to": "Workspace files", "data": "files of the reference and the new HEAD", "kind": "scrive", "cite": "lapce-proxy/src/dispatch.rs:1481", "has": "repo.checkout_tree(&object, None)"},
+        {"from": "Git service", "to": "Workspace files", "data": "files restored from the git index", "kind": "scrive", "cite": "lapce-proxy/src/dispatch.rs:1511", "has": "repo.checkout_index(None, Some(&mut checkout_b))"},
+        {"from": "RPC dispatcher", "to": "Workspace files", "data": "added file moved to the trash", "kind": "scrive", "cite": "lapce-proxy/src/dispatch.rs:941", "has": "trash::delete(path)"}
+      ],
+      "entries": [{"node": "Developer", "kind": "controllo dell'interfaccia", "what": "status bar branch and source control panel"}],
+      "effects": [
+        {"node": "Workspace files", "kind": "state change", "what": "another branch checked out, or changes lost; a failure is only printed on the proxy's stderr"}
+      ]
+    },
+    {
+      "name": "Remote address of a file",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Developer", "Main window", "RPC dispatcher", "Git service", "Workspace files", "Desktop computer"],
+      "arrows": [
+        {"from": "Developer", "to": "Main window", "data": "command to open the active file on its remote", "kind": "attiva", "cite": "lapce-app/src/window_tab.rs:1479", "has": "SourceControlOpenActiveFileRemoteUrl"},
+        {"from": "Main window", "to": "RPC dispatcher", "data": "GitGetRemoteFileUrl with the file path", "kind": "chiama", "cite": "lapce-app/src/window_tab.rs:1488", "has": "self.common.proxy.git_get_remote_file_url("},
+        {"from": "RPC dispatcher", "to": "Git service", "data": "file to find on the remote", "kind": "chiama", "cite": "lapce-proxy/src/dispatch.rs:536", "has": "git_get_remote_file_url(workspace, &file)"},
+        {"from": "Workspace files", "to": "Git service", "data": "HEAD, its upstream remote and the address of that remote", "kind": "legge", "cite": "lapce-proxy/src/dispatch.rs:1671", "has": "repo.find_remote("},
+        {"from": "RPC dispatcher", "to": "Main window", "data": "https address of the file at the commit of HEAD", "kind": "trasferisce", "cite": "lapce-proxy/src/dispatch.rs:539", "has": "ProxyResponse::GitGetRemoteFileUrl"},
+        {"from": "Main window", "to": "Desktop computer", "data": "address with the line number for the default browser", "kind": "attiva", "cite": "lapce-app/src/window_tab.rs:1495", "has": "open::that(format!(\"{}#L{}\", file_url, line))"}
+      ],
+      "entries": [{"node": "Developer", "kind": "comando", "what": "open active file remote URL from the palette"}],
+      "effects": [
+        {"node": "Desktop computer", "kind": "state change", "what": "page of the file opened in the browser"}
+      ]
+    },
+    {
+      "name": "Plugin removal",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": ["Developer", "Plugin panel", "RPC dispatcher", "Plugin catalog", "Plugins directory", "Core notification handler"],
+      "arrows": [
+        {"from": "Developer", "to": "Plugin panel", "data": "Uninstall entry of the plugin menu", "kind": "attiva", "cite": "lapce-app/src/plugin.rs:694", "has": "plugin.uninstall_volt(meta.clone())"},
+        {"from": "Plugin panel", "to": "RPC dispatcher", "data": "RemoveVolt notification", "kind": "chiama", "cite": "lapce-app/src/plugin.rs:582", "has": "self.common.proxy.remove_volt(volt)"},
+        {"from": "RPC dispatcher", "to": "Plugin catalog", "data": "plugin to stop and remove", "kind": "chiama", "cite": "lapce-proxy/src/dispatch.rs:328", "has": "self.catalog_rpc.remove_volt(volt)"},
+        {"from": "Plugin catalog", "to": "Plugins directory", "data": "plugin folder deleted, tried twice 500 ms apart", "kind": "scrive", "cite": "lapce-proxy/src/plugin/mod.rs:1668", "has": "std::fs::remove_dir_all(path)"},
+        {"from": "Plugin catalog", "to": "Core notification handler", "data": "VoltRemoved", "kind": "chiama", "cite": "lapce-proxy/src/plugin/mod.rs:1683", "has": "volt_removed(volt.info(), false)"},
+        {"from": "Core notification handler", "to": "Plugin panel", "data": "removed plugin", "kind": "chiama", "cite": "lapce-app/src/window_tab.rs:2309", "has": "self.plugin.volt_removed(volt)"},
+        {"from": "Plugin panel", "to": "Plugins directory", "data": "folder of a theme-only plugin deleted by the editor itself", "kind": "scrive", "cite": "lapce-app/src/plugin.rs:598", "has": "std::fs::remove_dir_all(path)?"}
+      ],
+      "entries": [{"node": "Developer", "kind": "controllo dell'interfaccia", "what": "menu of an installed plugin"}],
+      "effects": [
+        {"node": "Plugins directory", "kind": "state change", "what": "plugin files deleted"},
+        {"node": "Plugin catalog", "kind": "state change", "what": "plugin stopped"},
+        {"node": "Plugin panel", "kind": "shown value", "what": "plugin no longer listed as installed"}
       ]
     }
   ],
