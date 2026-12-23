@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "beekeeper-studio",
   "commit": "ec4c91edbf5ae8dd22be572a5e748fceba35498f",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -33,7 +33,9 @@
         ".github/workflows/ui-kit-publish.yml:22",
         ".github/workflows/studio-test.yml:97",
         ".github/workflows/studio-test.yml:174",
-        ".github/workflows/windows-login-tests.yaml:148"
+        ".github/workflows/windows-login-tests.yaml:148",
+        "dev/docker_mongodb_kerberos/tests/entrypoint.sh:13",
+        "dev/docker_sqlserver_kerberos/tests/entrypoint.sh:13"
       ],
       "needs": {
         "tools": [
@@ -62,9 +64,6 @@
       "grade": "dichiarato",
       "declared_in": "apps/studio/package.json:29",
       "has": "\"config:build\": \"CLI_MODE=1 tsx ./src/config/typesGenerator.ts\"",
-      "also_in": [
-        "package.json:11"
-      ],
       "what": "Generates apps/studio/src/typings/bksConfig.d.ts from default.config.ini.",
       "in_daodan": "not measured"
     },
@@ -80,10 +79,6 @@
       "grade": "dichiarato",
       "declared_in": "apps/studio/package.json:32",
       "has": "\"test:integration:setup\": \"../../bin/get-instant-client.sh .instant\"",
-      "also_in": [
-        "package.json:19",
-        ".github/workflows/studio-test.yml:194"
-      ],
       "what": "Downloads Oracle Instant Client into apps/studio/.instant for Oracle integration tests.",
       "in_daodan": "not measured"
     },
@@ -123,10 +118,6 @@
       "grade": "dichiarato",
       "declared_in": "apps/studio/package.json:28",
       "has": "\"electron:serve\":",
-      "also_in": [
-        "package.json:10",
-        "package.json:15"
-      ],
       "port": 3003,
       "port_in": "apps/studio/vite.config.mjs:67",
       "surface": "webview",
@@ -291,7 +282,7 @@
       "declared_in": "package.json:10",
       "has": "\"bks:dev\": \"pnpm -F beekeeper-studio electron:serve\"",
       "also_in": [
-        "package.json:15"
+        "README.md:165"
       ],
       "port": 3003,
       "port_in": "apps/studio/vite.config.mjs:67",
@@ -331,9 +322,7 @@
       "declared_in": "apps/ui-kit/package.json:162",
       "has": "\"build\": \"vite build -c vite.config.ts --mode production",
       "also_in": [
-        "package.json:13",
-        ".github/workflows/studio-test.yml:123",
-        ".github/workflows/ui-kit-publish.yml:28"
+        ".github/workflows/studio-test.yml:123"
       ],
       "what": "Builds Web Component and Vue 2 bundles plus TypeScript declarations for @beekeeperstudio/ui-kit.",
       "in_daodan": "not measured"
@@ -351,8 +340,7 @@
       "declared_in": "apps/studio/package.json:16",
       "has": "\"build\": \"pnpm build:deps && concurrently",
       "also_in": [
-        ".github/workflows/e2e-tests.yml:103",
-        ".github/workflows/e2e-smoke-test.yml:97"
+        ".github/workflows/e2e-tests.yml:103"
       ],
       "what": "Builds UI Kit dependency, esbuild main/preload/utility bundles, and Vite production renderer bundle.",
       "in_daodan": "not measured"
@@ -369,11 +357,6 @@
       "grade": "dichiarato",
       "declared_in": "apps/studio/package.json:27",
       "has": "\"electron:build\": \"pnpm build && pnpm electron-builder --config ./electron-builder-config.js\"",
-      "also_in": [
-        "package.json:9",
-        "package.json:14",
-        ".github/workflows/studio-build-non-production.yml:116"
-      ],
       "what": "Builds application bundles and packages platform desktop installers via electron-builder.",
       "in_daodan": "not measured"
     },
@@ -409,7 +392,6 @@
         }
       ],
       "also_in": [
-        "package.json:14",
         "CLAUDE.md:48"
       ],
       "targets": [
@@ -582,11 +564,6 @@
       "grade": "dichiarato",
       "declared_in": "apps/studio/package.json:22",
       "has": "\"vitest:ci\": \"cross-env TEST_MODE=1 ELECTRON_RUN_AS_NODE=1",
-      "also_in": [
-        "apps/studio/package.json:18",
-        "package.json:23",
-        "package.json:24"
-      ],
       "configured_in": "apps/studio/vitest.ci.config.mjs:1",
       "what": "Runs non-Docker integration tests (models, logging, exports, plugins).",
       "in_daodan": "not measured"
@@ -610,7 +587,28 @@
       "declared_in": ".github/workflows/studio-test.yml:129",
       "has": "pnpm -F beekeeper-studio run vitest:ci --silent",
       "what": "Runs non-Docker studio integration tests in GitHub Actions CI.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--fetch-timeout",
+            "100000"
+          ],
+          "declared_in": ".github/workflows/studio-test.yml:97"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "lib:build"
+          ],
+          "declared_in": ".github/workflows/studio-test.yml:123"
+        }
+      ]
     },
     {
       "kind": "tests",
@@ -626,10 +624,6 @@
       "grade": "dichiarato",
       "declared_in": "apps/studio/package.json:31",
       "has": "\"test:integration\": \"../../bin/integration-tests.sh\"",
-      "also_in": [
-        "package.json:18",
-        ".github/workflows/studio-test.yml:206"
-      ],
       "configured_in": "apps/studio/vitest.integration.config.mjs:1",
       "needs": {
         "tools": [
@@ -665,9 +659,6 @@
       "grade": "dichiarato",
       "declared_in": "apps/studio/package.json:17",
       "has": "\"test:codemirror\": \"cross-env TEST_MODE=1 ELECTRON_RUN_AS_NODE=1",
-      "also_in": [
-        "package.json:25"
-      ],
       "configured_in": "apps/studio/vitest.codemirror.config.mjs:1",
       "what": "Runs CodeMirror SQL/MongoDB completion specs in jsdom.",
       "in_daodan": "not measured"
@@ -688,9 +679,6 @@
       "grade": "dichiarato",
       "declared_in": "apps/studio/package.json:23",
       "has": "\"test:e2e\": \"cross-env TEST_MODE=1 pnpm playwright test --config=playwright.config.ts\"",
-      "also_in": [
-        "package.json:16"
-      ],
       "configured_in": "apps/studio/playwright.config.ts:1",
       "before": [
         {
@@ -703,7 +691,15 @@
         }
       ],
       "what": "Runs Playwright Electron E2E tests against the built desktop application.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "services": [
+          {
+            "name": "PostgreSQL of the compose service psql15 on port 5434",
+            "at": "apps/studio/e2e/tests/config/postgresDbConfig.ts:6"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -759,6 +755,16 @@
             "name": "psql15",
             "at": ".github/workflows/e2e-tests.yml:106"
           }
+        ],
+        "tools": [
+          {
+            "name": "docker compose",
+            "at": ".github/workflows/e2e-tests.yml:106"
+          },
+          {
+            "name": "xvfb-run",
+            "at": ".github/workflows/e2e-tests.yml:111"
+          }
         ]
       },
       "what": "Runs Playwright Electron E2E suite in CI under Xvfb against Docker PostgreSQL 15.",
@@ -788,7 +794,6 @@
       "declared_in": ".github/workflows/e2e-smoke-test.yml:104",
       "has": "pnpm -F beekeeper-studio test:e2e:smoke",
       "also_in": [
-        "apps/studio/package.json:25",
         ".github/workflows/e2e-smoke-test.yml:115"
       ],
       "configured_in": "apps/studio/playwright.smoke.config.ts:1",
@@ -805,7 +810,16 @@
         }
       ],
       "what": "Runs Playwright Electron appLaunch smoke test in CI.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "xvfb-maybe",
+            "at": ".github/workflows/e2e-smoke-test.yml:103"
+          }
+        ]
+      },
+      "note": "On Linux and macOS xvfb-maybe wraps the command (e2e-smoke-test.yml:103). On Windows it runs bare and with ELECTRON_ENABLE_LOGGING only (e2e-smoke-test.yml:115)."
     },
     {
       "kind": "tests",
@@ -844,7 +858,20 @@
       "declared_in": ".github/workflows/studio-test.yml:132",
       "has": "pnpm -F @beekeeperstudio/ui-kit run test --silent",
       "what": "Runs UI Kit Vitest unit tests in GitHub Actions CI.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--fetch-timeout",
+            "100000"
+          ],
+          "declared_in": ".github/workflows/studio-test.yml:97"
+        }
+      ]
     },
     {
       "kind": "prepares",
@@ -859,7 +886,10 @@
       "declared_in": "package.json:11",
       "has": "\"bks:config:build\":",
       "what": "Generates the Studio configuration types.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        ".husky/pre-commit:7"
+      ]
     },
     {
       "kind": "builds",
@@ -1004,7 +1034,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "builds",
+      "kind": "starts",
       "unit": "beekeeper-studio",
       "root": "apps/studio",
       "argv": [
@@ -1015,8 +1045,16 @@
       "grade": "dichiarato",
       "declared_in": "apps/studio/package.json:33",
       "has": "\"dev:esbuild\":",
-      "what": "Watches and rebuilds the Electron processes.",
-      "in_daodan": "not measured"
+      "what": "Rebuilds the main, preload and utility bundles on every change and starts Electron, or restarts it, after each build.",
+      "in_daodan": "not measured",
+      "interface": "Desktop shell",
+      "surface": "webview",
+      "port": null,
+      "evidence": [
+        "apps/studio/esbuild.mjs:40",
+        "apps/studio/src/background/WindowBuilder.ts:109"
+      ],
+      "note": "The window loads the renderer from http://localhost:3003, so pnpm dev:vite must run beside it. pnpm electron:serve starts both."
     },
     {
       "kind": "prepares",
@@ -1075,10 +1113,11 @@
       "grade": "dichiarato",
       "declared_in": "apps/ui-kit/package.json:163",
       "has": "\"preview\":",
-      "what": "Serves the built Vite site for preview.",
+      "what": "Runs vite preview over dist, the output of the library build.",
       "in_daodan": "not measured",
       "port": null,
-      "surface": "web"
+      "surface": "web",
+      "note": "The library build writes modules and types, no HTML page (apps/ui-kit/vite.config.ts:18), so there is no site to look at. The demo page is the one of pnpm dev."
     },
     {
       "kind": "starts",
@@ -1472,10 +1511,25 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/mongodb-kerberos-tests.yaml:45",
       "has": "bash dev/docker_mongodb_kerberos/run.sh",
-      "what": "Runs the containerized mongodb Kerberos integration suite.",
+      "what": "Builds the MongoDB Kerberos stack (Samba domain controller, MongoDB, test client), runs its integration spec in the test container and removes the stack.",
       "in_daodan": "not measured",
       "runner": "vitest",
-      "scope": "integration"
+      "scope": "integration",
+      "configured_in": "dev/docker_mongodb_kerberos/docker-compose.yml:92",
+      "evidence": [
+        "dev/docker_mongodb_kerberos/run.sh:23",
+        "dev/docker_mongodb_kerberos/run.sh:24",
+        "dev/docker_mongodb_kerberos/run.sh:30"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker compose",
+            "at": "dev/docker_mongodb_kerberos/run.sh:12"
+          }
+        ]
+      },
+      "note": "The caller needs only Docker. The script is the same in CI and by hand."
     },
     {
       "kind": "tests",
@@ -1489,10 +1543,25 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/sqlserver-kerberos-tests.yaml:44",
       "has": "bash dev/docker_sqlserver_kerberos/run.sh",
-      "what": "Runs the containerized sqlserver Kerberos integration suite.",
+      "what": "Builds the SQL Server Kerberos stack (Samba domain controller, SQL Server, test client), runs its integration spec in the test container and removes the stack.",
       "in_daodan": "not measured",
       "runner": "vitest",
-      "scope": "integration"
+      "scope": "integration",
+      "configured_in": "dev/docker_sqlserver_kerberos/docker-compose.yml:92",
+      "evidence": [
+        "dev/docker_sqlserver_kerberos/run.sh:24",
+        "dev/docker_sqlserver_kerberos/run.sh:25",
+        "dev/docker_sqlserver_kerberos/run.sh:31"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker compose",
+            "at": "dev/docker_sqlserver_kerberos/run.sh:11"
+          }
+        ]
+      },
+      "note": "The caller needs only Docker. The script is the same in CI and by hand."
     },
     {
       "kind": "tests",
@@ -1508,10 +1577,35 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/windows-login-tests.yaml:159",
       "has": "pnpm vitest:integration sqlserver-winauth --testTimeout=90000",
-      "what": "Runs the Windows authentication integration suite.",
+      "what": "Runs the SQL Server integrated authentication spec on a Windows runner.",
       "in_daodan": "not measured",
       "runner": "vitest",
-      "scope": "integration"
+      "scope": "integration",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--fetch-timeout",
+            "100000"
+          ],
+          "declared_in": ".github/workflows/windows-login-tests.yaml:148"
+        }
+      ],
+      "env": {
+        "TEST_MODE": "1",
+        "ELECTRON_RUN_AS_NODE": "1"
+      },
+      "needs": {
+        "services": [
+          {
+            "name": "SQL Server Express on port 1433 of the Windows runner",
+            "at": ".github/workflows/windows-login-tests.yaml:103"
+          }
+        ]
+      }
     },
     {
       "kind": "prepares",
@@ -1548,8 +1642,9 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/studio-build-non-production.yml:116",
       "has": "pnpm run electron:build --publish never",
-      "what": "Packages an unpublished desktop build.",
-      "in_daodan": "not measured"
+      "what": "Packages the macOS and Windows builds without publishing. The installers are kept only as a CI artifact.",
+      "in_daodan": "not measured",
+      "note": "The step runs on every runner except Ubuntu (studio-build-non-production.yml:117)."
     },
     {
       "kind": "builds",
@@ -1568,29 +1663,8 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/studio-build-non-production.yml:124",
       "has": "pnpm run electron:build --publish never --linux deb",
-      "what": "Packages an unpublished desktop build.",
+      "what": "Packages the Linux .deb without publishing. It is kept as a CI artifact and tested on separate filesystems.",
       "in_daodan": "not measured"
-    },
-    {
-      "kind": "builds",
-      "unit": "beekeeper-studio",
-      "root": ".",
-      "argv": [
-        "pnpm",
-        "run",
-        "electron:build",
-        "--publish",
-        "always"
-      ],
-      "source": "ci",
-      "grade": "dichiarato",
-      "declared_in": ".github/workflows/studio-publish.yml:288",
-      "has": "pnpm run electron:build --publish always",
-      "what": "Packages and publishes the signed desktop release.",
-      "in_daodan": "not measured",
-      "also_in": [
-        ".github/workflows/studio-publish.yml:302"
-      ]
     },
     {
       "unit": "@beekeeperstudio/ui-kit",
@@ -1609,7 +1683,35 @@
       "source": "ci",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "what": "Publish the public UI Kit package after its tests and build."
+      "what": "Publishes the public UI Kit package to npm after its tests and build, when a tag ui-kit/v* is pushed.",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "publish",
+        "step": 6
+      },
+      "needs": {
+        "env": [
+          {
+            "name": "NODE_AUTH_TOKEN",
+            "at": ".github/workflows/ui-kit-publish.yml:33"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "-F",
+            "@beekeeperstudio/ui-kit",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/ui-kit-publish.yml:28"
+        }
+      ],
+      "note": "No step writes an .npmrc or a registry address that reads NODE_AUTH_TOKEN. Whether the login works is visible only in a run."
     },
     {
       "kind": "debug",
@@ -1638,7 +1740,7 @@
       },
       "interface": "Desktop shell",
       "surface": "desktop",
-      "note": "The electron-debug task uses Vue CLI and the main profile targets dist_electron. The current studio scripts use Vite and esbuild."
+      "note": "The profile is stale: its electron-debug task runs vue-cli-service (.vscode/tasks.json:13), which apps/studio does not install, and dist_electron is now the packaging output. The present scripts use Vite and esbuild."
     },
     {
       "kind": "debug",
@@ -1660,7 +1762,7 @@
       },
       "interface": "Renderer UI",
       "surface": "desktop",
-      "note": "The electron-debug task uses Vue CLI and the main profile targets dist_electron. The current studio scripts use Vite and esbuild."
+      "note": "The profile is stale: its electron-debug task runs vue-cli-service (.vscode/tasks.json:13), which apps/studio does not install, and dist_electron is now the packaging output. The present scripts use Vite and esbuild."
     },
     {
       "kind": "debug",
@@ -1684,95 +1786,40 @@
       },
       "interface": "Desktop shell",
       "surface": "desktop",
-      "note": "The electron-debug task uses Vue CLI and the main profile targets dist_electron. The current studio scripts use Vite and esbuild."
+      "note": "The profile is stale: its electron-debug task runs vue-cli-service (.vscode/tasks.json:13), which apps/studio does not install, and dist_electron is now the packaging output. The present scripts use Vite and esbuild."
     },
     {
-      "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
-      "root": ".",
-      "argv": [],
-      "launcher": {
-        "tool": "shell",
-        "type": "script",
-        "file": ".github/scripts/publish_rpm.sh",
-        "command": "aws s3 sync"
-      },
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": ".github/scripts/publish_rpm.sh:35",
-      "has": "aws s3 sync",
-      "what": "Sync deployment files to S3 from the script.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
-      "root": ".",
-      "argv": [],
-      "launcher": {
-        "tool": "shell",
-        "type": "script",
-        "file": ".github/scripts/publish_rpm.sh",
-        "command": "aws s3 sync"
-      },
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": ".github/scripts/publish_rpm.sh:47",
-      "has": "aws s3 sync",
-      "what": "Sync deployment files to S3 from the script.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
-      "root": ".",
-      "argv": [],
-      "launcher": {
-        "tool": "shell",
-        "type": "script",
-        "file": ".github/scripts/publish_rpm.sh",
-        "command": "aws s3 sync"
-      },
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": ".github/scripts/publish_rpm.sh:53",
-      "has": "aws s3 sync",
-      "what": "Sync deployment files to S3 from the script.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "kind": "prepares",
+      "unit": "beekeeper-studio",
       "root": ".",
       "argv": [],
       "launcher": {
         "tool": "github-actions",
         "type": "samuelmeuli/action-snapcraft@v3",
         "job": "publish_snapcraft",
-        "step": 1,
-        "conditional": true
+        "step": 1
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release-published.yml:202",
       "has": "samuelmeuli/action-snapcraft@v3",
-      "what": "Publish the snap to the specified channel.",
+      "what": "Installs Snapcraft 8.x on the runner that uploads the snaps. It publishes nothing.",
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "beekeeper-studio",
       "root": ".",
-      "argv": [],
+      "argv": [
+        "snapcraft",
+        "upload",
+        "$snap",
+        "--release",
+        "latest/edge"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
-        "command": "snapcraft upload",
         "job": "publish_snapcraft",
         "step": 3,
         "conditional": true
@@ -1780,20 +1827,42 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release-published.yml:225",
-      "has": "snapcraft upload",
-      "what": "Upload the Snap build.",
-      "in_daodan": "not measured"
+      "has": "snapcraft upload \"$snap\" --release latest/edge",
+      "what": "Uploads every snap of the published GitHub release to the edge channel of the Snap Store.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "SNAPCRAFT_STORE_CREDENTIALS",
+            "at": ".github/workflows/release-published.yml:199"
+          }
+        ],
+        "tools": [
+          {
+            "name": "snapcraft",
+            "at": ".github/workflows/release-published.yml:202"
+          }
+        ]
+      },
+      "shell": true
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "beekeeper-studio",
       "root": ".",
-      "argv": [],
+      "argv": [
+        "snapcraft",
+        "promote",
+        "beekeeper-studio",
+        "--from-channel",
+        "latest/edge",
+        "--to-channel",
+        "latest/stable",
+        "--yes"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
-        "command": "snapcraft promote",
         "job": "publish_snapcraft",
         "step": 4,
         "conditional": true
@@ -1801,14 +1870,28 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release-published.yml:232",
-      "has": "snapcraft promote",
-      "what": "Promote the Snap release.",
-      "in_daodan": "not measured"
+      "has": "snapcraft promote beekeeper-studio",
+      "what": "Moves the uploaded snap from edge to the stable channel, only when the tag belongs to the latest channel.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "SNAPCRAFT_STORE_CREDENTIALS",
+            "at": ".github/workflows/release-published.yml:199"
+          }
+        ],
+        "tools": [
+          {
+            "name": "snapcraft",
+            "at": ".github/workflows/release-published.yml:202"
+          }
+        ]
+      },
+      "note": "The step may fail without failing the job (release-published.yml:230)."
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "beekeeper-studio",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -1821,13 +1904,12 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/studio-publish.yml:23",
       "has": "softprops/action-gh-release@v3",
-      "what": "Create or update a GitHub release as a draft.",
+      "what": "Creates the draft GitHub release of the pushed tag v*, or reuses it. The packages are uploaded to it, and a person publishes it by hand.",
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "beekeeper-studio",
       "root": ".",
       "argv": [
         "pnpm",
@@ -1848,13 +1930,52 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/studio-publish.yml:288",
       "has": "pnpm run electron:build --publish always",
-      "what": "Publish the Electron application packages.",
-      "in_daodan": "not measured"
+      "what": "Builds the Windows installers for x64 and arm64, signs them with jsign and Google Cloud KMS and uploads them to the draft GitHub release.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "ci",
+            "--fetch-timeout",
+            "100000"
+          ],
+          "declared_in": ".github/workflows/studio-publish.yml:228"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/studio-publish.yml:285"
+          },
+          {
+            "name": "GCP_KMS_KEYRING",
+            "at": ".github/workflows/studio-publish.yml:281"
+          },
+          {
+            "name": "GCP_KMS_KEY",
+            "at": ".github/workflows/studio-publish.yml:282"
+          },
+          {
+            "name": "GCP_ACCESS_TOKEN",
+            "at": ".github/workflows/studio-publish.yml:283"
+          },
+          {
+            "name": "WIN_CERT_FILE",
+            "at": ".github/workflows/studio-publish.yml:149"
+          },
+          {
+            "name": "JSIGN_JAR",
+            "at": ".github/workflows/studio-publish.yml:139"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "beekeeper-studio",
       "root": ".",
       "argv": [
         "pnpm",
@@ -1875,45 +1996,1634 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/studio-publish.yml:302",
       "has": "pnpm run electron:build --publish always",
-      "what": "Publish the Electron application packages.",
+      "what": "Builds the macOS and Linux packages, signs and notarizes the macOS ones and uploads them to the draft GitHub release.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "ci",
+            "--fetch-timeout",
+            "100000"
+          ],
+          "declared_in": ".github/workflows/studio-publish.yml:228"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/studio-publish.yml:299"
+          },
+          {
+            "name": "APPLE_ID",
+            "at": ".github/workflows/studio-publish.yml:293"
+          },
+          {
+            "name": "APPLE_APP_SPECIFIC_PASSWORD",
+            "at": ".github/workflows/studio-publish.yml:295"
+          },
+          {
+            "name": "APPLE_TEAM_ID",
+            "at": ".github/workflows/studio-publish.yml:296"
+          },
+          {
+            "name": "CSC_LINK",
+            "at": ".github/workflows/studio-publish.yml:297"
+          },
+          {
+            "name": "CSC_KEY_PASSWORD",
+            "at": ".github/workflows/studio-publish.yml:298"
+          }
+        ]
+      },
+      "note": "The Apple variables serve the macOS runners. The Linux ones receive them too."
+    },
+    {
+      "kind": "deploys",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "bin/sync-release.sh",
+        "<source-repo>",
+        "<target-repo>",
+        "<release-tag>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/sync-release.sh:5",
+      "has": "<source-repo> <target-repo> <release-tag>",
+      "what": "Copies a GitHub release to another repository: creates it with the same name and notes, then downloads and uploads every asset.",
+      "in_daodan": "not measured",
+      "evidence": [
+        "bin/sync-release.sh:41",
+        "bin/sync-release.sh:66"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "gh",
+            "at": "bin/sync-release.sh:21"
+          },
+          {
+            "name": "jq",
+            "at": "bin/sync-release.sh:36"
+          }
+        ]
+      },
+      "note": "Run by hand. No workflow calls it."
+    },
+    {
+      "kind": "prepares",
+      "unit": "docs",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docs-check.yml:34",
+      "has": "python -m pip install -r requirements.txt",
+      "also_in": [
+        ".github/workflows/docs-deploy.yml:28"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": "mise.toml:4"
+          }
+        ]
+      },
+      "what": "Installs MkDocs and its plugins.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "docs",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "mkdocs",
+        "build",
+        "--strict"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docs-check.yml:37",
+      "has": "python -m mkdocs build --strict",
+      "also_in": [
+        ".github/workflows/docs-deploy.yml:31",
+        "CLAUDE.md:202"
+      ],
+      "configured_in": "mkdocs.yml:1",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "-r",
+            "requirements.txt"
+          ],
+          "declared_in": ".github/workflows/docs-check.yml:34"
+        }
+      ],
+      "what": "Builds the documentation site into site and fails on a broken link or a warning.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "docs",
+      "root": ".",
+      "argv": [
+        "mkdocs",
+        "serve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CLAUDE.md:262",
+      "has": "mkdocs serve",
+      "interface": "Documentation site",
+      "surface": "web",
+      "port": null,
+      "from_docs": true,
+      "configured_in": "mkdocs.yml:1",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "-r",
+            "requirements.txt"
+          ],
+          "declared_in": ".github/workflows/docs-check.yml:34"
+        }
+      ],
+      "what": "Serves the documentation site with live reload. It starts no part of the application.",
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
+      "unit": "docs",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docs-deploy.yml:34",
+      "has": "nwtgck/actions-netlify@v2.0",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "nwtgck/actions-netlify@v2.0",
+        "job": "build-and-deploy",
+        "step": 5
+      },
+      "interface": "Documentation site",
+      "needs": {
+        "env": [
+          {
+            "name": "NETLIFY_AUTH_TOKEN",
+            "at": ".github/workflows/docs-deploy.yml:41"
+          },
+          {
+            "name": "NETLIFY_SITE_ID",
+            "at": ".github/workflows/docs-deploy.yml:42"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "mkdocs",
+            "build",
+            "--strict"
+          ],
+          "declared_in": ".github/workflows/docs-deploy.yml:31"
+        }
+      ],
+      "what": "Publishes the built site to Netlify after a push to master that changes something outside apps.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bks-root",
+      "root": ".",
+      "argv": [
+        "mise",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:158",
+      "has": "mise install",
+      "from_docs": true,
+      "configured_in": "mise.toml:1",
+      "needs": {
+        "tools": [
+          {
+            "name": "mise",
+            "at": "README.md:158"
+          }
+        ]
+      },
+      "what": "Installs the Node, pnpm, Python and jq versions pinned in mise.toml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bks-root",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:160",
+      "has": "pnpm install",
+      "from_docs": true,
+      "targets": [
+        "bks-root",
+        "beekeeper-studio",
+        "@beekeeperstudio/ui-kit"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mise",
+            "install"
+          ],
+          "declared_in": "README.md:158"
+        }
+      ],
+      "what": "Installs the workspace dependencies for local development.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "electron:build",
+        "--linux",
+        "AppImage"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CLAUDE.md:82",
+      "has": "pnpm run electron:build --linux AppImage",
+      "from_docs": true,
+      "what": "Packages a Linux AppImage to try by hand.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "beekeeper-studio"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/support/troubleshooting.md:74",
+      "has": "DEBUG=1 beekeeper-studio",
+      "env": {
+        "DEBUG": "1"
+      },
+      "from_docs": true,
+      "interface": "Desktop shell",
+      "surface": "webview",
+      "evidence": [
+        "docs/support/troubleshooting.md:60"
+      ],
+      "what": "Runs the installed app with the most verbose log and opens the DevTools of the window at launch.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "beekeeper-studio"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/support/troubleshooting.md:71",
+      "has": "BKS_LOG_LEVEL=debug beekeeper-studio",
+      "env": {
+        "BKS_LOG_LEVEL": "debug"
+      },
+      "from_docs": true,
+      "interface": "Desktop shell",
+      "surface": "webview",
+      "what": "Runs the installed app with debug messages in its log files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": [],
-      "launcher": {
-        "tool": "shell",
-        "type": "script",
-        "file": "bin/sync-release.sh",
-        "command": "gh release create"
+      "argv": [
+        "docker",
+        "compose",
+        "up"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "docker-compose.yml:28",
+      "has": "services:",
+      "interface": "Target database servers",
+      "ports": [
+        {
+          "service": "anywhere",
+          "port": 2638,
+          "port_in": "docker-compose.yml:33"
+        },
+        {
+          "service": "mongodb",
+          "port": 27017,
+          "port_in": "docker-compose.yml:45"
+        },
+        {
+          "service": "oracle18",
+          "port": 1521,
+          "port_in": "docker-compose.yml:59"
+        },
+        {
+          "service": "psql15-load-test",
+          "port": 5435,
+          "port_in": "docker-compose.yml:72"
+        },
+        {
+          "service": "psql15",
+          "port": 5434,
+          "port_in": "docker-compose.yml:87"
+        },
+        {
+          "service": "psql17",
+          "port": 5437,
+          "port_in": "docker-compose.yml:100"
+        },
+        {
+          "service": "psql14",
+          "port": 5436,
+          "port_in": "docker-compose.yml:113"
+        },
+        {
+          "service": "psql13",
+          "port": 5433,
+          "port_in": "docker-compose.yml:125"
+        },
+        {
+          "service": "trino",
+          "port": 8090,
+          "port_in": "docker-compose.yml:130"
+        },
+        {
+          "service": "psql",
+          "port": 5432,
+          "port_in": "docker-compose.yml:147"
+        },
+        {
+          "service": "greengage",
+          "port": 5438,
+          "port_in": "docker-compose.yml:156"
+        },
+        {
+          "service": "greengage7",
+          "port": 5439,
+          "port_in": "docker-compose.yml:169"
+        },
+        {
+          "service": "mariadb",
+          "port": 3307,
+          "port_in": "docker-compose.yml:182"
+        },
+        {
+          "service": "mysql8",
+          "port": 3308,
+          "port_in": "docker-compose.yml:194"
+        },
+        {
+          "service": "mysql",
+          "port": 3306,
+          "port_in": "docker-compose.yml:206"
+        },
+        {
+          "service": "mysql4.1",
+          "port": 3309,
+          "port_in": "docker-compose.yml:214"
+        },
+        {
+          "service": "sqlserver",
+          "port": 1433,
+          "port_in": "docker-compose.yml:226"
+        },
+        {
+          "service": "sqlserverlatin",
+          "port": 1434,
+          "port_in": "docker-compose.yml:240"
+        },
+        {
+          "service": "cockroachdb",
+          "port": 26257,
+          "port_in": "docker-compose.yml:248"
+        },
+        {
+          "service": "cassandra",
+          "port": 9042,
+          "port_in": "docker-compose.yml:255"
+        },
+        {
+          "service": "scylladb",
+          "port": 9043,
+          "port_in": "docker-compose.yml:269"
+        },
+        {
+          "service": "bigquery",
+          "port": 9050,
+          "port_in": "docker-compose.yml:285"
+        },
+        {
+          "service": "bigquery",
+          "port": 9060,
+          "port_in": "docker-compose.yml:286"
+        },
+        {
+          "service": "firebird",
+          "port": 3050,
+          "port_in": "docker-compose.yml:294"
+        },
+        {
+          "service": "libsql",
+          "port": 8081,
+          "port_in": "docker-compose.yml:303"
+        },
+        {
+          "service": "libsql",
+          "port": 5001,
+          "port_in": "docker-compose.yml:304"
+        },
+        {
+          "service": "clickhouse",
+          "port": 8123,
+          "port_in": "docker-compose.yml:313"
+        },
+        {
+          "service": "redis",
+          "port": 6379,
+          "port_in": "docker-compose.yml:321"
+        },
+        {
+          "service": "clickhouse25",
+          "port": 8124,
+          "port_in": "docker-compose.yml:330"
+        },
+        {
+          "service": "surrealdb",
+          "port": 8000,
+          "port_in": "docker-compose.yml:341"
+        },
+        {
+          "service": "dynamodb-local",
+          "port": 8001,
+          "port_in": "docker-compose.yml:357"
+        },
+        {
+          "service": "starrocks",
+          "port": 9030,
+          "port_in": "docker-compose.yml:367"
+        },
+        {
+          "service": "starrocks",
+          "port": 8030,
+          "port_in": "docker-compose.yml:368"
+        },
+        {
+          "service": "starrocks",
+          "port": 8040,
+          "port_in": "docker-compose.yml:369"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker compose",
+            "at": "docker-compose.yml:28"
+          }
+        ]
       },
+      "note": "All together they need a lot of memory: one service at a time is the documented use. psql15 and psql13 share the volume psql13 (docker-compose.yml:84, 122), so two PostgreSQL versions would open the same data folder.",
+      "what": "Starts the sample databases the application is developed against, 30 servers and one seed job. It does not start the application.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "up",
+        "psql15",
+        "-d",
+        "--wait"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/e2e-tests.yml:106",
+      "has": "docker compose up psql15 -d --wait",
+      "interface": "Target database servers",
+      "port": 5434,
+      "port_in": "docker-compose.yml:87",
+      "configured_in": "docker-compose.yml:76",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker compose",
+            "at": ".github/workflows/e2e-tests.yml:106"
+          }
+        ]
+      },
+      "what": "Starts only PostgreSQL 15 with its sample data, for the end-to-end tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "up",
+        "-d",
+        "greengage7"
+      ],
       "source": "project",
       "grade": "dichiarato",
-      "declared_in": "bin/sync-release.sh:41",
-      "has": "gh release create",
-      "what": "Create the GitHub release from the script.",
+      "declared_in": "dev/docker_greengage/README.md:10",
+      "has": "docker compose up -d greengage7",
+      "from_docs": true,
+      "interface": "Target database servers",
+      "port": 5439,
+      "port_in": "docker-compose.yml:169",
+      "configured_in": "docker-compose.yml:163",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker compose",
+            "at": "dev/docker_greengage/README.md:10"
+          }
+        ]
+      },
+      "what": "Starts only the Greengage 7 demo cluster. The first start builds it with init-and-run.sh and takes a few minutes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "up",
+        "-d",
+        "greengage"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/docker_greengage/README.md:22",
+      "has": "docker compose up -d greengage",
+      "from_docs": true,
+      "interface": "Target database servers",
+      "port": 5438,
+      "port_in": "docker-compose.yml:156",
+      "configured_in": "docker-compose.yml:150",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker compose",
+            "at": "dev/docker_greengage/README.md:22"
+          }
+        ]
+      },
+      "what": "Starts only the Greengage 6 demo cluster. The first start builds it with init-and-run.sh and takes a few minutes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "dev/docker_mongodb_kerberos",
+      "root": "dev/docker_mongodb_kerberos",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "docker-compose.yml",
+        "--profile",
+        "test",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/docker_mongodb_kerberos/run.sh:23",
+      "has": "--profile test build",
+      "shell": true,
+      "configured_in": "dev/docker_mongodb_kerberos/docker-compose.yml:36",
+      "inside": "dev/docker_mongodb_kerberos/run.sh",
+      "evidence": [
+        "dev/docker_mongodb_kerberos/samba/Dockerfile:1",
+        "dev/docker_mongodb_kerberos/mongo/Dockerfile:1",
+        "dev/docker_mongodb_kerberos/tests/Dockerfile:1"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker compose",
+            "at": "dev/docker_mongodb_kerberos/run.sh:12"
+          }
+        ]
+      },
+      "what": "Builds the three images of the MongoDB Kerberos test stack.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "beekeeper-studio",
+      "root": "dev/docker_mongodb_kerberos",
+      "argv": [
+        "pnpm",
+        "vitest:integration",
+        "mongodb-kerberos",
+        "--testTimeout=90000",
+        "--reporter=json",
+        "--outputFile=/tmp/vitest-kerberos.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/docker_mongodb_kerberos/tests/entrypoint.sh:47",
+      "has": "pnpm vitest:integration",
+      "runner": "vitest",
+      "scope": "integration",
+      "inside": "dev/docker_mongodb_kerberos/tests/Dockerfile:35",
+      "needs": {
+        "env": [
+          {
+            "name": "KRB_REALM",
+            "at": "dev/docker_mongodb_kerberos/docker-compose.yml:108"
+          },
+          {
+            "name": "KRB_TEST_USER",
+            "at": "dev/docker_mongodb_kerberos/docker-compose.yml:109"
+          },
+          {
+            "name": "KRB_TEST_PASS",
+            "at": "dev/docker_mongodb_kerberos/docker-compose.yml:110"
+          },
+          {
+            "name": "KRB5_CONFIG",
+            "at": "dev/docker_mongodb_kerberos/docker-compose.yml:116"
+          }
+        ]
+      },
+      "note": "Runs inside the image in /app/apps/studio, where the repository is mounted. The script fails when the suite was skipped.",
+      "what": "Runs the MongoDB Kerberos spec from the test container, after a kinit and a login check.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "dev/docker_sqlserver_kerberos",
+      "root": "dev/docker_sqlserver_kerberos",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "docker-compose.yml",
+        "--profile",
+        "test",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/docker_sqlserver_kerberos/run.sh:24",
+      "has": "--profile test build",
+      "shell": true,
+      "configured_in": "dev/docker_sqlserver_kerberos/docker-compose.yml:31",
+      "inside": "dev/docker_sqlserver_kerberos/run.sh",
+      "evidence": [
+        "dev/docker_sqlserver_kerberos/samba/Dockerfile:1",
+        "dev/docker_sqlserver_kerberos/mssql/Dockerfile:1",
+        "dev/docker_sqlserver_kerberos/tests/Dockerfile:1"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker compose",
+            "at": "dev/docker_sqlserver_kerberos/run.sh:11"
+          }
+        ]
+      },
+      "what": "Builds the three images of the SQL Server Kerberos test stack.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "beekeeper-studio",
+      "root": "dev/docker_sqlserver_kerberos",
+      "argv": [
+        "pnpm",
+        "vitest:integration",
+        "sqlserver-kerberos",
+        "--testTimeout=90000",
+        "--reporter=json",
+        "--outputFile=/tmp/vitest-kerberos.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev/docker_sqlserver_kerberos/tests/entrypoint.sh:45",
+      "has": "pnpm vitest:integration",
+      "runner": "vitest",
+      "scope": "integration",
+      "inside": "dev/docker_sqlserver_kerberos/tests/Dockerfile:36",
+      "needs": {
+        "env": [
+          {
+            "name": "KRB_REALM",
+            "at": "dev/docker_sqlserver_kerberos/docker-compose.yml:108"
+          },
+          {
+            "name": "KRB_TEST_USER",
+            "at": "dev/docker_sqlserver_kerberos/docker-compose.yml:109"
+          },
+          {
+            "name": "KRB_TEST_PASS",
+            "at": "dev/docker_sqlserver_kerberos/docker-compose.yml:110"
+          },
+          {
+            "name": "KRB5_CONFIG",
+            "at": "dev/docker_sqlserver_kerberos/docker-compose.yml:115"
+          }
+        ]
+      },
+      "note": "Runs inside the image in /app/apps/studio, where the repository is mounted. The script fails when the suite was skipped.",
+      "what": "Runs the SQL Server Kerberos spec from the test container, after a kinit and a login check.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "bash",
+        "./.github/scripts/install-build-deps.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-publish.yml:107",
+      "has": "bash ./.github/scripts/install-build-deps.sh",
+      "also_in": [
+        ".github/workflows/studio-build-non-production.yml:43"
+      ],
+      "note": "The non-production build writes the same steps inline, without libarchive-tools.",
+      "what": "Installs flatpak-builder, rpm and libarchive for the Linux packages and adds the Flathub remote.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "bash",
+        "./.github/scripts/linux-install-odbc-deps.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-publish.yml:111",
+      "has": "bash ./.github/scripts/linux-install-odbc-deps.sh",
+      "also_in": [
+        ".github/workflows/studio-build-non-production.yml:48"
+      ],
+      "what": "Installs unixODBC and the Microsoft ODBC driver 18, needed to compile msnodesqlv8 on Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "bash",
+        "./.github/scripts/macos-install-odbc-deps.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-publish.yml:115",
+      "has": "bash ./.github/scripts/macos-install-odbc-deps.sh",
+      "also_in": [
+        ".github/workflows/studio-build-non-production.yml:52"
+      ],
+      "what": "Installs unixODBC and the Microsoft ODBC driver 18 with Homebrew, needed to compile msnodesqlv8 on macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "gem",
+        "install",
+        "fpm",
+        "-v",
+        "1.17.0"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-publish.yml:157",
+      "has": "sudo gem install fpm -v 1.17.0",
+      "also_in": [
+        ".github/workflows/studio-build-non-production.yml:55"
+      ],
+      "what": "Installs fpm, which writes the .deb and .rpm packages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "snap",
+        "install",
+        "snapcraft",
+        "--classic",
+        "--channel",
+        "8.x/stable"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-publish.yml:213",
+      "has": "sudo snap install snapcraft --classic --channel 8.x/stable",
+      "what": "Installs Snapcraft on the Linux build runners.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-publish.yml:99",
+      "has": "canonical/setup-lxd@main",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "canonical/setup-lxd@main",
+        "job": "release",
+        "step": 1,
+        "conditional": true
+      },
+      "what": "Prepares LXD, in which the snap is built.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "Invoke-WebRequest",
+        "-Uri",
+        "https://github.com/ebourg/jsign/releases/download/$env:JSIGN_VERSION/jsign-$env:JSIGN_VERSION.jar",
+        "-OutFile",
+        "$jar"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-publish.yml:132",
+      "has": "Invoke-WebRequest -Uri",
+      "shell": true,
+      "needs": {
+        "env": [
+          {
+            "name": "JSIGN_VERSION",
+            "at": ".github/workflows/studio-publish.yml:128"
+          },
+          {
+            "name": "JSIGN_SHA256",
+            "at": ".github/workflows/studio-publish.yml:129"
+          }
+        ]
+      },
+      "what": "Downloads jsign, the signing tool of the Windows installers. The next lines compare its SHA-256 with JSIGN_SHA256.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "js-yaml"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-publish.yml:370",
+      "has": "npm install js-yaml",
+      "what": "Installs the YAML library that merges the two update files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "createrepo-c"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-published.yml:131",
+      "has": "sudo apt-get install -y createrepo-c",
+      "what": "Installs the tool that writes the RPM repository metadata.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "gem",
+        "install",
+        "-N",
+        "./deb-s3.gem"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-published.yml:136",
+      "has": "gem install -N ./deb-s3.gem",
+      "evidence": [
+        ".github/workflows/release-published.yml:135"
+      ],
+      "what": "Installs deb-s3 0.11.8 from the gem downloaded on the line before.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "bash",
+        "bin/get-postgres-15.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-test.yml:198",
+      "has": "sudo bash bin/get-postgres-15.sh",
+      "note": "Despite its name the script installs the package postgresql, the newest version of that repository, not 15 (bin/get-postgres-15.sh:5).",
+      "what": "Installs the PostgreSQL client tools for the backup spec from the PostgreSQL apt repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "libaio1t64"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-test.yml:185",
+      "has": "sudo apt-get install -y libaio1t64",
+      "what": "Installs libaio, needed by the Oracle Instant Client, only when the runner lacks it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "choco",
+        "install",
+        "sql-server-express",
+        "-y",
+        "--no-progress",
+        "--ignore-checksums"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/windows-login-tests.yaml:76",
+      "has": "choco install sql-server-express -y",
+      "what": "Installs SQL Server Express for the integrated authentication spec when the Windows runner has no instance.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "-F",
+        "beekeeper-studio",
+        "run",
+        "test:integration",
+        "${{ matrix.chunk[1] }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-test.yml:206",
+      "has": "pnpm -F beekeeper-studio run test:integration ${{ matrix.chunk[1] }}",
+      "runner": "vitest",
+      "scope": "integration",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/studio-test.yml:205"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--fetch-timeout",
+            "100000"
+          ],
+          "declared_in": ".github/workflows/studio-test.yml:174"
+        }
+      ],
+      "note": "The matrix is the list of files with spec. in the name under apps/studio/tests/vitest/integration/lib/db, written by bin/get-db-files-as-json.sh:4 (studio-test.yml:33). Specs with oracle in front also run test:integration:setup, and postgres-backup.spec.ts installs the PostgreSQL tools.",
+      "what": "Runs one database spec per job of the CI matrix against containers it starts itself.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "-F",
+        "beekeeper-studio",
+        "electron",
+        "../../bin/check-native-modules.js"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-build-non-production.yml:111",
+      "has": "pnpm -F beekeeper-studio electron ../../bin/check-native-modules.js",
+      "runner": "electron",
+      "scope": "integration",
+      "env": {
+        "ELECTRON_RUN_AS_NODE": "1"
+      },
+      "also_in": [
+        ".github/workflows/studio-build-non-production.yml:97",
+        ".github/workflows/studio-publish.yml:236"
+      ],
+      "what": "Loads every native module in Electron, to stop a build in which one cannot load.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "-F",
+        "beekeeper-studio",
+        "exec",
+        "node",
+        "-e",
+        "require('msnodesqlv8')"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-build-non-production.yml:106",
+      "has": "pnpm -F beekeeper-studio exec node -e \"require('msnodesqlv8')\"",
+      "runner": "node",
+      "scope": "integration",
+      "also_in": [
+        ".github/workflows/studio-publish.yml:231"
+      ],
+      "what": "Checks that the native SQL Server driver was compiled and loads in Node.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "./bin/test-deb-hardlinks.sh",
+        "${{ steps.find_deb.outputs.deb_file }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-build-non-production.yml:181",
+      "has": "./bin/test-deb-hardlinks.sh",
+      "runner": "bash",
+      "scope": "integration",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "bin/test-deb-hardlinks.sh:35"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "run",
+            "electron:build",
+            "--publish",
+            "never",
+            "--linux",
+            "deb"
+          ],
+          "declared_in": ".github/workflows/studio-build-non-production.yml:124"
+        }
+      ],
+      "what": "Installs the built .deb in an Ubuntu container whose folders are on separate filesystems, to catch hard links that dpkg cannot create.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "bash",
+        ".github/scripts/test_prepare_rpm_repo.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/scripts/test_prepare_rpm_repo.sh:13",
+      "has": "bash .github/scripts/test_prepare_rpm_repo.sh",
+      "runner": "bash",
+      "scope": "integration",
+      "also_in": [
+        ".github/workflows/release-published.yml:177"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "createrepo_c, rpmbuild and rpm",
+            "at": ".github/scripts/test_prepare_rpm_repo.sh:19"
+          }
+        ]
+      },
+      "note": "No workflow runs it: release-published.yml:177 names it in a comment.",
+      "what": "Checks on local folders, with a stub for the signature, that a new RPM keeps the releases already published in the repository metadata.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "sqlcmd",
+        "-S",
+        "localhost,1433",
+        "-E",
+        "-Q",
+        "SELECT SUSER_SNAME() AS loginName, @@VERSION AS v;"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/windows-login-tests.yaml:133",
+      "has": "sqlcmd -S \"localhost,1433\" -E -Q",
+      "runner": "sqlcmd",
+      "scope": "integration",
+      "also_in": [
+        ".github/workflows/windows-login-tests.yaml:138"
+      ],
+      "what": "Checks that integrated authentication reaches SQL Server before the spec runs.",
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "node",
+        "./.github/scripts/mirror_release_downloads.js",
+        "$TAG"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-published.yml:101",
+      "has": "node ./.github/scripts/mirror_release_downloads.js \"$TAG\"",
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "mirror_downloads",
+        "step": 3,
+        "conditional": true
+      },
+      "evidence": [
+        ".github/scripts/mirror_release_downloads.js:116",
+        ".github/scripts/mirror_release_downloads.js:151"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/release-published.yml:103"
+          },
+          {
+            "name": "LATEST_TAG",
+            "at": ".github/workflows/release-published.yml:104"
+          },
+          {
+            "name": "PUBLIC_BASE_URL",
+            "at": ".github/workflows/release-published.yml:107"
+          },
+          {
+            "name": "R2_BUCKET",
+            "at": ".github/workflows/release-published.yml:105"
+          },
+          {
+            "name": "R2_ENDPOINT",
+            "at": ".github/workflows/release-published.yml:106"
+          },
+          {
+            "name": "AWS_ACCESS_KEY_ID",
+            "at": ".github/workflows/release-published.yml:108"
+          },
+          {
+            "name": "AWS_SECRET_ACCESS_KEY",
+            "at": ".github/workflows/release-published.yml:109"
+          },
+          {
+            "name": "AWS_DEFAULT_REGION",
+            "at": ".github/workflows/release-published.yml:110"
+          }
+        ],
+        "tools": [
+          {
+            "name": "aws",
+            "at": ".github/scripts/mirror_release_downloads.js:65"
+          },
+          {
+            "name": "gh",
+            "at": ".github/scripts/mirror_release_downloads.js:114"
+          }
+        ]
+      },
+      "what": "Copies every asset of the published release to the downloads bucket on Cloudflare R2, then rewrites latest.json when the tag is the latest release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "deb-s3",
+        "upload",
+        "$(find ./artifacts -type f -name \"*.deb\")",
+        "--bucket=beekeeper-deb-repo",
+        "--codename=${{ needs.identify_channel.outputs.deb_codename }}",
+        "--endpoint=${{ secrets.cloudflare_endpoint }}",
+        "--lock",
+        "--sign=${{ steps.import_gpg.outputs.keyid }}",
+        "--preserve-versions"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-published.yml:154",
+      "has": "deb-s3 upload $(find ./artifacts -type f -name \"*.deb\")",
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "publish_repositories",
+        "step": 7,
+        "conditional": true
+      },
+      "needs": {
+        "env": [
+          {
+            "name": "AWS_ACCESS_KEY_ID",
+            "at": ".github/workflows/release-published.yml:162"
+          },
+          {
+            "name": "AWS_SECRET_ACCESS_KEY",
+            "at": ".github/workflows/release-published.yml:163"
+          },
+          {
+            "name": "AWS_DEFAULT_REGION",
+            "at": ".github/workflows/release-published.yml:164"
+          }
+        ],
+        "tools": [
+          {
+            "name": "deb-s3",
+            "at": ".github/workflows/release-published.yml:136"
+          },
+          {
+            "name": "GPG signing key",
+            "at": ".github/workflows/release-published.yml:140"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "gem",
+            "install",
+            "-N",
+            "./deb-s3.gem"
+          ],
+          "declared_in": ".github/workflows/release-published.yml:136"
+        }
+      ],
+      "what": "Signs and publishes the .deb packages of a release of the latest channel in the apt repository on Cloudflare R2.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        ".github/scripts/publish_rpm.sh",
+        "$(find ./artifacts -type f -name \"*.rpm\")"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-published.yml:179",
+      "has": ".github/scripts/publish_rpm.sh $(find ./artifacts -type f -name \"*.rpm\")",
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "publish_repositories",
+        "step": 8,
+        "conditional": true
+      },
+      "evidence": [
+        ".github/scripts/publish_rpm.sh:47",
+        ".github/scripts/publish_rpm.sh:53"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GPG_KEY_ID",
+            "at": ".github/workflows/release-published.yml:181"
+          },
+          {
+            "name": "R2_BUCKET",
+            "at": ".github/workflows/release-published.yml:182"
+          },
+          {
+            "name": "R2_ENDPOINT",
+            "at": ".github/workflows/release-published.yml:183"
+          },
+          {
+            "name": "AWS_ACCESS_KEY_ID",
+            "at": ".github/workflows/release-published.yml:184"
+          },
+          {
+            "name": "AWS_SECRET_ACCESS_KEY",
+            "at": ".github/workflows/release-published.yml:185"
+          },
+          {
+            "name": "AWS_DEFAULT_REGION",
+            "at": ".github/workflows/release-published.yml:186"
+          }
+        ],
+        "tools": [
+          {
+            "name": "aws, createrepo_c, gpg, rpmsign and rpm",
+            "at": ".github/scripts/publish_rpm.sh:16"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "install",
+            "-y",
+            "createrepo-c"
+          ],
+          "declared_in": ".github/workflows/release-published.yml:131"
+        }
+      ],
+      "note": "publish_rpm.sh:35 first downloads the metadata that is already online. Only lines 47 and 53 upload.",
+      "what": "Signs the .rpm packages of a release of the latest channel and publishes them, with the regenerated metadata, in the RPM repository on Cloudflare R2.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "aws",
+        "cloudfront",
+        "create-invalidation",
+        "--distribution",
+        "$DISTRIBUTION",
+        "--paths",
+        "/*"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-publish.yml:321",
+      "has": "aws cloudfront create-invalidation",
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "release",
+        "step": 27,
+        "conditional": true
+      },
+      "needs": {
+        "env": [
+          {
+            "name": "DISTRIBUTION",
+            "at": ".github/workflows/studio-publish.yml:327"
+          },
+          {
+            "name": "AWS_ACCESS_KEY_ID",
+            "at": ".github/workflows/studio-publish.yml:325"
+          },
+          {
+            "name": "AWS_SECRET_ACCESS_KEY",
+            "at": ".github/workflows/studio-publish.yml:326"
+          },
+          {
+            "name": "AWS_DEFAULT_REGION",
+            "at": ".github/workflows/studio-publish.yml:328"
+          }
+        ]
+      },
+      "what": "Clears the CloudFront cache after a Linux build of the latest channel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "beekeeper-studio",
       "root": ".",
       "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-publish.yml:431",
+      "has": "github.rest.repos.uploadReleaseAsset",
       "launcher": {
-        "tool": "shell",
-        "type": "script",
-        "file": "bin/sync-release.sh",
-        "command": "gh release upload"
+        "tool": "github-actions",
+        "type": "actions/github-script@v8",
+        "job": "finalize_update_yml",
+        "step": 4
       },
+      "evidence": [
+        ".github/workflows/studio-publish.yml:315",
+        ".github/workflows/studio-publish.yml:406"
+      ],
+      "note": "A step of the build job first removes the file of one architecture (studio-publish.yml:315).",
+      "what": "Uploads to the draft release one latest.yml and one latest-mac.yml that list both architectures. The installed apps read them to update.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "bin/make-release.sh"
+      ],
       "source": "project",
       "grade": "dichiarato",
-      "declared_in": "bin/sync-release.sh:66",
-      "has": "gh release upload",
-      "what": "Upload assets to the GitHub release from the script.",
+      "declared_in": "bin/make-release.sh:106",
+      "has": "git push origin \"$NEW_TAG\"",
+      "evidence": [
+        "bin/make-release.sh:105",
+        ".github/workflows/studio-publish.yml:11"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "jq",
+            "at": "bin/make-release.sh:90"
+          }
+        ]
+      },
+      "note": "Interactive: it asks for the version in the terminal.",
+      "what": "Asks for the version, commits it to apps/studio/package.json, then creates and pushes the tag v*, which starts the workflow studio-publish.yml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "bin/bump.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/bump.sh:37",
+      "has": "git push origin \"v$new_version\"",
+      "evidence": [
+        "bin/bump.sh:6",
+        "bin/bump.sh:29",
+        ".github/workflows/studio-publish.yml:11"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "jq",
+            "at": "bin/bump.sh:10"
+          }
+        ]
+      },
+      "what": "Raises the patch version, commits every changed file and pushes the commit and the tag v*, which starts the workflow studio-publish.yml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "<tagname>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:228",
+      "has": "git push origin <tagname>",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "tag",
+            "v<version>"
+          ],
+          "declared_in": "README.md:227"
+        }
+      ],
+      "evidence": [
+        ".github/workflows/studio-publish.yml:11"
+      ],
+      "what": "Pushes the tag v<version> by hand, as the release process in the README says. The tag starts the workflow studio-publish.yml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@beekeeperstudio/ui-kit",
+      "root": ".",
+      "argv": [
+        "bin/make-ui-kit-release.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/make-ui-kit-release.sh:111",
+      "has": "git push origin \"$NEW_TAG\"",
+      "evidence": [
+        "bin/make-ui-kit-release.sh:110",
+        ".github/workflows/ui-kit-publish.yml:9"
+      ],
+      "note": "Interactive: it asks for the version in the terminal.",
+      "what": "Asks for the version, commits it to apps/ui-kit/package.json, then creates and pushes the tag ui-kit/v*, which starts the publication on npm.",
       "in_daodan": "not measured"
     }
   ],
@@ -1977,6 +3687,21 @@
         {
           "where": "ci",
           "at": ".github/workflows/windows-login-tests.yaml:153",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/e2e/tests/confirmWindowClose.test.ts:17",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/e2e/tests/savedQueryRestore.test.ts:10",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/e2e/tests/tabConnectionScope.test.ts:10",
           "how": "literal"
         }
       ],
@@ -2097,7 +3822,13 @@
       ],
       "required": false,
       "default_in": "apps/studio/src/common/platform_info/mainPlatformInfo.ts:40",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/support/troubleshooting.md:71",
+          "how": "literal"
+        }
+      ],
       "what": "Overrides the electron-log verbosity level (error, warn, info, verbose, debug, silly)."
     },
     {
@@ -2118,8 +3849,14 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
-      "what": "Enables verbose silly logging and debug helpers across Electron processes."
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/support/troubleshooting.md:74",
+          "how": "literal"
+        }
+      ],
+      "what": "Any value sets the log to its most verbose level and opens the DevTools of the window at launch."
     },
     {
       "name": "BEEKEEPER_DISABLE_UPDATES",
@@ -2401,7 +4138,8 @@
         "release"
       ],
       "read_in": [
-        ".github/workflows/studio-publish.yml:285"
+        ".github/workflows/studio-publish.yml:285",
+        ".github/scripts/mirror_release_downloads.js:79"
       ],
       "required": true,
       "default_in": null,
@@ -2442,7 +4180,7 @@
           "how": "secret"
         }
       ],
-      "what": "GitHub token used by electron-builder to upload signed release artifacts."
+      "what": "GitHub token of the workflow. electron-builder uploads the packages with it, gh reads and downloads releases, and the release candidate script opens pull requests."
     },
     {
       "name": "GCP_ACCESS_TOKEN",
@@ -2645,7 +4383,10 @@
         "release"
       ],
       "read_in": [
-        ".github/scripts/mirror_release_downloads.js:67"
+        ".github/scripts/mirror_release_downloads.js:67",
+        ".github/scripts/publish_rpm.sh:35",
+        ".github/scripts/publish_rpm.sh:47",
+        ".github/scripts/publish_rpm.sh:53"
       ],
       "required": false,
       "default_in": null,
@@ -2661,7 +4402,7 @@
           "how": "secret"
         }
       ],
-      "what": "Input to mirror_release_downloads.js."
+      "what": "S3-compatible address of the Cloudflare R2 account that holds the downloads and the package repositories."
     },
     {
       "name": "LATEST_TAG",
@@ -2685,7 +4426,7 @@
           "how": "reference"
         }
       ],
-      "what": "Input to mirror_release_downloads.js."
+      "what": "Tag that GitHub reports as the latest release. latest.json is rewritten only when it equals the published tag."
     },
     {
       "name": "JSIGN_JAR",
@@ -2708,7 +4449,7 @@
           "how": "reference"
         }
       ],
-      "what": "Input to sign.js."
+      "what": "Path of the downloaded jsign.jar that signs the Windows installers. The default is jsign.jar in the current folder."
     },
     {
       "name": "BKS_E2E_SCREENSHOT_DIR",
@@ -2725,7 +4466,7 @@
       "required": false,
       "default_in": "apps/studio/e2e/tests/confirmWindowClose.test.ts:7",
       "set_in": [],
-      "what": "Input to confirmWindowClose.test.ts."
+      "what": "Folder where the window close test saves its screenshots."
     },
     {
       "name": "ELECTRON_BUILDER_7Z_FILTER",
@@ -2748,7 +4489,7 @@
           "how": "literal"
         }
       ],
-      "what": "Input to electron-builder-config.js."
+      "what": "Compression filter of the Windows installer. The configuration sets BCJ on Windows arm64, because the installer cannot unpack the default one there."
     },
     {
       "name": "LD_LIBRARY_PATH",
@@ -2757,7 +4498,8 @@
         "beekeeper-studio"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "apps/studio/src-commercial/entrypoints/main.ts:157",
@@ -2765,8 +4507,19 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
-      "what": "Input to main.ts."
+      "set_in": [
+        {
+          "where": "script",
+          "at": "bin/integration-tests.sh:34",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/src-commercial/entrypoints/main.ts:167",
+          "how": "reference"
+        }
+      ],
+      "what": "Linux library search path. The app adds the Oracle Instant Client folder of the settings to it, and the integration tests set it to the downloaded client."
     },
     {
       "name": "IS_TEST",
@@ -2775,7 +4528,7 @@
         "beekeeper-studio"
       ],
       "used_for": [
-        "tests"
+        "starts"
       ],
       "read_in": [
         "apps/studio/src-commercial/entrypoints/main.ts:233"
@@ -2783,7 +4536,7 @@
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "Input to main.ts."
+      "what": "Any value skips the installation of the Vue devtools extension when a development build starts. No file of the repository sets it."
     },
     {
       "name": "BKS_TEST_WINDOW_CLOSE_LISTENERS",
@@ -2799,8 +4552,14 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
-      "what": "Input to WindowBuilder.ts."
+      "set_in": [
+        {
+          "where": "script",
+          "at": "apps/studio/e2e/tests/confirmWindowClose.test.ts:17",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns the window close listeners on again in test mode, for the end-to-end test that covers them."
     },
     {
       "name": "APPIMAGE",
@@ -2824,7 +4583,7 @@
           "how": "reference"
         }
       ],
-      "what": "Input to update_manager.ts."
+      "what": "Path of the running AppImage, set by its runtime. It tells the app that it can update itself."
     },
     {
       "name": "ARGV0",
@@ -2842,7 +4601,7 @@
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "Input to update_manager.ts."
+      "what": "Path the AppImage was launched with. Under AppImageLauncher it replaces APPIMAGE, so that the update overwrites the right file."
     },
     {
       "name": "DESKTOPINTEGRATION",
@@ -2859,7 +4618,7 @@
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "Input to mainPlatformInfo.ts."
+      "what": "Its value AppImageLauncher says that the AppImage was started by AppImageLauncher."
     },
     {
       "name": "BKS_LOG_NO_REDACT",
@@ -2889,7 +4648,7 @@
           "how": "reference"
         }
       ],
-      "what": "Input to redact.ts."
+      "what": "Any value turns off the redaction of credentials in the log files. It is meant for a private investigation."
     },
     {
       "name": "SSH_USERNAME",
@@ -2906,7 +4665,7 @@
       "required": false,
       "default_in": "apps/studio/src/vendor/node-ssh-forward/index.ts:75",
       "set_in": [],
-      "what": "Input to index.ts."
+      "what": "User of an SSH tunnel when the connection names none. USER is the fallback."
     },
     {
       "name": "USER",
@@ -2923,7 +4682,7 @@
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "Input to index.ts."
+      "what": "Operating system user, used for an SSH tunnel when neither the connection nor SSH_USERNAME names one."
     },
     {
       "name": "SSH_AUTH_SOCK",
@@ -2949,7 +4708,7 @@
           "how": "reference"
         }
       ],
-      "what": "Input to index.ts."
+      "what": "Socket of the running SSH agent, used when a tunnel signs in with the agent."
     },
     {
       "name": "PATH",
@@ -2958,9 +4717,12 @@
         "beekeeper-studio"
       ],
       "used_for": [
+        "starts",
         "tests"
       ],
       "read_in": [
+        "apps/studio/src-commercial/backend/handlers/awsHandlers.ts:21",
+        "apps/studio/src-commercial/backend/handlers/cliHandlers.ts:31",
         "apps/studio/tests/vitest/integration/lib/db/backup-clients/tool-path-symlink.spec.ts:90"
       ],
       "required": false,
@@ -2977,7 +4739,7 @@
           "how": "reference"
         }
       ],
-      "what": "Input to tool-path-symlink.spec.ts."
+      "what": "Search path of the command line tools. The app puts the usual binary folders in front of it before it looks for aws, az and the backup tools."
     },
     {
       "name": "MONGODB_KERBEROS_TEST",
@@ -3000,7 +4762,7 @@
           "how": "literal"
         }
       ],
-      "what": "Input to the Kerberos database tests."
+      "what": "Turns the MongoDB Kerberos spec on. Without it the suite is skipped."
     },
     {
       "name": "MONGODB_KERBEROS_HOST",
@@ -3023,7 +4785,7 @@
           "how": "literal"
         }
       ],
-      "what": "Input to the Kerberos database tests."
+      "what": "Host name of the MongoDB server of the Kerberos test. It must match the service principal."
     },
     {
       "name": "MONGODB_KERBEROS_PORT",
@@ -3046,7 +4808,7 @@
           "how": "literal"
         }
       ],
-      "what": "Input to the Kerberos database tests."
+      "what": "Port of the MongoDB server of the Kerberos test."
     },
     {
       "name": "KRB_REALM",
@@ -3081,7 +4843,7 @@
           "how": "literal"
         }
       ],
-      "what": "Input to the Kerberos database tests."
+      "what": "Kerberos realm of the test domain."
     },
     {
       "name": "KRB_TEST_USER",
@@ -3116,7 +4878,7 @@
           "how": "literal"
         }
       ],
-      "what": "Input to the Kerberos database tests."
+      "what": "User of the test domain that asks for the Kerberos ticket."
     },
     {
       "name": "KRB_TEST_PASS",
@@ -3147,7 +4909,7 @@
           "how": "literal"
         }
       ],
-      "what": "Input to the Kerberos database tests."
+      "what": "Password of the domain test user, passed to kinit."
     },
     {
       "name": "MONGODB_KERBEROS_SERVICE",
@@ -3170,7 +4932,7 @@
           "how": "literal"
         }
       ],
-      "what": "Input to the Kerberos database tests."
+      "what": "Service name of the MongoDB Kerberos principal."
     },
     {
       "name": "SQLSERVER_KERBEROS_TEST",
@@ -3193,7 +4955,7 @@
           "how": "literal"
         }
       ],
-      "what": "Input to the Kerberos database tests."
+      "what": "Turns the SQL Server Kerberos spec on. Without it the suite is skipped."
     },
     {
       "name": "SQLSERVER_KERBEROS_HOST",
@@ -3216,7 +4978,7 @@
           "how": "literal"
         }
       ],
-      "what": "Input to the Kerberos database tests."
+      "what": "Host name of the SQL Server server of the Kerberos test. It must match the service principal."
     },
     {
       "name": "SQLSERVER_KERBEROS_PORT",
@@ -3239,7 +5001,7 @@
           "how": "literal"
         }
       ],
-      "what": "Input to the Kerberos database tests."
+      "what": "Port of the SQL Server server of the Kerberos test."
     },
     {
       "name": "HOME",
@@ -3289,7 +5051,7 @@
           "how": "reference"
         }
       ],
-      "what": "Input to ssh-agent.spec.js."
+      "what": "Home folder. The SSH specs replace it to isolate the user's keys and configuration."
     },
     {
       "name": "VITEST",
@@ -3307,7 +5069,7 @@
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "Input to vite.config.ts."
+      "what": "Set by Vitest itself. The library build configuration then leaves out its global alias."
     },
     {
       "name": "OS_OVERRIDE",
@@ -3324,7 +5086,7 @@
       "required": false,
       "default_in": "apps/studio/src/common/platform_info/mainPlatformInfo.ts:48",
       "set_in": [],
-      "what": "Platform detection for the Electron desktop process."
+      "what": "Makes the app behave as on another operating system. The default is the platform of the process."
     },
     {
       "name": "XDG_SESSION_TYPE",
@@ -3341,7 +5103,7 @@
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "Platform detection for the Electron desktop process."
+      "what": "Type of the Linux desktop session. The app uses it to recognize Wayland."
     },
     {
       "name": "ELECTRON_SNAP",
@@ -3357,8 +5119,14 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
-      "what": "Platform detection for the Electron desktop process."
+      "set_in": [
+        {
+          "where": "script",
+          "at": "apps/studio/electron-builder-config.js:254",
+          "how": "literal"
+        }
+      ],
+      "what": "Tells the app that it runs from the snap. The snap configuration sets it."
     },
     {
       "name": "FLATPAK_ID",
@@ -3375,7 +5143,7 @@
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "Platform detection for the Electron desktop process."
+      "what": "Set by Flatpak. Tells the app that it runs in its sandbox."
     },
     {
       "name": "WIN_CODESIGN_CERT",
@@ -3398,7 +5166,7 @@
           "how": "secret"
         }
       ],
-      "what": "Input to Windows signing setup."
+      "what": "Public certificate chain for the Windows signature, in base64. The workflow writes it to a file."
     },
     {
       "name": "JSIGN_VERSION",
@@ -3421,7 +5189,7 @@
           "how": "literal"
         }
       ],
-      "what": "Input to Windows signing setup."
+      "what": "Version of jsign to download."
     },
     {
       "name": "JSIGN_SHA256",
@@ -3444,7 +5212,7 @@
           "how": "literal"
         }
       ],
-      "what": "Input to Windows signing setup."
+      "what": "Expected SHA-256 of the downloaded jsign.jar."
     },
     {
       "name": "NETLIFY_AUTH_TOKEN",
@@ -3467,7 +5235,7 @@
           "how": "secret"
         }
       ],
-      "what": "Workflow input supplied to the build or publication tools."
+      "what": "Netlify token that publishes the documentation site."
     },
     {
       "name": "NETLIFY_SITE_ID",
@@ -3490,7 +5258,7 @@
           "how": "secret"
         }
       ],
-      "what": "Workflow input supplied to the build or publication tools."
+      "what": "Netlify site that receives the documentation. It comes from the repository secret DOCS_SITE_ID."
     },
     {
       "name": "SLACK_WEBHOOK",
@@ -3502,7 +5270,7 @@
         "release"
       ],
       "read_in": [
-        ".github/workflows/release-published.yml:64"
+        ".github/scripts/notify_slack.sh:12"
       ],
       "required": false,
       "default_in": null,
@@ -3523,7 +5291,7 @@
           "how": "secret"
         }
       ],
-      "what": "Workflow input supplied to the build or publication tools."
+      "what": "Slack webhook that receives the start, the success or the failure of a publication."
     },
     {
       "name": "R2_BUCKET",
@@ -3535,7 +5303,10 @@
         "release"
       ],
       "read_in": [
-        ".github/workflows/release-published.yml:105"
+        ".github/scripts/mirror_release_downloads.js:86",
+        ".github/scripts/publish_rpm.sh:35",
+        ".github/scripts/publish_rpm.sh:47",
+        ".github/scripts/publish_rpm.sh:53"
       ],
       "required": false,
       "default_in": null,
@@ -3551,7 +5322,7 @@
           "how": "literal"
         }
       ],
-      "what": "Workflow input supplied to the build or publication tools."
+      "what": "Cloudflare R2 bucket, with its prefix, that receives the downloads or the RPM repository."
     },
     {
       "name": "PUBLIC_BASE_URL",
@@ -3563,7 +5334,7 @@
         "release"
       ],
       "read_in": [
-        ".github/workflows/release-published.yml:107"
+        ".github/scripts/mirror_release_downloads.js:86"
       ],
       "required": false,
       "default_in": null,
@@ -3574,7 +5345,7 @@
           "how": "literal"
         }
       ],
-      "what": "Workflow input supplied to the build or publication tools."
+      "what": "Public address of the downloads bucket, written in the links of latest.json."
     },
     {
       "name": "AWS_ACCESS_KEY_ID",
@@ -3586,7 +5357,10 @@
         "release"
       ],
       "read_in": [
-        ".github/workflows/release-published.yml:108"
+        ".github/scripts/mirror_release_downloads.js:23",
+        ".github/workflows/release-published.yml:162",
+        ".github/workflows/release-published.yml:184",
+        ".github/workflows/studio-publish.yml:325"
       ],
       "required": false,
       "default_in": null,
@@ -3612,7 +5386,7 @@
           "how": "secret"
         }
       ],
-      "what": "Workflow input supplied to the build or publication tools."
+      "what": "Access key read by the aws tool and by deb-s3: of Cloudflare R2 in release-published.yml, of AWS for CloudFront in studio-publish.yml."
     },
     {
       "name": "AWS_SECRET_ACCESS_KEY",
@@ -3624,7 +5398,10 @@
         "release"
       ],
       "read_in": [
-        ".github/workflows/release-published.yml:109"
+        ".github/scripts/mirror_release_downloads.js:23",
+        ".github/workflows/release-published.yml:163",
+        ".github/workflows/release-published.yml:185",
+        ".github/workflows/studio-publish.yml:326"
       ],
       "required": false,
       "default_in": null,
@@ -3650,7 +5427,7 @@
           "how": "secret"
         }
       ],
-      "what": "Workflow input supplied to the build or publication tools."
+      "what": "Secret half of the same access key."
     },
     {
       "name": "AWS_DEFAULT_REGION",
@@ -3688,7 +5465,7 @@
           "how": "literal"
         }
       ],
-      "what": "Workflow input supplied to the build or publication tools."
+      "what": "Region passed to the aws tool and to deb-s3."
     },
     {
       "name": "AWS_REQUEST_CHECKSUM_CALCULATION",
@@ -3721,7 +5498,7 @@
           "how": "literal"
         }
       ],
-      "what": "Workflow input supplied to the build or publication tools."
+      "what": "Set to WHEN_REQUIRED, because a change in the AWS tools broke them with third party services such as Cloudflare R2."
     },
     {
       "name": "AWS_RESPONSE_CHECKSUM_VALIDATION",
@@ -3754,7 +5531,7 @@
           "how": "literal"
         }
       ],
-      "what": "Workflow input supplied to the build or publication tools."
+      "what": "Set to WHEN_REQUIRED for the same reason, on the responses."
     },
     {
       "name": "GPG_KEY_ID",
@@ -3766,7 +5543,8 @@
         "release"
       ],
       "read_in": [
-        ".github/workflows/release-published.yml:181"
+        ".github/scripts/prepare_rpm_repo.sh:68",
+        ".github/scripts/prepare_rpm_repo.sh:90"
       ],
       "required": false,
       "default_in": null,
@@ -3775,9 +5553,14 @@
           "where": "ci",
           "at": ".github/workflows/release-published.yml:181",
           "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": ".github/scripts/test_prepare_rpm_repo.sh:81",
+          "how": "literal"
         }
       ],
-      "what": "Workflow input supplied to the build or publication tools."
+      "what": "Id of the imported GPG key that signs the RPM packages and the repository metadata."
     },
     {
       "name": "SNAPCRAFT_STORE_CREDENTIALS",
@@ -3800,7 +5583,7 @@
           "how": "secret"
         }
       ],
-      "what": "Workflow input supplied to the build or publication tools."
+      "what": "Snap Store credentials read by snapcraft to upload and promote the snap."
     },
     {
       "name": "PYTHON_VERSION",
@@ -3812,7 +5595,8 @@
         "builds"
       ],
       "read_in": [
-        ".github/workflows/studio-build-non-production.yml:30"
+        ".github/workflows/studio-build-non-production.yml:66",
+        ".github/workflows/studio-publish.yml:199"
       ],
       "required": false,
       "default_in": null,
@@ -3828,7 +5612,7 @@
           "how": "literal"
         }
       ],
-      "what": "Workflow input supplied to the build or publication tools."
+      "what": "Python version that the build expects for node-gyp. A step stops the job when the installed one differs."
     },
     {
       "name": "SNAPCRAFT_BUILD_ENVIRONMENT",
@@ -3837,6 +5621,7 @@
         "beekeeper-studio"
       ],
       "used_for": [
+        "builds",
         "release"
       ],
       "read_in": [
@@ -3866,7 +5651,7 @@
           "how": "literal"
         }
       ],
-      "what": "Workflow input supplied to the build or publication tools."
+      "what": "Set to lxd, so that snapcraft builds the snap in an LXD container."
     },
     {
       "name": "USE_SYSTEM_FPM",
@@ -3875,6 +5660,7 @@
         "beekeeper-studio"
       ],
       "used_for": [
+        "builds",
         "release"
       ],
       "read_in": [
@@ -3904,7 +5690,7 @@
           "how": "literal"
         }
       ],
-      "what": "Workflow input supplied to the build or publication tools."
+      "what": "Makes electron-builder use the installed fpm and not the copy it downloads."
     },
     {
       "name": "APPLE_ID_PASSWORD",
@@ -3927,7 +5713,7 @@
           "how": "secret"
         }
       ],
-      "what": "Workflow input supplied to the build or publication tools."
+      "what": "Apple app-specific password under its older name, set beside APPLE_APP_SPECIFIC_PASSWORD."
     },
     {
       "name": "APPLE_TEAM_ID",
@@ -3950,7 +5736,7 @@
           "how": "literal"
         }
       ],
-      "what": "Workflow input supplied to the build or publication tools."
+      "what": "Public Apple team id used for the notarization."
     },
     {
       "name": "CSC_LINK",
@@ -3973,7 +5759,7 @@
           "how": "literal"
         }
       ],
-      "what": "Workflow input supplied to the build or publication tools."
+      "what": "Path of the macOS signing certificate that the workflow has written from a secret."
     },
     {
       "name": "TESTCONTAINERS_RYUK_DISABLED",
@@ -3996,7 +5782,7 @@
           "how": "literal"
         }
       ],
-      "what": "Workflow input supplied to the integration test runner."
+      "what": "Turns off the cleanup container of Testcontainers in CI. The retry of the step removes the containers left behind."
     },
     {
       "name": "MONGO_INITDB_ROOT_PASSWORD",
@@ -4034,7 +5820,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password passed to a development or integration-test service."
+      "what": "Password that the database image gives to the MongoDB root user in the development or test containers."
     },
     {
       "name": "USER_PASSWORD",
@@ -4077,7 +5863,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password passed to a development or integration-test service."
+      "what": "Password of the user of the SSH gateway and bastion test containers."
     },
     {
       "name": "POSTGRES_PASSWORD",
@@ -4160,7 +5946,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password passed to a development or integration-test service."
+      "what": "Password that the database image gives to the PostgreSQL superuser in the development or test containers."
     },
     {
       "name": "MSSQL_SA_PASSWORD",
@@ -4195,7 +5981,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password passed to a development or integration-test service."
+      "what": "Password that the database image gives to the SQL Server sa user in the development or test containers."
     },
     {
       "name": "ORACLE_PASSWORD",
@@ -4228,7 +6014,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password passed to a development or integration-test service."
+      "what": "Password that the database image gives to the Oracle system users in the development or test containers."
     },
     {
       "name": "APP_USER_PASSWORD",
@@ -4256,7 +6042,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password passed to a development or integration-test service."
+      "what": "Password that the database image gives to the Oracle application user in the development or test containers."
     },
     {
       "name": "MYSQL_ROOT_PASSWORD",
@@ -4314,7 +6100,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password passed to a development or integration-test service."
+      "what": "Password that the database image gives to the MySQL and MariaDB root user in the development or test containers."
     },
     {
       "name": "SA_PASSWORD",
@@ -4326,7 +6112,8 @@
         "tests"
       ],
       "read_in": [
-        "docker-compose.yml:224"
+        "dev/docker_sqlserver/data.sh:11",
+        "dev/docker_sqlserver/data.sh:12"
       ],
       "required": false,
       "default_in": null,
@@ -4347,7 +6134,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password passed to a development or integration-test service."
+      "what": "Password of the SQL Server sa user. The seed script of the development container also signs in with it."
     },
     {
       "name": "ISC_PASSWORD",
@@ -4375,7 +6162,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password passed to a development or integration-test service."
+      "what": "Password that the database image gives to the Firebird SYSDBA user in the development or test containers."
     },
     {
       "name": "CLICKHOUSE_PASSWORD",
@@ -4413,7 +6200,7 @@
           "how": "literal"
         }
       ],
-      "what": "Password passed to a development or integration-test service."
+      "what": "Password that the database image gives to the ClickHouse user in the development or test containers."
     },
     {
       "name": "MYSQL_PASSWORD",
@@ -4441,50 +6228,941 @@
           "how": "literal"
         }
       ],
-      "what": "Password used by the database test harness."
+      "what": "Password that the database image gives to the MySQL application user of the SSH tunnel tests in the development or test containers."
     },
     {
-      "name": "GITHUB_TOKEN",
-      "secret": true,
+      "name": "XDG_CONFIG_HOME",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "apps/studio/build/launcher-script.sh:16"
+      ],
       "required": false,
-      "units": [],
-      "read_in": ".github/workflows/studio-publish.yml:285",
+      "default_in": "apps/studio/build/launcher-script.sh:16",
+      "set_in": [],
+      "what": "Folder in which the Linux launcher looks for bks-flags.conf, a file of extra command line options."
+    },
+    {
+      "name": "ProgramData",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "apps/studio/src/common/bksConfig/mainBksConfig.ts:180"
+      ],
+      "required": false,
+      "default_in": "apps/studio/src/common/bksConfig/mainBksConfig.ts:180",
+      "set_in": [],
+      "what": "Windows folder in which the app looks for the configuration written by an administrator."
+    },
+    {
+      "name": "bksPlatformInfo",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "apps/studio/src/common/platform_info/utilityPlatformInfo.ts:6"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "apps/studio/src-commercial/entrypoints/main.ts:65",
+          "how": "reference"
+        }
+      ],
+      "what": "Platform data in JSON that the main process passes to the utility process. A person never sets it."
+    },
+    {
+      "name": "bksConfigSource",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "apps/studio/src/common/bksConfig/utilityBksConfig.ts:8"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "apps/studio/src-commercial/entrypoints/main.ts:66",
+          "how": "reference"
+        }
+      ],
+      "what": "Configuration in JSON that the main process passes to the utility process. A person never sets it."
+    },
+    {
+      "name": "DISTRIBUTION",
+      "secret": true,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/studio-publish.yml:322"
+      ],
+      "required": true,
       "default_in": null,
       "set_in": [
         {
           "where": "ci",
-          "at": ".github/workflows/studio-publish.yml:285",
+          "at": ".github/workflows/studio-publish.yml:327",
           "how": "secret"
+        }
+      ],
+      "what": "CloudFront distribution whose cache is cleared after a build of the latest channel."
+    },
+    {
+      "name": "DATA",
+      "secret": true,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/studio-publish.yml:260"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-publish.yml:258",
+          "how": "secret"
+        }
+      ],
+      "what": "macOS signing certificate in base64. The step decodes it to the file CSC_LINK points at."
+    },
+    {
+      "name": "TAG",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release-published.yml:101",
+        ".github/workflows/release-published.yml:147",
+        ".github/workflows/release-published.yml:209"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-published.yml:50",
+          "how": "reference"
+        }
+      ],
+      "what": "Tag of the release to publish: the published release or the input of a manual run."
+    },
+    {
+      "name": "PYTHON",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/studio-build-non-production.yml:64",
+        ".github/workflows/studio-publish.yml:197"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-build-non-production.yml:70",
+          "how": "reference"
         },
         {
           "where": "ci",
-          "at": ".github/workflows/studio-publish.yml:299",
-          "how": "secret"
+          "at": ".github/workflows/studio-publish.yml:203",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/e2e-smoke-test.yml:44",
+          "how": "reference"
         }
       ],
-      "used_for": [
-        "release"
-      ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "Python that node-gyp uses to compile the native modules. The workflow takes it from mise."
     },
     {
-      "name": "NPM_TOKEN",
-      "secret": true,
+      "name": "MISE_ENABLE_TOOLS",
+      "secret": false,
+      "units": [
+        "docs"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/docs-check.yml:25",
+        ".github/workflows/docs-deploy.yml:19"
+      ],
       "required": false,
-      "units": [],
-      "read_in": ".github/workflows/ui-kit-publish.yml:33",
       "default_in": null,
       "set_in": [
         {
           "where": "ci",
-          "at": ".github/workflows/ui-kit-publish.yml:33",
-          "how": "secret"
+          "at": ".github/workflows/docs-check.yml:25",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docs-deploy.yml:19",
+          "how": "literal"
         }
+      ],
+      "what": "Limits mise to Python in the two documentation workflows."
+    },
+    {
+      "name": "DRY_RUN",
+      "secret": false,
+      "units": [
+        "bks-root"
       ],
       "used_for": [
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "read_in": [
+        "bin/rc-prs/open-rc-pr.sh:30"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/rc-branch-prs.yml:39",
+          "how": "reference"
+        }
+      ],
+      "what": "Set to 1, the script says which pull requests it would open and opens none."
+    },
+    {
+      "name": "REMOTE",
+      "secret": false,
+      "units": [
+        "bks-root"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "bin/rc-prs/sync-rc-prs.sh:25",
+        "bin/rc-prs/list-rc-branches.sh:13",
+        "bin/rc-prs/check-branch-ahead.sh:17"
+      ],
+      "required": false,
+      "default_in": "bin/rc-prs/sync-rc-prs.sh:25",
+      "set_in": [],
+      "what": "Git remote whose rc-* branches are checked."
+    },
+    {
+      "name": "BASE_BRANCH",
+      "secret": false,
+      "units": [
+        "bks-root"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "bin/rc-prs/sync-rc-prs.sh:26",
+        "bin/rc-prs/check-branch-ahead.sh:18",
+        "bin/rc-prs/check-open-pr.sh:20",
+        "bin/rc-prs/open-rc-pr.sh:16"
+      ],
+      "required": false,
+      "default_in": "bin/rc-prs/sync-rc-prs.sh:26",
+      "set_in": [],
+      "what": "Branch into which the release candidate pull requests go."
+    },
+    {
+      "name": "SKIP_FETCH",
+      "secret": false,
+      "units": [
+        "bks-root"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "bin/rc-prs/sync-rc-prs.sh:37"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Set to 1, the script does not fetch the branches first."
+    },
+    {
+      "name": "KRB5_CONFIG",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "dev/docker_mongodb_kerberos/docker-compose.yml:116",
+        "dev/docker_sqlserver_kerberos/docker-compose.yml:115"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "dev/docker_mongodb_kerberos/docker-compose.yml:116",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "dev/docker_sqlserver_kerberos/docker-compose.yml:115",
+          "how": "literal"
+        }
+      ],
+      "what": "Kerberos client configuration of the test container."
+    },
+    {
+      "name": "KRB5CCNAME",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "dev/docker_mongodb_kerberos/docker-compose.yml:117",
+        "dev/docker_sqlserver_kerberos/docker-compose.yml:116"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "dev/docker_mongodb_kerberos/docker-compose.yml:117",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "dev/docker_sqlserver_kerberos/docker-compose.yml:116",
+          "how": "literal"
+        }
+      ],
+      "what": "File in which the test container keeps its Kerberos ticket."
+    },
+    {
+      "name": "KRB5_KTNAME",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "dev/docker_mongodb_kerberos/mongo/entrypoint.sh:33"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "dev/docker_mongodb_kerberos/mongo/entrypoint.sh:33",
+          "how": "reference"
+        }
+      ],
+      "what": "Keytab from which the MongoDB test server reads its service key."
+    },
+    {
+      "name": "ACCEPT_EULA",
+      "secret": false,
+      "units": [
+        "bks-root",
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "docker-compose.yml:222"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:222",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:235",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "dev/docker_sqlserver_kerberos/docker-compose.yml:75",
+          "how": "literal"
+        }
+      ],
+      "what": "Accepts the licence of the SQL Server image, which does not start without it."
+    },
+    {
+      "name": "MSSQL_PID",
+      "secret": false,
+      "units": [
+        "bks-root",
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "docker-compose.yml:238"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:238",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "dev/docker_sqlserver_kerberos/docker-compose.yml:77",
+          "how": "literal"
+        }
+      ],
+      "what": "SQL Server edition. The service sqlserver writes MSSSQL_PID (docker-compose.yml:223), so there the value has no effect."
+    },
+    {
+      "name": "MSSQL_COLLATION",
+      "secret": false,
+      "units": [
+        "bks-root"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "docker-compose.yml:237"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:237",
+          "how": "literal"
+        }
+      ],
+      "what": "Collation of the service sqlserverlatin."
+    },
+    {
+      "name": "MONGO_INITDB_ROOT_USERNAME",
+      "secret": false,
+      "units": [
+        "bks-root",
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "docker-compose.yml:39"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:39",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "apps/studio/tests/docker/ssh-mongo.yml:12",
+          "how": "literal"
+        }
+      ],
+      "what": "Root user that the MongoDB image creates."
+    },
+    {
+      "name": "MONGO_INITDB_DATABASE",
+      "secret": false,
+      "units": [
+        "bks-root",
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "docker-compose.yml:41"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:41",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "apps/studio/tests/docker/ssh-mongo.yml:14",
+          "how": "literal"
+        }
+      ],
+      "what": "Database in which the MongoDB image runs the seed scripts."
+    },
+    {
+      "name": "ORACLE_DATABASE",
+      "secret": false,
+      "units": [
+        "bks-root"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "docker-compose.yml:52"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:52",
+          "how": "literal"
+        }
+      ],
+      "what": "Pluggable database that the Oracle image creates."
+    },
+    {
+      "name": "APP_USER",
+      "secret": false,
+      "units": [
+        "bks-root"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "docker-compose.yml:53"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:53",
+          "how": "literal"
+        }
+      ],
+      "what": "Application user that the Oracle image creates."
+    },
+    {
+      "name": "POSTGRES_USER",
+      "secret": false,
+      "units": [
+        "bks-root",
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "docker-compose.yml:65"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:65",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:80",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:93",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:106",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:118",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:140",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "apps/studio/tests/docker/ssh.yml:14",
+          "how": "literal"
+        }
+      ],
+      "what": "Superuser that the PostgreSQL image creates."
+    },
+    {
+      "name": "POSTGRES_DB",
+      "secret": false,
+      "units": [
+        "bks-root",
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "docker-compose.yml:67"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:67",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:82",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:95",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:108",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:120",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:142",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "apps/studio/tests/docker/ssh.yml:16",
+          "how": "literal"
+        }
+      ],
+      "what": "Database that the PostgreSQL image creates."
+    },
+    {
+      "name": "MYSQL_DATABASE",
+      "secret": false,
+      "units": [
+        "bks-root"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "docker-compose.yml:180"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:180",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:192",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:204",
+          "how": "literal"
+        }
+      ],
+      "what": "Database that the MySQL and MariaDB images create."
+    },
+    {
+      "name": "CLICKHOUSE_USER",
+      "secret": false,
+      "units": [
+        "bks-root"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "docker-compose.yml:315"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:315",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:332",
+          "how": "literal"
+        }
+      ],
+      "what": "User that the ClickHouse image creates."
+    },
+    {
+      "name": "CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT",
+      "secret": false,
+      "units": [
+        "bks-root"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "docker-compose.yml:317"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:317",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:334",
+          "how": "literal"
+        }
+      ],
+      "what": "Lets the ClickHouse user manage users and roles with SQL."
+    },
+    {
+      "name": "EnableLegacyClientAuth",
+      "secret": false,
+      "units": [
+        "bks-root"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "docker-compose.yml:297"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:297",
+          "how": "literal"
+        }
+      ],
+      "what": "Lets older clients sign in to the Firebird image."
+    },
+    {
+      "name": "WITH_MIRRORS",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "apps/studio/tests/docker/greengage6.yml:13"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "apps/studio/tests/docker/greengage6.yml:13",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "apps/studio/tests/docker/greengage7.yml:13",
+          "how": "literal"
+        }
+      ],
+      "what": "Set to false, the Greengage test cluster starts without mirrors and faster."
+    },
+    {
+      "name": "USER_NAME",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "apps/studio/tests/docker/ssh-mongo.yml:35"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "apps/studio/tests/docker/ssh-mongo.yml:35",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "apps/studio/tests/docker/ssh-mongo.yml:54",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "apps/studio/tests/docker/ssh.yml:30",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "apps/studio/tests/docker/ssh.yml:49",
+          "how": "literal"
+        }
+      ],
+      "what": "User of the SSH gateway and bastion test containers."
+    },
+    {
+      "name": "PASSWORD_ACCESS",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "apps/studio/tests/docker/ssh-mongo.yml:33"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "apps/studio/tests/docker/ssh-mongo.yml:33",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "apps/studio/tests/docker/ssh-mongo.yml:52",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "apps/studio/tests/docker/ssh.yml:28",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "apps/studio/tests/docker/ssh.yml:47",
+          "how": "literal"
+        }
+      ],
+      "what": "Lets the SSH test containers accept a password."
+    },
+    {
+      "name": "SUDO_ACCESS",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "apps/studio/tests/docker/ssh-mongo.yml:36"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "apps/studio/tests/docker/ssh-mongo.yml:36",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "apps/studio/tests/docker/ssh-mongo.yml:55",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "apps/studio/tests/docker/ssh.yml:31",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "apps/studio/tests/docker/ssh.yml:50",
+          "how": "literal"
+        }
+      ],
+      "what": "Gives sudo to the user of the SSH test containers."
     }
   ],
   "logins": [
@@ -4503,23 +7181,189 @@
       },
       "needed_for": [
         "Team workspace cloud sign-in",
-        "Periodic team workspace synchronization"
+        "Periodic team workspace synchronization",
+        "Sharing of a query, connection, or folder with the team",
+        "Cloud workspace creation",
+        "Copy of local queries and connections into a team workspace"
       ],
       "what": "Optional email and password sign-in to a Beekeeper Studio Cloud team workspace; local database features work without signing in."
+    },
+    {
+      "interface": "Workspace sign-in and license modals",
+      "unit": null,
+      "external": "Beekeeper Studio Cloud",
+      "method": "api key",
+      "at": "apps/studio/src/components/ultimate/EnterLicenseModal.vue:39",
+      "has": "v-model=\"key\"",
+      "checked_at": "apps/studio/src/lib/cloud/CloudClient.ts:72",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "apps/studio/src/components/ultimate/EnterLicenseModal.vue:35"
+      },
+      "needed_for": [
+        "Commercial license activation and verification"
+      ],
+      "what": "Optional: the email and the licence key of a purchase are checked by Beekeeper Studio Cloud. The free features need neither."
+    },
+    {
+      "interface": "Connection screen",
+      "unit": "beekeeper-studio",
+      "method": "form",
+      "at": "apps/studio/src/components/common/modals/InputPinModal.vue:10",
+      "has": "@submit.prevent=\"submit\"",
+      "checked_at": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:192",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "apps/studio/src/components/common/modals/CreatePinModal.vue:167"
+      },
+      "needed_for": [
+        "Database connection and query execution"
+      ],
+      "what": "Only when the configuration sets lockMode to pin: every connection asks for the local PIN, which the person creates in the app and the app keeps as a bcrypt hash."
+    },
+    {
+      "interface": "Connection screen",
+      "unit": null,
+      "external": "Target database servers",
+      "method": "form",
+      "at": "apps/studio/src/components/connection/CommonServerInputs.vue:90",
+      "has": "showPasswordForm",
+      "checked_at": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:212",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "apps/studio/src/migration/dev-1.js:6"
+      },
+      "needed_for": [
+        "Database connection and query execution"
+      ],
+      "what": "User and password of the database, checked by the server. A development build adds connections for the sample databases of docker-compose.yml."
+    },
+    {
+      "interface": "Connection screen",
+      "unit": null,
+      "external": "Microsoft Entra ID OAuth",
+      "method": "external provider",
+      "at": "apps/studio/src/components/connection/CommonEntraId.vue:62",
+      "has": "signOut",
+      "checked_at": "apps/studio/src/lib/db/authentication/azure.ts:292",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "apps/studio/src/components/connection/CommonEntraId.vue:93"
+      },
+      "needed_for": [
+        "Microsoft Entra ID sign-in for a database connection"
+      ],
+      "what": "Microsoft Entra ID for the databases that accept it: sign-in in the browser, password, service principal, managed identity or the token of the az tool."
+    },
+    {
+      "interface": "Connection screen",
+      "unit": null,
+      "external": "AWS",
+      "method": "api key",
+      "at": "apps/studio/src/components/connection/CommonIam.vue:84",
+      "has": "config.iamAuthOptions.accessKeyId",
+      "checked_at": "apps/studio/src/lib/db/clients/utils.ts:431",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "apps/studio/src/components/connection/CommonIam.vue:77"
+      },
+      "needed_for": [
+        "AWS IAM authentication for a database connection"
+      ],
+      "what": "AWS access key, a profile of the shared AWS configuration or the aws tool. From it the app gets a short-lived database password."
+    },
+    {
+      "interface": "Connection screen",
+      "unit": null,
+      "external": "Cloud BigQuery",
+      "method": "certificate",
+      "at": "apps/studio/src/components/connection/BigQueryForm.vue:79",
+      "has": "config.bigQueryOptions.keyFilename",
+      "checked_at": "apps/studio/src/lib/db/clients/bigquery.ts:110",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "apps/studio/src/components/connection/BigQueryForm.vue:77"
+      },
+      "needed_for": [
+        "BigQuery query with Google credentials"
+      ],
+      "what": "JSON private key file of a Google service account with the BigQuery viewer and job roles."
+    },
+    {
+      "interface": "Connection screen",
+      "unit": null,
+      "external": "Target database servers",
+      "method": "external provider",
+      "at": "apps/studio/src/components/connection/SqlServerForm.vue:11",
+      "has": "Kerberos / Windows (via ODBC)",
+      "checked_at": "apps/studio/src/lib/db/clients/sqlserver/SqlServerConnector.ts:443",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "apps/studio/src/components/connection/SqlServerForm.vue:21"
+      },
+      "needed_for": [
+        "Database connection and query execution"
+      ],
+      "what": "SQL Server with the current operating system login, through ODBC. On Linux and macOS it needs a Kerberos ticket. MongoDB does the same with a GSSAPI address."
+    },
+    {
+      "interface": "Connection screen",
+      "unit": null,
+      "external": "Target database servers",
+      "method": "certificate",
+      "at": "apps/studio/src/components/connection/CommonAdvanced.vue:292",
+      "has": "config.sshKeyfile",
+      "checked_at": "apps/studio/src/vendor/node-ssh-forward/index.ts:259",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "apps/studio/src/components/connection/CommonAdvanced.vue:290"
+      },
+      "needed_for": [
+        "Database connection and query execution"
+      ],
+      "what": "Optional SSH tunnel to the server or through a bastion: private key file, running SSH agent, or user and password."
+    },
+    {
+      "interface": "Plugin, theme, and settings modals",
+      "unit": null,
+      "external": "GitHub",
+      "method": "token",
+      "at": "apps/studio/src/services/extension/ExtensionRepositoryService.ts:28",
+      "has": "BKS_PLUGIN_GITHUB_TOKEN",
+      "checked_at": "apps/studio/src/services/extension/ExtensionRepositoryService.ts:28",
+      "account": {
+        "from": "external",
+        "env": [
+          "BKS_PLUGIN_GITHUB_TOKEN"
+        ],
+        "at": "apps/studio/src/services/extension/ExtensionRepositoryService.ts:28"
+      },
+      "needed_for": [
+        "Plugin and theme installation from GitHub"
+      ],
+      "what": "Optional GitHub token that raises the request limit when the app reads plugins and themes. Without it the requests are anonymous."
     }
   ],
   "gaps": [
     {
       "class": "no_debug",
       "unit": "@beekeeperstudio/ui-kit",
-      "what": "No declared debug command for @beekeeperstudio/ui-kit, html, or react",
-      "why": "Only apps/studio has VS Code Electron debug launch configurations in .vscode/launch.json."
+      "what": "No debug command for @beekeeperstudio/ui-kit, html and react.",
+      "why": "Their package.json files declare no inspector flag, .vscode/launch.json names only apps/studio, and the repository has no other IDE profile."
     },
     {
       "class": "port_not_declared",
       "unit": "@beekeeperstudio/ui-kit",
-      "what": "Development and preview ports for the UI Kit and both examples.",
-      "why": "The Vite configurations and preview scripts do not pin the ports."
+      "what": "Development and preview ports of the UI Kit and of both examples.",
+      "why": "No script passes --port and no Vite configuration of the three names one (the html example only sets server.open), so the port is the default of the installed Vite."
     },
     {
       "class": "no_test_account",
@@ -4530,38 +7374,44 @@
     {
       "class": "external_account_required",
       "unit": "beekeeper-studio",
-      "what": "Cloud workspace sync, commercial license verification, AWS/Entra/BigQuery cloud auth, and release signing require external accounts",
-      "why": "Credentials for Beekeeper Studio Cloud, AWS, Microsoft Entra ID, Google Cloud, Apple notarization, and GCP KMS are external to the repository."
+      "what": "Cloud workspaces, commercial licences, the AWS, Entra ID and BigQuery logins and every publication need accounts outside the repository.",
+      "why": "The code calls Beekeeper Studio Cloud, AWS, Microsoft and Google. The workflows read secrets of GitHub, npm, Apple, Google Cloud KMS, Cloudflare R2, AWS CloudFront, the Snap Store, Netlify and Slack. No value is in the checkout."
     },
     {
       "class": "other_kind",
       "unit": "bks-root",
-      "what": "Lint, script checks, release scripts, and MkDocs documentation commands",
-      "why": "Root package.json declares all:lint, prepack, postpack; bin/ holds check-* and release scripts; docs-check.yml runs python -m mkdocs build --strict."
-    },
-    {
-      "class": "other_kind",
-      "unit": "beekeeper-studio",
-      "what": "ESLint and code-signing/packaging helper scripts",
-      "why": "apps/studio/package.json declares lint; apps/studio/build/ holds packaging and signing hooks."
-    },
-    {
-      "class": "other_kind",
-      "unit": "react",
-      "what": "ESLint script in React UI Kit example",
-      "why": "apps/ui-kit/examples/react/package.json declares lint (eslint .)."
+      "what": "Checks, formatting and repository upkeep, which have no kind in the vocabulary.",
+      "why": "Lint: all:lint (package.json:26), lint of apps/studio (package.json:26) and of the react example (package.json:9). Source checks: seven bin/check-*.sh scripts, six of them run by studio-test.yml:105-120. prepack and postpack only switch the Git hooks (package.json:28, 29). Upkeep: rc-branch-prs.yml:40 opens pull requests every day at 06:00 UTC, update-readmes.yml:75 opens one, delete-draft-releases.yml:33 deletes the draft releases by hand, bin/get-prs.sh lists merged pull requests."
     },
     {
       "class": "no_debug",
       "unit": "beekeeper-studio",
-      "what": "No current launch or attach configuration established for the Electron desktop app.",
-      "why": "The declared VS Code entries at .vscode/launch.json:5 and :23 depend on an obsolete launch path. The main configuration points at dist_electron and calls vue-cli-service through .vscode/tasks.json, while electron:serve now starts Vite and esbuild from apps/studio/package.json:28."
+      "what": "No debugger configuration that works with the present build of the Electron app.",
+      "why": "The three VS Code entries (.vscode/launch.json:5, 23, 38) run vue-cli-service, which apps/studio does not install, and open dist_electron, now the packaging output. No package script passes --inspect or --remote-debugging-port. What works is the verbose run with DEBUG or BKS_LOG_LEVEL."
     },
     {
-      "class": "other_kind",
+      "class": "not_established",
       "unit": "beekeeper-studio",
-      "what": "Dynamic CI matrix arguments, environment inherited from external service images and third-party Actions.",
-      "why": "The workflow supplies the matrix at run time. The images and actions are not part of this checkout."
+      "what": "Variables read inside the images, tools and GitHub Actions that the project uses but does not contain.",
+      "why": "The database images, electron-builder, snapcraft, node-gyp and the actions read more variables than the repository names. Their code is not in this checkout. The list holds what the repository reads or sets."
+    },
+    {
+      "class": "not_established",
+      "unit": "beekeeper-studio",
+      "what": "Values that one workflow step passes to its own inline script are not listed as variables.",
+      "why": "OWNER, REPO, RELEASE_ID, ASSET_NAME, YML, OUTPUT, INTEL_YML, ARM_YML and FILE (studio-publish.yml:162, 163, 311, 312, 335, 336, 374, 375, 411), RUN_URL and RESULTS (release-published.yml:51, 239) and RUNNER_IMAGE_ID, the cache key of four workflows, live inside one job. No person sets them."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": null,
+      "what": "Port of the local documentation site.",
+      "why": "mkdocs.yml has no dev_addr and the documented command passes none, so mkdocs serve uses its default."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "beekeeper-studio",
+      "what": "The scripts that test a released AppImage from its window.",
+      "why": ".claude/skills/release-qa/SKILL.md:12 describes the procedure, with a remote debugging port, but its scripts are in the repository beekeeper-studio/beekeeper-demo-scripts."
     }
   ]
 }

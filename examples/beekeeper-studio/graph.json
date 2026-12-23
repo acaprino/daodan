@@ -14,7 +14,6 @@
         "shell",
         "python",
         "sql",
-        "dockerfile",
         "toml",
         "markdown"
       ],
@@ -54,7 +53,6 @@
         "pnpm-workspace",
         "husky",
         "docker-compose",
-        "mkdocs-material",
         "github.actions",
         "mise"
       ],
@@ -96,7 +94,7 @@
         "electron-builder",
         "electron-updater",
         "electron-log",
-        "vue2",
+        "vue",
         "vuex",
         "typescript",
         "vite",
@@ -137,9 +135,21 @@
         "lodash",
         "marked",
         "postcss",
-        "vue",
         "jsdom",
-        "sass"
+        "sass",
+        "papaparse",
+        "xlsx",
+        "sql-formatter",
+        "chokidar",
+        "bcryptjs",
+        "simple-encryptor",
+        "mongosh",
+        "ws",
+        "portal-vue",
+        "@electron/remote",
+        "extract-zip",
+        "msnodesqlv8",
+        "kerberos"
       ],
       "runnable": true,
       "description": "An easy-to-use SQL query editor and database UI for Mac, Windows and Linux, an Electron app with a Vue renderer and a utility process for the database engines.",
@@ -177,19 +187,17 @@
         }
       ],
       "technologies": [
-        "vue2",
+        "vue",
         "web-components",
         "typescript",
         "vite",
-        "codemirror6",
+        "codemirror",
         "tabulator",
         "sql-formatter",
         "highlight.js",
         "sass",
         "vitest",
         "happy-dom",
-        "vue",
-        "codemirror",
         "lodash"
       ],
       "runnable": false,
@@ -201,9 +209,9 @@
     {
       "name": "html",
       "root": "apps/ui-kit/examples/html",
-      "tool": "npm",
+      "tool": "yarn",
       "manifest": "apps/ui-kit/examples/html/package.json",
-      "lockfile": null,
+      "lockfile": "apps/ui-kit/examples/html/yarn.lock",
       "languages": [
         "html",
         "javascript",
@@ -219,8 +227,7 @@
       ],
       "technologies": [
         "vite",
-        "web-components",
-        "html"
+        "web-components"
       ],
       "runnable": false,
       "description": "Vite example page that uses the UI kit's web components from plain HTML.",
@@ -231,9 +238,9 @@
     {
       "name": "react",
       "root": "apps/ui-kit/examples/react",
-      "tool": "npm",
+      "tool": "yarn",
       "manifest": "apps/ui-kit/examples/react/package.json",
-      "lockfile": null,
+      "lockfile": "apps/ui-kit/examples/react/yarn.lock",
       "languages": [
         "typescript",
         "tsx",
@@ -261,6 +268,105 @@
       "description": "Vite and React example app that uses the UI kit's web components.",
       "category": "support",
       "kind": "example",
+      "surfaces": []
+    },
+    {
+      "name": null,
+      "root": "docs",
+      "tool": "pip",
+      "manifest": "requirements.txt",
+      "lockfile": null,
+      "languages": [
+        "markdown",
+        "css",
+        "python",
+        "yaml"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": "3.12",
+          "declared_in": "mise.toml:4"
+        }
+      ],
+      "technologies": [
+        "mkdocs",
+        "mkdocs-material",
+        "mkdocs-include-markdown-plugin",
+        "mkdocs-ini-includer",
+        "mkdocs-static-i18n"
+      ],
+      "note": "The manifest and mkdocs.yml are in the root folder; the hook bin/mkdocs_hooks/check_site_links.py checks absolute links. Built with `mkdocs build --strict` and deployed to Netlify by .github/workflows/docs-deploy.yml.",
+      "runnable": false,
+      "description": "User documentation site of Beekeeper Studio (docs.beekeeperstudio.io), built with MkDocs Material.",
+      "category": "support",
+      "kind": "docs",
+      "surfaces": []
+    },
+    {
+      "name": null,
+      "root": "dev/docker_mongodb_kerberos",
+      "tool": "docker",
+      "manifest": "dev/docker_mongodb_kerberos/docker-compose.yml",
+      "lockfile": null,
+      "languages": [
+        "dockerfile",
+        "shell",
+        "yaml"
+      ],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "24",
+          "declared_in": "dev/docker_mongodb_kerberos/tests/Dockerfile:7"
+        }
+      ],
+      "technologies": [
+        "docker",
+        "docker-compose",
+        "samba",
+        "kerberos",
+        "mongodb",
+        "vitest"
+      ],
+      "note": "Three images built here: samba/Dockerfile (domain controller), mongo/Dockerfile (server under test) and tests/Dockerfile (runner). The runner mounts the repository and runs the studio's Vitest integration spec.",
+      "runnable": false,
+      "description": "Compose stack that proves Kerberos login to MongoDB against a Samba domain controller, run by run.sh and by its own CI workflow.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
+    },
+    {
+      "name": null,
+      "root": "dev/docker_sqlserver_kerberos",
+      "tool": "docker",
+      "manifest": "dev/docker_sqlserver_kerberos/docker-compose.yml",
+      "lockfile": null,
+      "languages": [
+        "dockerfile",
+        "shell",
+        "yaml"
+      ],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "24",
+          "declared_in": "dev/docker_sqlserver_kerberos/tests/Dockerfile:6"
+        }
+      ],
+      "technologies": [
+        "docker",
+        "docker-compose",
+        "samba",
+        "kerberos",
+        "microsoft-sql-server",
+        "vitest"
+      ],
+      "note": "Three images built here: samba/Dockerfile (domain controller), mssql/Dockerfile (server under test) and tests/Dockerfile (runner). The runner mounts the repository and runs the studio's Vitest integration spec.",
+      "runnable": false,
+      "description": "Compose stack that proves Kerberos login to SQL Server against a Samba domain controller, run by run.sh and by its own CI workflow.",
+      "category": "support",
+      "kind": "test",
       "surfaces": []
     }
   ],
@@ -305,6 +411,27 @@
       "to": "@beekeeperstudio/ui-kit",
       "kind": "workspace-member",
       "at": "pnpm-workspace.yaml:2"
+    },
+    {
+      "from": "docs",
+      "to": "beekeeper-studio",
+      "kind": "docs",
+      "at": "mkdocs.yml:131",
+      "note": "The ini-includer plugin inserts apps/studio/default.config.ini into docs/user_guide/configuration.md (line 68)"
+    },
+    {
+      "from": "dev/docker_mongodb_kerberos",
+      "to": "beekeeper-studio",
+      "kind": "tests",
+      "at": "dev/docker_mongodb_kerberos/tests/entrypoint.sh:47",
+      "note": "The tests container mounts the repository at /app and runs the studio's MongoDB Kerberos spec"
+    },
+    {
+      "from": "dev/docker_sqlserver_kerberos",
+      "to": "beekeeper-studio",
+      "kind": "tests",
+      "at": "dev/docker_sqlserver_kerberos/tests/entrypoint.sh:45",
+      "note": "The tests container mounts the repository at /app and runs the studio's SQL Server Kerberos spec"
     }
   ],
   "externals": [
@@ -320,7 +447,10 @@
         "apps/studio/src/lib/cloud/CloudClient.ts::CloudClient",
         "apps/studio/src/lib/cloud/controllers/LicenseKeyController.ts::LicenseKeyController",
         "apps/studio/src/lib/cloud/controllers/PluginsController.ts::PluginsController",
-        "apps/studio/src/lib/db/authentication/azure.ts"
+        "apps/studio/src/lib/db/authentication/azure.ts",
+        "apps/studio/src/lib/cloud/controllers/GenericController.ts::GenericController",
+        "apps/studio/src/lib/cloud/controllers/QueryAuditsController.ts::QueryAuditsController",
+        "apps/studio/src/lib/cloud/controllers/AccessGrantsController.ts::AccessGrantsController"
       ]
     },
     {
@@ -329,13 +459,18 @@
       "type": "servizio o API",
       "url": "https://api.github.com",
       "declared_in": [
-        "apps/studio/src/services/extension/ExtensionRepositoryService.ts:25",
+        "apps/studio/src/services/extension/ExtensionRepositoryService.ts:166",
         "apps/studio/src/common/globals.ts:49",
-        "apps/studio/src/background/update_manager.ts:39"
+        "apps/studio/src/background/update_manager.ts:39",
+        ".github/workflows/studio-publish.yml:288"
       ],
       "used_by": [
         "apps/studio/src/services/extension/ExtensionRepositoryService.ts",
-        "apps/studio/src/background/update_manager.ts::manageUpdates"
+        "apps/studio/src/background/update_manager.ts::manageUpdates",
+        "apps/studio/src/services/extension/ExtensionFileManager.ts::ExtensionFileManager",
+        ".github/workflows/studio-publish.yml",
+        ".github/workflows/release-published.yml",
+        "bin/rc-prs/open-rc-pr.sh"
       ]
     },
     {
@@ -344,26 +479,33 @@
       "type": "servizio o API",
       "url": null,
       "declared_in": [
-        "apps/studio/src/lib/db/authentication/amazon-redshift.ts:1",
-        "apps/studio/src/lib/db/clients/utils.ts:9"
+        "apps/studio/src/lib/db/authentication/amazon-redshift.ts:139",
+        "apps/studio/src/lib/db/clients/utils.ts:439",
+        "apps/studio/src-commercial/backend/lib/db/clients/dynamodb.ts:162"
       ],
       "used_by": [
         "apps/studio/src/lib/db/authentication/amazon-redshift.ts::RedshiftCredentialResolver",
         "apps/studio/src/lib/db/clients/utils.ts",
-        "apps/studio/src-commercial/backend/lib/db/clients/dynamodb.ts"
+        "apps/studio/src-commercial/backend/lib/db/clients/dynamodb.ts",
+        "apps/studio/src/lib/db/clients/mysql/MySqlConnector.ts",
+        "apps/studio/src/lib/db/clients/postgresql/PsqlConnector.ts",
+        "apps/studio/src-commercial/backend/handlers/awsHandlers.ts"
       ]
     },
     {
       "name": "Microsoft Entra ID OAuth",
       "registry": "microsoft-entra-oauth",
       "type": "autenticazione",
-      "url": "https://database.windows.net/.default",
+      "url": null,
       "declared_in": [
         "apps/studio/src/common/globals.ts:29",
         "apps/studio/src/lib/db/authentication/azure.ts:184"
       ],
       "used_by": [
-        "apps/studio/src/lib/db/authentication/azure.ts"
+        "apps/studio/src/lib/db/authentication/azure.ts",
+        "apps/studio/src/lib/db/clients/sqlserver/SqlServerConnector.ts",
+        "apps/studio/src/lib/db/clients/mysql/MySqlConnector.ts",
+        "apps/studio/src/lib/db/clients/postgresql/PsqlConnector.ts"
       ]
     },
     {
@@ -372,7 +514,8 @@
       "type": "database",
       "url": null,
       "declared_in": [
-        "apps/studio/src/lib/db/clients/bigquery.ts:123"
+        "apps/studio/src/lib/db/clients/bigquery.ts:123",
+        "apps/studio/src/lib/db/clients/bigquery.ts:223"
       ],
       "used_by": [
         "apps/studio/src/lib/db/clients/bigquery.ts::BigQueryClient"
@@ -415,7 +558,147 @@
       "used_by": [
         ".github/workflows/studio-test.yml",
         ".github/workflows/studio-publish.yml",
+        ".github/workflows/ui-kit-publish.yml",
+        ".github/workflows/delete-draft-releases.yml",
+        ".github/workflows/docs-check.yml",
+        ".github/workflows/docs-deploy.yml",
+        ".github/workflows/e2e-smoke-test.yml",
+        ".github/workflows/e2e-tests.yml",
+        ".github/workflows/mongodb-kerberos-tests.yaml",
+        ".github/workflows/rc-branch-prs.yml",
+        ".github/workflows/release-published.yml",
+        ".github/workflows/sqlserver-kerberos-tests.yaml",
+        ".github/workflows/studio-build-non-production.yml",
+        ".github/workflows/update-readmes.yml",
+        ".github/workflows/windows-login-tests.yaml"
+      ]
+    },
+    {
+      "name": "npm",
+      "registry": "npm",
+      "type": "servizio o API",
+      "url": "https://registry.npmjs.org",
+      "declared_in": [
+        ".github/workflows/ui-kit-publish.yml:31"
+      ],
+      "used_by": [
         ".github/workflows/ui-kit-publish.yml"
+      ]
+    },
+    {
+      "name": "Netlify",
+      "registry": "netlify",
+      "type": "servizio o API",
+      "url": null,
+      "declared_in": [
+        ".github/workflows/docs-deploy.yml:34"
+      ],
+      "used_by": [
+        ".github/workflows/docs-deploy.yml"
+      ]
+    },
+    {
+      "name": "Cloudflare R2",
+      "registry": "cloudflare.r2",
+      "type": "servizio o API",
+      "url": "https://downloads.beekeeperstudio.io",
+      "declared_in": [
+        ".github/workflows/release-published.yml:101",
+        ".github/workflows/release-published.yml:154",
+        ".github/scripts/publish_rpm.sh:53"
+      ],
+      "used_by": [
+        ".github/workflows/release-published.yml",
+        ".github/scripts/mirror_release_downloads.js",
+        ".github/scripts/publish_rpm.sh"
+      ]
+    },
+    {
+      "name": "Snap Store",
+      "type": "servizio o API",
+      "url": null,
+      "declared_in": [
+        ".github/workflows/release-published.yml:225",
+        ".github/workflows/release-published.yml:232"
+      ],
+      "used_by": [
+        ".github/workflows/release-published.yml"
+      ]
+    },
+    {
+      "name": "Slack",
+      "registry": "slack",
+      "type": "servizio o API",
+      "url": null,
+      "declared_in": [
+        ".github/scripts/notify_slack.sh:12"
+      ],
+      "used_by": [
+        ".github/scripts/notify_slack.sh",
+        ".github/workflows/release-published.yml"
+      ]
+    },
+    {
+      "name": "Cloud KMS",
+      "registry": "gcp.kms",
+      "type": "servizio o API",
+      "url": null,
+      "declared_in": [
+        "apps/studio/build/win/sign.js:36",
+        ".github/workflows/studio-publish.yml:268"
+      ],
+      "used_by": [
+        "apps/studio/build/win/sign.js",
+        ".github/workflows/studio-publish.yml"
+      ]
+    },
+    {
+      "name": "Apple notary service",
+      "registry": "apple",
+      "type": "servizio o API",
+      "url": null,
+      "declared_in": [
+        "apps/studio/electron-builder-config.js:183",
+        ".github/workflows/studio-publish.yml:293"
+      ],
+      "used_by": [
+        "apps/studio/electron-builder-config.js",
+        ".github/workflows/studio-publish.yml"
+      ]
+    },
+    {
+      "name": "AWS CloudFront",
+      "registry": "aws.cloudfront",
+      "type": "servizio o API",
+      "url": null,
+      "declared_in": [
+        ".github/workflows/studio-publish.yml:321"
+      ],
+      "used_by": [
+        ".github/workflows/studio-publish.yml"
+      ]
+    },
+    {
+      "name": "Sectigo timestamp server",
+      "type": "servizio o API",
+      "url": "http://timestamp.sectigo.com",
+      "declared_in": [
+        "apps/studio/build/win/sign.js:26"
+      ],
+      "used_by": [
+        "apps/studio/build/win/sign.js"
+      ]
+    },
+    {
+      "name": "SSH servers",
+      "type": "altro",
+      "url": null,
+      "declared_in": [
+        "apps/studio/src/lib/db/clients/DatabaseConnector.ts:73"
+      ],
+      "used_by": [
+        "apps/studio/src/lib/db/tunnel.ts",
+        "apps/studio/src/vendor/node-ssh-forward/index.ts"
       ]
     },
     {
@@ -436,14 +719,14 @@
     "main": [
       {
         "module": "beekeeper-studio",
-        "symbol": "apps/studio/src-commercial/entrypoints/main.ts::createUtilityProcess",
-        "at": "apps/studio/src-commercial/entrypoints/main.ts:59",
+        "symbol": "apps/studio/src-commercial/entrypoints/main.ts",
+        "at": "apps/studio/src-commercial/entrypoints/main.ts:232",
         "how": "Electron main process entry compiled by esbuild.mjs to dist/main.js"
       },
       {
         "module": "beekeeper-studio",
         "symbol": "apps/studio/src-commercial/entrypoints/preload.ts",
-        "at": "apps/studio/src-commercial/entrypoints/preload.ts:16",
+        "at": "apps/studio/src-commercial/entrypoints/preload.ts:225",
         "how": "Electron preload script compiled by esbuild.mjs exposing window.main IPC bridge"
       },
       {
@@ -487,18 +770,18 @@
       {
         "module": "beekeeper-studio",
         "transport": "Electron ipcMain.handle",
-        "method": "requestPorts",
-        "handler": "apps/studio/src-commercial/entrypoints/main.ts",
-        "at": "apps/studio/src-commercial/entrypoints/main.ts:296",
-        "declared_in": "apps/studio/src-commercial/entrypoints/main.ts:296"
-      },
-      {
-        "module": "beekeeper-studio",
-        "transport": "Electron ipcMain.handle",
-        "method": "platformInfo / bksConfigSource / window controls / clipboard",
+        "method": "platformInfo, bksConfigSource, requestPorts, isMaximized, isFullscreen, setFullscreen, minimizeWindow, unmaximizeWindow, maximizeWindow, closeWindow, setConfirmWindowClose, clipboard:write, clipboard:read",
         "handler": "apps/studio/src-commercial/entrypoints/main.ts",
         "at": "apps/studio/src-commercial/entrypoints/main.ts:201",
         "declared_in": "apps/studio/src-commercial/entrypoints/main.ts:201"
+      },
+      {
+        "module": "beekeeper-studio",
+        "transport": "Electron ipcMain.on",
+        "method": "oe, app:restart",
+        "handler": "apps/studio/src-commercial/entrypoints/main.ts",
+        "at": "apps/studio/src-commercial/entrypoints/main.ts:184",
+        "declared_in": "apps/studio/src-commercial/entrypoints/main.ts:184"
       },
       {
         "module": "beekeeper-studio",
@@ -511,31 +794,111 @@
       {
         "module": "beekeeper-studio",
         "transport": "Electron ipcMain.on",
-        "method": "updater-ready / download-update / install-update",
+        "method": "userActive",
+        "handler": "apps/studio/src/backend/lib/security.ts::initializeSecurity",
+        "at": "apps/studio/src/backend/lib/security.ts:31",
+        "declared_in": "apps/studio/src/backend/lib/security.ts:31"
+      },
+      {
+        "module": "beekeeper-studio",
+        "transport": "Electron ipcMain.on",
+        "method": "menu-click, enable-connection-menu-items, disable-connection-menu-items, add-native-menu-item, remove-native-menu-item",
+        "handler": "apps/studio/src/background/NativeMenuBuilder.ts::NativeMenuBuilder",
+        "at": "apps/studio/src/background/NativeMenuBuilder.ts:88",
+        "declared_in": "apps/studio/src/background/NativeMenuBuilder.ts:88"
+      },
+      {
+        "module": "beekeeper-studio",
+        "transport": "Electron ipcMain.on",
+        "method": "windowListenerCount",
+        "handler": "apps/studio/src/background/WindowBuilder.ts",
+        "at": "apps/studio/src/background/WindowBuilder.ts:43",
+        "declared_in": "apps/studio/src/background/WindowBuilder.ts:43"
+      },
+      {
+        "module": "beekeeper-studio",
+        "transport": "Electron ipcMain.on",
+        "method": "windowCloseResponse",
+        "handler": "apps/studio/src/background/lib/electron/WindowCloseGuard.ts::WindowCloseGuard",
+        "at": "apps/studio/src/background/lib/electron/WindowCloseGuard.ts:65",
+        "declared_in": "apps/studio/src/background/lib/electron/WindowCloseGuard.ts:65"
+      },
+      {
+        "module": "beekeeper-studio",
+        "transport": "Electron ipcMain.on",
+        "method": "updater-ready, download-update, install-update",
         "handler": "apps/studio/src/background/update_manager.ts::manageUpdates",
         "at": "apps/studio/src/background/update_manager.ts:82",
         "declared_in": "apps/studio/src/background/update_manager.ts:82"
       },
       {
         "module": "beekeeper-studio",
+        "transport": "Electron webContents ipc-message",
+        "method": "setWindowTitle",
+        "handler": "apps/studio/src/background/WindowBuilder.ts",
+        "at": "apps/studio/src/background/WindowBuilder.ts:154",
+        "declared_in": "apps/studio/src/background/WindowBuilder.ts:154"
+      },
+      {
+        "module": "beekeeper-studio",
         "transport": "Electron MessagePort RPC (UtilityProcess)",
-        "method": "conn/* (164 database connection and schema handlers)",
+        "method": "aws/getProfiles",
+        "handler": "apps/studio/src-commercial/backend/handlers/awsHandlers.ts::AwsHandlers",
+        "at": "apps/studio/src-commercial/backend/handlers/awsHandlers.ts:11",
+        "declared_in": "apps/studio/src-commercial/entrypoints/utility.ts:94"
+      },
+      {
+        "module": "beekeeper-studio",
+        "transport": "Electron MessagePort RPC (UtilityProcess)",
+        "method": "backup/runCommand, backup/cancelCommand",
+        "handler": "apps/studio/src-commercial/backend/handlers/backupHandlers.ts::BackupHandlers",
+        "at": "apps/studio/src-commercial/backend/handlers/backupHandlers.ts:15",
+        "declared_in": "apps/studio/src-commercial/entrypoints/utility.ts:92"
+      },
+      {
+        "module": "beekeeper-studio",
+        "transport": "Electron MessagePort RPC (UtilityProcess)",
+        "method": "cli/which",
+        "handler": "apps/studio/src-commercial/backend/handlers/cliHandlers.ts::CliHandlers",
+        "at": "apps/studio/src-commercial/backend/handlers/cliHandlers.ts:23",
+        "declared_in": "apps/studio/src-commercial/entrypoints/utility.ts:93"
+      },
+      {
+        "module": "beekeeper-studio",
+        "transport": "Electron MessagePort RPC (UtilityProcess)",
+        "method": "conn/* (82 handlers)",
         "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts::ConnHandlers",
-        "at": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:177",
+        "at": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:178",
         "declared_in": "apps/studio/src-commercial/entrypoints/utility.ts:86"
       },
       {
         "module": "beekeeper-studio",
         "transport": "Electron MessagePort RPC (UtilityProcess)",
-        "method": "query/execute, query/cancel",
-        "handler": "apps/studio/src/handlers/queryHandlers.ts::QueryHandlers",
-        "at": "apps/studio/src/handlers/queryHandlers.ts:12",
-        "declared_in": "apps/studio/src-commercial/entrypoints/utility.ts:87"
+        "method": "enum/init, enum/load",
+        "handler": "apps/studio/src-commercial/backend/handlers/enumHandlers.ts::EnumHandlers",
+        "at": "apps/studio/src-commercial/backend/handlers/enumHandlers.ts:13",
+        "declared_in": "apps/studio/src-commercial/entrypoints/utility.ts:96"
       },
       {
         "module": "beekeeper-studio",
         "transport": "Electron MessagePort RPC (UtilityProcess)",
-        "method": "appdb/* (TypeORM SQLite CRUD handlers for 17 entities)",
+        "method": "export/* (9 handlers)",
+        "handler": "apps/studio/src-commercial/backend/handlers/exportHandlers.ts::ExportHandlers",
+        "at": "apps/studio/src-commercial/backend/handlers/exportHandlers.ts:53",
+        "declared_in": "apps/studio/src-commercial/entrypoints/utility.ts:89"
+      },
+      {
+        "module": "beekeeper-studio",
+        "transport": "Electron MessagePort RPC (UtilityProcess)",
+        "method": "import/* (11 handlers)",
+        "handler": "apps/studio/src-commercial/backend/handlers/importHandlers.ts::ImportHandlers",
+        "at": "apps/studio/src-commercial/backend/handlers/importHandlers.ts:41",
+        "declared_in": "apps/studio/src-commercial/entrypoints/utility.ts:90"
+      },
+      {
+        "module": "beekeeper-studio",
+        "transport": "Electron MessagePort RPC (UtilityProcess)",
+        "method": "appdb/* (7 named handlers, plus 8 generated CRUD methods for each of 17 entities)",
         "handler": "apps/studio/src/handlers/appDbHandlers.ts::AppDbHandlers",
         "at": "apps/studio/src/handlers/appDbHandlers.ts:209",
         "declared_in": "apps/studio/src-commercial/entrypoints/utility.ts:91"
@@ -543,18 +906,115 @@
       {
         "module": "beekeeper-studio",
         "transport": "Electron MessagePort RPC (UtilityProcess)",
-        "method": "export/*, import/*, backup/*, cli/which, aws/getProfiles",
-        "handler": "apps/studio/src-commercial/backend/handlers/exportHandlers.ts::ExportHandlers",
-        "at": "apps/studio/src-commercial/backend/handlers/exportHandlers.ts:52",
-        "declared_in": "apps/studio/src-commercial/entrypoints/utility.ts:89"
+        "method": "config/writeUserValue, config/reload",
+        "handler": "apps/studio/src/handlers/configHandlers.ts::ConfigHandlers",
+        "at": "apps/studio/src/handlers/configHandlers.ts:10",
+        "declared_in": "apps/studio/src-commercial/entrypoints/utility.ts:106"
       },
       {
         "module": "beekeeper-studio",
         "transport": "Electron MessagePort RPC (UtilityProcess)",
-        "method": "plugin/*, theme/*, driverDep/*, license/*, config/*, workspace/*, lock/*",
+        "method": "dev/switchLicenseState",
+        "handler": "apps/studio/src/handlers/devHandlers.ts::DevHandlers",
+        "at": "apps/studio/src/handlers/devHandlers.ts:10",
+        "declared_in": "apps/studio/src-commercial/entrypoints/utility.ts:107",
+        "note": "Registered only in development"
+      },
+      {
+        "module": "beekeeper-studio",
+        "transport": "Electron MessagePort RPC (UtilityProcess)",
+        "method": "driverDep/* (7 handlers)",
+        "handler": "apps/studio/src/handlers/driverDepHandlers.ts::DriverDepHandlers",
+        "at": "apps/studio/src/handlers/driverDepHandlers.ts:33",
+        "declared_in": "apps/studio/src-commercial/entrypoints/utility.ts:101"
+      },
+      {
+        "module": "beekeeper-studio",
+        "transport": "Electron MessagePort RPC (UtilityProcess)",
+        "method": "config/readVimrc, file/readSqlFile",
+        "handler": "apps/studio/src/handlers/fileHandlers.ts::FileHandlers",
+        "at": "apps/studio/src/handlers/fileHandlers.ts:30",
+        "declared_in": "apps/studio/src-commercial/entrypoints/utility.ts:95"
+      },
+      {
+        "module": "beekeeper-studio",
+        "transport": "Electron MessagePort RPC (UtilityProcess)",
+        "method": "appdb/* (5 handlers)",
+        "handler": "apps/studio/src/handlers/formatterPresetHandlers.ts::FormatterPresetHandlers",
+        "at": "apps/studio/src/handlers/formatterPresetHandlers.ts:5",
+        "declared_in": "apps/studio/src-commercial/entrypoints/utility.ts:104"
+      },
+      {
+        "module": "beekeeper-studio",
+        "transport": "Electron MessagePort RPC (UtilityProcess)",
+        "method": "generator/build",
+        "handler": "apps/studio/src/handlers/generatorHandlers.ts::GeneratorHandlers",
+        "at": "apps/studio/src/handlers/generatorHandlers.ts:9",
+        "declared_in": "apps/studio/src-commercial/entrypoints/utility.ts:88"
+      },
+      {
+        "module": "beekeeper-studio",
+        "transport": "Electron MessagePort RPC (UtilityProcess)",
+        "method": "license/* (6 handlers)",
+        "handler": "apps/studio/src/handlers/licenseHandlers.ts::LicenseHandlers",
+        "at": "apps/studio/src/handlers/licenseHandlers.ts:18",
+        "declared_in": "apps/studio/src-commercial/entrypoints/utility.ts:99"
+      },
+      {
+        "module": "beekeeper-studio",
+        "transport": "Electron MessagePort RPC (UtilityProcess)",
+        "method": "lock/isSet, lock/create, lock/update",
+        "handler": "apps/studio/src/handlers/lockHandlers.ts::LockHandlers",
+        "at": "apps/studio/src/handlers/lockHandlers.ts:12",
+        "declared_in": "apps/studio/src-commercial/entrypoints/utility.ts:103"
+      },
+      {
+        "module": "beekeeper-studio",
+        "transport": "Electron MessagePort RPC (UtilityProcess)",
+        "method": "plugin/* (16 handlers)",
         "handler": "apps/studio/src/handlers/pluginHandlers.ts::PluginHandlers",
-        "at": "apps/studio/src/handlers/pluginHandlers.ts:50",
+        "at": "apps/studio/src/handlers/pluginHandlers.ts:51",
         "declared_in": "apps/studio/src-commercial/entrypoints/utility.ts:100"
+      },
+      {
+        "module": "beekeeper-studio",
+        "transport": "Electron MessagePort RPC (UtilityProcess)",
+        "method": "query/execute, query/cancel",
+        "handler": "apps/studio/src/handlers/queryHandlers.ts::QueryHandlers",
+        "at": "apps/studio/src/handlers/queryHandlers.ts:13",
+        "declared_in": "apps/studio/src-commercial/entrypoints/utility.ts:87"
+      },
+      {
+        "module": "beekeeper-studio",
+        "transport": "Electron MessagePort RPC (UtilityProcess)",
+        "method": "appdb/tabhistory/get, appdb/tabhistory/getLastDeletedTab, appdb/tabhistory/clearDeletedTabs",
+        "handler": "apps/studio/src/handlers/tabHistoryHandlers.ts::TabHistoryHandlers",
+        "at": "apps/studio/src/handlers/tabHistoryHandlers.ts:10",
+        "declared_in": "apps/studio/src-commercial/entrypoints/utility.ts:102"
+      },
+      {
+        "module": "beekeeper-studio",
+        "transport": "Electron MessagePort RPC (UtilityProcess)",
+        "method": "temp/* (4 handlers)",
+        "handler": "apps/studio/src/handlers/tempHandlers.ts::TempHandlers",
+        "at": "apps/studio/src/handlers/tempHandlers.ts:15",
+        "declared_in": "apps/studio/src-commercial/entrypoints/utility.ts:98"
+      },
+      {
+        "module": "beekeeper-studio",
+        "transport": "Electron MessagePort RPC (UtilityProcess)",
+        "method": "theme/* (8 handlers)",
+        "handler": "apps/studio/src/handlers/themeHandlers.ts::ThemeHandlers",
+        "at": "apps/studio/src/handlers/themeHandlers.ts:17",
+        "declared_in": "apps/studio/src-commercial/entrypoints/utility.ts:97"
+      },
+      {
+        "module": "beekeeper-studio",
+        "transport": "Electron MessagePort RPC (UtilityProcess)",
+        "method": "workspace/* (5 handlers)",
+        "handler": "apps/studio/src/handlers/workspaceHandlers.ts::WorkspaceHandlers",
+        "at": "apps/studio/src/handlers/workspaceHandlers.ts:24",
+        "declared_in": "apps/studio/src-commercial/entrypoints/utility.ts:105"
       }
     ],
     "protocol": [
@@ -578,6 +1038,22 @@
         "handler": "apps/studio/src/background/lib/electron/ThemeProtocol.ts::ThemeProtocol",
         "at": "apps/studio/src/background/lib/electron/ThemeProtocol.ts:32",
         "what": "Serves bundled and user-installed theme CSS and assets"
+      },
+      {
+        "module": "beekeeper-studio",
+        "scheme": "redshift://, cockroachdb://, cockroach://, mariadb://, tidb://, mysql://, postgresql://, postgres://, psql://, sqlite://, sqlserver://, microsoftsqlserver://, mssql://, redis://, rediss://",
+        "handler": "apps/studio/src-commercial/entrypoints/main.ts::openFromUrl",
+        "at": "apps/studio/src-commercial/entrypoints/main.ts:326",
+        "declared_in": "apps/studio/electron-builder-config.js:130",
+        "what": "Database URLs opened by the operating system start a window that connects to them"
+      },
+      {
+        "module": "beekeeper-studio",
+        "scheme": "files .db, .sqlite3, .sqlite, .duckdb, .ddb",
+        "handler": "apps/studio/src-commercial/entrypoints/main.ts::openFromUrl",
+        "at": "apps/studio/src-commercial/entrypoints/main.ts:320",
+        "declared_in": "apps/studio/electron-builder-config.js:103",
+        "what": "Database files opened from the file manager start a window that connects to them"
       }
     ],
     "screen": [
@@ -605,6 +1081,16 @@
         "module": "beekeeper-studio",
         "name": "Plugin, theme, and settings modals",
         "at": "apps/studio/src/components/common/modals/PluginsConfig.vue:405"
+      },
+      {
+        "module": "beekeeper-studio",
+        "name": "PIN lock dialogs",
+        "at": "apps/studio/src/components/managers/LockManager.vue:58"
+      },
+      {
+        "module": "beekeeper-studio",
+        "name": "Worker crashed dialog",
+        "at": "apps/studio/src/components/UtilDiedModal.vue:55"
       }
     ],
     "scheduled": [
@@ -619,6 +1105,54 @@
         "name": "Periodic auto-update check",
         "at": "apps/studio/src/background/update_manager.ts:110",
         "what": "setInterval running autoUpdater.checkForUpdates() on checkForUpdatesInterval"
+      },
+      {
+        "module": "beekeeper-studio",
+        "name": "Periodic license check",
+        "at": "apps/studio/src/App.vue:184",
+        "what": "setInterval dispatching licenses/updateAll every globals.licenseCheckInterval"
+      },
+      {
+        "module": "beekeeper-studio",
+        "name": "Free trial notice",
+        "at": "apps/studio/src/App.vue:182",
+        "what": "setInterval that reminds of the days left in the trial every globals.trialNotificationInterval"
+      },
+      {
+        "module": "beekeeper-studio",
+        "name": "Idle disconnect check",
+        "at": "apps/studio/src/backend/lib/security.ts:36",
+        "what": "Checks system and app idle time every security.idleCheckIntervalSeconds and disconnects the windows over the threshold; only when security.disconnectOnIdle is set"
+      },
+      {
+        "module": "beekeeper-studio",
+        "name": "Manual transaction timeout",
+        "at": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:723",
+        "what": "Warns, then rolls back a manual transaction left open past its timeout"
+      },
+      {
+        "module": "beekeeper-studio",
+        "name": "PostgreSQL IAM token refresh",
+        "at": "apps/studio/src/lib/db/clients/postgresql/PsqlConnector.ts:32",
+        "what": "Requests a new RDS IAM token and swaps the connection pool"
+      },
+      {
+        "module": "beekeeper-studio",
+        "name": "MySQL IAM token refresh",
+        "at": "apps/studio/src/lib/db/clients/mysql/MySqlConnector.ts:101",
+        "what": "Requests a new RDS IAM token every globals.iamRefreshTime and puts it in a pooled connection"
+      },
+      {
+        "module": "bks-root",
+        "name": "Release candidate branch pull requests",
+        "at": ".github/workflows/rc-branch-prs.yml:18",
+        "what": "Daily at 06:00 UTC: opens a pull request to master for rc-* branches with commits master lacks"
+      },
+      {
+        "module": "bks-root",
+        "name": "Dependabot plugin updates",
+        "at": ".github/dependabot.yml:6",
+        "what": "Daily npm updates of the bundled plugins bks-ai-shell and bks-er-diagram"
       }
     ],
     "test": [
@@ -702,10 +1236,73 @@
         "module": "bks-root",
         "at": ".github/workflows/docs-check.yml:20",
         "what": "Installs requirements.txt and runs strict MkDocs documentation build"
+      },
+      {
+        "module": "bks-root",
+        "at": ".github/workflows/release-published.yml:23",
+        "what": "When a draft release is published: mirrors the assets to Cloudflare R2, updates the deb and rpm repositories, uploads the snap and notifies Slack"
+      },
+      {
+        "module": "bks-root",
+        "at": ".github/workflows/studio-build-non-production.yml:20",
+        "what": "Unpublished electron-builder build on pushes and pull requests, with a check of hard links in the deb package"
+      },
+      {
+        "module": "bks-root",
+        "at": ".github/workflows/docs-deploy.yml:15",
+        "what": "Builds the documentation on pushes to master and deploys it to Netlify"
+      },
+      {
+        "module": "bks-root",
+        "at": ".github/workflows/rc-branch-prs.yml:27",
+        "what": "Opens pull requests for release candidate branches"
+      },
+      {
+        "module": "bks-root",
+        "at": ".github/workflows/update-readmes.yml:14",
+        "what": "Copies docs/includes/supported_databases.md into every README and opens a pull request"
+      },
+      {
+        "module": "bks-root",
+        "at": ".github/workflows/delete-draft-releases.yml:10",
+        "what": "Manual: deletes every draft GitHub release"
+      },
+      {
+        "module": "bks-root",
+        "at": ".github/workflows/mongodb-kerberos-tests.yaml:36",
+        "what": "Runs the MongoDB Kerberos stack"
+      },
+      {
+        "module": "bks-root",
+        "at": ".github/workflows/sqlserver-kerberos-tests.yaml:35",
+        "what": "Runs the SQL Server Kerberos stack"
+      },
+      {
+        "module": "bks-root",
+        "at": ".github/workflows/windows-login-tests.yaml:17",
+        "what": "Installs SQL Server Express on Windows and runs the Windows login integration spec"
       }
     ]
   },
   "routes": [
+    {
+      "method": "SEND",
+      "path": "oe",
+      "caller": "apps/studio/src-commercial/entrypoints/preload.ts:95",
+      "handler": "apps/studio/src-commercial/entrypoints/main.ts:184"
+    },
+    {
+      "method": "INVOKE",
+      "path": "platformInfo",
+      "caller": "apps/studio/src-commercial/entrypoints/preload.ts:32",
+      "handler": "apps/studio/src-commercial/entrypoints/main.ts:201"
+    },
+    {
+      "method": "INVOKE",
+      "path": "bksConfigSource",
+      "caller": "apps/studio/src-commercial/entrypoints/preload.ts:36",
+      "handler": "apps/studio/src-commercial/entrypoints/main.ts:205"
+    },
     {
       "method": "INVOKE",
       "path": "requestPorts",
@@ -714,15 +1311,1293 @@
     },
     {
       "method": "INVOKE",
+      "path": "isMaximized",
+      "caller": "apps/studio/src-commercial/entrypoints/preload.ts:156",
+      "handler": "apps/studio/src-commercial/entrypoints/main.ts:331"
+    },
+    {
+      "method": "INVOKE",
+      "path": "isFullscreen",
+      "caller": "apps/studio/src-commercial/entrypoints/preload.ts:159",
+      "handler": "apps/studio/src-commercial/entrypoints/main.ts:335"
+    },
+    {
+      "method": "INVOKE",
+      "path": "setFullscreen",
+      "caller": "apps/studio/src-commercial/entrypoints/preload.ts:162",
+      "handler": "apps/studio/src-commercial/entrypoints/main.ts:339"
+    },
+    {
+      "method": "INVOKE",
+      "path": "minimizeWindow",
+      "caller": "apps/studio/src-commercial/entrypoints/preload.ts:165",
+      "handler": "apps/studio/src-commercial/entrypoints/main.ts:343"
+    },
+    {
+      "method": "INVOKE",
+      "path": "unmaximizeWindow",
+      "caller": "apps/studio/src-commercial/entrypoints/preload.ts:168",
+      "handler": "apps/studio/src-commercial/entrypoints/main.ts:347"
+    },
+    {
+      "method": "INVOKE",
+      "path": "maximizeWindow",
+      "caller": "apps/studio/src-commercial/entrypoints/preload.ts:171",
+      "handler": "apps/studio/src-commercial/entrypoints/main.ts:351"
+    },
+    {
+      "method": "INVOKE",
+      "path": "closeWindow",
+      "caller": "apps/studio/src-commercial/entrypoints/preload.ts:174",
+      "handler": "apps/studio/src-commercial/entrypoints/main.ts:355"
+    },
+    {
+      "method": "INVOKE",
+      "path": "setConfirmWindowClose",
+      "caller": "apps/studio/src-commercial/entrypoints/preload.ts:69",
+      "handler": "apps/studio/src-commercial/entrypoints/main.ts:359"
+    },
+    {
+      "method": "INVOKE",
+      "path": "clipboard:write",
+      "caller": "apps/studio/src-commercial/entrypoints/preload.ts:180",
+      "handler": "apps/studio/src-commercial/entrypoints/main.ts:363"
+    },
+    {
+      "method": "INVOKE",
+      "path": "clipboard:read",
+      "caller": null,
+      "handler": "apps/studio/src-commercial/entrypoints/main.ts:380",
+      "note": "Registered, but the preload script exposes no call to it"
+    },
+    {
+      "method": "SEND",
+      "path": "app:restart",
+      "caller": "apps/studio/src-commercial/entrypoints/preload.ts:91",
+      "handler": "apps/studio/src-commercial/entrypoints/main.ts:384"
+    },
+    {
+      "method": "INVOKE",
       "path": "fileHelpers:save",
       "caller": "apps/studio/src-commercial/entrypoints/preload.ts:214",
       "handler": "apps/studio/src/backend/lib/FileHelpers.ts:33"
+    },
+    {
+      "method": "SEND",
+      "path": "userActive",
+      "caller": "apps/studio/src-commercial/entrypoints/preload.ts:49",
+      "handler": "apps/studio/src/backend/lib/security.ts:31"
+    },
+    {
+      "method": "SEND",
+      "path": "menu-click",
+      "caller": "apps/studio/src-commercial/entrypoints/preload.ts:53",
+      "handler": "apps/studio/src/background/NativeMenuBuilder.ts:88",
+      "note": "Sent through the generic window.main.send of the preload script"
+    },
+    {
+      "method": "SEND",
+      "path": "enable-connection-menu-items",
+      "caller": "apps/studio/src-commercial/entrypoints/preload.ts:43",
+      "handler": "apps/studio/src/background/NativeMenuBuilder.ts:103"
+    },
+    {
+      "method": "SEND",
+      "path": "disable-connection-menu-items",
+      "caller": "apps/studio/src-commercial/entrypoints/preload.ts:46",
+      "handler": "apps/studio/src/background/NativeMenuBuilder.ts:108"
+    },
+    {
+      "method": "SEND",
+      "path": "add-native-menu-item",
+      "caller": "apps/studio/src-commercial/entrypoints/preload.ts:218",
+      "handler": "apps/studio/src/background/NativeMenuBuilder.ts:116"
+    },
+    {
+      "method": "SEND",
+      "path": "remove-native-menu-item",
+      "caller": "apps/studio/src-commercial/entrypoints/preload.ts:221",
+      "handler": "apps/studio/src/background/NativeMenuBuilder.ts:132"
+    },
+    {
+      "method": "SEND",
+      "path": "windowListenerCount",
+      "caller": "apps/studio/src-commercial/entrypoints/preload.ts:63",
+      "handler": "apps/studio/src/background/WindowBuilder.ts:43"
+    },
+    {
+      "method": "SEND",
+      "path": "windowCloseResponse",
+      "caller": "apps/studio/src-commercial/entrypoints/preload.ts:66",
+      "handler": "apps/studio/src/background/lib/electron/WindowCloseGuard.ts:65"
+    },
+    {
+      "method": "SEND",
+      "path": "updater-ready",
+      "caller": "apps/studio/src-commercial/entrypoints/preload.ts:82",
+      "handler": "apps/studio/src/background/update_manager.ts:82"
+    },
+    {
+      "method": "SEND",
+      "path": "download-update",
+      "caller": "apps/studio/src-commercial/entrypoints/preload.ts:85",
+      "handler": "apps/studio/src/background/update_manager.ts:96"
+    },
+    {
+      "method": "SEND",
+      "path": "install-update",
+      "caller": "apps/studio/src-commercial/entrypoints/preload.ts:88",
+      "handler": "apps/studio/src/background/update_manager.ts:104"
+    },
+    {
+      "method": "SEND",
+      "path": "setWindowTitle",
+      "caller": "apps/studio/src-commercial/entrypoints/preload.ts:195",
+      "handler": "apps/studio/src/background/WindowBuilder.ts:155"
+    },
+    {
+      "method": "RPC",
+      "path": "aws/getProfiles",
+      "caller": "apps/studio/src/components/connection/CommonIam.vue:181",
+      "handler": "apps/studio/src-commercial/backend/handlers/awsHandlers.ts:11"
+    },
+    {
+      "method": "RPC",
+      "path": "backup/runCommand",
+      "caller": "apps/studio/src/lib/db/BaseCommandClient.ts:489",
+      "handler": "apps/studio/src-commercial/backend/handlers/backupHandlers.ts:15"
+    },
+    {
+      "method": "RPC",
+      "path": "backup/cancelCommand",
+      "caller": "apps/studio/src/lib/db/BaseCommandClient.ts:452",
+      "handler": "apps/studio/src-commercial/backend/handlers/backupHandlers.ts:98"
+    },
+    {
+      "method": "RPC",
+      "path": "cli/which",
+      "caller": "apps/studio/src/components/common/form/CliPathPicker.vue:171",
+      "handler": "apps/studio/src-commercial/backend/handlers/cliHandlers.ts:23"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/create",
+      "caller": "apps/studio/src/store/index.ts:576",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:178"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/test",
+      "caller": "apps/studio/src/store/index.ts:503",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:250"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/changeDatabase",
+      "caller": "apps/studio/src/store/index.ts:767",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:276"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/clearConnection",
+      "caller": "apps/studio/src/store/index.ts:662",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:299"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/getServerConfig",
+      "caller": "apps/studio/src/store/index.ts:587",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:309"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/supportedFeatures",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:10",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:314"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/versionString",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:14",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:315"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/defaultSchema",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:18",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:316"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/listCharsets",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:22",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:317"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/getDefaultCharset",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:26",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:318"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/listCollations",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:30",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:320"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/connect",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:34",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:325"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/disconnect",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:38",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:326"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/listTables",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:42",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:331"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/listViews",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:46",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:336"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/listRoutines",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:50",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:341"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/listMaterializedViewColumns",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:54",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:346"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/listTableColumns",
+      "caller": "apps/studio/src/lib/menu/tableMenu.ts:184",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:351"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/listTableTriggers",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:62",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:356"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/listTableIndexes",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:66",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:361"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/listSchemas",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:70",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:366"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/getTableReferences",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:74",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:371"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/getTableKeys",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:78",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:376"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/getIncomingKeys",
+      "caller": "apps/studio/src/services/plugin/web/WebPluginLoader.ts:186",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:381"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/getOutgoingKeys",
+      "caller": "apps/studio/src/services/plugin/web/WebPluginLoader.ts:180",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:386"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/listTablePartitions",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:82",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:391"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/executeCommand",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:86",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:396"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/query",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:90",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:401"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/getResultEditData",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:102",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:410"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/getCompletions",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:106",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:415"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/getShellPrompt",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:110",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:420"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/executeQuery",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:114",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:425"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/listDatabases",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:118",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:430"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/getTableProperties",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:122",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:435"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/getQuerySelectTop",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:126",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:440"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/listMaterializedViews",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:130",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:445"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/getPrimaryKey",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:134",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:450"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/getPrimaryKeys",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:138",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:455"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/createDatabase",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:142",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:460"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/createDatabaseSQL",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:146",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:465"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/getTableCreateScript",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:150",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:470"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/getViewCreateScript",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:154",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:475"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/getMaterializedViewCreateScript",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:158",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:480"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/getRoutineCreateScript",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:162",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:485"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/createTable",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:166",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:490"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/getCollectionValidation",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:170",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:495"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/setCollectionValidation",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:174",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:500"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/alterTableSql",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:178",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:505"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/alterTable",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:182",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:510"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/alterIndexSql",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:186",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:515"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/alterIndex",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:190",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:520"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/alterRelationSql",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:194",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:525"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/alterRelation",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:198",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:530"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/alterPartitionSql",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:202",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:535"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/alterPartition",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:206",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:540"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/applyChangesSql",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:210",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:545"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/applyChanges",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:214",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:550"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/setTableDescription",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:218",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:555"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/setElementName",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:222",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:560"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/dropElement",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:226",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:565"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/truncateElement",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:230",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:570"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/truncateAllTables",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:234",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:575"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/getTableLength",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:238",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:580"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/selectTop",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:242",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:585"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/selectTopSql",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:246",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:590"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/selectTopStream",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:250",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:595"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/queryStream",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:254",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:600"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/duplicateTable",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:258",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:605"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/duplicateTableSql",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:262",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:610"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/getInsertQuery",
+      "caller": "apps/studio/src/lib/menu/tableMenu.ts:200",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:615"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/syncDatabase",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:270",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:619"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/azureCancelAuth",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:274",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:621"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/azureGetAccountName",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:278",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:625"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/azureSignOut",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:282",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:634"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/getQueryForFilter",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:315",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:663"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/getFilteredDataCount",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:319",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:668"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/reserveConnection",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:323",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:672"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/releaseConnection",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:327",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:677"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/startTransaction",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:331",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:683"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/commitTransaction",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:335",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:689"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/rollbackTransaction",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:339",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:695"
+    },
+    {
+      "method": "RPC",
+      "path": "conn/resetTransactionTimeout",
+      "caller": "apps/studio/src/components/TabQueryEditor.vue:2037",
+      "handler": "apps/studio/src-commercial/backend/handlers/connHandlers.ts:701"
+    },
+    {
+      "method": "RPC",
+      "path": "enum/init",
+      "caller": "apps/studio/src/store/modules/UserEnumsModule.ts:31",
+      "handler": "apps/studio/src-commercial/backend/handlers/enumHandlers.ts:13"
+    },
+    {
+      "method": "RPC",
+      "path": "enum/load",
+      "caller": "apps/studio/src/store/modules/UserEnumsModule.ts:35",
+      "handler": "apps/studio/src-commercial/backend/handlers/enumHandlers.ts:30"
+    },
+    {
+      "method": "RPC",
+      "path": "export/add",
+      "caller": "apps/studio/src/components/export/ExportManager.vue:60",
+      "handler": "apps/studio/src-commercial/backend/handlers/exportHandlers.ts:53"
+    },
+    {
+      "method": "RPC",
+      "path": "export/remove",
+      "caller": "apps/studio/src/store/modules/exports/ExportStoreModule.ts:22",
+      "handler": "apps/studio/src-commercial/backend/handlers/exportHandlers.ts:76"
+    },
+    {
+      "method": "RPC",
+      "path": "export/removeInactive",
+      "caller": "apps/studio/src/store/modules/exports/ExportStoreModule.ts:18",
+      "handler": "apps/studio/src-commercial/backend/handlers/exportHandlers.ts:80"
+    },
+    {
+      "method": "RPC",
+      "path": "export/status",
+      "caller": "apps/studio/src/components/export/ExportManager.vue:66",
+      "handler": "apps/studio/src-commercial/backend/handlers/exportHandlers.ts:92"
+    },
+    {
+      "method": "RPC",
+      "path": "export/error",
+      "caller": "apps/studio/src/components/export/ExportManager.vue:69",
+      "handler": "apps/studio/src-commercial/backend/handlers/exportHandlers.ts:97"
+    },
+    {
+      "method": "RPC",
+      "path": "export/name",
+      "caller": "apps/studio/src/components/export/ExportNotification.vue:50",
+      "handler": "apps/studio/src-commercial/backend/handlers/exportHandlers.ts:102"
+    },
+    {
+      "method": "RPC",
+      "path": "export/start",
+      "caller": "apps/studio/src/components/export/ExportManager.vue:65",
+      "handler": "apps/studio/src-commercial/backend/handlers/exportHandlers.ts:108"
+    },
+    {
+      "method": "RPC",
+      "path": "export/cancel",
+      "caller": "apps/studio/src/components/export/ExportNotification.vue:48",
+      "handler": "apps/studio/src-commercial/backend/handlers/exportHandlers.ts:121"
+    },
+    {
+      "method": "RPC",
+      "path": "export/batch",
+      "caller": "apps/studio/src/components/importexportdatabase/ImportExportDatabase.vue:237",
+      "handler": "apps/studio/src-commercial/backend/handlers/exportHandlers.ts:126"
+    },
+    {
+      "method": "RPC",
+      "path": "import/init",
+      "caller": "apps/studio/src/components/TabImportTable.vue:310",
+      "handler": "apps/studio/src-commercial/backend/handlers/importHandlers.ts:41"
+    },
+    {
+      "method": "RPC",
+      "path": "import/allowChangeSettings",
+      "caller": "apps/studio/src/components/importtable/ImportFile.vue:267",
+      "handler": "apps/studio/src-commercial/backend/handlers/importHandlers.ts:52"
+    },
+    {
+      "method": "RPC",
+      "path": "import/excel/getSheets",
+      "caller": "apps/studio/src/components/importtable/ImportFile.vue:281",
+      "handler": "apps/studio/src-commercial/backend/handlers/importHandlers.ts:57"
+    },
+    {
+      "method": "RPC",
+      "path": "import/setOptions",
+      "caller": "apps/studio/src/components/importtable/ImportFile.vue:297",
+      "handler": "apps/studio/src-commercial/backend/handlers/importHandlers.ts:62"
+    },
+    {
+      "method": "RPC",
+      "path": "import/getFilePreview",
+      "caller": "apps/studio/src/components/importtable/ImportFile.vue:298",
+      "handler": "apps/studio/src-commercial/backend/handlers/importHandlers.ts:67"
+    },
+    {
+      "method": "RPC",
+      "path": "import/generateColumnTypesFromFile",
+      "caller": "apps/studio/src/components/importtable/ImportMapper.vue:312",
+      "handler": "apps/studio/src-commercial/backend/handlers/importHandlers.ts:74"
+    },
+    {
+      "method": "RPC",
+      "path": "import/getImportPreview",
+      "caller": "apps/studio/src/components/importtable/ImportPreview.vue:92",
+      "handler": "apps/studio/src-commercial/backend/handlers/importHandlers.ts:79"
+    },
+    {
+      "method": "RPC",
+      "path": "import/getFileAttributes",
+      "caller": "apps/studio/src/components/importtable/ImportMapper.vue:287",
+      "handler": "apps/studio/src-commercial/backend/handlers/importHandlers.ts:86"
+    },
+    {
+      "method": "RPC",
+      "path": "import/getAutodetectedSettings",
+      "caller": "apps/studio/src/components/importtable/ImportFile.vue:321",
+      "handler": "apps/studio/src-commercial/backend/handlers/importHandlers.ts:93"
+    },
+    {
+      "method": "RPC",
+      "path": "import/mapper",
+      "caller": "apps/studio/src/components/importtable/ImportMapper.vue:436",
+      "handler": "apps/studio/src-commercial/backend/handlers/importHandlers.ts:98"
+    },
+    {
+      "method": "RPC",
+      "path": "import/importFile",
+      "caller": "apps/studio/src/components/TabImportTable.vue:325",
+      "handler": "apps/studio/src-commercial/backend/handlers/importHandlers.ts:103"
+    },
+    {
+      "method": "RPC",
+      "path": "appdb/saved/parseUrl",
+      "caller": "apps/studio/src/components/ConnectionInterface.vue:526",
+      "handler": "apps/studio/src/handlers/appDbHandlers.ts:227"
+    },
+    {
+      "method": "RPC",
+      "path": "appdb/setting/set",
+      "caller": "apps/studio/src/plugins/SettingsPlugin.ts:14",
+      "handler": "apps/studio/src/handlers/appDbHandlers.ts:234"
+    },
+    {
+      "method": "RPC",
+      "path": "appdb/setting/get",
+      "caller": "apps/studio/src/plugins/SettingsPlugin.ts:6",
+      "handler": "apps/studio/src/handlers/appDbHandlers.ts:244"
+    },
+    {
+      "method": "RPC",
+      "path": "appdb/cache/remove",
+      "caller": "apps/studio/src/components/ConnectionInterface.vue:577",
+      "handler": "apps/studio/src/handlers/appDbHandlers.ts:247"
+    },
+    {
+      "method": "RPC",
+      "path": "appdb/cache/new",
+      "caller": "apps/studio/src/components/ConnectionInterface.vue:660",
+      "handler": "apps/studio/src/handlers/appDbHandlers.ts:251"
+    },
+    {
+      "method": "RPC",
+      "path": "appdb/queryAudit/get",
+      "caller": "apps/studio/src/store/modules/data/query_audit/UtilityQueryAuditModule.ts:36",
+      "handler": "apps/studio/src/handlers/appDbHandlers.ts:256"
+    },
+    {
+      "method": "RPC",
+      "path": "appdb/queryAudit/restore",
+      "caller": "apps/studio/src/store/modules/data/query_audit/UtilityQueryAuditModule.ts:42",
+      "handler": "apps/studio/src/handlers/appDbHandlers.ts:260"
+    },
+    {
+      "method": "RPC",
+      "path": "config/writeUserValue",
+      "caller": "apps/studio/src/components/common/modals/PluginsConfig.vue:288",
+      "handler": "apps/studio/src/handlers/configHandlers.ts:10"
+    },
+    {
+      "method": "RPC",
+      "path": "config/reload",
+      "caller": null,
+      "handler": "apps/studio/src/handlers/configHandlers.ts:18",
+      "note": "No caller in the application code"
+    },
+    {
+      "method": "RPC",
+      "path": "dev/switchLicenseState",
+      "caller": "apps/studio/src/lib/events/AppEventHandler.js:122",
+      "handler": "apps/studio/src/handlers/devHandlers.ts:10"
+    },
+    {
+      "method": "RPC",
+      "path": "driverDep/statuses",
+      "caller": null,
+      "handler": "apps/studio/src/handlers/driverDepHandlers.ts:33",
+      "note": "No caller in the application code"
+    },
+    {
+      "method": "RPC",
+      "path": "driverDep/status",
+      "caller": "apps/studio/src/components/common/form/AutoDownloadButton.vue:118",
+      "handler": "apps/studio/src/handlers/driverDepHandlers.ts:36"
+    },
+    {
+      "method": "RPC",
+      "path": "driverDep/providerInfo",
+      "caller": "apps/studio/src/components/common/form/AutoDownloadButton.vue:130",
+      "handler": "apps/studio/src/handlers/driverDepHandlers.ts:39"
+    },
+    {
+      "method": "RPC",
+      "path": "driverDep/install",
+      "caller": "apps/studio/src/components/common/form/AutoDownloadButton.vue:164",
+      "handler": "apps/studio/src/handlers/driverDepHandlers.ts:42"
+    },
+    {
+      "method": "RPC",
+      "path": "driverDep/checkForUpdate",
+      "caller": null,
+      "handler": "apps/studio/src/handlers/driverDepHandlers.ts:56",
+      "note": "No caller in the application code"
+    },
+    {
+      "method": "RPC",
+      "path": "driverDep/remove",
+      "caller": null,
+      "handler": "apps/studio/src/handlers/driverDepHandlers.ts:59",
+      "note": "No caller in the application code"
+    },
+    {
+      "method": "RPC",
+      "path": "driverDep/requirementForSettingKey",
+      "caller": "apps/studio/src/components/common/SettingsInput.vue:120",
+      "handler": "apps/studio/src/handlers/driverDepHandlers.ts:62"
+    },
+    {
+      "method": "RPC",
+      "path": "config/readVimrc",
+      "caller": "apps/studio/src/store/modules/VimStoreModule.ts:23",
+      "handler": "apps/studio/src/handlers/fileHandlers.ts:30"
+    },
+    {
+      "method": "RPC",
+      "path": "file/readSqlFile",
+      "caller": null,
+      "handler": "apps/studio/src/handlers/fileHandlers.ts:40",
+      "note": "No caller in the application code"
+    },
+    {
+      "method": "RPC",
+      "path": "appdb/formatter/getAll",
+      "caller": "apps/studio/src/components/TabQueryEditor.vue:1272",
+      "handler": "apps/studio/src/handlers/formatterPresetHandlers.ts:5"
+    },
+    {
+      "method": "RPC",
+      "path": "appdb/formatter/get",
+      "caller": null,
+      "handler": "apps/studio/src/handlers/formatterPresetHandlers.ts:8",
+      "note": "No caller in the application code"
+    },
+    {
+      "method": "RPC",
+      "path": "appdb/formatter/updatePreset",
+      "caller": "apps/studio/src/components/TabQueryEditor.vue:1330",
+      "handler": "apps/studio/src/handlers/formatterPresetHandlers.ts:11"
+    },
+    {
+      "method": "RPC",
+      "path": "appdb/formatter/deletePreset",
+      "caller": "apps/studio/src/components/TabQueryEditor.vue:1295",
+      "handler": "apps/studio/src/handlers/formatterPresetHandlers.ts:15"
+    },
+    {
+      "method": "RPC",
+      "path": "appdb/formatter/newPreset",
+      "caller": "apps/studio/src/components/TabQueryEditor.vue:1321",
+      "handler": "apps/studio/src/handlers/formatterPresetHandlers.ts:18"
+    },
+    {
+      "method": "RPC",
+      "path": "generator/build",
+      "caller": "apps/studio/src/components/TabImportTable.vue:298",
+      "handler": "apps/studio/src/handlers/generatorHandlers.ts:9"
+    },
+    {
+      "method": "RPC",
+      "path": "license/createTrialLicense",
+      "caller": "apps/studio/src/store/modules/LicenseModule.ts:167",
+      "handler": "apps/studio/src/handlers/licenseHandlers.ts:18"
+    },
+    {
+      "method": "RPC",
+      "path": "license/remove",
+      "caller": "apps/studio/src/store/modules/LicenseModule.ts:283",
+      "handler": "apps/studio/src/handlers/licenseHandlers.ts:21"
+    },
+    {
+      "method": "RPC",
+      "path": "license/getStatus",
+      "caller": "apps/studio/src/store/modules/LicenseModule.ts:293",
+      "handler": "apps/studio/src/handlers/licenseHandlers.ts:27"
+    },
+    {
+      "method": "RPC",
+      "path": "license/get",
+      "caller": "apps/studio/src/store/modules/LicenseModule.ts:294",
+      "handler": "apps/studio/src/handlers/licenseHandlers.ts:49"
+    },
+    {
+      "method": "RPC",
+      "path": "license/wipe",
+      "caller": null,
+      "handler": "apps/studio/src/handlers/licenseHandlers.ts:57",
+      "note": "No caller in the application code"
+    },
+    {
+      "method": "RPC",
+      "path": "license/getInstallationId",
+      "caller": "apps/studio/src/store/modules/LicenseModule.ts:160",
+      "handler": "apps/studio/src/handlers/licenseHandlers.ts:60"
+    },
+    {
+      "method": "RPC",
+      "path": "lock/isSet",
+      "caller": "apps/studio/src/components/managers/LockManager.vue:56",
+      "handler": "apps/studio/src/handlers/lockHandlers.ts:12"
+    },
+    {
+      "method": "RPC",
+      "path": "lock/create",
+      "caller": "apps/studio/src/components/common/modals/CreatePinModal.vue:167",
+      "handler": "apps/studio/src/handlers/lockHandlers.ts:15"
+    },
+    {
+      "method": "RPC",
+      "path": "lock/update",
+      "caller": "apps/studio/src/components/common/modals/UpdatePinModal.vue:167",
+      "handler": "apps/studio/src/handlers/lockHandlers.ts:18"
+    },
+    {
+      "method": "RPC",
+      "path": "plugin/waitForInit",
+      "caller": "apps/studio/src/services/plugin/web/WebPluginManager.ts:82",
+      "handler": "apps/studio/src/handlers/pluginHandlers.ts:51"
+    },
+    {
+      "method": "RPC",
+      "path": "plugin/plugins",
+      "caller": "apps/studio/src/store/modules/plugins/PluginSnapshotsModule.ts:31",
+      "handler": "apps/studio/src/handlers/pluginHandlers.ts:75"
+    },
+    {
+      "method": "RPC",
+      "path": "plugin/entries",
+      "caller": "apps/studio/src/store/modules/plugins/PluginEntriesModule.ts:46",
+      "handler": "apps/studio/src/handlers/pluginHandlers.ts:78"
+    },
+    {
+      "method": "RPC",
+      "path": "plugin/repository",
+      "caller": "apps/studio/src/components/common/modals/PluginsConfig.vue:511",
+      "handler": "apps/studio/src/handlers/pluginHandlers.ts:88"
+    },
+    {
+      "method": "RPC",
+      "path": "plugin/install",
+      "caller": "apps/studio/src/services/plugin/web/WebPluginManager.ts:107",
+      "handler": "apps/studio/src/handlers/pluginHandlers.ts:113"
+    },
+    {
+      "method": "RPC",
+      "path": "plugin/update",
+      "caller": "apps/studio/src/services/plugin/web/WebPluginManager.ts:116",
+      "handler": "apps/studio/src/handlers/pluginHandlers.ts:116"
+    },
+    {
+      "method": "RPC",
+      "path": "plugin/uninstall",
+      "caller": "apps/studio/src/services/plugin/web/WebPluginManager.ts:125",
+      "handler": "apps/studio/src/handlers/pluginHandlers.ts:119"
+    },
+    {
+      "method": "RPC",
+      "path": "plugin/checkForUpdates",
+      "caller": "apps/studio/src/components/common/modals/PluginsConfig.vue:439",
+      "handler": "apps/studio/src/handlers/pluginHandlers.ts:122"
+    },
+    {
+      "method": "RPC",
+      "path": "plugin/setPluginSetting",
+      "caller": "apps/studio/src/components/common/modals/PluginsConfig.vue:481",
+      "handler": "apps/studio/src/handlers/pluginHandlers.ts:125"
+    },
+    {
+      "method": "RPC",
+      "path": "plugin/getPluginSetting",
+      "caller": "apps/studio/src/services/plugin/web/WebPluginLoader.ts:252",
+      "handler": "apps/studio/src/handlers/pluginHandlers.ts:128"
+    },
+    {
+      "method": "RPC",
+      "path": "plugin/viewEntrypointExists",
+      "caller": "apps/studio/src/services/plugin/web/WebPluginManager.ts:190",
+      "handler": "apps/studio/src/handlers/pluginHandlers.ts:131"
+    },
+    {
+      "method": "RPC",
+      "path": "plugin/setData",
+      "caller": "apps/studio/src/services/plugin/web/WebPluginLoader.ts:266",
+      "handler": "apps/studio/src/handlers/pluginHandlers.ts:135"
+    },
+    {
+      "method": "RPC",
+      "path": "plugin/getData",
+      "caller": "apps/studio/src/services/plugin/web/WebPluginLoader.ts:229",
+      "handler": "apps/studio/src/handlers/pluginHandlers.ts:141"
+    },
+    {
+      "method": "RPC",
+      "path": "plugin/setEncryptedData",
+      "caller": "apps/studio/src/services/plugin/web/WebPluginLoader.ts:265",
+      "handler": "apps/studio/src/handlers/pluginHandlers.ts:147"
+    },
+    {
+      "method": "RPC",
+      "path": "plugin/getEncryptedData",
+      "caller": "apps/studio/src/services/plugin/web/WebPluginLoader.ts:228",
+      "handler": "apps/studio/src/handlers/pluginHandlers.ts:153"
+    },
+    {
+      "method": "RPC",
+      "path": "plugin/getAsset",
+      "caller": null,
+      "handler": "apps/studio/src/handlers/pluginHandlers.ts:159",
+      "note": "No caller in the application code"
     },
     {
       "method": "RPC",
       "path": "query/execute",
       "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:93",
       "handler": "apps/studio/src/handlers/queryHandlers.ts:13"
+    },
+    {
+      "method": "RPC",
+      "path": "query/cancel",
+      "caller": "apps/studio/src/lib/utility/ElectronUtilityConnectionClient.ts:96",
+      "handler": "apps/studio/src/handlers/queryHandlers.ts:33"
+    },
+    {
+      "method": "RPC",
+      "path": "appdb/tabhistory/get",
+      "caller": "apps/studio/src/components/quicksearch/QuickSearch.vue:231",
+      "handler": "apps/studio/src/handlers/tabHistoryHandlers.ts:10"
+    },
+    {
+      "method": "RPC",
+      "path": "appdb/tabhistory/getLastDeletedTab",
+      "caller": "apps/studio/src/store/modules/TabModule.ts:194",
+      "handler": "apps/studio/src/handlers/tabHistoryHandlers.ts:13"
+    },
+    {
+      "method": "RPC",
+      "path": "appdb/tabhistory/clearDeletedTabs",
+      "caller": "apps/studio/src/store/index.ts:635",
+      "handler": "apps/studio/src/handlers/tabHistoryHandlers.ts:16"
+    },
+    {
+      "method": "RPC",
+      "path": "temp/create",
+      "caller": "apps/studio/src/lib/TempFileManager.ts:17",
+      "handler": "apps/studio/src/handlers/tempHandlers.ts:15"
+    },
+    {
+      "method": "RPC",
+      "path": "temp/open",
+      "caller": "apps/studio/src/lib/TempFileManager.ts:18",
+      "handler": "apps/studio/src/handlers/tempHandlers.ts:29"
+    },
+    {
+      "method": "RPC",
+      "path": "temp/write",
+      "caller": "apps/studio/src/lib/TempFileManager.ts:43",
+      "handler": "apps/studio/src/handlers/tempHandlers.ts:37"
+    },
+    {
+      "method": "RPC",
+      "path": "temp/delete",
+      "caller": "apps/studio/src/lib/TempFileManager.ts:33",
+      "handler": "apps/studio/src/handlers/tempHandlers.ts:44"
+    },
+    {
+      "method": "RPC",
+      "path": "theme/themes",
+      "caller": "apps/studio/src/store/modules/themes/ThemeSnapshotsModule.ts:31",
+      "handler": "apps/studio/src/handlers/themeHandlers.ts:17"
+    },
+    {
+      "method": "RPC",
+      "path": "theme/watch",
+      "caller": "apps/studio/src/lib/theme/ThemeRenderer.ts:126",
+      "handler": "apps/studio/src/handlers/themeHandlers.ts:20"
+    },
+    {
+      "method": "RPC",
+      "path": "theme/checkForUpdates",
+      "caller": "apps/studio/src/components/common/modals/ThemesConfig.vue:403",
+      "handler": "apps/studio/src/handlers/themeHandlers.ts:23"
+    },
+    {
+      "method": "RPC",
+      "path": "theme/install",
+      "caller": "apps/studio/src/components/common/modals/ThemesConfig.vue:360",
+      "handler": "apps/studio/src/handlers/themeHandlers.ts:26"
+    },
+    {
+      "method": "RPC",
+      "path": "theme/update",
+      "caller": "apps/studio/src/components/common/modals/ThemesConfig.vue:384",
+      "handler": "apps/studio/src/handlers/themeHandlers.ts:29"
+    },
+    {
+      "method": "RPC",
+      "path": "theme/entries",
+      "caller": "apps/studio/src/store/modules/themes/ThemeEntriesModule.ts:44",
+      "handler": "apps/studio/src/handlers/themeHandlers.ts:32"
+    },
+    {
+      "method": "RPC",
+      "path": "theme/uninstall",
+      "caller": "apps/studio/src/components/common/modals/ThemesConfig.vue:429",
+      "handler": "apps/studio/src/handlers/themeHandlers.ts:39"
+    },
+    {
+      "method": "RPC",
+      "path": "theme/repository",
+      "caller": "apps/studio/src/components/common/modals/ThemesConfig.vue:447",
+      "handler": "apps/studio/src/handlers/themeHandlers.ts:42"
+    },
+    {
+      "method": "RPC",
+      "path": "workspace/setActive",
+      "caller": "apps/studio/src/components/sidebar/WorkspaceSidebar.vue:122",
+      "handler": "apps/studio/src/handlers/workspaceHandlers.ts:24"
+    },
+    {
+      "method": "RPC",
+      "path": "workspace/importQueryDirectory",
+      "caller": "apps/studio/src/components/common/modals/SqlFilesImportModal.vue:227",
+      "handler": "apps/studio/src/handlers/workspaceHandlers.ts:48"
+    },
+    {
+      "method": "RPC",
+      "path": "workspace/importQueries",
+      "caller": "apps/studio/src/components/common/modals/SqlFilesImportModal.vue:220",
+      "handler": "apps/studio/src/handlers/workspaceHandlers.ts:65"
+    },
+    {
+      "method": "RPC",
+      "path": "workspace/importConnectionsDirectory",
+      "caller": "apps/studio/src/components/common/modals/ConnectionFilesImportModal.vue:225",
+      "handler": "apps/studio/src/handlers/workspaceHandlers.ts:73"
+    },
+    {
+      "method": "RPC",
+      "path": "workspace/importConnections",
+      "caller": "apps/studio/src/components/common/modals/ConnectionFilesImportModal.vue:218",
+      "handler": "apps/studio/src/handlers/workspaceHandlers.ts:90"
+    },
+    {
+      "method": "RPC",
+      "path": "appdb/{entity}/new",
+      "caller": "apps/studio/src/components/ConnectionInterface.vue:425",
+      "handler": "apps/studio/src/handlers/appDbHandlers.ts:89",
+      "note": "Generated by handlersFor() for 17 entities (appDbHandlers.ts:210-226)"
+    },
+    {
+      "method": "RPC",
+      "path": "appdb/{entity}/save",
+      "caller": "apps/studio/src/store/modules/data/DataModuleBase.ts:228",
+      "handler": "apps/studio/src/handlers/appDbHandlers.ts:92",
+      "note": "Generated by handlersFor() for 17 entities (appDbHandlers.ts:210-226)"
+    },
+    {
+      "method": "RPC",
+      "path": "appdb/{entity}/remove",
+      "caller": "apps/studio/src/store/modules/data/DataModuleBase.ts:255",
+      "handler": "apps/studio/src/handlers/appDbHandlers.ts:134",
+      "note": "Generated by handlersFor() for 17 entities (appDbHandlers.ts:210-226)"
+    },
+    {
+      "method": "RPC",
+      "path": "appdb/{entity}/find",
+      "caller": "apps/studio/src/store/modules/data/DataModuleBase.ts:195",
+      "handler": "apps/studio/src/handlers/appDbHandlers.ts:147",
+      "note": "Generated by handlersFor() for 17 entities (appDbHandlers.ts:210-226)"
+    },
+    {
+      "method": "RPC",
+      "path": "appdb/{entity}/findOneBy",
+      "caller": "apps/studio/src/store/modules/data/DataModuleBase.ts:260",
+      "handler": "apps/studio/src/handlers/appDbHandlers.ts:155",
+      "note": "Generated by handlersFor() for 17 entities (appDbHandlers.ts:210-226)"
+    },
+    {
+      "method": "RPC",
+      "path": "appdb/{entity}/findOne",
+      "caller": "apps/studio/src/store/modules/data/DataModuleBase.ts:270",
+      "handler": "apps/studio/src/handlers/appDbHandlers.ts:158",
+      "note": "Generated by handlersFor() for 17 entities (appDbHandlers.ts:210-226)"
+    },
+    {
+      "method": "RPC",
+      "path": "appdb/{entity}/count",
+      "caller": "apps/studio/src/components/NotificationManager.vue:101",
+      "handler": "apps/studio/src/handlers/appDbHandlers.ts:161",
+      "note": "Generated by handlersFor() for 17 entities (appDbHandlers.ts:210-226)"
+    },
+    {
+      "method": "RPC",
+      "path": "appdb/{entity}/search",
+      "caller": "apps/studio/src/store/modules/data/DataModuleBase.ts:205",
+      "handler": "apps/studio/src/handlers/appDbHandlers.ts:166",
+      "note": "Generated by handlersFor() for 17 entities (appDbHandlers.ts:210-226)"
     }
   ],
   "external_calls": [
@@ -747,10 +2622,118 @@
     {
       "kind": "http",
       "method": "GET",
-      "url": "${baseUrl}/api/${path}/changed",
+      "url": "${baseUrl}/api/${path}",
       "caller": "apps/studio/src/lib/cloud/controllers/GenericController.ts::GenericController",
-      "at": "apps/studio/src/lib/cloud/controllers/GenericController.ts:49",
-      "note": "Polls incremental workspace changes for queries, connections, folders, and memberships",
+      "at": "apps/studio/src/lib/cloud/controllers/GenericController.ts:36",
+      "note": "Lists queries, connections, folders, memberships and workspaces; the workspace poller fetches the full list each time (DataModuleBase.ts:326)",
+      "to": "Beekeeper Studio Cloud"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "${baseUrl}/api/${path}/${id}",
+      "caller": "apps/studio/src/lib/cloud/controllers/GenericController.ts::GenericController",
+      "at": "apps/studio/src/lib/cloud/controllers/GenericController.ts:54",
+      "note": "Reads one shared item",
+      "to": "Beekeeper Studio Cloud"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "${baseUrl}/api/${path}/search",
+      "caller": "apps/studio/src/lib/cloud/controllers/GenericController.ts::GenericController",
+      "at": "apps/studio/src/lib/cloud/controllers/GenericController.ts:41",
+      "note": "Searches shared items",
+      "to": "Beekeeper Studio Cloud"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "${baseUrl}/api/${path}",
+      "caller": "apps/studio/src/lib/cloud/controllers/GenericController.ts::GenericController",
+      "at": "apps/studio/src/lib/cloud/controllers/GenericController.ts:61",
+      "note": "Creates a shared item",
+      "to": "Beekeeper Studio Cloud"
+    },
+    {
+      "kind": "http",
+      "method": "PATCH",
+      "url": "${baseUrl}/api/${path}/${id}",
+      "caller": "apps/studio/src/lib/cloud/controllers/GenericController.ts::GenericController",
+      "at": "apps/studio/src/lib/cloud/controllers/GenericController.ts:67",
+      "note": "Updates a shared item",
+      "to": "Beekeeper Studio Cloud"
+    },
+    {
+      "kind": "http",
+      "method": "DELETE",
+      "url": "${baseUrl}/api/${path}/${id}",
+      "caller": "apps/studio/src/lib/cloud/controllers/GenericController.ts::GenericController",
+      "at": "apps/studio/src/lib/cloud/controllers/GenericController.ts:78",
+      "note": "Deletes a shared item",
+      "to": "Beekeeper Studio Cloud"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "${baseUrl}/api/${path}/import",
+      "caller": "apps/studio/src/lib/cloud/controllers/GenericController.ts::GenericController",
+      "at": "apps/studio/src/lib/cloud/controllers/GenericController.ts:83",
+      "note": "Imports queries, connections and folders in bulk",
+      "to": "Beekeeper Studio Cloud"
+    },
+    {
+      "kind": "http",
+      "method": "PATCH",
+      "url": "${baseUrl}/api/queries/${id}/reorder",
+      "caller": "apps/studio/src/lib/cloud/controllers/QueriesController.ts::QueriesController",
+      "at": "apps/studio/src/lib/cloud/controllers/QueriesController.ts:23",
+      "note": "Moves a query in the shared tree (CloudQueryModule.ts:131)",
+      "to": "Beekeeper Studio Cloud"
+    },
+    {
+      "kind": "http",
+      "method": "PATCH",
+      "url": "${baseUrl}/api/connections/${id}/reorder",
+      "caller": "apps/studio/src/lib/cloud/controllers/ConnectionsController.ts::ConnectionsController",
+      "at": "apps/studio/src/lib/cloud/controllers/ConnectionsController.ts:23",
+      "note": "Moves a connection in the shared tree (CloudConnectionModule.ts:130)",
+      "to": "Beekeeper Studio Cloud"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "${baseUrl}/api/queries/${queryId}/audits",
+      "caller": "apps/studio/src/lib/cloud/controllers/QueryAuditsController.ts::QueryAuditsController",
+      "at": "apps/studio/src/lib/cloud/controllers/QueryAuditsController.ts:17",
+      "note": "Lists the versions of a shared query",
+      "to": "Beekeeper Studio Cloud"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "${baseUrl}/api/queries/${queryId}/audits/${auditId}",
+      "caller": "apps/studio/src/lib/cloud/controllers/QueryAuditsController.ts::QueryAuditsController",
+      "at": "apps/studio/src/lib/cloud/controllers/QueryAuditsController.ts:24",
+      "note": "Reads one version of a shared query",
+      "to": "Beekeeper Studio Cloud"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "${baseUrl}/api/queries/${queryId}/audits/${auditId}/restore",
+      "caller": "apps/studio/src/lib/cloud/controllers/QueryAuditsController.ts::QueryAuditsController",
+      "at": "apps/studio/src/lib/cloud/controllers/QueryAuditsController.ts:29",
+      "note": "Restores a version of a shared query",
+      "to": "Beekeeper Studio Cloud"
+    },
+    {
+      "kind": "http",
+      "method": "GET, POST, PATCH, DELETE",
+      "url": "${baseUrl}/api/${subjectPath}/${subjectId}/access_grants",
+      "caller": "apps/studio/src/lib/cloud/controllers/AccessGrantsController.ts::AccessGrantsController",
+      "at": "apps/studio/src/lib/cloud/controllers/AccessGrantsController.ts:16",
+      "note": "Lists, imports, updates and deletes the access grants of a query, a connection or a folder with the methods of GenericController (callers: accessGrantStore.ts:50, 60, 80, 90)",
       "to": "Beekeeper Studio Cloud"
     },
     {
@@ -759,7 +2742,25 @@
       "url": "https://app.beekeeperstudio.io/api/cloud_tokens",
       "caller": "apps/studio/src/lib/db/authentication/azure.ts",
       "at": "apps/studio/src/lib/db/authentication/azure.ts:283",
-      "note": "Creates and polls relay token for interactive Azure OAuth desktop login",
+      "note": "Creates the relay token of an interactive Entra ID sign-in and gets its return address",
+      "to": "Beekeeper Studio Cloud"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "${beekeeperCloudToken.url}",
+      "caller": "apps/studio/src/lib/db/authentication/azure.ts",
+      "at": "apps/studio/src/lib/db/authentication/azure.ts:371",
+      "note": "Polls the relay token every 2 seconds until the browser sign-in is fulfilled",
+      "to": "Beekeeper Studio Cloud"
+    },
+    {
+      "kind": "http",
+      "method": "PUT",
+      "url": "${beekeeperCloudToken.url}",
+      "caller": "apps/studio/src/lib/db/authentication/azure.ts",
+      "at": "apps/studio/src/lib/db/authentication/azure.ts:302",
+      "note": "Marks the relay token as claimed",
       "to": "Beekeeper Studio Cloud"
     },
     {
@@ -774,10 +2775,55 @@
     {
       "kind": "http",
       "method": "GET",
-      "url": "https://api.github.com",
-      "caller": "apps/studio/src/services/extension/ExtensionRepositoryService.ts",
-      "at": "apps/studio/src/services/extension/ExtensionRepositoryService.ts:25",
-      "note": "Fetches official and community plugin/theme registries and release assets via Octokit",
+      "url": "${baseUrl}/api/plugins/repositories/${owner}/${repo}",
+      "caller": "apps/studio/src/lib/cloud/controllers/PluginsController.ts::PluginsController",
+      "at": "apps/studio/src/lib/cloud/controllers/PluginsController.ts:24",
+      "note": "Reads the latest release and readme of an official or community extension through the proxy",
+      "to": "Beekeeper Studio Cloud"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "https://api.github.com/repos/{owner}/{repo}/contents/{path}",
+      "caller": "apps/studio/src/services/extension/ExtensionRepositoryService.ts::ExtensionRepositoryService",
+      "at": "apps/studio/src/services/extension/ExtensionRepositoryService.ts:146",
+      "note": "Reads the JSON of a custom registry, or of every registry when proxyGithubPluginRequests is off",
+      "to": "GitHub"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "https://api.github.com/repos/{owner}/{repo}/releases/latest",
+      "caller": "apps/studio/src/services/extension/ExtensionRepositoryService.ts::ExtensionRepositoryService",
+      "at": "apps/studio/src/services/extension/ExtensionRepositoryService.ts:68",
+      "note": "Finds the latest release of an extension that is not served by the proxy",
+      "to": "GitHub"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "https://api.github.com/repos/{owner}/{repo}/releases/assets/{asset_id}",
+      "caller": "apps/studio/src/services/extension/ExtensionRepositoryService.ts::ExtensionRepositoryService",
+      "at": "apps/studio/src/services/extension/ExtensionRepositoryService.ts:97",
+      "note": "Downloads the manifest.json of that release",
+      "to": "GitHub"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "https://api.github.com/repos/{owner}/{repo}/readme",
+      "caller": "apps/studio/src/services/extension/ExtensionRepositoryService.ts::ExtensionRepositoryService",
+      "at": "apps/studio/src/services/extension/ExtensionRepositoryService.ts:132",
+      "note": "Reads the extension readme",
+      "to": "GitHub"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "${release.sourceArchiveUrl}",
+      "caller": "apps/studio/src/services/extension/ExtensionFileManager.ts::ExtensionFileManager",
+      "at": "apps/studio/src/services/extension/ExtensionFileManager.ts:120",
+      "note": "Downloads the zip archive of a plugin or theme release",
       "to": "GitHub"
     },
     {
@@ -800,29 +2846,74 @@
     },
     {
       "kind": "sdk",
+      "method": "GetCredentialsCommand",
+      "url": null,
+      "caller": "apps/studio/src/lib/db/authentication/amazon-redshift.ts::RedshiftCredentialResolver",
+      "at": "apps/studio/src/lib/db/authentication/amazon-redshift.ts:120",
+      "note": "Requests temporary credentials of a Redshift Serverless workgroup",
+      "to": "AWS"
+    },
+    {
+      "kind": "sdk",
       "method": "Signer.getAuthToken",
       "url": null,
       "caller": "apps/studio/src/lib/db/clients/utils.ts",
-      "at": "apps/studio/src/lib/db/clients/utils.ts:431",
-      "note": "Generates AWS RDS IAM auth token via @aws-sdk/rds-signer",
+      "at": "apps/studio/src/lib/db/clients/utils.ts:439",
+      "note": "Signs on the computer, with no request to AWS, the RDS IAM token that the MySQL and PostgreSQL connectors use as password; RDS checks it at login",
+      "to": "AWS"
+    },
+    {
+      "kind": "cli",
+      "method": "aws rds generate-db-auth-token",
+      "url": null,
+      "caller": "apps/studio/src/lib/db/clients/utils.ts",
+      "at": "apps/studio/src/lib/db/clients/utils.ts:491",
+      "note": "Asks the aws tool of the person for the RDS token, when the connection uses it",
+      "to": "AWS"
+    },
+    {
+      "kind": "sdk",
+      "method": "ListTablesCommand",
+      "url": null,
+      "caller": "apps/studio/src-commercial/backend/lib/db/clients/dynamodb.ts",
+      "at": "apps/studio/src-commercial/backend/lib/db/clients/dynamodb.ts:162",
+      "note": "Checks a DynamoDB connection; the same client then runs table and item commands",
       "to": "AWS"
     },
     {
       "kind": "sdk",
       "method": "acquireTokenByCode",
-      "url": "https://database.windows.net/.default",
+      "url": null,
       "caller": "apps/studio/src/lib/db/authentication/azure.ts",
       "at": "apps/studio/src/lib/db/authentication/azure.ts:315",
-      "note": "Acquires Azure SQL access tokens through @azure/msal-node",
+      "note": "Acquires Entra ID access tokens for SQL Server, MySQL and PostgreSQL connections through @azure/msal-node. The scope is https://database.windows.net/.default (globals.ts:29)",
       "to": "Microsoft Entra ID OAuth"
     },
     {
       "kind": "sdk",
-      "method": "BigQuery.createQueryStream",
+      "method": "acquireTokenSilent",
+      "url": null,
+      "caller": "apps/studio/src/lib/db/authentication/azure.ts",
+      "at": "apps/studio/src/lib/db/authentication/azure.ts:347",
+      "note": "Refreshes the token of the cached account before a browser sign-in is asked",
+      "to": "Microsoft Entra ID OAuth"
+    },
+    {
+      "kind": "cli",
+      "method": "az account get-access-token",
+      "url": null,
+      "caller": "apps/studio/src/lib/db/authentication/azure.ts",
+      "at": "apps/studio/src/lib/db/authentication/azure.ts:89",
+      "note": "Asks the az tool of the person for the token, when the connection uses it",
+      "to": "Microsoft Entra ID OAuth"
+    },
+    {
+      "kind": "sdk",
+      "method": "BigQuery.createQueryJob",
       "url": null,
       "caller": "apps/studio/src/lib/db/clients/bigquery.ts::BigQueryClient",
-      "at": "apps/studio/src/lib/db/clients/bigquery.ts:123",
-      "note": "Connects to Google Cloud BigQuery datasets via @google-cloud/bigquery",
+      "at": "apps/studio/src/lib/db/clients/bigquery.ts:223",
+      "note": "Runs (or dry-runs) a query as a BigQuery job via @google-cloud/bigquery",
       "to": "Cloud BigQuery"
     },
     {
@@ -830,9 +2921,81 @@
       "method": "GET",
       "url": "https://download.oracle.com/otn_software/linux/instantclient/2117000/instantclient-basic-linux.x64-21.17.0.0.0dbru.zip",
       "caller": "apps/studio/src/services/driverDeps/DriverDepFileManager.ts",
-      "at": "apps/studio/src/services/driverDeps/DriverDepFileManager.ts:45",
+      "at": "apps/studio/src/services/driverDeps/DriverDepFileManager.ts:50",
       "note": "Downloads platform-specific Oracle Instant Client zip archive on user request",
       "to": "Oracle Instant Client CDN"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "${SLACK_WEBHOOK}",
+      "caller": ".github/scripts/notify_slack.sh",
+      "at": ".github/scripts/notify_slack.sh:12",
+      "note": "Posts the start and the result of a release publication",
+      "to": "Slack"
+    },
+    {
+      "kind": "cli",
+      "method": "aws s3 cp",
+      "url": "s3://${R2_BUCKET}",
+      "caller": ".github/scripts/mirror_release_downloads.js",
+      "at": ".github/scripts/mirror_release_downloads.js:65",
+      "note": "Uploads release assets and the latest.json manifest",
+      "to": "Cloudflare R2"
+    },
+    {
+      "kind": "cli",
+      "method": "aws s3 sync",
+      "url": "s3://${R2_BUCKET}",
+      "caller": ".github/scripts/publish_rpm.sh",
+      "at": ".github/scripts/publish_rpm.sh:53",
+      "note": "Uploads the rpm packages and the repository metadata",
+      "to": "Cloudflare R2"
+    },
+    {
+      "kind": "cli",
+      "method": "deb-s3 upload",
+      "url": "s3://beekeeper-deb-repo",
+      "caller": ".github/workflows/release-published.yml",
+      "at": ".github/workflows/release-published.yml:154",
+      "note": "Uploads the deb packages to the apt repository",
+      "to": "Cloudflare R2"
+    },
+    {
+      "kind": "cli",
+      "method": "snapcraft upload",
+      "url": null,
+      "caller": ".github/workflows/release-published.yml",
+      "at": ".github/workflows/release-published.yml:225",
+      "note": "Uploads the snaps to latest/edge; stable releases are then promoted to latest/stable",
+      "to": "Snap Store"
+    },
+    {
+      "kind": "cli",
+      "method": "jsign",
+      "url": null,
+      "caller": "apps/studio/build/win/sign.js",
+      "at": "apps/studio/build/win/sign.js:47",
+      "note": "Signs Windows programs with a key held in Cloud KMS and timestamps them with the Sectigo server",
+      "to": "Cloud KMS"
+    },
+    {
+      "kind": "cli",
+      "method": "aws cloudfront create-invalidation",
+      "url": null,
+      "caller": ".github/workflows/studio-publish.yml",
+      "at": ".github/workflows/studio-publish.yml:321",
+      "note": "Clears the CDN cache after a stable Linux build",
+      "to": "AWS CloudFront"
+    },
+    {
+      "kind": "cli",
+      "method": "pnpm publish",
+      "url": "https://registry.npmjs.org",
+      "caller": ".github/workflows/ui-kit-publish.yml",
+      "at": ".github/workflows/ui-kit-publish.yml:31",
+      "note": "Publishes @beekeeperstudio/ui-kit",
+      "to": "npm"
     }
   ],
   "stores": {
@@ -842,12 +3005,21 @@
       "declared_in": "apps/studio/src/common/appdb/Connection.ts:69",
       "writes": [
         "apps/studio/src/handlers/appDbHandlers.ts:114",
+        "apps/studio/src/handlers/appDbHandlers.ts:130",
+        "apps/studio/src/handlers/appDbHandlers.ts:144",
         "apps/studio/src/handlers/appDbHandlers.ts:242",
-        "apps/studio/src/handlers/licenseHandlers.ts:19"
+        "apps/studio/src/handlers/licenseHandlers.ts:19",
+        "apps/studio/src/handlers/pluginHandlers.ts:139",
+        "apps/studio/src/common/appdb/models/UserPin.ts:29",
+        "apps/studio/src-commercial/backend/handlers/connHandlers.ts:233",
+        "apps/studio/src-commercial/entrypoints/main.ts:160",
+        "apps/studio/src/common/appdb/models/QueryAudit.ts:79"
       ],
       "reads": [
         "apps/studio/src/handlers/appDbHandlers.ts:151",
-        "apps/studio/src/handlers/licenseHandlers.ts:55"
+        "apps/studio/src/handlers/licenseHandlers.ts:55",
+        "apps/studio/src/handlers/tabHistoryHandlers.ts:14",
+        "apps/studio/src/handlers/appDbHandlers.ts:261"
       ]
     },
     "INI configuration files": {
@@ -855,7 +3027,9 @@
       "path_note": "default.config.ini, system.config.ini, user.config.ini, local.config.ini, deprecated.config.ini",
       "declared_in": "apps/studio/src/common/bksConfig/mainBksConfig.ts:164",
       "writes": [
-        "apps/studio/src/handlers/configHandlers.ts:10"
+        "apps/studio/src/config/configWriter.ts:37",
+        "apps/studio/src/common/bksConfig/mainBksConfig.ts:145",
+        "apps/studio/src/common/bksConfig/mainBksConfig.ts:267"
       ],
       "reads": [
         "apps/studio/src/common/bksConfig/mainBksConfig.ts:153"
@@ -880,7 +3054,8 @@
       "declared_in": "apps/studio/src/common/platform_info/mainPlatformInfo.ts:75",
       "writes": [
         "apps/studio/src/services/extension/ExtensionFileManager.ts:82",
-        "apps/studio/src/services/driverDeps/DriverDepFileManager.ts:127"
+        "apps/studio/src/services/driverDeps/DriverDepFileManager.ts:127",
+        "apps/studio/src/services/plugin/modules/BundledPluginModule.ts:129"
       ],
       "reads": [
         "apps/studio/src/services/extension/ExtensionFileManager.ts:266",
@@ -889,15 +3064,67 @@
     },
     "User export, import, and backup files": {
       "kind": "filesystem",
-      "path_note": "User-selected CSV, JSON, JSONL, Excel, SQL, and database dump paths",
+      "path_note": "User-selected CSV, JSON, JSONL, Excel, SQL, connection JSON, and database dump paths",
       "declared_in": "apps/studio/src/lib/export/export.ts:239",
       "writes": [
-        "apps/studio/src/lib/export/export.ts:239",
+        "apps/studio/src/lib/export/export.ts:131",
+        "apps/studio/src/lib/export/export.ts:199",
         "apps/studio/src-commercial/backend/handlers/backupHandlers.ts:42"
       ],
       "reads": [
-        "apps/studio/src-commercial/backend/lib/import/formats/csv.ts:87"
+        "apps/studio/src-commercial/backend/lib/import/formats/csv.ts:87",
+        "apps/studio/src/backend/lib/objectimport/query.ts:53",
+        "apps/studio/src/backend/lib/objectimport/connection.ts:44"
       ]
+    },
+    "Encryption key file (.key)": {
+      "kind": "filesystem",
+      "path_note": "join(userDirectory, '.key'); key generated at first start that encrypts saved passwords and tokens in app.db",
+      "declared_in": "apps/studio/src/common/encryption_key.ts:15",
+      "writes": [
+        "apps/studio/src/common/encryption_key.ts:33"
+      ],
+      "reads": [
+        "apps/studio/src/common/encryption_key.ts:36"
+      ]
+    },
+    "Offline license file": {
+      "kind": "filesystem",
+      "path_note": "license.json and its public key, placed by an administrator; the application only reads them",
+      "declared_in": "apps/studio/src/backend/lib/OfflineLicense.ts:61",
+      "writes": [],
+      "reads": [
+        "apps/studio/src/backend/lib/OfflineLicense.ts:67"
+      ]
+    },
+    "User enums and vimrc files": {
+      "kind": "filesystem",
+      "path_note": "enums.json and .beekeeper.vimrc in the user directory, written by the user and only read by the application",
+      "declared_in": "apps/studio/src-commercial/backend/handlers/enumHandlers.ts:32",
+      "writes": [],
+      "reads": [
+        "apps/studio/src-commercial/backend/handlers/enumHandlers.ts:38",
+        "apps/studio/src/handlers/fileHandlers.ts:30"
+      ]
+    },
+    "Application log files": {
+      "kind": "filesystem",
+      "path_note": "main.log, renderer.log and utility.log in the default log folder of electron-log; credentials are redacted before writing",
+      "declared_in": "apps/studio/src/lib/log/mainLogger.ts:14",
+      "writes": [
+        "apps/studio/src/lib/log/mainLogger.ts:17",
+        "apps/studio/src/lib/log/utilityLogger.ts:9"
+      ],
+      "reads": []
+    },
+    "Temporary log of a backup or restore": {
+      "kind": "filesystem",
+      "path_note": "A .txt file in the temporary folder of the system, deleted by the application",
+      "declared_in": "apps/studio/src/handlers/tempHandlers.ts:18",
+      "writes": [
+        "apps/studio/src/handlers/tempHandlers.ts:42"
+      ],
+      "reads": []
     }
   },
   "config": [
@@ -972,19 +3199,39 @@
   "gaps": [
     {
       "what": "No HTTP server routes",
-      "why": "The desktop app has no HTTP router. Representative Electron IPC and UtilityProcess RPC calls are recorded in routes, with channel families in entry_points.ipc."
+      "why": "The desktop app has no HTTP router. The routes are the 28 Electron IPC channels and the MessagePort RPC methods of the utility process; the path of an IPC channel is its string value."
     },
     {
-      "what": "Individual MessagePort RPC handlers (280+ keys across 22 handler modules) are grouped by handler family rather than enumerated one by one",
-      "why": "connHandlers.ts alone defines 164 handler keys and appDbHandlers.ts generates CRUD handlers dynamically via handlersFor() for 17 TypeORM entities."
+      "what": "The 136 generated appdb CRUD methods are given as 8 routes on `appdb/{entity}`",
+      "why": "handlersFor() builds the same 8 methods for 17 entities (apps/studio/src/handlers/appDbHandlers.ts:85-226). The 180 methods written by name are all listed; their caller is the first call found, not every one."
+    },
+    {
+      "what": "Messages pushed to the renderer are not listed: about 42 sends from the main process to a window and 20 pushes of the utility process on its port",
+      "why": "Counted with a search for webContents.send, window.send and port.postMessage under apps/studio/src and src-commercial. Part of the channel names are built at run time (maximize-${sId}, onExportProgress/${id}), and the graph format has no field for push messages."
     },
     {
       "what": "260 test spec files (182 studio unit, 39 DB integration, 14 non-DB integration, 1 codemirror, 14 Playwright E2E, 10 UI Kit unit) are represented by one entry per suite/category",
       "why": "Enumerating every spec file in a 2,095-file monorepo would exceed useful graph reference density while adding no structural distinction."
     },
     {
-      "what": "Database driver runtime protocol calls across 20+ SQL and NoSQL clients",
-      "why": "Summarized under Target database servers rather than listing each driver's socket/HTTP dialect call separately."
+      "what": "Two messages are sent and nothing receives them: the request export/retryFailed (ExportStoreModule.ts:29) and the IPC channel ready (preload.ts:40)",
+      "why": "No handler with these names exists under apps/studio/src or src-commercial, so they cannot be written as routes."
+    },
+    {
+      "what": "Database driver calls of the 26 client types are not listed one by one",
+      "why": "They speak the protocol of the server the user chose, through its driver; they are summarized under Target database servers. Only AWS, Entra ID and BigQuery calls to a fixed provider are in external_calls."
+    },
+    {
+      "what": "Which hosts the user databases and SSH servers are",
+      "why": "The user writes them in the connection form; nothing in the repository fixes them."
+    },
+    {
+      "what": "Two cloud requests are written and never sent: GET /api/check (CloudClient.ts:141) and GET /api/${path}/changed (GenericController.ts:49)",
+      "why": "No code under apps/studio calls validateToken or changed, so they are not in external_calls."
+    },
+    {
+      "what": "The Chrome Web Store and a language server are not in the externals",
+      "why": "The first serves the Vue devtools only to a development build (main.ts:237). The second is a WebSocket address that a program using the UI kit may pass (apps/ui-kit/lib/components/text-editor/extensions/ls/ls.ts:28); the studio passes none."
     }
   ]
 }
