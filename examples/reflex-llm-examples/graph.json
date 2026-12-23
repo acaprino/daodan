@@ -646,7 +646,8 @@
       ],
       "used_by": [
         "chat_with_github/chat/chat.py::State.get_loader",
-        "chat_with_github/chat/chat.py::State.handle_repo_input"
+        "chat_with_github/chat/chat.py::State.handle_repo_input",
+        "news_agent/requirements.txt"
       ]
     },
     {
@@ -1822,7 +1823,8 @@
       ],
       "reads": [
         "multi_modal_medical_agent/agent/agent.py:86",
-        "multi_modal_medical_agent/agent/agent.py:88"
+        "multi_modal_medical_agent/agent/agent.py:88",
+        "multi_modal_medical_agent/agent/agent.py:10"
       ],
       "note": "also read implicitly inside google-genai, google-generativeai, and Agno Gemini clients"
     },
@@ -1832,7 +1834,8 @@
         "chat_with_github/chat/chat.py:10"
       ],
       "reads": [
-        "chat_with_github/chat/chat.py:90"
+        "chat_with_github/chat/chat.py:90",
+        "chat_with_github/chat/chat.py:10"
       ]
     },
     {
@@ -1841,7 +1844,8 @@
         "rag_app/rag_app/rag/state.py:7"
       ],
       "reads": [
-        "rag_app/rag_app/rag/state.py:8"
+        "rag_app/rag_app/rag/state.py:8",
+        "rag_app/rag_app/rag/state.py:7"
       ],
       "note": "Gemini API key name specific to rag_app"
     },
@@ -1983,6 +1987,28 @@
       ],
       "reads": [],
       "note": "address of the local Ollama given to EmbedChain for the model and the embedder; no variable changes it"
+    },
+    {
+      "key": "HOSTING_REPOSITORY_DISPATCH",
+      "kind": "environment variable",
+      "declared_in": [
+        "chat_with_pdf_locally/.github/workflows/repository_dispatch.yml:13",
+        "deepseek_r1_chatui/.github/workflows/repository_dispatch.yml:13"
+      ],
+      "reads": [
+        "chat_with_pdf_locally/.github/workflows/repository_dispatch.yml:13",
+        "deepseek_r1_chatui/.github/workflows/repository_dispatch.yml:13"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/export.yml:23"
+      ],
+      "reads": [
+        ".github/workflows/export.yml:23"
+      ]
     }
   ],
   "gaps": [

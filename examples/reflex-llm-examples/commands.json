@@ -2746,7 +2746,7 @@
       "read_in": ".github/workflows/export.yml:4",
       "required": false,
       "feature": "disabling Reflex CLI telemetry during CI export",
-      "default_in": ".github/workflows/export.yml:4",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -2891,7 +2891,7 @@
       ],
       "read_in": "agentic_rag/README.md:45",
       "required": true,
-      "default_in": "agentic_rag/README.md:45",
+      "default_in": null,
       "set_in": [
         {
           "where": "docs",
@@ -2912,7 +2912,7 @@
       ],
       "read_in": "agentic_rag/README.md:46",
       "required": true,
-      "default_in": "agentic_rag/README.md:46",
+      "default_in": null,
       "set_in": [
         {
           "where": "docs",
@@ -2933,7 +2933,7 @@
       ],
       "read_in": "agentic_rag/README.md:47",
       "required": true,
-      "default_in": "agentic_rag/README.md:47",
+      "default_in": null,
       "set_in": [
         {
           "where": "docs",
@@ -2954,7 +2954,7 @@
       ],
       "read_in": "agentic_rag/README.md:48",
       "required": false,
-      "default_in": "agentic_rag/README.md:48",
+      "default_in": null,
       "set_in": [
         {
           "where": "docs",
@@ -2993,6 +2993,17 @@
         }
       ],
       "what": "GitHub token, kept in the repository secrets, with which the two nested workflows send an event to reflex-dev/reflex-hosting."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/workflows/export.yml:23",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [

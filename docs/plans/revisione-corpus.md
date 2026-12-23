@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 189 di 238** · in corso 49 · da iniziare 0 · terzo passaggio fatto su 83 · aggiornato il 23/12/2026 alle 11:55, ora italiana
+**Chiusi 189 di 238** · in corso 49 · da iniziare 0 · terzo passaggio fatto su 84 · aggiornato il 23/12/2026 alle 11:55, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,7 +15,7 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 55750 voci aggiunte, 15454 corrette e 4015 rimosse. Una voce sostituita con una più precisa conta
+In tutto 55753 voci aggiunte, 15465 corrette e 4015 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
@@ -24,6 +24,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [subtitleedit](../../examples/subtitleedit/) | 852 | 59 | 10 | 7 → 94 | 25 → 97 | 4 → 4 | 4 → 25 | 23/12 11:55 |
 | [streamlit-uber-pickups](../../examples/streamlit-uber-pickups/) | 8 | 13 | 6 | 3 → 4 | 6 → 4 | 0 → 0 | 16 → 17 | 23/12 11:55 |
 | [solid-hackernews](../../examples/solid-hackernews/) | 22 | 21 | 11 | 8 → 8 | 6 → 7 | 0 → 1 | 23 → 24 | 23/12 11:55 |
+| [reflex-llm-examples](../../examples/reflex-llm-examples/) | 80 | 96 | 14 | 21 → 24 | 48 → 65 | 0 → 2 | 52 → 59 | 23/12 11:55 |
 | [quarkus-super-heroes](../../examples/quarkus-super-heroes/) | 544 | 139 | 27 | 47 → 59 | 176 → 218 | 54 → 58 | 45 → 43 | 23/12 11:55 |
 | [microbin](../../examples/microbin/) | 62 | 62 | 6 | 26 → 31 | 13 → 18 | 2 → 2 | 22 → 33 | 23/12 11:55 |
 | [jellyfin-ios](../../examples/jellyfin-ios/) | 73 | 21 | 14 | 38 → 41 | 22 → 27 | 1 → 2 | 45 → 46 | 23/12 11:55 |
@@ -178,7 +179,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [ctk-theme-builder](../../examples/ctk-theme-builder/) | 88 | 55 | 8 | 26 → 47 | 27 → 45 | 2 → 2 | 23 → 25 | 23/12 10:43 |
 | [leptos-start-axum](../../examples/leptos-start-axum/) | 21 | 20 | 8 | 10 → 12 | 13 → 13 | 0 → 0 | 18 → 21 | 23/12 10:42 |
 | [zustand](../../examples/zustand/) | 237 | 45 | 18 | 7 → 42 | 25 → 44 | 3 → 3 | 6 → 15 | 23/12 10:41 |
-| [reflex-llm-examples](../../examples/reflex-llm-examples/) | 77 | 85 | 14 | 21 → 24 | 48 → 65 | 0 → 2 | 52 → 59 | 23/12 10:41 |
 | [frogmouth](../../examples/frogmouth/) | 78 | 42 | 9 | 19 → 28 | 12 → 20 | 0 → 0 | 17 → 17 | 23/12 10:41 |
 | [fastapi-forge](../../examples/fastapi-forge/) | 65 | 37 | 22 | 12 → 15 | 24 → 27 | 1 → 1 | 26 → 24 | 23/12 10:41 |
 | [bubbletea-lib](../../examples/bubbletea-lib/) | 146 | 27 | 17 | 8 → 31 | 14 → 32 | 1 → 2 | 10 → 20 | 23/12 10:41 |
